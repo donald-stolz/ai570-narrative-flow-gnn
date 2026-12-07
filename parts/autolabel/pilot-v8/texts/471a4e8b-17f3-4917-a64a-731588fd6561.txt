@@ -1,0 +1,345 @@
+# Build a business idea agent with Grok
+
+## Intro
+30 Second Summary
+Most small businesses start on a hunch, without checking what customers actually want or who already does it.
+In this project, you will give Grok, an AI assistant that can search live posts on X and the web, one goal: research your business idea, sort real customer opinions from ads and hype, size up the competition, and give an honest go, tweak, or skip verdict. Then Grok Build, Grok's page builder, turns it into an interactive plan page with a launch checklist.
+What You'll Build
+You'll get a business plan page that opens with Grok's verdict, links every finding to its source, and ends with a launch checklist you can tick off.
+By the end of this project, you'll have:
+A research report with real customer wants, complaints, and links.
+An honest verdict: go, tweak, or skip, with reasons.
+An interactive plan page with a launch checklist you can tick.
+Secret Mission: A "change my mind" section that shows what could flip your verdict.
+Are there any prerequisites?
+This project is part of AI Agents for Complete Beginners. You need:
+A free Grok account. No paid plan is needed.
+A business idea. Any idea works, AI-related or not.
+
+## Step 1: Before We Start
+Before We Start
+Before We Start...
+Hearing what real customers want and complain about before you spend a cent tells you whether a business idea is worth starting. In this project, Grok does that listening for you and turns what it finds into a plan.
+What are we doing in this project?
+
+## Step 2: Open Grok and Pick One Idea
+Open Grok and Pick One Idea
+Pick Your Business Idea
+Every business starts as an idea. In this step, you'll open Grok and turn yours into one sentence it can research.
+A clear sentence matters, because Grok researches exactly what you ask for.
+In this step, get ready to:
+Open Grok and sign in.
+Write your business idea as one clear sentence.
+What are we doing in this step?
+Open Grok
+Open grok.com in your browser and sign in to your free account. You do not need to install anything.
+You should see the Grok chat box. If an old chat is open, click New chat at the top of the sidebar.
+Grok signed in with the message box ready for a new chat
+What is Grok?
+Grok is an AI assistant made by xAI, the company behind X. It can search live posts on X and pages on the web, then sum up what it found with links.
+That's the problem it solves here. Instead of scrolling through hundreds of posts yourself, you get one short report on what real customers say.
+Reach for Grok when you want a fast read on what people are saying right now. For official facts, like a permit fee or a law, check the official site instead.
+Write your idea in one sentence
+Name what you would offer, where, and who it is for. Any idea works, AI-related or not.
+What does a clear idea look like?
+A clear idea names what you'd offer, where, and who it's for.
+I want to offer pet sitting for busy dog owners in Austin.
+I want to run a coffee cart for office workers in downtown Denver.
+I want to offer online math tutoring for high school students in Texas.
+Pick one business idea you are curious about.
+Write it as one sentence with what, where, and who.
+Leave out personal details like your address.
+Keep the sentence handy. You will paste it into your research prompt in Step 2.
+You should have one sentence, such as "pet sitting for busy dog owners in Austin".
+Take a screenshot of Grok open in your browser, signed in and ready for a new chat.
+What is your business idea, and who is it for?
+Your idea is ready to research.
+Next, you'll give Grok one research goal that turns your idea into linked findings and an honest verdict.
+
+## Step 3: Research the Business Idea
+Research the Business Idea
+Your idea is one sentence. Now it needs evidence from real people.
+An AI agent is an AI that takes one goal and works out the steps itself, instead of waiting for you to ask each question. In this step, you'll hand Grok one research goal and let it search, sort, and judge on its own.
+A polished report still needs a quick source check. Clickable links make that check possible.
+In this step, get ready to:
+Send one combined research goal for your business idea.
+Review the reply for linked findings.
+Confirm that the report ends with one honest verdict.
+What are we doing in this step?
+Add your idea to the prompt
+An agent starts with one goal. Each instruction inside that goal defines one required part of the result.
+Here, Grok searches public X posts. It also searches useful web pages.
+Paste your idea sentence here: your business idea sentence.
+Send the combined research goal
+The prompt keeps every research action in one message. This gives Grok one result to work toward.
+In your Grok chat, paste the prompt below into the message box:
+I want to decide whether to try this business idea: [[MY_BUSINESS_IDEA="your business idea sentence"]]
+
+Act as my business idea research agent. In one go:
+- Search recent public posts on X and useful web pages for signs that real people have this problem or would pay for a solution.
+- Separate genuine customer comments from ads, promotions, and bot-like posts. Tell me how many ads or bot-like posts you ignored.
+- Find 2 to 4 direct or close competitors and explain what they offer.
+- Give every finding and competitor a clickable link to the exact X post or web page.
+- Finish with exactly one verdict: go, tweak, or skip. Give 2 or 3 short reasons.
+
+Be honest. If the evidence is weak, say so clearly. Skip is a valid answer. If you cannot find reliable X posts, say that and do not invent them. Keep the reply short and use simple words.
+How does this prompt guide the agent?
+The opening line gives Grok one business idea to research.
+The search instructions collect public X posts plus useful web pages.
+The filtering instruction separates genuine comments from ads, promotions, or bot-like posts.
+The competitor instruction requires 2 to 4 direct or close alternatives.
+The final instruction requires exactly one go, tweak, or skip verdict.
+Before you send this, do you think one message can produce every required part of the report?
+Submit the entire prompt as one message.
+Wait for Grok to finish the response.
+Grok can take a minute or two to search and write. You'll see one short report built from your idea, with links that show where each finding came from.
+That's your first agent run. You gave Grok one goal, and it worked out the steps itself: it searched X and the web, filtered out ads and bots, found competitors, and judged the idea.
+Reached a free-use limit?
+Stop when Grok shows a free-use limit.
+Wait until the limit shown on screen resets.
+Return to this chat from the Chats list in the sidebar.
+Help me continue this saved Grok research conversation after reaching a free-use limit.
+Verify every report part
+A complete report includes every requested section. The exact findings vary with your idea.
+Find the links beside the findings.
+Find how many ads or bot-like posts Grok ignored. A rough number, like "about 20", counts.
+Find the competitors.
+Find the final verdict: go, tweak, or skip.
+You should see linked findings, a count of ignored posts, 2 to 4 competitors, and one verdict with 2 or 3 reasons. Your findings will differ from anyone else's, because they depend on your idea and on what people are posting today.
+Grok research report showing a tweak verdict and linked customer findings
+If Grok says no reliable X posts were available, that still follows the goal. The report should not invent links.
+Missing part of the report?
+Compare the message you sent with the full prompt above.
+Submit the full combined prompt again only if your original message was cut off.
+Help me identify which required part is missing from my Grok business idea research report.
+Take a screenshot of the report showing its verdict and linked findings.
+Which verdict did Grok give? Name one report detail that shows the research goal was completed.
+Your report now has linked evidence plus a clear verdict. Next, you'll test two of those links to see whether the evidence holds up.
+
+## Step 4: Check Two Sources
+Check Two Sources
+Your Grok research agent has turned one goal into a short report. Now you need to test whether two links support their nearby claims.
+A confident answer can still use a weak or mismatched link. Two quick checks test the evidence without turning this into a long review.
+In this step, get ready to:
+Check two linked sources against the claims they support.
+Ask Grok to correct only narrow source problems.
+Confirm the report keeps every required result.
+What are we doing in this step?
+Check two linked sources
+A source check compares one report claim with the page behind its link. Your goal is to confirm that the page exists.
+The source should also support the nearby claim. This quick comparison helps you spot evidence that looks convincing but does not match the report.
+Open one linked X post in a new tab. If there are none, open a linked web page.
+Check that it says what the report claims.
+If it's a post, check that a real person wrote it, not a brand account or an ad.
+Back in Grok, open a second link, ideally a competitor.
+Check that it matches too.
+Good work. You have now tested two claims against the pages behind their links. If a link didn't match its claim, add "The link for [finding] doesn't support it." to the start of the check prompt below.
+Run one focused source check
+Your check prompt gives Grok a narrow repair job. It preserves supported findings while correcting missing or mismatched evidence.
+Copy this prompt into the Grok message box without sending it yet:
+Quick check. Review your answer against its linked sources. Fix only these things if needed: a finding without a direct link, a link that does not support the finding, a missing count of ignored ads or bot-like posts, or a verdict that is not go, tweak, or skip. Keep the answer short. Do not change a supported finding.
+What does this prompt check?
+The prompt asks Grok to review the report against its own linked sources.
+Its repair list covers missing direct links, unsupported findings, missing ignored-post counts, or an incorrectly formatted verdict.
+The final instruction protects findings that already have source support.
+Before you send it, consider whether Grok will correct one checked claim or keep the report unchanged.
+Send the source-check prompt as one message.
+Grok returns a short checked report in the same conversation. Its reply may fix a narrow gap or preserve the original findings.
+No checked report yet?
+Confirm that you sent the prompt in the same chat.
+Wait for Grok to finish generating the full reply.
+Wait for the shown free limit to reset if usage pauses.
+Return to the chat from the Chats list in the sidebar after the reset.
+Help me work out why Grok has not returned the checked report.
+Verify the checked report
+The checked report should preserve supported evidence while fixing narrow gaps. Its final shape gives you a grounded result for the next part of the project.
+Check that the findings still have links.
+Check that the ignored-post count is still there.
+Read the final verdict and its reasons.
+You should see a short checked report that still ends with one verdict. If the verdict is skip, that is a useful answer, not a failure.
+Checked report keeping its tweak verdict and ignored post count
+Well done. Your report now has two focused source checks behind it.
+Take a screenshot of your checked report showing its direct links and final verdict.
+What did the two source checks confirm or challenge in the original report?
+Your evidence has passed a focused check. Next, you will turn the checked report into an interactive business plan page.
+
+## Step 5: Build the Business Plan Page
+Build the Business Plan Page
+Your checked research report now has supporting links. It also has one clear verdict.
+A text report is easy to forget. Grok Build, the part of Grok that builds web pages from a description, turns the checked result into an interactive page you can use.
+In this step, get ready to:
+Stay in the same Grok chat.
+Describe the business plan page in one prompt.
+Tick a box to prove the checklist works.
+What are we doing in this step?
+Carry the checked research into Build
+Your Grok chat already holds the evidence Grok needs. Building the page in this same chat lets it use that checked research.
+Stay in the same Grok chat as your checked report.
+Grok Build is its own mode. Switch to it before you describe the page, so Grok builds a page you can open and click through.
+Click Fast next to the message box and select Build.
+What is Grok Build?
+Grok Build is a feature inside Grok that builds a working web page from a plain description, live in the chat. It's on every plan, including Free.
+That's the problem it solves here. A text report can't be ticked off or clicked through, but a page can, and you don't write any code.
+Reach for Grok Build when you want a quick, simple page or tool. For a full app with logins and saved user data, a coding tool is a better fit.
+Describe the page in one prompt
+The build prompt tells Grok which parts of the checked report belong on the page. It also defines the checklist that makes the result interactive.
+Enter your existing idea sentence in your business idea sentence.
+Create the business plan page by sending this prompt as one message:
+Build an interactive one-page business plan from the checked research in this chat. Use [[MY_BUSINESS_IDEA="your business idea sentence"]] as the page title.
+
+Show:
+- the go, tweak, or skip verdict and its reasons
+- the strongest signs of demand, with clickable source links
+- the main competitors, with clickable links
+- a simple customer, offer, price test, and first-week plan
+- a five-step launch checklist with working boxes I can tick
+
+Keep it friendly, honest, and easy to scan. Do not add facts that were not in the research. If the verdict is skip, make the page a clear stop-or-rethink plan instead of pretending the idea is strong.
+What does this prompt build?
+The page title keeps the plan focused on your selected idea.
+The verdict section carries over the checked decision with its reasons.
+The demand signs and competitor links keep the evidence visible.
+The customer plan turns the research into a small real-world test.
+The five-item checklist gives you actions that can change state.
+The preview can take a minute or two to build. That wait is normal while Grok turns the report into a working page.
+Wait for Grok to finish. Your page opens in the preview panel on the right.
+You should see a one-page preview with:
+A one-page preview titled with your selected business idea.
+The checked go, tweak, or skip verdict with its reasons.
+The strongest demand signs with clickable source links.
+Linked competitors plus a customer, offer, price test, and first-week plan.
+A launch checklist with five steps.
+Business plan preview opening with the tweak verdict and its reasons
+Part of the plan missing?
+Check that you sent the build prompt in the chat with your checked report.
+Wait for the preview to finish before checking each part.
+Close the Console panel if it shows a red localStorage error. That error is expected, and the page still works.
+Ask for help checking why the preview is incomplete.
+Prove the checklist is interactive
+An interactive checklist records a visible change when you use it. This final check proves that the preview is a working page.
+Before you test it, do you think the first checklist box will keep its changed state when you click it?
+Click one checklist box in the live preview.
+You'll see the selected box change to its completed state.
+First launch checklist box ticked in the business plan preview
+Click the same checklist box again.
+You'll see the box return to its original state. That on-and-off change confirms that the checklist works.
+Take a screenshot of your business plan preview with its verdict and checklist visible.
+How did you confirm that the checklist is interactive?
+You've done the key transformation: your checked research now works as an interactive business plan.
+Next up, you will make the verdict easier to find without losing the evidence or checklist.
+
+## Step 6: Improve the Plan Page
+Improve the Plan Page
+Your checked research is now a working Grok Build page. The preview already turns your verdict into something you can use.
+A first draft can feel crowded. This step puts the verdict first and keeps your checked evidence intact.
+In this step, get ready to:
+Check that the verdict is easy to find.
+Improve the page with one focused prompt.
+Retest the checklist and source links.
+What are we doing in this step?
+Review the first impression
+A ten-second scan tests the page's first impression. The verdict should be the clearest starting point.
+Look at the current business plan preview for ten seconds.
+Identify the first section that catches your eye.
+Decide whether the existing go, tweak, or skip verdict is easy to find.
+Improve and retest the page
+A focused iteration request changes the presentation without reopening the research. Clear limits prevent accidental drift from the checked result.
+If the preview panel covers the message box, close it with the panel button at its top right.
+Improve the page with one focused request by pasting this prompt into Grok's message box:
+Improve this page for a complete beginner. Make the verdict the first thing I see. Shorten any long text. Keep every source link. Keep the five-item checklist easy to use. Do not change the evidence or verdict.
+What does this prompt protect?
+Putting the verdict first creates a clear entry point.
+Shorter text makes the plan easier for a beginner to scan.
+Keeping every source link preserves the path back to the checked evidence.
+The final instruction protects the original evidence. It also protects the existing verdict.
+Before you send it, which visible parts do you expect Grok to change?
+Send the prompt as one message.
+Wait for Grok to finish.
+Look at the updated page in the preview panel.
+The verdict stays at the top, or moves there. You should see shorter text throughout the page.
+Every source link should remain visible. The evidence should still support the same verdict.
+Improved plan page with the verdict in a highlighted box at the top
+Click one checklist box in the updated preview.
+You should see the checklist box change state.
+Open one existing source link from the improved page.
+You should reach the source that supports the nearby claim.
+Return to the Grok Build preview in your browser.
+Page still crowded or missing links?
+Confirm that you sent the improvement prompt in the same saved conversation.
+Scan the full updated page if a source link seems missing. The new layout may have moved its section.
+Wait for the preview update to finish if the checklist does not respond. Try the same box once more.
+If a source link doesn't open from the preview, open the same link in Grok's chat reply.
+Get help checking why the page improvement did not preserve the expected result.
+That focused edit worked: your page now leads with the decision. Its checked evidence remains usable.
+Take a screenshot of your improved business plan page. Show the verdict first with the checklist visible.
+How did your improvement prompt make the page easier to use?
+
+## Secret mission
+Challenge the Verdict
+Challenge your business plan's weakest evidence with two facts that could honestly change the verdict.
+The page gives you a clear verdict. What evidence could honestly make that verdict change?
+A section on what could change the verdict keeps your plan honest. You'll add it in the same chat, then retest the page.
+In this secret mission, get ready to:
+Add two facts that could change the verdict.
+Check the new section in the preview.
+Retest the checklist.
+Why challenge the weakest evidence?
+A verdict is only as useful as the evidence underneath it. Testing the weakest evidence identifies which missing facts could change the decision.
+This keeps the page honest about uncertainty. It also gives you a practical target for your next round of research.
+Challenge the weakest evidence
+A finished page can make a verdict feel final. The next prompt exposes which missing facts could honestly move that verdict.
+If the preview panel covers the message box, close it with the panel button at its top right.
+Add an evidence challenge to the page by sending this fifth and final project prompt:
+Add a short section called "What would make me change my mind". Base it only on the weakest evidence in this plan. List two new facts that could change the verdict. Keep the source links already on the page. Keep this new section under 80 words.
+What does this prompt do?
+The What would make me change my mind section makes uncertainty visible on the page.
+The two new facts define evidence that could change the existing verdict.
+The 80-word limit keeps the challenge focused.
+The source-link instruction protects the evidence you already checked.
+Wait for the Grok Build preview to finish updating.
+Find the What would make me change my mind section in the preview.
+Count the two facts that could change the verdict.
+Confirm that the new section stays under 80 words.
+Confirm that the existing source links remain on the page.
+You should see the new section with two evidence-based facts. Your page now shows what could honestly move its verdict.
+New What would make me change my mind section with two facts
+Don't see the new section?
+Wait for the current build response to finish before checking the preview again.
+Confirm that you sent the prompt in the saved chat containing your checked research.
+Help me work out why the evidence challenge is missing from my Grok Build preview.
+Click one of the five checklist boxes.
+You should see the selected box change state. This proves the updated checklist still works.
+Click the same checklist box again.
+You should see the box return to its original state. Your plan now shows its verdict and the evidence that could change it.
+Take a screenshot of your page showing the challenge section and checklist.
+How does challenging the weakest evidence improve the verdict?
+
+## Mission accomplished
+Nice Work!
+You did it! 🎉 You gave Grok one goal and got back an honest, sourced verdict on your business idea, then turned it into a plan you can act on. That is your third build in AI Agents for Complete Beginners.
+You've learned how to:
+🤖 Hand an agent one research goal and let it work out the steps.
+🔗 Check a verdict against its sources before you trust it.
+📋 Turn research into an interactive plan page with Grok Build.
+💎 Secret Mission: Show what evidence would change your mind.
+Ready to quiz yourself? 💪
+
+## Before you go
+Clean Up Your Resources
+Decide whether to keep your resources running, pause them to come back later, or delete them entirely. Grok's free plan costs $0 per month, so keeping your chat adds no ongoing charge.
+Resources you used:
+A saved Grok chat with your research report and prompts.
+An interactive Grok Build page with linked evidence and a launch checklist.
+✔️ Keep everything running
+No action needed. Choose this if you want to revisit the research or keep improving the business plan.
+Leave the chat in the Chats list so you can come back to the report and prompts.
+✋ Pause - I'll come back to this later
+Nothing to pause. Your chat and business plan stay in the Chats list, ready for when you come back.
+ⓧ Delete - I don't want to use this again
+Remove the project chat you no longer need by archiving it.
+In the Chats list, open your project chat's … menu and select Archive.
+Grok chat options menu with Archive highlighted
+The chat no longer appears in the Chats list. Archiving hides the chat; it doesn't delete it.
+What were the key tools and concepts you learnt in this project?
+How long did it take you to complete this project?
+Thanks for doing this project!

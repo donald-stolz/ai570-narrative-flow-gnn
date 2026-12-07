@@ -1,0 +1,1014 @@
+# Provision a Three-Server Linux Lab
+
+## Intro
+30 Second Summary
+One machine can seem perfectly organized until two more join it. Repeated names or copied identities can leave you unsure which system you are managing.
+In this project, you will extend the existing control server into a three-server Linux lab by manually provisioning stable and canary. You will prove that every Ubuntu Server system has its own identity before publishing observed evidence to the existing infrastructure repository on GitHub.
+What You'll Build
+With all three consoles running, you can identify control, stable, and canary from their own evidence despite the repeated address shown by ordinary NAT.
+By the end of this project, you'll have:
+The ability to run all three servers together in Oracle VirtualBox while inspecting each server's allocated CPU, memory, and disk.
+A verified identity boundary backed by a published checksum, distinct hostnames, distinct MAC addresses, and distinct SSH host-key fingerprints.
+A Project 2A record in the existing infrastructure repository that separates the expected design from the actual evidence observed during execution.
+Secret Mission: Turn the completed build into a reusable provisioning acceptance runbook for every future Linux server added to the lab.
+Are there any prerequisites?
+You need Project 1 complete with control, Oracle VirtualBox, the Project 1 Ubuntu Server ISO, and the existing infrastructure repository ready. Every existing resource remains part of the larger infrastructure engineering program.
+
+## Step 1: Before We Start
+Before We Start
+Before the hands-on work begins, commit to verifying separate hostnames, machine IDs, MAC addresses, and SSH host-key fingerprints before networking the servers together. control remains your existing Project 1 administrative server, while stable runs stable infrastructure workloads and canary tests changes before stable.
+What are we doing in this project?
+
+## Step 2: Audit and Protect the Existing Lab
+Audit and Protect the Existing Lab
+Your Project 1 control server is the working baseline for the whole lab. Adding two new virtual machines without checking capacity or installation media could put that baseline at risk.
+First, you will turn the Windows host and the Project 1 Ubuntu Server ISO into recorded evidence.
+Then, you will protect control with an Oracle VirtualBox snapshot. Your evidence will determine the resource profile for stable and canary.
+In this step, get ready to:
+Record the Windows capacity baseline and verify the Project 1 Ubuntu Server ISO.
+Power off control and create the pre-project-2a recovery snapshot.
+Record control's configuration and approve the resource profile for stable and canary.
+What are we doing in this step?
+Audit Windows capacity and verify the ISO
+The host must have enough processor capacity, memory, and storage for three servers. Windows PowerShell provides the evidence for that decision.
+Press the Windows key to open Windows search.
+Type PowerShell.
+Press Enter to open Windows PowerShell.
+Display the Windows system information and filesystem-drive capacity by running these commands:
+Get-ComputerInfo
+Get-PSDrive -PSProvider FileSystem
+What Do These Commands Show?
+Get-ComputerInfo returns the operating-system details and host hardware information used for the capacity check.
+Get-PSDrive -PSProvider FileSystem lists filesystem drives with their used space and free space.
+Record the Windows version shown in the output here: your Windows version.
+Record the physical memory shown in the output here: your physical memory.
+Record the logical processor count shown in the output here: your logical processor count.
+Record the free space on the drive that holds the Oracle VirtualBox VM folder here: free space on your VM storage drive.
+You should now have four observed host values. These values establish whether Windows can retain enough resources while three servers run.
+Missing Host Information?
+Run Windows PowerShell with an account that can read the local system information. Use the filesystem-drive output for the drive that actually contains your VM files.
+Get help interpreting the inventory output.
+A SHA-256 checksum identifies the exact installation image you retained from Project 1. The filename and checksum must form one published Canonical pair.
+Return to the Project 1 Ubuntu Server ISO in File Explorer.
+Record the complete ISO filename here: your exact Ubuntu Server ISO filename.
+Calculate the ISO checksum by running this command after substituting the file's full path:
+Get-FileHash -LiteralPath "C:\path\to\your-ubuntu-server.iso" -Algorithm SHA256
+What Does This Command Do?
+Get-FileHash reads the selected ISO and calculates its SHA-256 value. -LiteralPath treats the supplied Windows path exactly as written.
+A matching checksum proves the retained file matches Canonical's published installation image. It also detects corruption or an incorrect download.
+Record the calculated checksum here: your observed ISO SHA-256.
+Use Canonical's published Ubuntu 24.04 checksums as the comparison source.
+Your observed filename and checksum must match one of these published Ubuntu Server 24.04 LTS pairs.
+ubuntu-24.04.3-live-server-amd64.iso matches c3514bf0056180d09376462a7a1b4f213c1d6e8ea67fae5c25099c6fd3d8274b.
+ubuntu-24.04.4-live-server-amd64.iso matches e907d92eeec9df64163a7e454cbc8d7755e8ddc7ed42f99dbc80c40f1a138433.
+ubuntu-24.04.5-live-server-amd64.iso matches 97f3d7ffb032c3eb3b23d2c8be9cc76e60c2c1f2c0146ba5ba9fe01cafae0fd8.
+Confirm that your observed filename and checksum match exactly one published pair.
+Stop the project if the filename and checksum do not match a published pair.
+Stop the project if the retained file is a desktop ISO.
+That clears the installation-media gate. Your Project 1 Ubuntu Server ISO now has evidence tying it to Canonical's published checksum.
+How did you verify the Project 1 Ubuntu Server ISO?
+Checksum Does Not Match?
+Check that the command points to the retained server ISO. Confirm that PowerShell calculated the hash for the complete file.
+Get help resolving an ISO checksum mismatch.
+Protect control and record its configuration
+A snapshot preserves control's settings and attached virtual-disk state before the lab changes. This gives the Project 1 baseline a defined recovery point.
+Press the Windows key to open Windows search.
+Type Oracle VirtualBox.
+Press Enter to open Oracle VirtualBox.
+Open the application information dialog from the top menu.
+Record the installed version shown there: your Oracle VirtualBox version.
+Switch back to control if it is running.
+Shut down control cleanly from its Ubuntu console.
+Confirm that Oracle VirtualBox reports control as powered off.
+Select control in Oracle VirtualBox.
+Open Snapshots.
+Select Current State.
+Choose Take.
+Enter pre-project-2a as the snapshot name.
+Enter verified Project 1 baseline in the Snapshot Description field.
+Create the snapshot.
+Confirm that pre-project-2a appears beneath control in the snapshot view.
+What Does the Snapshot Protect?
+The snapshot preserves control's VM settings and attached virtual-disk state. You can restore that verified Project 1 baseline if later provisioning work affects control.
+Taking the snapshot while control is powered off gives the recovery point a clean machine state.
+Take a screenshot showing the pre-project-2a snapshot under control.
+Snapshot Missing?
+Confirm that you selected control before entering the snapshot view. Check that the snapshot name is spelled exactly as pre-project-2a.
+Get help creating the control recovery snapshot.
+The snapshot protects recovery. The configuration record captures what control actually uses before stable and canary are added.
+Return to control's configuration details in Oracle VirtualBox.
+Record control's processor allocation here: control vCPU allocation.
+Record control's Base Memory value here: control memory allocation.
+Record control's attached virtual-disk details here: control virtual disk details.
+Why Record the Actual Configuration?
+Control already exists from Project 1. Its observed configuration determines how much host capacity remains for the two new servers.
+Recording the existing values also prevents an expected design target from replacing the evidence.
+Record control's firmware mode here: control firmware mode.
+Record control's Adapter 1 mode here: control Adapter 1 mode.
+Record control's VM UUID here: control VM UUID.
+Record control's Adapter 1 MAC address here: control Adapter 1 MAC address.
+Control is now powered off with a visible recovery point. Its actual hardware and network-card configuration are also recorded.
+Keep the Evidence Safe
+Keep the existing GitHub infrastructure repository available for the Project 2A evidence.
+Exclude passwords from the repository.
+Exclude private keys from the repository.
+Exclude raw machine IDs and tokens from the repository.
+Apply the resource gate
+Capacity planning converts the host evidence into an approved build profile. The gate keeps Windows responsive while control, stable, and canary run together.
+What Is the Target Profile?
+Each new server targets 2 vCPUs, 2048 MB of RAM, and a 25 GB dynamically allocated virtual disk. Each server also receives one ordinary NAT adapter.
+The 2048 MB target is above Canonical's 1.5 GB ISO-install minimum. A constrained host may use 1536 MB when that exception is recorded.
+Confirm that 2 vCPUs is no more than half of the Windows host's recorded logical processor count.
+Record a blocker if 2 vCPUs exceeds half of the host's logical processor count.
+Approve 2048 MB of RAM per new server when the host can retain enough memory for Windows, control, stable, and canary.
+Approve the constrained 1536 MB RAM profile when the standard memory target does not fit.
+Confirm that the VM storage drive can accommodate two 25 GB dynamically allocated virtual disks.
+Record a blocker if the available host memory cannot support all three VMs concurrently.
+How Does the Gate Work?
+The processor rule applies separately to stable and canary. Neither server may receive more than half of the host's processor threads.
+The memory exception is documented evidence of a constrained lab profile. An unsupported three-VM plan remains blocked.
+Record the approved stable and canary profile here: approved stable and canary profile.
+Record the preflight result here: Ready or Blocked.
+Record the exact blocker here: None or exact blocker.
+Before the final review, predict whether every required gate is ready to pass.
+Confirm that the Windows evidence includes the version, physical memory, logical processors, and VM storage free space.
+Confirm that the installed Oracle VirtualBox version is recorded.
+Confirm that the exact ISO filename and SHA-256 match a published Canonical pair.
+Confirm that control is powered off.
+Confirm that pre-project-2a exists with the verified Project 1 baseline description.
+Confirm that control's vCPU, memory, disk, firmware, Adapter 1 mode, VM UUID, and MAC address are recorded.
+Confirm that the approved resource profile or exact blocker is recorded.
+You should now have a checksum-verified Project 1 Ubuntu Server ISO. Control should be powered off behind the pre-project-2a recovery snapshot.
+That is the existing lab protected. Your recorded capacity evidence now determines whether stable and canary use the standard profile or the constrained memory exception.
+What resource profile did you approve for stable and canary?
+Your baseline is protected and the resource gate is documented. Next, you will provision stable as an independent Ubuntu Server system.
+
+## Step 3: Provision the Stable Server Manually
+Provision the Stable Server Manually
+Your preflight audit protected the control server before the lab expands. You can now add stable in Oracle VirtualBox without putting the Project 1 baseline at risk.
+A manual install makes each identity decision visible. You will use Subiquity to install stable as an independent Ubuntu Server 24.04 LTS system with ordinary NAT networking and OpenSSH.
+In this step, get ready to:
+Create the stable virtual machine with the approved resource profile.
+Complete a manual Ubuntu Server installation with DHCP and OpenSSH.
+Verify the hostname, resources, network route, and SSH host identity.
+What are we doing in this step?
+Create the stable virtual machine
+The new VM needs its own virtual disk and installation process. This preserves the identity boundary between control and stable from the first boot.
+Switch back to Oracle VirtualBox from the preflight audit.
+Select Home.
+Select New.
+You should see the virtual machine creation workflow, which confirms you are creating a separate VM.
+Enter stable in the Name field.
+Select the verified Project 1 Ubuntu Server ISO in the ISO Image field.
+Deselect Install OS Using Unattended Installation.
+The workflow should now show the stable name with the checksum-verified ISO attached. The unattended installation option should be off.
+Why use a manual installation?
+A cloned VM begins with copied guest state. A manual installation lets Ubuntu generate the new server state during installation.
+This makes the hostname and SSH host identity decisions visible before the server joins the wider lab.
+Continue to the hardware allocation page using the control at the bottom of the workflow.
+Set Base Memory to the approved preflight value of 2048 MB or the documented constrained value of 1536 MB.
+Set Processor(s) to 2.
+The hardware page should now match the approved resource profile from your preflight record.
+Continue to the virtual disk page using the control at the bottom of the workflow.
+Choose Create a Virtual Hard Disk Now.
+Set Disk Size to 25 GB.
+Leave Pre-Allocate Full Size unselected.
+Leaving full-size pre-allocation off creates a dynamically allocated virtual disk. The file grows as stable uses its available space.
+Review the workflow summary for the stable name, approved memory, 2 processors, and 25 GB disk.
+Finish the workflow using the control at the bottom.
+Select stable in the Oracle VirtualBox VM list.
+You should see stable as a separate virtual machine, which proves it was created independently from control.
+Open the configuration details for stable.
+Confirm Adapter 1 uses Network Address Translation (NAT).
+The VM now has the approved compute profile and one ordinary NAT adapter. Its virtual disk is ready for a clean operating-system installation.
+Does the stable configuration look different?
+If stable is missing from the VM list, return to the creation workflow and finish it using the control at the bottom.
+If the allocation differs from the preflight record, keep stable powered off while you correct its memory or processor value.
+If Adapter 1 does not use NAT, use its mode selector to choose ordinary NAT before starting the installer.
+Help me check my stable VM configuration.
+Install Ubuntu Server manually
+The installer creates the operating-system identity that distinguishes this server from control. DHCP supplies temporary network settings through the ordinary NAT adapter.
+Start stable from the Oracle VirtualBox VM list.
+Proceed through the initial installer screens until you reach the Network screen.
+You should reach Subiquity from the attached Project 1 Ubuntu Server ISO, which confirms the VM can boot the verified installation media.
+Keep DHCP enabled on the Network screen.
+Proceed to the Storage screen.
+Select Use an entire disk.
+Proceed to the Identity screen.
+The installer should show the new virtual disk as the installation target. The DHCP-enabled interface should remain available for outbound access.
+Enter the lab administrator username convention in the username field.
+Enter stable in the hostname field.
+This password protects a sudo-capable account. Keep it out of the existing infrastructure repository so the evidence remains safe to publish.
+Enter a strong password in the password field.
+Proceed to the SSH screen.
+Enable the option that installs OpenSSH server.
+Proceed to the Snaps screen.
+OpenSSH gives stable its own server configuration and host key. You will verify both after the reboot.
+Select no featured snaps.
+Begin the installation using the installer control.
+The installer can spend several minutes writing the operating system to the virtual disk. A changing installation log means the process is still moving.
+Wait for the installation to finish.
+Eject the Project 1 Ubuntu Server ISO when the installer requests it.
+Select Reboot.
+You should see stable boot from its virtual disk and present an Ubuntu Server login prompt. This proves the installed system starts without returning to the installer.
+Enter the lab administrator username at the login prompt.
+Enter the strong password at the password prompt.
+You should reach the shell on the stable console, which confirms the lab administrator account works after reboot.
+Did the installer return after reboot?
+If the installer starts again, power off stable and detach the ISO from its virtual optical drive.
+If the login is rejected, enter the same case-sensitive lab administrator username created on the Identity screen.
+If the VM does not boot from its virtual disk, confirm the installation completed before repeating the reboot.
+Help me troubleshoot the stable installation.
+Verify the stable server
+The installed server now needs acceptance evidence from inside the guest. These checks compare its real hostname, resources, network state, and SSH identity with the approved design.
+Before you run the verification suite, do you expect every observed value to match the resource profile you approved during preflight?
+The first privileged check may ask for the lab administrator password. The console hides the password characters while you type.
+Collect the stable acceptance evidence by running these commands in its console:
+hostnamectl status
+free -h
+nproc
+lsblk
+ip -brief address
+ip route
+sudo sshd -t
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+What does this verification suite check?
+The hostname check reports the operating system's static hostname.
+The memory and processor checks expose the resources available inside the guest.
+The block-device check shows the installed virtual disk layout.
+The interface summary reveals the address supplied through the NAT adapter.
+The route table shows the default path used for outbound traffic.
+The OpenSSH configuration check validates the server configuration before it is used.
+The final command prints the public Ed25519 host-key fingerprint for later identity comparison.
+You should see stable reported as the static hostname. The RAM, processor count, and virtual disk should match the approved profile.
+The network commands should report a NAT address and a default route. The OpenSSH configuration check should return to the prompt without reporting a configuration problem.
+The final command should print an Ed25519 host-key fingerprint. This public fingerprint becomes safe identity evidence for comparing the three servers later.
+Record the observed evidence here: hostname, RAM, vCPU, disk, NAT, route, SSH check, and fingerprint.
+Does stable fail an acceptance check?
+If the hostname differs from stable, stop the build and repeat the manual installation with the correct hostname.
+If the RAM or processor count differs from the approved profile, power off the VM before correcting its Oracle VirtualBox allocation.
+If the SSH configuration check reports a problem or the fingerprint cannot be read, confirm that OpenSSH server was installed during the SSH screen.
+Help me interpret the failed stable check.
+Take a screenshot showing stable reporting its hostname.
+What resource, network, and SSH evidence did you observe on stable?
+Your first independently installed peer server is ready. Next, you will repeat the manual process for canary and confirm that both new servers keep separate identities.
+
+## Step 4: Provision the Canary Server Manually
+Provision the Canary Server Manually
+stable now gives you one independently installed peer beside control. The lab still needs canary for testing changes before they reach stable.
+A second manual installation proves canary owns a fresh operating-system identity. That proof protects the lab from inherited credentials or identity files.
+In this step, get ready to:
+Create canary independently from the verified Project 1 Ubuntu Server ISO.
+Install Ubuntu Server 24.04 LTS with the canary hostname and OpenSSH.
+Verify canary against the approved build standard.
+What are we doing in this step?
+Create canary as an independent VM
+Oracle VirtualBox can create canary from the same verified installation media while preserving a separate virtual disk. This fresh virtual machine receives its own guest identity during installation.
+The approved preflight profile keeps canary within the capacity limits you recorded earlier. Its first adapter stays on ordinary NAT so canary follows the same build standard as stable.
+Switch back to Oracle VirtualBox from earlier.
+Select Home.
+Select New.
+Enter canary in the Name field.
+Select the verified Project 1 Ubuntu Server ISO in the ISO Image field.
+The creation workflow should now show canary with the checksum-verified installation media selected. This confirms the new server uses the same trusted source as stable.
+Deselect Install OS Using Unattended Installation.
+Why use another manual install?
+A copied guest can carry identity files from its source. A manual installation lets Ubuntu generate canary's identity during its own installation.
+This makes the boundary between stable and canary visible from the beginning. Later checks can prove each role belongs to a separate system.
+Set Base Memory to the approved preflight value.
+Set Processor(s) to the approved preflight value.
+The hardware summary should match the approved profile you used for stable. This check prevents allocation drift before the virtual disk is created.
+Choose Create a Virtual Hard Disk Now.
+Set Disk Size to 25 GB.
+Leave Pre-Allocate Full Size unselected.
+Complete the creation workflow using the confirmation control in the lower-right corner.
+Keep the default first network adapter unchanged.
+You should see canary listed alongside control and stable in Oracle VirtualBox. Its configuration should show the approved processor profile and memory profile with a dynamically allocated 25 GB virtual disk.
+Does canary have the wrong configuration?
+Check that the VM name is canary. Confirm that the selected ISO matches the checksum-verified Project 1 Ubuntu Server ISO.
+Review Base Memory and Processor(s) against the approved preflight profile. Check that Pre-Allocate Full Size remained unselected.
+Use this if the configuration still differs: Help me compare my canary VM configuration with the approved profile.
+Install Ubuntu Server manually
+Subiquity guides the manual Ubuntu Server installation. The installer writes canary's operating system and identity to its own virtual disk.
+Your canary password stays inside the VM. Keeping it out of the existing infrastructure repository protects the lab administrator account.
+Select canary in Oracle VirtualBox.
+Use the toolbar start control to boot canary from the selected ISO.
+Keep DHCP on the Network screen.
+Select Use an entire disk for the 25 GB virtual disk.
+Continue to the Identity screen.
+Enter the lab administrator username convention used on stable.
+Set the hostname to canary.
+Enter a distinct strong password that stays out of the existing infrastructure repository.
+The identity screen should now associate the lab administrator with the canary hostname. This is the role name you verify after installation.
+The SSH choice can be easy to miss because it sits inside the installer flow. The installation itself can take several minutes while files are written to the virtual disk.
+Continue to the SSH screen.
+Select the option on that screen that installs OpenSSH server.
+Select no featured snaps.
+Finish the installation.
+Eject the ISO when the installer requests it.
+Select Reboot.
+You should see canary reach its login prompt after reboot. That is the long part complete: canary is now booting from its own virtual disk.
+Does the installer return after reboot?
+The ISO may still be attached if canary returns to the installer. Eject the installation media before restarting canary.
+Wait for the installation to finish before using the reboot option. An interrupted installation may not reach the login prompt.
+Use this if canary still does not boot from its disk: Help me diagnose why canary returns to the Ubuntu installer after reboot.
+Verify canary and compare the evidence
+A successful boot proves the installation can start. The inspection commands confirm that canary also has the intended identity and allocation.
+Sign in to canary with the lab administrator account.
+Before you run these checks, do you expect every result to match canary's approved build profile?
+Inspect canary's hostname and resources by running these commands:
+hostnamectl status
+free -h
+nproc
+lsblk
+ip -brief address
+ip route
+sudo sshd -t
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+What do these checks prove?
+The hostnamectl status command identifies canary's static hostname.
+The free -h command shows the memory visible to Ubuntu.
+The nproc command reports the available processing units.
+The lsblk command shows the installed disk layout.
+The ip -brief address command summarizes canary's interfaces and addresses.
+The ip route command displays canary's routing table.
+The sudo sshd -t command checks the OpenSSH server configuration.
+The ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub command prints canary's public Ed25519 host-key fingerprint.
+You should see canary as the static hostname. This proves the installed operating system owns the correct role name.
+The memory and processor output should match the approved preflight profile. The disk tree should show canary's installed virtual disk.
+The network output should show an ordinary NAT address with a default route. The SSH configuration check should complete successfully.
+The final command should print canary's Ed25519 host-key fingerprint. This public fingerprint becomes identity evidence in the next step.
+Record canary's observed hostname, RAM, vCPU count, disk layout, NAT address, default route, SSH configuration result, and Ed25519 host-key fingerprint beside stable's evidence from earlier.
+Return to the stable console from earlier.
+Recheck stable's hostname by running this command:
+hostnamectl status
+What does this check confirm?
+The command reads stable's current hostname from the running operating system. It confirms canary's installation did not alter stable's role name.
+You should still see stable as the static hostname. The two consoles now report separate role names from separate installations.
+Compare canary's hostname with the canary role name.
+Compare canary's RAM, vCPU count, and disk evidence with the approved profile.
+Compare stable's rechecked hostname with its evidence from earlier.
+Switch back to Oracle VirtualBox from earlier.
+Confirm control remains powered off.
+Confirm control, stable, and canary remain present as three separate entries.
+If each comparison matches, canary is independently installed with the correct hostname and allocation. stable remains unchanged beside it.
+Does any result drift from the standard?
+Repeat the manual installation if canary reports the wrong hostname. Enter canary on the Identity screen.
+Power off canary before correcting a memory or processor mismatch. Set Base Memory and Processor(s) to the approved preflight values.
+Recreate canary from the verified ISO if the virtual disk uses the wrong size. Set Disk Size to 25 GB.
+Use this to investigate another mismatch: Help me diagnose drift between canary and the approved VM standard.
+Take a screenshot of canary's hostname check showing the static hostname canary.
+How did canary's hostname and allocation compare with stable?
+Strong result. control, stable, and canary now exist as three separate Ubuntu Server systems. Next, you will prove their identity boundaries and expose why ordinary NAT cannot connect them as peers.
+
+## Step 5: Prove Identity Boundaries and Expose the NAT Limitation
+Prove Identity Boundaries and Expose the NAT Limitation
+Your control, stable, and canary machines now exist as independently installed Ubuntu Server systems. This step proves that each one keeps a separate operating-system identity while all three run together.
+An ordinary NAT adapter can repeat the same private IP address across isolated Oracle VirtualBox guests. You will compare stronger identity evidence before testing what that repeated address actually reaches.
+In this step, get ready to:
+Run control, stable, and canary concurrently.
+Create a three-server identity matrix from observed hostnames, machine IDs, MAC addresses, and SSH host-key fingerprints.
+Test the repeated NAT address from control to expose its local routing behavior.
+What are we doing in this step?
+Collect identity evidence from all three servers
+A trustworthy server boundary uses several independent identifiers. One duplicate can reveal copied guest state or a network-card collision.
+Return to Oracle VirtualBox Manager from earlier.
+Start control from its existing VM entry.
+Start stable from its existing VM entry.
+Switch back to the running canary console from earlier.
+Keep all three server consoles accessible at the same time.
+You should see control, stable, and canary running concurrently in Oracle VirtualBox Manager.
+Collect control's live identity evidence by running these commands in its console:
+hostnamectl status
+cat /etc/machine-id
+ip -brief address
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+What does this identity report show?
+The hostnamectl status result identifies the server's static hostname.
+The cat /etc/machine-id result exposes the confidential installation identity for local comparison.
+The ip -brief address result summarizes the server's current interface addresses.
+The ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub result converts the public host key into a fingerprint that is safe to record.
+Keep the control output visible for comparison.
+Collect stable's live identity evidence by running the same commands in its console:
+hostnamectl status
+cat /etc/machine-id
+ip -brief address
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+Why use the same checks?
+The same command set gives each server an equivalent identity report. Any difference now comes from the server itself.
+Keep the stable output visible beside the control evidence.
+Collect canary's live identity evidence by running the same commands in its console:
+hostnamectl status
+cat /etc/machine-id
+ip -brief address
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+What completes the comparison?
+The third report completes a side-by-side view of the three installed systems. You can now test every identity field for pairwise uniqueness.
+You should now have a hostname, raw machine ID, interface address, and SSH Ed25519 host-key fingerprint visible for each server.
+Missing identity output?
+Confirm that the active console belongs to the VM named at the top of your current comparison.
+Confirm that the public Ed25519 host-key file exists on any server that does not print a fingerprint.
+Return to the earlier OpenSSH verification if a server has no host-key evidence.
+Get help comparing the three identity reports.
+Build the identity matrix and enforce the acceptance gate
+The raw machine ID is confidential evidence. Compare it only across the three local consoles.
+Add a control row to the three-server identity matrix using its earlier configuration evidence plus its new console report.
+Select stable in Oracle VirtualBox Manager.
+Record stable's actual VM UUID and MAC address from its configuration details.
+Add a stable row using its approved allocation evidence plus its new console report.
+Select canary in Oracle VirtualBox Manager.
+Record canary's actual VM UUID and MAC address from its configuration details.
+Add a canary row using its approved allocation evidence plus its new console report.
+What belongs in the identity matrix?
+Each row connects the VirtualBox VM name and hardware allocation to the identity reported inside the guest. This gives you stable evidence even when NAT addresses repeat.
+Record the VM name, hostname, Ubuntu release, vCPU allocation, RAM allocation, disk details, VM UUID, MAC address, SSH Ed25519 host-key fingerprint, and machine-ID uniqueness result.
+Place the three raw machine IDs side by side in local working notes.
+Compare each machine ID with the other two values.
+Record unique: yes for each server when all three machine IDs differ.
+Record unique: no for each affected server when any two machine IDs match.
+Compare the three hostnames for pairwise uniqueness.
+Compare the three MAC addresses for pairwise uniqueness.
+Compare the three SSH Ed25519 host-key fingerprints for pairwise uniqueness.
+Mark Project 2A as blocked if any identity field is duplicated.
+Remove every raw machine ID from notes destined for GitHub.
+Review the matrix for an actual value in every required field.
+If every identity field differs, your matrix proves that control, stable, and canary are three independent servers.
+Which identity evidence proved that the three servers are independent?
+Expose the ordinary NAT limitation
+Each ordinary NAT adapter sits behind its own NAT engine. The same private address can therefore exist inside three isolated routing domains.
+Before you run these checks, consider whether identical-looking NAT addresses represent one shared server network.
+Inspect control's interface address and routing table by running:
+ip -brief address
+ip route
+What do these network checks show?
+The first command shows control's interface addresses. The second command shows routes known to its kernel.
+Together they place the NAT address inside control's own routing context.
+Record control's NAT address and default route.
+Inspect stable's interface address and routing table by running:
+ip -brief address
+ip route
+Why inspect stable separately?
+This report shows the address and default route from stable's own routing context. It does not rely on the values displayed by another VM.
+Record stable's NAT address and default route.
+Inspect canary's interface address and routing table by running:
+ip -brief address
+ip route
+What does the third report establish?
+The canary report completes the routing comparison. All three views now come directly from their respective guests.
+Record canary's NAT address and default route.
+Compare the three recorded NAT addresses.
+With the unchanged default ordinary NAT configuration, you should see 10.0.2.15 on the first adapter of each VM. The repeated value is the intended shortfall because it cannot identify a peer server.
+Before the final lookup, consider whether control routes 10.0.2.15 toward another VM or keeps the destination local.
+Ask control's kernel how it resolves the repeated NAT address by running:
+ip route get 10.0.2.15
+What does this route lookup test?
+The ip route get 10.0.2.15 command asks the kernel to resolve that destination without sending traffic. This exposes the route control would use.
+You should see the destination reported as local. This proves that 10.0.2.15 refers to control itself inside its own NAT domain.
+Route result is not local?
+Confirm that ip -brief address shows 10.0.2.15 on control before interpreting the lookup.
+Confirm that Adapter 1 still uses ordinary NAT when control does not own that address.
+Repeat the route lookup after correcting any adapter-mode drift.
+Get help interpreting the local route result.
+Record that ordinary NAT does not provide a peer-reachable shared server network.
+Record infra-lab as reserved for Project 2B.
+Leave Adapter 1 on all three servers in ordinary NAT mode with DHCP.
+Keep infra-lab uncreated in Project 2A.
+That is the identity proof complete: three independent servers now have trustworthy identity evidence. Their repeated NAT address also has a documented routing limitation.
+Take a screenshot of control's local route result.
+Why does the repeated NAT address fail to identify stable or canary?
+Your verified identity matrix is ready for the Project 2A record. Next, you will publish the actual infrastructure state in the existing infrastructure repository.
+
+## Step 6: Publish the Actual Infrastructure State
+Publish the Actual Infrastructure State
+Your identity checks proved that control, stable, and canary are independent Ubuntu Server systems in Oracle VirtualBox. However, repeated NAT addresses make an undocumented inventory ambiguous.
+This step turns your observed evidence into one version-controlled GitHub record. The record keeps the expected design separate from the values you actually observed.
+In this step, get ready to:
+Build the Project 2A record from observed evidence.
+Publish the record through the repository's branch policy.
+Synchronize the existing infrastructure repository on control.
+What are we doing in this step?
+Create the Project 2A record
+A trustworthy completion record contains the intended design plus the result you verified. Every actual field must come from the evidence you recorded during execution.
+Switch back to the existing infrastructure repository on GitHub.
+Click Add file.
+Click Create new file.
+Enter docs/project-2a/README.md as the file name.
+Add the status plus the host inventory by pasting this first section:
+# Project 2A Completion Record
+
+## Status
+
+- Expected state: Three independent Ubuntu Server 24.04 LTS VMs named control, stable, and canary; stable and canary target 2 vCPUs, 2048 MB RAM, 25 GB dynamic disks, ordinary NAT, unique identities, and OpenSSH.
+- Actual state: [[PROJECT_2A_STATUS="Complete / Partially complete / Blocked"]]
+- Verified on: [[VERIFIED_DATE="date of verification"]]
+- Blocking issues: [[BLOCKING_ISSUES="None or exact blocker"]]
+
+## Windows and VirtualBox inventory
+
+| Field | Actual value |
+| --- | --- |
+| Windows version | [[WINDOWS_VERSION="observed Windows version"]] |
+| Physical memory | [[PHYSICAL_MEMORY="observed physical memory"]] |
+| Logical processors | [[LOGICAL_PROCESSORS="observed logical processor count"]] |
+| VM storage free space before build | [[VM_STORAGE_FREE_SPACE="observed free space"]] |
+| Oracle VirtualBox version | [[VIRTUALBOX_VERSION="observed Oracle VirtualBox version"]] |
+| Control recovery snapshot | pre-project-2a: [[SNAPSHOT_STATUS="present or missing"]] |
+
+## Installation media
+
+| Field | Actual value |
+| --- | --- |
+| Ubuntu family | Ubuntu Server 24.04 LTS |
+| ISO filename | [[ISO_FILENAME="exact verified ISO filename"]] |
+| SHA-256 | [[ISO_SHA256="exact verified SHA-256"]] |
+| Canonical checksum match | [[CHECKSUM_MATCH="yes or no"]] |
+| Canonical source | https://releases.ubuntu.com/24.04/SHA256SUMS |
+What does this section record?
+The status separates the planned design from the result you verified. A constrained allocation or unresolved blocker belongs in the actual fields.
+The inventory ties the build to your Windows capacity. It also records the Oracle VirtualBox version plus the verified Project 1 Ubuntu Server ISO.
+Replace every variable in this section with the matching value from your recorded evidence.
+Click Preview to inspect the first section.
+You should see the status section plus two readable inventory tables. Each actual field should contain an observation from your records.
+Return to the editing view after checking the preview.
+Do the inventory tables look wrong?
+Check that every table row begins with a vertical bar. Keep each separator row directly beneath its header row.
+Use the recorded evidence to replace any value that still lacks an observation. Help me fix the Markdown tables in my Project 2A record.
+Add the server inventory plus the architecture decisions by pasting this section below the installation-media table:
+## Server inventory
+
+| Server | VM name | Hostname | Ubuntu release | vCPU | RAM | Virtual disk | Adapter 1 | NAT address | VM UUID | MAC | Machine ID unique | SSH Ed25519 fingerprint |
+| --- | --- | --- | --- | ---: | ---: | --- | --- | --- | --- | --- | --- | --- |
+| Control | control | [[CONTROL_HOSTNAME="observed control hostname"]] | [[CONTROL_RELEASE="observed control Ubuntu release"]] | [[CONTROL_VCPU="observed control vCPU count"]] | [[CONTROL_RAM="observed control RAM"]] | [[CONTROL_DISK="observed control disk details"]] | NAT | [[CONTROL_NAT_ADDRESS="observed control NAT address"]] | [[CONTROL_VM_UUID="observed control VM UUID"]] | [[CONTROL_MAC="observed control MAC address"]] | [[CONTROL_MACHINE_ID_UNIQUE="yes or no"]] | [[CONTROL_SSH_FINGERPRINT="observed control SSH fingerprint"]] |
+| Stable | stable | stable | [[STABLE_RELEASE="observed stable Ubuntu release"]] | [[STABLE_VCPU="observed stable vCPU count"]] | [[STABLE_RAM="observed stable RAM"]] | [[STABLE_DISK="observed stable disk details"]] | NAT | [[STABLE_NAT_ADDRESS="observed stable NAT address"]] | [[STABLE_VM_UUID="observed stable VM UUID"]] | [[STABLE_MAC="observed stable MAC address"]] | [[STABLE_MACHINE_ID_UNIQUE="yes or no"]] | [[STABLE_SSH_FINGERPRINT="observed stable SSH fingerprint"]] |
+| Canary | canary | canary | [[CANARY_RELEASE="observed canary Ubuntu release"]] | [[CANARY_VCPU="observed canary vCPU count"]] | [[CANARY_RAM="observed canary RAM"]] | [[CANARY_DISK="observed canary disk details"]] | NAT | [[CANARY_NAT_ADDRESS="observed canary NAT address"]] | [[CANARY_VM_UUID="observed canary VM UUID"]] | [[CANARY_MAC="observed canary MAC address"]] | [[CANARY_MACHINE_ID_UNIQUE="yes or no"]] | [[CANARY_SSH_FINGERPRINT="observed canary SSH fingerprint"]] |
+
+Raw machine IDs, passwords, private keys, and tokens are intentionally excluded.
+
+## Architecture decisions
+
+1. control is preserved as the administrative server and protected by the pre-project-2a snapshot.
+2. stable and canary were manually installed rather than cloned so identity creation was observed and inherited guest state was avoided.
+3. New-server target allocation is 2 vCPUs, 2048 MB RAM, and a 25 GB dynamically allocated disk. Actual exceptions are recorded in the inventory.
+4. Adapter 1 remains ordinary NAT with DHCP for outbound access. It is not the shared server network.
+5. Project 2B will add Adapter 2 on the infra-lab Internal Network using 10.10.10.0/24: control 10.10.10.10/24, stable 10.10.10.11/24, canary 10.10.10.12/24. Adapter 2 will have no default gateway and no DNS server.
+6. The NAT interface remains the only source of the default route and external DNS.
+7. Passwords, private keys, and raw machine IDs never enter the repository.
+Why use identity fields?
+The identity matrix distinguishes each server even when ordinary NAT repeats the same address. VM UUIDs plus MAC addresses provide evidence tied to each virtual machine.
+Public SSH fingerprints provide another safe identity check. Raw machine IDs remain confidential and stay outside the repository.
+Replace every server-inventory variable with the evidence recorded for that server.
+Record any approved constrained allocation in the matching inventory cells.
+Click Preview to inspect the server inventory.
+You should see one complete row for each server. Each row should contain its actual allocation plus its safe identity evidence.
+Return to the editing view after checking the preview.
+Is the server table hard to read?
+A missing vertical bar can shift values into the wrong columns. Compare each server row with the table header.
+Keep raw machine IDs out of every field. Help me check my identity matrix without exposing confidential machine IDs.
+Add the NAT evidence plus the Project 2B readiness gate by pasting this final section below the architecture decisions:
+## NAT limitation observed
+
+[[NAT_LIMITATION="Describe the repeated NAT address, the local route lookup, and why no peer-reachable shared network exists yet."]]
+
+## Readiness gate for Project 2B
+
+- [ ] All three VMs boot concurrently.
+- [ ] Hostnames are control, stable, and canary.
+- [ ] Machine IDs are pairwise distinct.
+- [ ] MAC addresses are pairwise distinct.
+- [ ] SSH host-key fingerprints are pairwise distinct.
+- [ ] ISO checksum matches Canonical.
+- [ ] Actual allocations are documented.
+- [ ] Ordinary NAT limitation is documented.
+- [ ] No secret material is committed.
+
+Project 2B readiness: [[PROJECT_2B_READINESS="Ready / Not ready"]]
+How does the readiness gate work?
+Each checked item represents evidence you verified during execution. A failed identity check or checksum check keeps Project 2B readiness at Not ready.
+A host-capacity blocker also keeps the lab at Not ready. This prevents expected values from becoming unsupported completion claims.
+Replace the NAT variable with the limitation you observed on control.
+Change each verified readiness checkbox from blank to x.
+Leave every failed or unverified readiness item unchecked.
+Set the Project 2B readiness value from the completed gate.
+Click Preview to inspect the complete record.
+You should see the NAT evidence beneath the architecture decisions. The readiness gate should distinguish verified passes from unresolved requirements.
+Unsure whether the lab is ready?
+Use Not ready when a required gate failed or remains unverified. Record the exact issue in the blocking-issues field.
+Keep target allocations separate from observed allocations. Help me classify my Project 2A readiness from the evidence I recorded.
+✔️ Awesome, I've got everything!
+Your Project 2A record now contains the expected design plus the actual evidence. Double-check that you replaced every variable before committing the file.
+ⓧ I'd like to double check the full code
+# Project 2A Completion Record
+
+## Status
+
+- Expected state: Three independent Ubuntu Server 24.04 LTS VMs named control, stable, and canary; stable and canary target 2 vCPUs, 2048 MB RAM, 25 GB dynamic disks, ordinary NAT, unique identities, and OpenSSH.
+- Actual state: [[PROJECT_2A_STATUS="Complete / Partially complete / Blocked"]]
+- Verified on: [[VERIFIED_DATE="date of verification"]]
+- Blocking issues: [[BLOCKING_ISSUES="None or exact blocker"]]
+
+## Windows and VirtualBox inventory
+
+| Field | Actual value |
+| --- | --- |
+| Windows version | [[WINDOWS_VERSION="observed Windows version"]] |
+| Physical memory | [[PHYSICAL_MEMORY="observed physical memory"]] |
+| Logical processors | [[LOGICAL_PROCESSORS="observed logical processor count"]] |
+| VM storage free space before build | [[VM_STORAGE_FREE_SPACE="observed free space"]] |
+| Oracle VirtualBox version | [[VIRTUALBOX_VERSION="observed Oracle VirtualBox version"]] |
+| Control recovery snapshot | pre-project-2a: [[SNAPSHOT_STATUS="present or missing"]] |
+
+## Installation media
+
+| Field | Actual value |
+| --- | --- |
+| Ubuntu family | Ubuntu Server 24.04 LTS |
+| ISO filename | [[ISO_FILENAME="exact verified ISO filename"]] |
+| SHA-256 | [[ISO_SHA256="exact verified SHA-256"]] |
+| Canonical checksum match | [[CHECKSUM_MATCH="yes or no"]] |
+| Canonical source | https://releases.ubuntu.com/24.04/SHA256SUMS |
+
+## Server inventory
+
+| Server | VM name | Hostname | Ubuntu release | vCPU | RAM | Virtual disk | Adapter 1 | NAT address | VM UUID | MAC | Machine ID unique | SSH Ed25519 fingerprint |
+| --- | --- | --- | --- | ---: | ---: | --- | --- | --- | --- | --- | --- | --- |
+| Control | control | [[CONTROL_HOSTNAME="observed control hostname"]] | [[CONTROL_RELEASE="observed control Ubuntu release"]] | [[CONTROL_VCPU="observed control vCPU count"]] | [[CONTROL_RAM="observed control RAM"]] | [[CONTROL_DISK="observed control disk details"]] | NAT | [[CONTROL_NAT_ADDRESS="observed control NAT address"]] | [[CONTROL_VM_UUID="observed control VM UUID"]] | [[CONTROL_MAC="observed control MAC address"]] | [[CONTROL_MACHINE_ID_UNIQUE="yes or no"]] | [[CONTROL_SSH_FINGERPRINT="observed control SSH fingerprint"]] |
+| Stable | stable | stable | [[STABLE_RELEASE="observed stable Ubuntu release"]] | [[STABLE_VCPU="observed stable vCPU count"]] | [[STABLE_RAM="observed stable RAM"]] | [[STABLE_DISK="observed stable disk details"]] | NAT | [[STABLE_NAT_ADDRESS="observed stable NAT address"]] | [[STABLE_VM_UUID="observed stable VM UUID"]] | [[STABLE_MAC="observed stable MAC address"]] | [[STABLE_MACHINE_ID_UNIQUE="yes or no"]] | [[STABLE_SSH_FINGERPRINT="observed stable SSH fingerprint"]] |
+| Canary | canary | canary | [[CANARY_RELEASE="observed canary Ubuntu release"]] | [[CANARY_VCPU="observed canary vCPU count"]] | [[CANARY_RAM="observed canary RAM"]] | [[CANARY_DISK="observed canary disk details"]] | NAT | [[CANARY_NAT_ADDRESS="observed canary NAT address"]] | [[CANARY_VM_UUID="observed canary VM UUID"]] | [[CANARY_MAC="observed canary MAC address"]] | [[CANARY_MACHINE_ID_UNIQUE="yes or no"]] | [[CANARY_SSH_FINGERPRINT="observed canary SSH fingerprint"]] |
+
+Raw machine IDs, passwords, private keys, and tokens are intentionally excluded.
+
+## Architecture decisions
+
+1. control is preserved as the administrative server and protected by the pre-project-2a snapshot.
+2. stable and canary were manually installed rather than cloned so identity creation was observed and inherited guest state was avoided.
+3. New-server target allocation is 2 vCPUs, 2048 MB RAM, and a 25 GB dynamically allocated disk. Actual exceptions are recorded in the inventory.
+4. Adapter 1 remains ordinary NAT with DHCP for outbound access. It is not the shared server network.
+5. Project 2B will add Adapter 2 on the infra-lab Internal Network using 10.10.10.0/24: control 10.10.10.10/24, stable 10.10.10.11/24, canary 10.10.10.12/24. Adapter 2 will have no default gateway and no DNS server.
+6. The NAT interface remains the only source of the default route and external DNS.
+7. Passwords, private keys, and raw machine IDs never enter the repository.
+
+## NAT limitation observed
+
+[[NAT_LIMITATION="Describe the repeated NAT address, the local route lookup, and why no peer-reachable shared network exists yet."]]
+
+## Readiness gate for Project 2B
+
+- [ ] All three VMs boot concurrently.
+- [ ] Hostnames are control, stable, and canary.
+- [ ] Machine IDs are pairwise distinct.
+- [ ] MAC addresses are pairwise distinct.
+- [ ] SSH host-key fingerprints are pairwise distinct.
+- [ ] ISO checksum matches Canonical.
+- [ ] Actual allocations are documented.
+- [ ] Ordinary NAT limitation is documented.
+- [ ] No secret material is committed.
+
+Project 2B readiness: [[PROJECT_2B_READINESS="Ready / Not ready"]]
+Publish the verified record
+Publishing moves the evidence from your private console history into the shared repository. Take one careful pass so confidential values remain outside GitHub.
+Click Preview.
+Confirm that expected state appears separately from actual state.
+Confirm that every actual field contains an observation or an explicit blocker.
+Confirm that no password appears in the record.
+Confirm that no private key appears in the record.
+Confirm that no raw machine ID appears in the record.
+Confirm that no token appears in the record.
+Click Commit changes....
+Set the commit message by pasting this text:
+Document Project 2A three-server provisioning
+Why use this commit message?
+The message identifies the change as Project 2A provisioning evidence. It creates a clear repository-history boundary before Project 2B adds networking changes.
+The existing infrastructure repository may allow a direct commit or require a branch. Choose the path that matches its current policy.
+Commit Directly
+Use this path when the repository permits commits to the current branch.
+Click Commit changes.
+You should return to the repository with the Project 2A record committed on the current branch.
+Did the commit fail?
+Check whether the repository requires changes to use a branch. Preserve the completed file while you switch to the branch workflow.
+Ask for help before discarding the edit. Help me publish my Project 2A record under my repository's branch policy.
+Use a Branch
+Use this path when the repository requires changes to pass through a branch or pull request.
+Select the option in the commit dialog that creates a new branch.
+Click Propose changes.
+Merge the resulting pull request through the repository's required review workflow.
+You should return to the repository with the Project 2A record merged into the protected branch.
+Is the pull request blocked?
+Read the repository's required checks before changing the record. Keep every observed infrastructure value intact while resolving the policy requirement.
+Ask for help with the repository workflow if a required check remains unclear. Help me resolve the pull request requirement without changing my Project 2A evidence.
+Select the docs directory from the repository file list.
+Select the project-2a directory.
+Select README.md.
+That is a major milestone. Your repository now shows the verified inventory plus the NAT limitation in one completion record.
+Take a screenshot of the published Project 2A record on GitHub
+Synchronize the record on control
+The web commit updates the remote repository first. Git now needs to bring that commit into the existing local repository on control.
+Switch back to the control console from earlier.
+Move into the existing infrastructure repository directory from Project 1.
+Before you synchronize, do you expect control to receive the new Project 2A record without changing any server identity?
+Bring the remote commit into the current branch by running:
+git pull
+What does this command do?
+The command fetches changes from the configured upstream. It integrates those changes into the current local branch.
+You should see output showing that docs/project-2a/README.md arrived in the local repository. The repository update does not modify the identities of control, stable, or canary.
+Did the pull fail?
+Confirm that you are inside the existing infrastructure repository from Project 1. A repository authentication issue or a local change can prevent synchronization.
+Preserve local evidence before resolving any conflict. Help me troubleshoot git pull in my existing infrastructure repository.
+Before the final check, do you expect the current branch to report that it is synchronized?
+Check the local branch state by running:
+git status
+What does this command do?
+The command reports the current branch plus any tracked or untracked changes. It confirms whether the local repository has pending work after synchronization.
+You should see a synchronized current branch with no unexpected pending changes. The earlier pull output should show that docs/project-2a/README.md is present on control.
+Does the repository still look unsynchronized?
+Check that the branch on control tracks the branch where the record was committed or merged. Keep any unexpected local changes until you understand their source.
+Do not delete evidence to force a clean status. Help me interpret my git status safely.
+Your actual-state record is now published and synchronized. Its verified values are ready to populate the standalone Project 2B continuation prompt without rebuilding the lab.
+How did you verify that the Project 2A record is synchronized on control?
+
+## Secret mission
+Turn the Build into a Provisioning Runbook
+Turn the verified three-server build into a reusable Linux server provisioning runbook. Future servers must pass documented preflight, identity, recovery, and evidence gates before joining the lab.
+A successful server build becomes fragile when its acceptance rules live only in one person's memory.
+This mission converts your verified Oracle VirtualBox build into a reusable runbook. Another engineer can use it to accept or reject future Linux servers using recorded evidence.
+In this secret mission, get ready to:
+Capture the verified installation-media values from the Project 2A record.
+Capture the approved allocation values from the Project 2A record.
+Publish the Project 2A runbook at docs/project-2a/provisioning-checklist.md.
+Synchronize the published runbook with control.
+What Makes This a Runbook?
+A runbook turns one successful build into a repeatable operating procedure. Each condition defines the evidence a future server must provide before acceptance.
+Failure conditions stop duplicated identities or undocumented allocation drift. Recovery conditions preserve evidence before anyone restores or rebuilds a server.
+This mission leaves infra-lab reserved for Project 2B. The ordinary NAT configuration remains unchanged.
+Capture the actual Project 2A values
+The Project 2A record separates the expected design from the evidence you observed. The runbook uses those observed values as its approved standard.
+Return to docs/project-2a/README.md in the existing infrastructure repository on GitHub.
+Record the verified Project 1 Ubuntu Server ISO filename as exact ISO filename from the Project 2A record.
+Record the matching SHA-256 value as exact SHA-256 from the Project 2A record.
+Record the approved processor allocation as approved vCPU value from the Project 2A record.
+Record the approved memory allocation as approved RAM value from the Project 2A record.
+Record the approved dynamic disk allocation as approved dynamic disk value from the Project 2A record.
+Why Use Observed Values?
+The SHA-256 checksum connects the runbook to the installation media verified during Project 2A. A future server must use that approved media evidence.
+The allocation values preserve your approved baseline. A constrained profile remains valid only when its exception is documented.
+Build the provisioning acceptance checklist
+The runbook follows the order of a provisioning job. Preflight comes first because acceptance starts before the installer runs.
+Return to the main page of the existing infrastructure repository on GitHub.
+Select Add file.
+Select Create new file.
+You will see a filename field above an empty editor. This is where the Project 2A runbook takes shape.
+Enter docs/project-2a/provisioning-checklist.md in the filename field.
+Add the preflight gates by pasting this first section into the editor:
+# Linux Server Provisioning Acceptance Checklist
+
+## Preflight
+
+- [ ] PASS: Windows host resources and VM-storage free space are recorded.
+- [ ] PASS: ISO filename `[[ISO_FILENAME="exact ISO filename from the Project 2A record"]]` matches Canonical SHA-256 `[[ISO_SHA256="exact SHA-256 from the Project 2A record"]]`.
+- [ ] PASS: A recovery snapshot exists for any VM that will be changed.
+
+## Build Standard
+
+- [ ] PASS: VM name and hostname match the assigned role.
+- [ ] PASS: Allocation matches `[[APPROVED_VCPU="approved vCPU value from the Project 2A record"]] vCPU`, `[[APPROVED_RAM="approved RAM value from the Project 2A record"]] RAM`, and `[[APPROVED_DISK="approved dynamic disk value from the Project 2A record"]] dynamic disk`, or the exception is approved and recorded.
+- [ ] PASS: Adapter 1 uses ordinary NAT until the networking project adds a private adapter.
+
+## Installation
+
+- [ ] PASS: Ubuntu Server 24.04 LTS boots from the virtual disk without the installer ISO.
+- [ ] PASS: The lab administrator can use sudo.
+- [ ] PASS: OpenSSH configuration passes its syntax check.
+What Does This Section Control?
+Preflight requires host-capacity evidence before a VM changes.
+Preflight requires verified installation media before an installation begins.
+Build Standard converts the approved allocation into an acceptance gate.
+Installation confirms that Ubuntu Server boots from its virtual disk.
+Installation confirms that OpenSSH passes its configuration check.
+Select Preview to render the first three sections.
+You should see Preflight, Build Standard, and Installation headings. Each heading should have acceptance checkboxes beneath it.
+Missing the First Three Sections?
+Confirm the filename is docs/project-2a/provisioning-checklist.md. Check that the pasted content begins with the checklist title.
+Ask for help comparing the first section: Help me check my provisioning runbook structure.
+Identity acceptance turns the evidence from control, stable, and canary into reusable entry conditions. A duplicated identity must stop acceptance.
+Return to the editor pane.
+Leave one blank line after the final Installation checkbox.
+Add the identity and recovery rules by pasting this section:
+## Identity Acceptance
+
+- [ ] PASS: Hostname is unique and role-correct.
+- [ ] PASS: Machine ID is non-empty and differs from every accepted server.
+- [ ] PASS: MAC address differs from every accepted adapter on the same segment.
+- [ ] PASS: SSH Ed25519 host-key fingerprint differs from every accepted server.
+
+## Failure and Rollback
+
+- [ ] FAIL: Stop acceptance for any duplicated identity, checksum mismatch, boot failure, or undocumented allocation drift.
+- [ ] EVIDENCE: Record the symptom and nearest failing layer before changing anything.
+- [ ] RECOVERY: Correct the responsible installer or VirtualBox setting; restore or rebuild only after evidence is captured.
+- [ ] VERIFY: Repeat every failed acceptance check after recovery.
+How Do These Gates Protect the Lab?
+The hostname check confirms that the server matches its assigned role.
+The machine-ID check confirms that the operating-system identity is independent.
+The MAC check confirms that the adapter identity is distinct.
+The SSH fingerprint check confirms that the server has its own host key.
+Failure and Rollback preserve evidence before recovery begins.
+Select Preview to render the identity and recovery sections.
+You should see four identity checks. You should also see conditions labelled FAIL, EVIDENCE, RECOVERY, and VERIFY.
+Identity Rules in the Wrong Place?
+Confirm Identity Acceptance appears after Installation. Check that Failure and Rollback follows the four identity conditions.
+Ask for help checking the section order: Help me place my runbook sections correctly.
+Progressive hints give another engineer a controlled troubleshooting path. Evidence rules define what the repository may store.
+Return to the editor pane.
+Leave one blank line after the final recovery checkbox.
+Complete the runbook by pasting this final section:
+## Progressive Hints
+
+1. Compare the actual value with the approved standard.
+2. Inspect the nearest layer that produced the value.
+3. Check the relevant Subiquity or Oracle VirtualBox setting.
+4. Restore or rebuild only after preserving evidence.
+
+## Evidence Handling
+
+- Allowed: versions, allocations, checksums, VM UUIDs, MAC addresses, public SSH fingerprints, pass/fail results, and troubleshooting observations.
+- Forbidden: passwords, private keys, tokens, and raw machine IDs.
+Why Finish With Evidence Rules?
+Progressive Hints moves troubleshooting from comparison to the nearest responsible layer. Restoration remains the final response after evidence is preserved.
+Evidence Handling keeps confidential material out of the repository. Raw machine IDs remain local with passwords, private keys, and tokens.
+Select Preview to render the complete runbook.
+You should see seven sections. The final section should separate allowed evidence from forbidden material.
+Missing the Final Sections?
+Confirm Progressive Hints follows Failure and Rollback. Check that Evidence Handling is the final section.
+Ask for help checking the completed file: Help me review my completed provisioning runbook.
+✔️ Awesome, I've got everything!
+Your runbook now covers the path from preflight through evidence handling. Continue once its rendered values match the actual Project 2A record.
+ⓧ I'd like to double check the full code
+Compare the complete docs/project-2a/provisioning-checklist.md file with this reference.
+# Linux Server Provisioning Acceptance Checklist
+
+## Preflight
+
+- [ ] PASS: Windows host resources and VM-storage free space are recorded.
+- [ ] PASS: ISO filename `[[ISO_FILENAME="exact ISO filename from the Project 2A record"]]` matches Canonical SHA-256 `[[ISO_SHA256="exact SHA-256 from the Project 2A record"]]`.
+- [ ] PASS: A recovery snapshot exists for any VM that will be changed.
+
+## Build Standard
+
+- [ ] PASS: VM name and hostname match the assigned role.
+- [ ] PASS: Allocation matches `[[APPROVED_VCPU="approved vCPU value from the Project 2A record"]] vCPU`, `[[APPROVED_RAM="approved RAM value from the Project 2A record"]] RAM`, and `[[APPROVED_DISK="approved dynamic disk value from the Project 2A record"]] dynamic disk`, or the exception is approved and recorded.
+- [ ] PASS: Adapter 1 uses ordinary NAT until the networking project adds a private adapter.
+
+## Installation
+
+- [ ] PASS: Ubuntu Server 24.04 LTS boots from the virtual disk without the installer ISO.
+- [ ] PASS: The lab administrator can use sudo.
+- [ ] PASS: OpenSSH configuration passes its syntax check.
+
+## Identity Acceptance
+
+- [ ] PASS: Hostname is unique and role-correct.
+- [ ] PASS: Machine ID is non-empty and differs from every accepted server.
+- [ ] PASS: MAC address differs from every accepted adapter on the same segment.
+- [ ] PASS: SSH Ed25519 host-key fingerprint differs from every accepted server.
+
+## Failure and Rollback
+
+- [ ] FAIL: Stop acceptance for any duplicated identity, checksum mismatch, boot failure, or undocumented allocation drift.
+- [ ] EVIDENCE: Record the symptom and nearest failing layer before changing anything.
+- [ ] RECOVERY: Correct the responsible installer or VirtualBox setting; restore or rebuild only after evidence is captured.
+- [ ] VERIFY: Repeat every failed acceptance check after recovery.
+
+## Progressive Hints
+
+1. Compare the actual value with the approved standard.
+2. Inspect the nearest layer that produced the value.
+3. Check the relevant Subiquity or Oracle VirtualBox setting.
+4. Restore or rebuild only after preserving evidence.
+
+## Evidence Handling
+
+- Allowed: versions, allocations, checksums, VM UUIDs, MAC addresses, public SSH fingerprints, pass/fail results, and troubleshooting observations.
+- Forbidden: passwords, private keys, tokens, and raw machine IDs.
+Publish and synchronize the runbook
+The runbook becomes shared operational evidence after the repository records it. The existing branch policy controls how the change reaches the current branch.
+Select Commit changes....
+Enter Add reusable Linux provisioning checklist in the commit message field.
+Direct Commits Are Permitted
+Select Commit changes to add the runbook to the current branch.
+You should return to the published runbook on GitHub. This proves the current branch contains the Project 2A runbook.
+A Branch Is Required
+Select Propose changes to place the runbook on a branch.
+Complete the existing repository pull request process.
+Merge the pull request through the repository's branch policy.
+You should see the runbook on the repository's current branch after the merge.
+Before you review the published runbook, predict whether another engineer can find a condition for every acceptance stage.
+Return to docs/project-2a/provisioning-checklist.md on GitHub.
+Review the file from Preflight through Evidence Handling.
+Confirm every acceptance entry has a visible PASS condition.
+Confirm every failure path has a visible FAIL condition.
+Confirm every recovery path includes EVIDENCE, RECOVERY, and VERIFY conditions.
+Confirm the file excludes passwords, private keys, tokens, and raw machine IDs.
+You should see a complete acceptance path from host capacity to identity verification. Sensitive evidence should appear only in the forbidden list.
+The final synchronization brings the published runbook into the existing local repository. Git integrates the committed file into control's current branch.
+Before you synchronize, predict whether the runbook arrives without changing any VM or network configuration.
+Return to control's terminal in the existing infrastructure repository from earlier.
+Synchronize the current branch by running this command:
+git pull
+What Does This Command Do?
+The command fetches the configured upstream branch. It integrates the committed Project 2A runbook into control's local repository.
+The output should show docs/project-2a/provisioning-checklist.md arriving. It may confirm that the current branch already contains the file.
+That completes the operational handoff. The existing infrastructure repository now contains the observed Project 2A record plus a reusable acceptance runbook for future Linux servers.
+Runbook Missing After Synchronization?
+Confirm the commit or merged pull request reached the branch that control tracks. A file on an unmerged branch cannot arrive through the configured upstream.
+Check that control's terminal is inside the existing infrastructure repository from Project 1.
+Ask for help comparing the branch state: Help me find my missing provisioning runbook.
+Take a screenshot of the published Project 2A runbook on GitHub.
+How do the failure and rollback conditions protect future servers entering the lab?
+
+## Mission accomplished
+Nice Work!
+You did it! Your control, stable, and canary servers now form an independently provisioned Ubuntu Server lab with verified identity boundaries.
+You've learned how to:
+Use a verified preflight gate to protect control. You checked the Project 1 Ubuntu Server ISO, Windows host capacity, and the pre-project-2a recovery snapshot before provisioning.
+Provision independent server builds for stable and canary in Oracle VirtualBox. Both servers can boot beside control without inherited guest identity.
+Prove pairwise-distinct identity boundaries through hostname checks, machine-ID comparisons, MAC addresses, and SSH host-key fingerprints. You also demonstrated why ordinary NAT does not create a shared server network.
+Secret Mission: Turn the completed build into a reusable Linux provisioning runbook at docs/project-2a/provisioning-checklist.md. The runbook now defines pass, fail, evidence, and recovery requirements for future servers.
+Ready to quiz yourself?
+
+## Before you go
+Clean Up Your Resources
+Your virtual machines run locally, so this project has no ongoing service charges. Their virtual disks plus the snapshot consume Windows host storage.
+Decide whether to keep the lab active, pause it between projects, or remove the Project 2A resources entirely.
+Resources you used:
+An Oracle VirtualBox VM named stable with its 25 GB dynamically allocated virtual disk.
+An Oracle VirtualBox VM named canary with its 25 GB dynamically allocated virtual disk.
+The pre-project-2a snapshot protecting control.
+The Project 2A record at docs/project-2a/README.md in the existing GitHub repository.
+The Project 2A runbook at docs/project-2a/provisioning-checklist.md in the existing infrastructure repository.
+Keep everything running
+No action is required. Choose this while you are actively testing the three-server lab or preparing to begin Project 2B.
+Keep control, stable, and canary running only during active testing.
+Retain the pre-project-2a snapshot as the recovery point for control.
+Retain docs/project-2a/README.md as the verified completion record.
+Retain docs/project-2a/provisioning-checklist.md as the acceptance runbook for future servers.
+Monitor Windows host memory while all three servers are running.
+This option gives you the quickest start for Project 2B. It also uses the most host memory while the three VMs remain powered on.
+Pause - I'll come back to this later
+Shut down the running servers to release host memory while preserving every virtual disk. This is the recommended state between projects.
+Shut down canary cleanly from its Ubuntu Server console.
+Shut down stable cleanly from its Ubuntu Server console.
+Shut down control cleanly from its Ubuntu Server console.
+Confirm Oracle VirtualBox Manager shows all three VMs as powered off.
+Leave both 25 GB dynamically allocated virtual disks in place.
+Retain the pre-project-2a snapshot.
+Retain both Project 2A documents in the existing infrastructure repository.
+The three servers stop consuming active VM memory. Their disks plus the snapshot remain on Windows host storage.
+Start control from Oracle VirtualBox Manager when you return.
+Start stable from Oracle VirtualBox Manager when you return.
+Start canary from Oracle VirtualBox Manager when you return.
+All three servers should boot with their recorded identities unchanged.
+Delete - I don't want to use this again
+Removing the two new VMs erases the verified identities that Project 2B expects. Archive the evidence first so you can rebuild the lab from observed values if you change your mind.
+Save an offline copy of docs/project-2a/README.md.
+Save an offline copy of docs/project-2a/provisioning-checklist.md.
+Shut down stable cleanly from its Ubuntu Server console.
+Shut down canary cleanly from its Ubuntu Server console.
+Remove stable with its attached virtual disk through the VM removal workflow in Oracle VirtualBox Manager.
+Remove canary with its attached virtual disk through the VM removal workflow in Oracle VirtualBox Manager.
+Confirm stable no longer appears in the Oracle VirtualBox Manager VM list.
+Confirm canary no longer appears in the Oracle VirtualBox Manager VM list.
+The two new servers plus their virtual disks are now removed. The Project 1 control VM remains intact.
+Remove the recovery snapshot only when you are also retiring the Project 2A recovery point. Deleting it removes your route back to the verified Project 1 baseline.
+Select control in Oracle VirtualBox Manager.
+Open Snapshots.
+Select pre-project-2a.
+Remove the selected snapshot through the snapshot removal control.
+Confirm pre-project-2a no longer appears in the snapshot list.
+The snapshot storage is now reclaimed. The current control VM remains available without that recovery point.
+Remove the repository evidence only when you want no Project 2A record in the existing infrastructure repository. Your offline copies preserve the observed values outside the repository.
+Open docs/project-2a/README.md on GitHub.
+Use the file menu to remove the Project 2A record.
+Click Commit changes....
+Click Commit changes when the repository permits direct commits.
+Click Propose changes when the repository requires a reviewed change.
+The Project 2A record should be absent from the repository's current default branch after the change is committed or merged.
+Open docs/project-2a/provisioning-checklist.md on GitHub.
+Use the file menu to remove the Project 2A runbook.
+Click Commit changes....
+Click Commit changes when the repository permits direct commits.
+Click Propose changes when the repository requires a reviewed change.
+The Project 2A runbook should be absent from the repository's current default branch after the change is committed or merged.
+Return to the existing infrastructure repository on control.
+Bring the local repository up to date by running this command:
+git pull
+What does this command do?
+The git pull command uses Git to fetch the repository's upstream changes. It integrates those changes into the current local branch.
+Confirm docs/project-2a/README.md is absent from the local existing infrastructure repository.
+Confirm docs/project-2a/provisioning-checklist.md is absent from the local existing infrastructure repository.
+You should find neither Project 2A file locally. This proves the deletion changes reached control.
+Do the files still appear locally?
+Confirm each deletion change reached the repository's current default branch before synchronizing control again.
+Confirm the local repository is using the branch that received the deletion changes.
+Use help me reconcile these repository changes if the local files remain after the changes are merged.
+What were the key tools and concepts you learnt in this project?
+How long did it take you to complete this project?
+Thanks for doing this project!

@@ -1,0 +1,187 @@
+{
+ "0ceabd7e-f1f0-450d-88d7-9de669cd2f04": {
+  "grade": "C",
+  "source": "human-blind-grade",
+  "title": "Build an ICC Difficulty Reviewer"
+ },
+ "31843a09-0c8f-4859-ae85-7163087378ef": {
+  "grade": "A",
+  "source": "human-blind-grade",
+  "title": "Build an Instagram Carousel with Claude"
+ },
+ "23834f87-a4d1-4585-b76e-53e9ae6912ed": {
+  "grade": "C",
+  "source": "human-blind-grade",
+  "title": "Fine-Tune a Fantasy Football Analyst"
+ },
+ "292ae7a1-55bb-4ab4-911c-ab1f55b31b90": {
+  "grade": "B",
+  "source": "human-blind-grade",
+  "title": "Observe Agent Workflows with Langfuse"
+ },
+ "99102f24-d8e5-4201-add1-8b6e97e75030": {
+  "grade": "A",
+  "source": "human-blind-grade",
+  "title": "Triage Incidents with LangGraph"
+ },
+ "354625dc-f56c-4fd5-a225-b577c8b19422": {
+  "grade": "B",
+  "source": "don-review",
+  "title": "First Steps in AI Solutions Engineering"
+ },
+ "500af6ec-a904-4057-9002-1b1351d973de": {
+  "grade": "A",
+  "source": "don-review",
+  "title": "Edit Videos with Claude Code"
+ },
+ "818c296d-01ef-4dd3-a3de-620728dcde32": {
+  "grade": "B",
+  "source": "don-review",
+  "title": "Build an Agent Governance Control Room"
+ },
+ "0e371b77-1f06-485c-a1cf-2fa4e7411443": {
+  "grade": "B",
+  "source": "don-review",
+  "title": "Build a CLI Bookmark Manager"
+ },
+ "bbf42282-43a2-4bf9-a10c-44d9fc6c48ad": {
+  "grade": "B",
+  "source": "human-blind-grade",
+  "title": "Build a Claude Video Research Agent"
+ },
+ "c966d269-7dad-46fa-ab2b-68c770da4de1": {
+  "grade": "B",
+  "source": "don-review",
+  "title": "Expose n8n Workflows as an MCP Server"
+ },
+ "6841e6ce-90fd-416a-9231-5bc7b6e2aa11": {
+  "grade": "B",
+  "source": "don-review",
+  "title": "Build a 3D Bookshelf with Three.js"
+ },
+ "8f4a304d-7fdb-433a-83ca-da2e349c1478": {
+  "grade": "A",
+  "source": "don-review",
+  "title": "Claude Guardrail: NVIDIA SkillSpector"
+ },
+ "8f437714-0223-4f44-8b12-5b717b58a3d8": {
+  "grade": "B",
+  "source": "human-blind-grade",
+  "title": "Engineer Reliable AI Solutions"
+ },
+ "b5c583b1-6aa9-45ca-876b-d155a6a7b2b6": {
+  "grade": "B",
+  "source": "don-review",
+  "title": "Build a Kubernetes Controller"
+ },
+ "0660a79f-6254-41d5-84d8-5ab4eb9e17d1": {
+  "grade": "B",
+  "source": "don-review",
+  "title": "Build an AI Content Agency with Grok Bot"
+ },
+ "f27c129d-947a-48d0-a4c6-8f2f461bc433": {
+  "grade": "A",
+  "source": "don-review",
+  "title": "Get Started with Claude Code"
+ },
+ "818f95fc-2a57-4dc7-be6c-273a211f1a3b": {
+  "grade": "A",
+  "source": "don-review",
+  "title": "Study Smarter with Gemini Notebook"
+ },
+ "e933f851-f343-4108-adbb-e62482dede58": {
+  "grade": "B",
+  "source": "human-blind-grade",
+  "title": "Do this before downloading any MCP or Skill"
+ },
+ "5af15a1f-39bc-4e78-a881-bd5576183eeb": {
+  "grade": "A",
+  "source": "don-review",
+  "title": "ChatGPT Prompting Hack"
+ },
+ "a976392c-7469-4f3f-8262-2f1f0b0527bc": {
+  "grade": "B",
+  "source": "don-review",
+  "title": "Build a Persistent FastAPI Task API"
+ },
+ "4174a2a2-390e-48ff-960e-44751e9d63f7": {
+  "grade": "B",
+  "source": "don-review",
+  "title": "Touch Grass Without Going Outside"
+ },
+ "1af43cb8-9ab7-469a-9fbd-cd4700c2ec20": {
+  "grade": "D",
+  "source": "don-review",
+  "title": "Ship an Appointment AI Copilot"
+ },
+ "f112d35e-3151-43fc-a88c-e97ae3ec99f4": {
+  "grade": "D",
+  "source": "don-review",
+  "title": "Wireless Retail SQL Interview Lab"
+ },
+ "0078be42-a7dd-4dfa-80d1-1b8d0f595bb9": {
+  "grade": "D",
+  "source": "don-review",
+  "title": "Part 1: Build and Commit to Azure Repos"
+ },
+ "c48ef06e-1c18-4062-ab08-57bbca559108": {
+  "grade": "B",
+  "source": "don-review",
+  "title": "Build a Tested Revenue Pipeline"
+ },
+ "232a7945-12ac-4b7a-b53b-4751eea3fb29": {
+  "grade": "A",
+  "source": "don-review",
+  "title": "Stop Inventory Overselling"
+ },
+ "ed250505-b302-485b-8a91-1c5033028bbb": {
+  "grade": "D",
+  "source": "don-review",
+  "title": "Beyond Vibe Coding: Own Your App"
+ },
+ "53f70c86-6bbf-4995-9301-e4a9e5d1cdbe": {
+  "grade": "C",
+  "source": "don-review",
+  "title": "Launch a Telecom Status Dashboard"
+ },
+ "b43499ad-db8d-4590-954e-38be555c6f48": {
+  "grade": "D",
+  "source": "don-review",
+  "title": "Python Basics for DevOps Project 4"
+ },
+ "3b7e8174-536c-4b85-b19e-5f05f4a0cef9": {
+  "grade": "D",
+  "source": "don-review",
+  "title": "Microservices Foundation with Spring Boot"
+ },
+ "7875daf4-9861-471c-8809-470672fc72ad": {
+  "grade": "B",
+  "source": "don-review",
+  "title": "Build a Feedback Board with D1"
+ },
+ "54ddf5a3-7692-48c6-9ba6-b80aebc95ded": {
+  "grade": "D",
+  "source": "don-review",
+  "title": "Provision a Three-Server Linux Lab"
+ },
+ "444fbbc5-2a12-47bf-b3da-b9c571181a7a": {
+  "grade": "B",
+  "source": "don-review",
+  "title": "Shell Scripting Part 2: Prod-Ready Bash"
+ },
+ "1a0e3e39-39fa-438f-9779-74c3269e95ba": {
+  "grade": "D",
+  "source": "don-review",
+  "title": "Part 6: One Sign-In, No Consent Pop-up"
+ },
+ "9dc8053e-07e2-4a55-ac13-b90e9520d20b": {
+  "grade": "D",
+  "source": "don-review",
+  "title": "Linux Level 4: Network, Services & Health"
+ },
+ "ce0e34e1-0fd5-4781-a855-52bc5aec75e6": {
+  "grade": "B",
+  "source": "don-review",
+  "title": "Teach a Machine to Balance in Simulation"
+ }
+}

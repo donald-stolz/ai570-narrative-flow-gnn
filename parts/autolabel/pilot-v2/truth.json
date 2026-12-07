@@ -1,0 +1,117 @@
+{
+ "471a4e8b-17f3-4917-a64a-731588fd6561": {
+  "grade": "B",
+  "source": "don-review",
+  "title": "Build a business idea agent with Grok"
+ },
+ "fbd360ae-3944-42e5-8cc2-2a8a8d6a55b8": {
+  "grade": "A",
+  "source": "human-blind-grade",
+  "title": "Build a Custom Agent Harness"
+ },
+ "51f3ac74-2bfc-4668-bf6f-c80b0afaa150": {
+  "grade": "D",
+  "source": "human-blind-grade",
+  "title": "Build a PARA Project Command Center"
+ },
+ "0ceabd7e-f1f0-450d-88d7-9de669cd2f04": {
+  "grade": "C",
+  "source": "human-blind-grade",
+  "title": "Build an ICC Difficulty Reviewer"
+ },
+ "31843a09-0c8f-4859-ae85-7163087378ef": {
+  "grade": "A",
+  "source": "human-blind-grade",
+  "title": "Build an Instagram Carousel with Claude"
+ },
+ "23834f87-a4d1-4585-b76e-53e9ae6912ed": {
+  "grade": "C",
+  "source": "human-blind-grade",
+  "title": "Fine-Tune a Fantasy Football Analyst"
+ },
+ "292ae7a1-55bb-4ab4-911c-ab1f55b31b90": {
+  "grade": "B",
+  "source": "human-blind-grade",
+  "title": "Observe Agent Workflows with Langfuse"
+ },
+ "7fbf7294-6243-48f1-af0f-1ecee1172930": {
+  "grade": "A",
+  "source": "don-review",
+  "title": "Personalize Your ChatGPT"
+ },
+ "02a35a5b-1d8b-43ee-9982-6ceef44145e5": {
+  "grade": "A",
+  "source": "don-review",
+  "title": "URL Shortener System Design"
+ },
+ "ab3080c0-5a5d-481f-8aea-5a0adc60897f": {
+  "grade": "B",
+  "source": "human-blind-grade",
+  "title": "Learn Fundamental Cloud Skills"
+ },
+ "99102f24-d8e5-4201-add1-8b6e97e75030": {
+  "grade": "A",
+  "source": "human-blind-grade",
+  "title": "Triage Incidents with LangGraph"
+ },
+ "354625dc-f56c-4fd5-a225-b577c8b19422": {
+  "grade": "B",
+  "source": "don-review",
+  "title": "First Steps in AI Solutions Engineering"
+ },
+ "cbaf6dfa-47e0-4c46-9e9f-2bd53103eaee": {
+  "grade": "A",
+  "source": "don-review",
+  "title": "Route AI Requests with LiteLLM"
+ },
+ "500af6ec-a904-4057-9002-1b1351d973de": {
+  "grade": "A",
+  "source": "don-review",
+  "title": "Edit Videos with Claude Code"
+ },
+ "bbf42282-43a2-4bf9-a10c-44d9fc6c48ad": {
+  "grade": "B",
+  "source": "human-blind-grade",
+  "title": "Build a Claude Video Research Agent"
+ },
+ "8f4a304d-7fdb-433a-83ca-da2e349c1478": {
+  "grade": "A",
+  "source": "don-review",
+  "title": "Claude Guardrail: NVIDIA SkillSpector"
+ },
+ "8f437714-0223-4f44-8b12-5b717b58a3d8": {
+  "grade": "B",
+  "source": "human-blind-grade",
+  "title": "Engineer Reliable AI Solutions"
+ },
+ "0660a79f-6254-41d5-84d8-5ab4eb9e17d1": {
+  "grade": "B",
+  "source": "don-review",
+  "title": "Build an AI Content Agency with Grok Bot"
+ },
+ "f27c129d-947a-48d0-a4c6-8f2f461bc433": {
+  "grade": "A",
+  "source": "don-review",
+  "title": "Get Started with Claude Code"
+ },
+ "818f95fc-2a57-4dc7-be6c-273a211f1a3b": {
+  "grade": "A",
+  "source": "don-review",
+  "title": "Study Smarter with Gemini Notebook"
+ },
+ "e933f851-f343-4108-adbb-e62482dede58": {
+  "grade": "B",
+  "source": "human-blind-grade",
+  "title": "Do this before downloading any MCP or Skill"
+ },
+ "5af15a1f-39bc-4e78-a881-bd5576183eeb": {
+  "grade": "A",
+  "source": "don-review",
+  "title": "ChatGPT Prompting Hack"
+ },
+ "2679f81c-5571-453a-8c13-e708ce6b1799": {
+  "grade": "B",
+  "source": "don-review",
+  "title": "Part-3: Crash-Proof Server Log Reader"
+ }
+}

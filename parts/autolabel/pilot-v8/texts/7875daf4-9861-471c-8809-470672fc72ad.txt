@@ -1,0 +1,1231 @@
+# Build a Feedback Board with D1
+
+## Intro
+30 Second Summary
+A promising feature idea can vanish in a crowded chat before anyone acts on it. Once suggestions scatter across messages, nobody can tell what was submitted most recently.
+In this project, you will build Signal Box, a full-stack feedback board that accepts feature requests from a browser. Your finished board runs publicly on Cloudflare Workers with every request stored in Cloudflare D1.
+What You'll Build
+From a public URL, a visitor submits a feature request that appears immediately at the top of Signal Box.
+By the end of this project, you'll have:
+A polished Signal Box that accepts feature requests through the browser before displaying the newest submission first.
+Persistent feedback that remains visible after you restart the local Worker.
+A public demo on workers.dev that accepts feedback from another device.
+Secret Mission: Add a search box that filters stored feedback safely with a bound SQL query.
+Are there any prerequisites?
+No prior experience is required because the guide covers every required tool plus Cloudflare account setup. The main path stays at $0 within the documented free limits.
+
+## Step 1: Before We Start
+Before We Start
+A clear product promise keeps every technical choice connected to the people Signal Box serves. This is your moment to define who will use it, what feedback they will submit, and why saving that feedback matters.
+What are we doing in this project?
+
+## Step 2: Set Up and Run Your First Worker
+Set Up and Run Your First Worker
+Your product promise gives Signal Box a clear job. The next move is turning that promise into something your browser can reach.
+A verified local Cloudflare Worker gives you a visible baseline before application code or cloud resources enter the picture.
+Node.js supplies the local runtime. Cloudflare Workers handles the starter request that you will test in Google Chrome.
+In this step, get ready to:
+Install the local development tools for Signal Box.
+Create a free Cloudflare account on Workers Free.
+Run a generated TypeScript Worker on your computer.
+What are we doing in this step?
+Install Node.js and verify npm
+Node.js runs the Cloudflare development tools on your computer. The official installer also provides the npm command used to create Signal Box.
+Open a new terminal window using your operating system's app search.
+Check the installed Node.js version by running this command:
+node --version
+What does this command do?
+The node --version command asks the terminal which Node.js version it can use.
+✔️ I see v26.14.0
+Good. Node.js v26.14.0 LTS is installed for this project.
+ⓧ I see an older version
+This project uses Node.js 26.14.0 LTS. Installing that release gives the Cloudflare tools the runtime tested for this project.
+On Windows, install Node.js 26.14.0 LTS with the official .msi installer from the Node.js download page.
+On macOS, install Node.js 26.14.0 LTS with the installer that matches the Mac architecture shown on the Node.js download page.
+On Linux, install Node.js 26.14.0 LTS with the official prebuilt download for your machine architecture or your distribution's supported installation method.
+Close the existing terminal window after the installation finishes.
+Open a new terminal window using your operating system's app search.
+Confirm the upgraded version by running this command:
+node --version
+What does this command do?
+Opening a fresh terminal lets it find the newly installed Node.js runtime.
+The version check should now report v26.14.0.
+Still seeing the older version?
+Close every terminal window before opening a fresh one. An older window can keep using the previous executable path.
+On macOS, confirm that you selected the installer matching your Mac architecture. On Linux, confirm that your distribution is using the newly installed Node.js package.
+Ask for help with the version conflict: Help me make my terminal use Node.js v26.14.0 after installing it.
+ⓧ Command not found
+The terminal cannot find Node.js yet. Install the 26.14.0 LTS release before continuing.
+On Windows, install Node.js 26.14.0 LTS with the official .msi installer from the Node.js download page.
+On macOS, install Node.js 26.14.0 LTS with the installer that matches the Mac architecture shown on the Node.js download page.
+On Linux, install Node.js 26.14.0 LTS with the official prebuilt download for your machine architecture or your distribution's supported installation method.
+Close the existing terminal window after the installation finishes.
+Open a new terminal window using your operating system's app search.
+Confirm the installation by running this command:
+node --version
+What does this command do?
+A successful check confirms that the terminal can now find Node.js.
+The output should report v26.14.0.
+Still unable to find Node.js?
+Restart your computer if a fresh terminal still cannot find the installation. This refreshes the executable paths available to new terminal windows.
+Ask for help with your installation: Help me troubleshoot why my terminal cannot find Node.js.
+Check that npm was installed with Node.js by running this command:
+npm --version
+What does this command do?
+The npm --version command confirms that the package manager is available.
+You will use npm to generate the Worker project and start its local server.
+You should see an npm version instead of an error. This confirms that the Node.js toolchain is ready.
+Does npm still fail?
+Reopen your terminal after completing the Node.js installation. Confirm that the Node.js version check succeeds before repeating the npm check.
+Ask for help with the missing package manager: Help me troubleshoot why npm is unavailable after installing Node.js.
+Set up your apps and Cloudflare account
+Visual Studio Code gives you an editor for the Worker source. Google Chrome gives you a consistent browser for testing the local page.
+macOS
+Download the Visual Studio Code .dmg from the official setup page.
+Install Visual Studio Code with the downloaded .dmg.
+Download googlechrome.dmg from the official Google Chrome installation page.
+Drag Google Chrome into Applications.
+Press Cmd+Space to open macOS search.
+Type Google Chrome.
+Press Enter to open Google Chrome.
+Windows
+Download the Windows User Installer from the official Visual Studio Code setup page.
+Run the downloaded Visual Studio Code installer.
+Download the Windows installer from the official Google Chrome installation page.
+Run the downloaded Google Chrome installer.
+Press the Windows key to open Windows search.
+Type Google Chrome.
+Press Enter to open Google Chrome.
+Linux
+Download the Visual Studio Code .deb package for Debian or Ubuntu from the official setup page.
+Download the Visual Studio Code .rpm package for Fedora or RHEL from the official setup page.
+Install the package that matches your Linux distribution.
+Download the Google Chrome .deb package for Debian or Ubuntu from the official installation page.
+Download the Google Chrome .rpm package for Fedora or openSUSE from the official installation page.
+Install the package that matches your Linux distribution.
+Use your application launcher to search for Google Chrome.
+Select Google Chrome from the search results.
+You should see a Google Chrome window open. That confirms the browser is ready for the local Worker check.
+Did an app fail to open?
+Confirm that you installed the package for your operating system. Linux users should also confirm that the package format matches their distribution.
+Ask for help with the installation: Help me troubleshoot why Visual Studio Code or Google Chrome will not open.
+A Cloudflare account owns the Worker you create later. Keeping it on Workers Free protects the project's strict zero-cost boundary.
+Use the account prerequisite in the official Cloudflare Workers guide to reach Cloudflare account creation.
+Follow the current prompts to create a free Cloudflare account.
+Keep the account on Workers Free.
+Sign in to the Cloudflare account you created.
+Your Cloudflare account should now be signed in with no paid Workers plan selected. The project remains inside its required zero-dollar setup.
+Having trouble creating the account?
+Return to the official Workers guide if the account flow changes. Complete only the account prompts needed to reach a signed-in Cloudflare account.
+Ask for help without sharing account credentials: Help me finish Cloudflare account setup on Workers Free.
+Create and run the starter Worker
+The create-cloudflare generator creates the project structure for you. Wrangler then runs the generated Worker on your computer.
+Move to your Desktop by running this command:
+cd ~/Desktop
+What does this command do?
+The cd command changes the terminal's current location.
+The ~/Desktop path keeps the generated d1-tutorial folder somewhere easy to find.
+The generator pauses for several choices. Read the selections now so you can answer each prompt as it appears.
+Choose Hello World example for the starting point.
+Choose Worker only for the application type.
+Choose TypeScript for the language.
+Decline Git initialization.
+Decline the optional AGENTS.md file.
+Choose not to deploy the Worker yet.
+Create the d1-tutorial project by running this command:
+npm create cloudflare@latest -- d1-tutorial
+What does this command do?
+The command runs create-cloudflare to generate a Cloudflare Worker project named d1-tutorial.
+The current generator version is 2.75.4.
+The selected template creates the starter src/index.ts source file.
+The template also creates the starter wrangler.jsonc configuration file.
+Confirm that the project folder exists by running this command:
+ls
+What does this command do?
+The ls command lists the folders and files on your Desktop.
+You should see d1-tutorial in the output. This proves the generator created the local project folder.
+Project folder missing?
+Scroll up to the generator output to confirm that every prompt completed. Run the generator again from your Desktop if it stopped before creating the folder.
+Ask for help with the failed scaffold: Help me troubleshoot why create-cloudflare did not create d1-tutorial.
+Move into the generated project folder by running this command:
+cd d1-tutorial
+What does this command do?
+This command moves the terminal into d1-tutorial so the project scripts run against the generated Worker.
+Check the generated project contents by running this command:
+ls
+What does this command do?
+This check lists the files generated inside d1-tutorial.
+You should see src plus wrangler.jsonc in the output. These hold the starter Worker source and Cloudflare configuration.
+The next command starts a local development server that keeps control of this terminal. Leave it running during the browser check.
+Before you start the local server, do you expect the starter page to load on the first try? Hold that prediction for the browser check.
+Start the local Worker from d1-tutorial by running this command:
+npm run dev
+What does this command do?
+The project script starts Wrangler's local development server.
+The server runs the Worker from src/index.ts.
+Press Ctrl+C later when you need to stop the server.
+You should see Wrangler report that the local development server is ready. Keep this terminal process running.
+Switch back to the Google Chrome window from earlier.
+Enter http://localhost:8787/ in the address bar.
+Press Enter to load the local Worker.
+You should see Hello World! in Google Chrome. That is your first live Cloudflare Worker response.
+✔️ Awesome, I've got everything!
+Your generated starter files are in place. Keep the local server running for the next step.
+ⓧ I'd like to double check the full code
+Compare your generated src/index.ts with the create-cloudflare TypeScript Hello World source below.
+/**
+ * Welcome to Cloudflare Workers! This is your first worker.
+ *
+ * - Run `npm run dev` in your terminal to start a development server
+ * - Open a browser tab at http://localhost:8787/ to see your worker in action
+ * - Run `npm run deploy` to publish your worker
+ *
+ * Bind resources to your worker in `wrangler.jsonc`. After adding bindings, a type definition for the
+ * `Env` object can be regenerated with `npm run cf-typegen`.
+ *
+ * Learn more at https://developers.cloudflare.com/workers/
+ */
+
+export default {
+	async fetch(request, env, ctx): Promise<Response> {
+		return new Response("Hello World!");
+	},
+} satisfies ExportedHandler;
+What should this file do?
+The exported fetch handler returns the Hello World! response when the local Worker receives a request.
+Compare your generated wrangler.jsonc with the starter configuration below.
+{
+  "name": "d1-tutorial",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": {
+    "enabled": true
+  }
+}
+What should this file configure?
+The name value identifies the Worker as d1-tutorial.
+The main value points Wrangler to src/index.ts.
+No prod_d1_tutorial D1 binding exists yet.
+Local page not loading?
+Confirm that the terminal running the development server remains open. Return to d1-tutorial before starting the server again if the process stopped.
+Confirm that Google Chrome is using http://localhost:8787/. A different address will not reach this local Worker.
+Ask for help with the local server: Help me troubleshoot why my local Cloudflare Worker does not show Hello World.
+Take a screenshot of Google Chrome showing the local Hello World Worker
+Which two starter files hold the Worker source and Cloudflare configuration?
+Your local Worker is running from a generated TypeScript project. Next up, you will replace the starter response with the first working Signal Box.
+
+## Step 3: Build the First Signal Box
+Build the First Signal Box
+Your starter Cloudflare Worker proves that the browser can reach local server code. Signal Box now needs a page where visitors can submit feature requests.
+This first version uses server-rendered HTML to create the visible product quickly. Its requests live in process memory inside the current Worker process.
+In this step, get ready to:
+Replace the starter response with the styled Signal Box page.
+Handle feature request submissions with server validation.
+Submit two requests and confirm that the newest card appears first.
+What are we doing in this step?
+Build the in-memory page
+The Worker generates the complete page from src/index.ts. A module-level array gives the page somewhere temporary to hold each request.
+Press Cmd+Space on macOS or the Windows key on Windows to open the system search bar.
+Type VS Code.
+Press Enter to open Visual Studio Code.
+Use the folder picker from the top menu to select your existing d1-tutorial folder.
+Select src/index.ts from the file list.
+Replace the starter contents of src/index.ts with this runnable Signal Box page:
+// Describe each feature request shown on the board.
+interface FeedbackRow { id: number; idea: string; created_at: string; }
+
+// Keep requests inside the current Worker process.
+const feedback: FeedbackRow[] = [];
+
+// Escape visitor input before placing it inside HTML.
+const HTML_ENTITIES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" };
+const HTML_HEADERS = { "content-type": "text/html; charset=UTF-8" };
+function escapeHtml(value: string): string { return value.replace(/[&<>"']/g, (character) => HTML_ENTITIES[character]); }
+
+// Turn the current feedback array into a styled HTML page.
+function renderPage(feedback: FeedbackRow[], error = ""): string {
+  const cards = feedback.length === 0 ? '<li class="empty">No requests yet. Add the first one.</li>' : feedback.map((item) => `<li class="card"><p>${escapeHtml(item.idea)}</p><small>Submitted ${escapeHtml(item.created_at)} UTC</small></li>`).join("");
+  const errorMarkup = error ? `<p class="error" role="alert">${escapeHtml(error)}</p>` : "";
+
+  return `<!doctype html><html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Signal Box</title><style>
+:root { color-scheme: dark; font-family: Inter, system-ui, sans-serif; } * { box-sizing: border-box; } body { margin: 0; min-height: 100vh; background: #0b1020; color: #eef2ff; } main { width: min(720px, calc(100% - 2rem)); margin: 0 auto; padding: 4rem 0; }
+.eyebrow { color: #8b9cff; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; } h1 { margin: 0.4rem 0; font-size: clamp(2.4rem, 8vw, 4.5rem); } .intro { color: #b8c0dc; font-size: 1.1rem; }
+.panel { margin: 2rem 0; padding: 1.25rem; border: 1px solid #2b3555; border-radius: 18px; background: #121a31; } label { display: block; margin-bottom: 0.6rem; font-weight: 700; } textarea { width: 100%; min-height: 110px; resize: vertical; border: 1px solid #3b4668; border-radius: 12px; padding: 0.9rem; background: #0b1020; color: #eef2ff; font: inherit; }
+button { margin-top: 0.8rem; border: 0; border-radius: 999px; padding: 0.75rem 1.2rem; background: #91a0ff; color: #081027; font: inherit; font-weight: 800; cursor: pointer; } .error { color: #ffb4b4; }
+ul { display: grid; gap: 0.9rem; padding: 0; list-style: none; } .card, .empty { border: 1px solid #2b3555; border-radius: 16px; padding: 1rem 1.1rem; background: #121a31; } .card p { margin: 0 0 0.6rem; white-space: pre-wrap; } small { color: #9ca8cb; }
+</style></head>
+<body><main><p class="eyebrow">Full-stack MVP</p><h1>Signal Box</h1><p class="intro">Share the next improvement you want to see.</p><section class="panel"><form method="POST" action="/"><label for="idea">Feature request</label><textarea id="idea" name="idea" minlength="3" maxlength="120" required></textarea>${errorMarkup}<button type="submit">Send feedback</button></form></section><h2>Latest requests</h2><ul>${cards}</ul></main></body>
+</html>`;
+}
+
+// Render the first visible Signal Box page.
+export default { async fetch(): Promise<Response> { return new Response(renderPage(feedback), { headers: HTML_HEADERS }); } } satisfies ExportedHandler;
+What does this code do?
+The FeedbackRow shape describes the values stored for each request.
+The feedback array holds requests inside the running Worker process.
+escapeHtml() converts markup characters before visitor input reaches the page.
+renderPage() builds the styled form and request list.
+The initial handler returns that generated page to the browser.
+Save src/index.ts.
+Return to Google Chrome at http://localhost:8787/.
+Refresh the page.
+You should see the dark Signal Box page with a feature request form. The request list shows No requests yet. Add the first one..
+Still seeing Hello World?
+Confirm that you replaced the contents of src/index.ts inside the d1-tutorial folder.
+Save src/index.ts before refreshing Google Chrome.
+Check the terminal running the local server for a TypeScript error that points to a missing character.
+Ask for help with the source file error.
+Handle feedback submissions
+The form sends an HTTP POST request containing the visitor's idea. The Worker validates that idea before adding it to the array.
+A Post/Redirect/Get response sends the browser back to the page with status 303. This keeps a refresh from repeating the previous form submission.
+Find these final two lines in src/index.ts:
+// Render the first visible Signal Box page.
+export default { async fetch(): Promise<Response> { return new Response(renderPage(feedback), { headers: HTML_HEADERS }); } } satisfies ExportedHandler;
+This temporary handler only renders the page. It does not read submitted form data.
+Replace those two lines with this request handler:
+// Route browser reads and form submissions through the same Worker.
+export default {
+  async fetch(request): Promise<Response> {
+    if (request.method === "POST") {
+      const form = await request.formData();
+      const value = form.get("idea");
+      const idea = typeof value === "string" ? value.trim() : "";
+
+      if (idea.length < 3 || idea.length > 120) {
+        return new Response(renderPage(feedback, "Use 3 to 120 characters."), { status: 400, headers: HTML_HEADERS });
+      }
+
+      // Put the newest valid request at the start of the list.
+      feedback.unshift({ id: feedback.length + 1, idea, created_at: new Date().toISOString() });
+
+      return new Response(null, {
+        status: 303,
+        headers: { Location: new URL("/", request.url).toString() },
+      });
+    }
+
+    if (request.method !== "GET") {
+      return new Response("Method not allowed", { status: 405, headers: { Allow: "GET, POST" } });
+    }
+
+    return new Response(renderPage(feedback), { headers: HTML_HEADERS });
+  },
+} satisfies ExportedHandler;
+What does this code do?
+request.formData() reads the submitted form fields.
+trim() removes spaces from the beginning and end of the idea.
+The length check accepts ideas containing 3 to 120 characters.
+feedback.unshift() places the newest valid request at the top of the array.
+The 303 response redirects the browser to a fresh GET request.
+Save src/index.ts.
+Return to Google Chrome at http://localhost:8787/.
+Refresh the page.
+Enter the first sample request in the Feature request field by pasting this text:
+Dark mode for the dashboard
+This request fits within the server's 3-to-120-character validation range.
+Click Send feedback.
+You should return to Signal Box and see Dark mode for the dashboard as the first card. That card proves the browser completed the POST and redirect cycle.
+Did the first card fail to appear?
+Confirm that the terminal from the previous step is still running npm run dev.
+Check that the form in renderPage() uses method="POST".
+Check that the request handler calls feedback.unshift() before returning the redirect response.
+Ask for help tracing the missing submission.
+✔️ Awesome, I've got everything!
+Your src/index.ts file now contains the complete in-memory Signal Box Worker.
+ⓧ I'd like to double check the full code
+// Describe each feature request shown on the board.
+interface FeedbackRow { id: number; idea: string; created_at: string; }
+
+// Keep requests inside the current Worker process.
+const feedback: FeedbackRow[] = [];
+
+// Escape visitor input before placing it inside HTML.
+const HTML_ENTITIES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" };
+const HTML_HEADERS = { "content-type": "text/html; charset=UTF-8" };
+function escapeHtml(value: string): string { return value.replace(/[&<>"']/g, (character) => HTML_ENTITIES[character]); }
+
+// Turn the current feedback array into a styled HTML page.
+function renderPage(feedback: FeedbackRow[], error = ""): string {
+  const cards = feedback.length === 0 ? '<li class="empty">No requests yet. Add the first one.</li>' : feedback.map((item) => `<li class="card"><p>${escapeHtml(item.idea)}</p><small>Submitted ${escapeHtml(item.created_at)} UTC</small></li>`).join("");
+  const errorMarkup = error ? `<p class="error" role="alert">${escapeHtml(error)}</p>` : "";
+
+  return `<!doctype html><html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Signal Box</title><style>
+:root { color-scheme: dark; font-family: Inter, system-ui, sans-serif; } * { box-sizing: border-box; } body { margin: 0; min-height: 100vh; background: #0b1020; color: #eef2ff; } main { width: min(720px, calc(100% - 2rem)); margin: 0 auto; padding: 4rem 0; }
+.eyebrow { color: #8b9cff; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; } h1 { margin: 0.4rem 0; font-size: clamp(2.4rem, 8vw, 4.5rem); } .intro { color: #b8c0dc; font-size: 1.1rem; }
+.panel { margin: 2rem 0; padding: 1.25rem; border: 1px solid #2b3555; border-radius: 18px; background: #121a31; } label { display: block; margin-bottom: 0.6rem; font-weight: 700; } textarea { width: 100%; min-height: 110px; resize: vertical; border: 1px solid #3b4668; border-radius: 12px; padding: 0.9rem; background: #0b1020; color: #eef2ff; font: inherit; }
+button { margin-top: 0.8rem; border: 0; border-radius: 999px; padding: 0.75rem 1.2rem; background: #91a0ff; color: #081027; font: inherit; font-weight: 800; cursor: pointer; } .error { color: #ffb4b4; }
+ul { display: grid; gap: 0.9rem; padding: 0; list-style: none; } .card, .empty { border: 1px solid #2b3555; border-radius: 16px; padding: 1rem 1.1rem; background: #121a31; } .card p { margin: 0 0 0.6rem; white-space: pre-wrap; } small { color: #9ca8cb; }
+</style></head>
+<body><main><p class="eyebrow">Full-stack MVP</p><h1>Signal Box</h1><p class="intro">Share the next improvement you want to see.</p><section class="panel"><form method="POST" action="/"><label for="idea">Feature request</label><textarea id="idea" name="idea" minlength="3" maxlength="120" required></textarea>${errorMarkup}<button type="submit">Send feedback</button></form></section><h2>Latest requests</h2><ul>${cards}</ul></main></body>
+</html>`;
+}
+
+// Route browser reads and form submissions through the same Worker.
+export default {
+  async fetch(request): Promise<Response> {
+    if (request.method === "POST") {
+      const form = await request.formData();
+      const value = form.get("idea");
+      const idea = typeof value === "string" ? value.trim() : "";
+
+      if (idea.length < 3 || idea.length > 120) {
+        return new Response(renderPage(feedback, "Use 3 to 120 characters."), { status: 400, headers: HTML_HEADERS });
+      }
+
+      // Put the newest valid request at the start of the list.
+      feedback.unshift({ id: feedback.length + 1, idea, created_at: new Date().toISOString() });
+
+      return new Response(null, {
+        status: 303,
+        headers: { Location: new URL("/", request.url).toString() },
+      });
+    }
+
+    if (request.method !== "GET") {
+      return new Response("Method not allowed", { status: 405, headers: { Allow: "GET, POST" } });
+    }
+
+    return new Response(renderPage(feedback), { headers: HTML_HEADERS });
+  },
+} satisfies ExportedHandler;
+Submit the second feature request
+Signal Box places each accepted request at the beginning of the array. Before you submit the next idea, which card do you expect to occupy the top spot?
+Enter the second sample request in the Feature request field by pasting this text:
+Email me when an idea ships
+This second request gives you two distinct cards for checking the newest-first order.
+Click Send feedback.
+Refresh the Signal Box page.
+You should see Email me when an idea ships at the top. You should see Dark mode for the dashboard directly below it.
+You have completed the first browser-to-server feedback loop. Signal Box now accepts valid ideas and renders them as newest-first cards.
+Take a screenshot of Signal Box showing both feature request cards.
+How does this version store and display a submitted feature request?
+Your first Signal Box is working in the current Worker process. Next, you will restart that process and test how durable these requests really are.
+
+## Step 4: Prove In-Memory Data Disappears
+Prove In-Memory Data Disappears
+Signal Box now accepts feature requests. The two sample cards are visible in newest-first order.
+Those cards currently live in process memory. This step tests whether that storage survives a local Worker restart.
+In this step, get ready to:
+Stop the local Wrangler development server.
+Restart the server to test whether the requests survive.
+Record what the empty board proves about process memory.
+What are we doing in this step?
+Restart the local Worker
+The source code stays unchanged throughout this test. Restarting only the local Worker process isolates the effect of ending the current runtime.
+Switch back to the terminal panel running the local development server.
+Stop the local development server by pressing Ctrl+C.
+You'll see the terminal return to its command prompt. This confirms the process that held the two requests has stopped.
+Restart the local Worker from the same d1-tutorial terminal by running this command:
+npm run dev
+What does this command do?
+The generated npm run dev script launches Wrangler's local Cloudflare Workers runtime for d1-tutorial.
+It serves the unchanged src/index.ts file. The restarted Worker uses the same local address as before.
+You'll see http://localhost:8787/ in the terminal when the local server is ready. This confirms the restarted process is listening for requests.
+Local server not starting?
+Confirm the terminal path ends in d1-tutorial.
+Stop any other local process that is already using the same address.
+Help me restart the local Worker without changing the source code.
+Reload Signal Box and inspect the cards
+Before you reload, consider whether the two cards will survive the process restart.
+Switch back to the Signal Box tab in Google Chrome.
+Reload the current page using the browser control beside the address bar.
+You'll see No requests yet. Add the first one. The two sample cards are gone.
+You exposed the storage gap exactly as intended. A restarted Worker cannot recover requests held only in memory.
+What did the restart prove?
+The module-level feedback array lives inside process memory. Stopping the local Worker ends the process that held those values.
+The browser submissions succeeded because both cards appeared before the restart. The empty board proves the server had no persistent copy to load afterward.
+The src/index.ts file remained unchanged during the test. The restart alone erased the temporary array contents.
+Take a screenshot of Signal Box showing its empty state after the restart.
+What does the empty Signal Box prove about the submissions and process memory?
+Signal Box can receive feedback, but process memory cannot preserve it across restarts. Next up, you'll connect Signal Box to Cloudflare D1 so every request has persistent storage.
+
+## Step 5: Persist Feedback with D1
+Persist Feedback with D1
+Your restart test exposed the gap in the first Signal Box. Process memory erased both feature requests when Wrangler restarted.
+Cloudflare D1 gives the Worker persistent SQL storage. In this step, you will replace the temporary array with database queries so feedback survives a new server process.
+In this step, get ready to:
+Connect Signal Box to a new D1 database.
+Create the feedback table from schema.sql.
+Prove D1 keeps feedback after a Worker restart.
+What are we doing in this step?
+Create the D1 database binding
+A D1 binding makes a database available to your Worker through its environment. Wrangler creates the database before adding its generated ID to wrangler.jsonc.
+The next command may open a Cloudflare authorization request in Google Chrome. The terminal also asks whether Wrangler should add the database binding to your configuration.
+Return to the terminal running the local Worker.
+Stop the local server by pressing Ctrl+C.
+Complete the Cloudflare authorization request if Google Chrome opens.
+Choose Yes when Wrangler asks Would you like Wrangler to add it on your behalf?.
+Create prod-d1-tutorial from your existing d1-tutorial folder by running this command:
+npx wrangler@latest d1 create prod-d1-tutorial
+What does this command do?
+Wrangler creates the prod-d1-tutorial database in your Cloudflare account. Choosing Yes adds its generated ID to wrangler.jsonc.
+The new prod_d1_tutorial binding becomes the name your Worker uses to access D1.
+Your database now exists. Signal Box also has a named route from the Worker to that database.
+Regenerate the Worker binding types by running this command:
+npm run cf-typegen
+What does this command do?
+The command reads the updated bindings from wrangler.jsonc. It regenerates worker-configuration.d.ts so TypeScript understands the Worker environment.
+Switch back to Visual Studio Code.
+Select wrangler.jsonc from the d1-tutorial file sidebar.
+Confirm the Worker name is d1-tutorial.
+Confirm the entry file is src/index.ts.
+Confirm the compatibility date is 2026-12-01.
+Confirm the database binding is prod_d1_tutorial.
+Confirm the database name is prod-d1-tutorial.
+Confirm database_id contains the real value generated by Wrangler.
+You should also see that worker-configuration.d.ts has been regenerated, which confirms the new binding reached your TypeScript environment.
+Database creation did not finish?
+Confirm Google Chrome completed the Cloudflare authorization request. Return to the terminal afterward so Wrangler can finish creating the database.
+If the binding is missing from wrangler.jsonc, run the database creation command again. Choose Yes when Wrangler offers to add it.
+Ask for help with the database setup.
+Create the feedback table
+A database needs a table before it can store rows. The feedback table gives each idea an ID plus a creation time.
+Select the d1-tutorial folder at the top of the Visual Studio Code file sidebar.
+Click the new-file control in the file sidebar.
+Enter schema.sql as the file name.
+Define the feedback table by pasting this code into schema.sql:
+CREATE TABLE IF NOT EXISTS feedback (
+  id INTEGER PRIMARY KEY,
+  idea TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+What does this schema create?
+The feedback table holds every submitted request.
+The id column gives each row a unique integer.
+The idea column stores the visitor's feature request.
+The created_at column records the submission time in UTC.
+Save schema.sql.
+Switch back to the terminal in the d1-tutorial folder.
+Initialize the local database from schema.sql by running this command:
+npx wrangler d1 execute prod-d1-tutorial --local --file=./schema.sql
+What does this command do?
+The --local flag targets the D1 database used by your local Worker. The --file=./schema.sql flag tells Wrangler which SQL file to execute.
+The remote database remains unchanged until the deployment step.
+The terminal should report that the SQL commands executed successfully. Your local D1 database can now store feedback rows.
+Schema command did not succeed?
+Confirm schema.sql sits directly inside d1-tutorial. A file inside src does not match the command path.
+Confirm the database name in the command matches prod-d1-tutorial exactly.
+Ask for help initializing the local table.
+✔️ Awesome, I've got everything!
+Great. Your local database now has the table Signal Box needs.
+ⓧ I'd like to double check the full code
+CREATE TABLE IF NOT EXISTS feedback (
+  id INTEGER PRIMARY KEY,
+  idea TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+Connect Signal Box to D1
+The page already renders feedback rows. The missing link is replacing every read from the temporary array with a D1 query.
+A prepared statement keeps the SQL structure separate from submitted feedback. Binding the visitor's idea gives D1 the value without building SQL from user text.
+Select src/index.ts from the Visual Studio Code file sidebar.
+Add this environment interface above the existing FeedbackRow interface:
+interface Env {
+  prod_d1_tutorial: D1Database;
+}
+What does this interface do?
+The Env interface tells TypeScript that the Worker receives a D1 database named prod_d1_tutorial.
+Add this function between renderPage() and the default export:
+async function loadFeedback(db: D1Database): Promise<FeedbackRow[]> {
+  const { results } = await db
+    .prepare("SELECT id, idea, created_at FROM feedback ORDER BY id DESC")
+    .run<FeedbackRow>();
+  return results;
+}
+How does feedback load?
+The query reads every feedback row from D1. Ordering by id DESC places the newest request first.
+The function returns the rows as FeedbackRow objects that renderPage() already knows how to display.
+Save src/index.ts.
+Switch back to the terminal.
+Confirm the new D1 types compile by running the local Worker:
+npm run dev
+What does this command do?
+Wrangler compiles src/index.ts with the generated binding types. It then serves Signal Box at http://localhost:8787/.
+Wrangler should start without a TypeScript error. Signal Box still shows the empty state because the request handler has not started calling loadFeedback().
+Stop the local server by pressing Ctrl+C.
+Replace the start of the default export through the end of its existing POST branch with this code:
+export default {
+  async fetch(request, env): Promise<Response> {
+    if (request.method === "POST") {
+      const form = await request.formData();
+      const value = form.get("idea");
+      const idea = typeof value === "string" ? value.trim() : "";
+
+      if (idea.length < 3 || idea.length > 120) {
+        const feedback = await loadFeedback(env.prod_d1_tutorial);
+        return new Response(renderPage(feedback, "Use 3 to 120 characters."), {
+          status: 400,
+          headers: HTML_HEADERS,
+        });
+      }
+
+      await env.prod_d1_tutorial
+        .prepare("INSERT INTO feedback (idea) VALUES (?1)")
+        .bind(idea)
+        .run();
+
+      return new Response(null, {
+        status: 303,
+        headers: { Location: new URL("/", request.url).toString() },
+      });
+    }
+How does POST use D1?
+The handler trims the submitted idea before applying the existing 3-to-120-character validation. Invalid feedback reloads the saved rows before showing the validation message.
+Valid feedback is bound to ?1 before D1 inserts it. The 303 response sends the browser back to Signal Box after the insert.
+Replace everything after the new POST branch through the end of src/index.ts with this code:
+if (request.method !== "GET") {
+      return new Response("Method not allowed", {
+        status: 405,
+        headers: { Allow: "GET, POST" },
+      });
+    }
+
+    const feedback = await loadFeedback(env.prod_d1_tutorial);
+    return new Response(renderPage(feedback), { headers: HTML_HEADERS });
+  },
+} satisfies ExportedHandler<Env>;
+How does GET use D1?
+A GET request calls loadFeedback() with the bound database. Signal Box renders the rows returned by D1.
+Any unsupported HTTP method receives a 405 response. The response also states that the Worker accepts GET and POST requests.
+Save src/index.ts.
+Switch back to the terminal.
+Start the D1-backed Worker by running this command:
+npm run dev
+What does this command do?
+Wrangler starts the Worker with the local prod_d1_tutorial binding. Requests now read from the table you initialized with schema.sql.
+Switch back to Google Chrome.
+Reload http://localhost:8787/.
+Enter Keyboard shortcuts for power users in the Feature request field.
+Click Send feedback.
+You should see a card containing Keyboard shortcuts for power users. This proves the POST handler inserted a row that the GET handler loaded from D1.
+Feedback card missing?
+Confirm the local schema command completed before you started the Worker. The insert needs the feedback table to exist.
+Check that every database reference uses env.prod_d1_tutorial. This must match the binding in wrangler.jsonc.
+Ask for help tracing the D1 request cycle.
+Return to src/index.ts in Visual Studio Code.
+Delete the old module-level feedback array.
+Save src/index.ts.
+Return to the terminal.
+Stop the local server by pressing Ctrl+C.
+Before you restart the Worker, do you think the saved card will still be on Signal Box?
+Restart the local Worker by running this command:
+npm run dev
+What does this command prove?
+Restarting Wrangler creates a new Worker process. Any value stored only in the deleted module-level array would be gone.
+D1 keeps the feedback row outside that process. The restarted Worker can query the same saved data.
+Switch back to Google Chrome.
+Reload http://localhost:8787/.
+You should still see Keyboard shortcuts for power users on Signal Box. That is the persistence gap closed: your feedback now survives a Worker restart.
+✔️ Awesome, I've got everything!
+Excellent. Double check that src/index.ts is saved before you continue.
+ⓧ I'd like to double check the full code
+interface Env {
+  prod_d1_tutorial: D1Database;
+}
+
+interface FeedbackRow {
+  id: number;
+  idea: string;
+  created_at: string;
+}
+
+const HTML_ENTITIES: Record<string, string> = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#039;",
+};
+
+const HTML_HEADERS = {
+  "content-type": "text/html; charset=UTF-8",
+};
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (character) => HTML_ENTITIES[character]);
+}
+
+function renderPage(feedback: FeedbackRow[], error = ""): string {
+  const cards =
+    feedback.length === 0
+      ? '<li class="empty">No requests yet. Add the first one.</li>'
+      : feedback
+          .map(
+            (item) => `
+              <li class="card">
+                <p>${escapeHtml(item.idea)}</p>
+                <small>Submitted ${escapeHtml(item.created_at)} UTC</small>
+              </li>`,
+          )
+          .join("");
+
+  const errorMarkup = error
+    ? `<p class="error" role="alert">${escapeHtml(error)}</p>`
+    : "";
+
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signal Box</title>
+    <style>
+      :root { color-scheme: dark; font-family: Inter, system-ui, sans-serif; }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; background: #0b1020; color: #eef2ff; }
+      main { width: min(720px, calc(100% - 2rem)); margin: 0 auto; padding: 4rem 0; }
+      .eyebrow { color: #8b9cff; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+      h1 { margin: 0.4rem 0; font-size: clamp(2.4rem, 8vw, 4.5rem); }
+      .intro { color: #b8c0dc; font-size: 1.1rem; }
+      .panel { margin: 2rem 0; padding: 1.25rem; border: 1px solid #2b3555; border-radius: 18px; background: #121a31; }
+      label { display: block; margin-bottom: 0.6rem; font-weight: 700; }
+      textarea { width: 100%; min-height: 110px; resize: vertical; border: 1px solid #3b4668; border-radius: 12px; padding: 0.9rem; background: #0b1020; color: #eef2ff; font: inherit; }
+      button { margin-top: 0.8rem; border: 0; border-radius: 999px; padding: 0.75rem 1.2rem; background: #91a0ff; color: #081027; font: inherit; font-weight: 800; cursor: pointer; }
+      .error { color: #ffb4b4; }
+      ul { display: grid; gap: 0.9rem; padding: 0; list-style: none; }
+      .card, .empty { border: 1px solid #2b3555; border-radius: 16px; padding: 1rem 1.1rem; background: #121a31; }
+      .card p { margin: 0 0 0.6rem; white-space: pre-wrap; }
+      small { color: #9ca8cb; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">Full-stack MVP</p>
+      <h1>Signal Box</h1>
+      <p class="intro">Share the next improvement you want to see.</p>
+      <section class="panel">
+        <form method="POST" action="/">
+          <label for="idea">Feature request</label>
+          <textarea id="idea" name="idea" minlength="3" maxlength="120" required></textarea>
+          ${errorMarkup}
+          <button type="submit">Send feedback</button>
+        </form>
+      </section>
+      <h2>Latest requests</h2>
+      <ul>${cards}</ul>
+    </main>
+  </body>
+</html>`;
+}
+
+async function loadFeedback(db: D1Database): Promise<FeedbackRow[]> {
+  const { results } = await db
+    .prepare("SELECT id, idea, created_at FROM feedback ORDER BY id DESC")
+    .run<FeedbackRow>();
+  return results;
+}
+
+export default {
+  async fetch(request, env): Promise<Response> {
+    if (request.method === "POST") {
+      const form = await request.formData();
+      const value = form.get("idea");
+      const idea = typeof value === "string" ? value.trim() : "";
+
+      if (idea.length < 3 || idea.length > 120) {
+        const feedback = await loadFeedback(env.prod_d1_tutorial);
+        return new Response(renderPage(feedback, "Use 3 to 120 characters."), {
+          status: 400,
+          headers: HTML_HEADERS,
+        });
+      }
+
+      await env.prod_d1_tutorial
+        .prepare("INSERT INTO feedback (idea) VALUES (?1)")
+        .bind(idea)
+        .run();
+
+      return new Response(null, {
+        status: 303,
+        headers: { Location: new URL("/", request.url).toString() },
+      });
+    }
+
+    if (request.method !== "GET") {
+      return new Response("Method not allowed", {
+        status: 405,
+        headers: { Allow: "GET, POST" },
+      });
+    }
+
+    const feedback = await loadFeedback(env.prod_d1_tutorial);
+    return new Response(renderPage(feedback), { headers: HTML_HEADERS });
+  },
+} satisfies ExportedHandler<Env>;
+Take a screenshot of Signal Box showing the saved feedback after restart.
+How does D1 keep this request available after the Worker restarts?
+Signal Box now keeps feedback through local server restarts. Next up, you will move the same browser-to-Worker-to-D1 loop onto a public URL.
+
+## Step 6: Deploy the Live MVP
+Deploy the Live MVP
+Your local Signal Box now keeps feedback after restarts with Cloudflare D1. That proof still lives on one computer.
+Deployment moves the same request cycle to Cloudflare Workers. A public URL lets other browsers reach your Worker.
+Remote D1 stores the shared feedback. This turns Signal Box into an MVP you can demonstrate from another device.
+In this step, get ready to:
+Apply schema.sql to the remote D1 database.
+Publish Signal Box at a public Workers URL.
+Prove that remote D1 keeps feedback across separate browser sessions.
+What are we doing in this step?
+Initialize the remote database
+Your local D1 database already has the feedback table. The remote database needs its own copy before the deployed Worker can store requests.
+Create a second terminal for the existing d1-tutorial workspace from the terminal panel in Visual Studio Code.
+Wrangler pauses for confirmation before it changes remote D1. The affirmative response allows the table definition to be applied.
+Apply schema.sql to the remote database by running this command:
+npx wrangler d1 execute prod-d1-tutorial --remote --file=./schema.sql
+What does this command do?
+The --remote flag targets the cloud database named prod-d1-tutorial.
+The --file=./schema.sql option loads the table definition from your existing file.
+The CREATE TABLE IF NOT EXISTS statement creates the table when it is missing.
+Choose the affirmative response when Wrangler asks you to confirm the remote operation.
+The terminal should report that the commands completed successfully. Your remote prod-d1-tutorial database is now ready to receive feedback.
+Remote schema command failed?
+Confirm the second terminal is using the existing d1-tutorial workspace.
+Check that wrangler.jsonc still contains the prod_d1_tutorial binding.
+Confirm that your Cloudflare browser authorization is still active.
+Help me diagnose why the remote D1 schema command failed.
+What changed when you applied schema.sql to remote D1?
+Deploy Signal Box
+Publishing can feel like a billing step. This project remains at $0 while its use stays inside the Workers Free limits.
+Deploy the d1-tutorial Worker by running this command in the second terminal:
+npm run deploy
+What does this command do?
+The npm run deploy script invokes wrangler deploy for this project.
+The settings in wrangler.jsonc tell Wrangler to publish src/index.ts as the d1-tutorial Worker.
+The prod_d1_tutorial binding connects the deployed handler to remote D1.
+The terminal should print a public URL matching https://d1-tutorial.<YOUR_SUBDOMAIN>.workers.dev. That address is your deployed Signal Box.
+Record the deployment URL here: https://d1-tutorial.<YOUR_SUBDOMAIN>.workers.dev.
+No deployment URL?
+Confirm the terminal is still using the d1-tutorial workspace.
+Check that wrangler.jsonc still names the Worker d1-tutorial.
+Retry the deployment after confirming your Cloudflare authorization is active.
+Help me troubleshoot why my Worker deployment did not print a public URL.
+Verify the public feedback loop
+The public page now sends requests to the deployed Worker. Its feedback comes from remote D1 instead of the local database that contains your earlier card.
+Before you open it, what do you expect the public address to show? Make your prediction now.
+Enter https://d1-tutorial.<YOUR_SUBDOMAIN>.workers.dev in the address bar in Google Chrome.
+You should see Signal Box with the empty state No requests yet. Add the first one. This proves the deployed Worker can read the remote table.
+Seeing a 523 response?
+A first workers.dev hostname can briefly return 523 while publication settles. This usually resolves after about one minute.
+Wait about one minute.
+Reload the public URL.
+Help me check a temporary 523 response from my first Workers deployment.
+Before you submit, will the card remain after a refresh? Decide whether a private window should show the same card.
+Enter Email me when an idea ships in the large feedback text area.
+Submit the form with the button beneath the text area.
+Signal Box returns with Email me when an idea ships displayed as a card. The deployed Worker has written the request to remote D1.
+Refresh the public page.
+You should still see the same card after the refresh. Remote D1 has kept the request between separate page loads.
+Use Google Chrome's top-right menu to open a private window.
+Enter https://d1-tutorial.<YOUR_SUBDOMAIN>.workers.dev in the private window's address bar.
+You should see Email me when an idea ships in the private window. That shared card proves the deployed Worker reads feedback from remote D1.
+You shipped a public full-stack MVP. Signal Box now accepts feedback from any browser that can reach its URL.
+Take a screenshot of the public Signal Box showing Email me when an idea ships.
+What evidence showed that remote D1 stored the public request?
+
+## Secret mission
+Add Feedback Search
+Signal Box already keeps feature requests across restarts. In this mission, you will add a search box that finds matching ideas through a bound database query.
+A growing feedback board becomes harder to scan. Visitors need a quick way to find an existing idea before they submit another one.
+In this mission, you will add a search form to Signal Box. A bound prepared statement will filter rows in Cloudflare D1 without placing visitor text directly inside the SQL statement.
+In this secret mission, get ready to:
+Add a search form that sends a q query parameter.
+Filter stored requests through a bound LIKE query.
+Verify the search locally before deploying it to the public Signal Box.
+Why Bind the Search Value?
+The ?1 placeholder marks where D1 inserts the search value. The SQL instructions stay separate from visitor input.
+The bound value %${query}% adds wildcard characters around the search text. This lets LIKE find the text anywhere inside an idea.
+Add the search interface
+The page renderer needs the current query so it can keep the search text visible after a request. The form sends that value through a GET request.
+Return to the d1-tutorial project in Visual Studio Code.
+Select src/index.ts in the Explorer sidebar.
+Find the current renderPage() declaration:
+function renderPage(feedback: FeedbackRow[], error = ""): string {
+What Are You Locating?
+The current renderer receives the feedback rows plus an optional error. Search needs one more optional value for the current query.
+Replace the current declaration with this version:
+function renderPage(feedback: FeedbackRow[], error = "", query = ""): string {
+What Does This Change Do?
+The new query parameter defaults to an empty string. Existing calls to renderPage() continue to work while you connect the search request.
+Find the <h2>Latest requests</h2> line inside the returned HTML.
+Add this search form immediately above that line:
+<form class="search" method="GET" action="/">
+        <div>
+          <label for="q">Search requests</label>
+          <input id="q" name="q" value="${escapeHtml(query)}" placeholder="Try email">
+        </div>
+        <button type="submit">Search</button>
+      </form>
+What Does the Search Form Do?
+The GET method places the search value in the page URL.
+The q name identifies the query parameter for the Worker.
+The escapeHtml() call safely places the current query back into the input.
+Save src/index.ts.
+Start the local Worker from the d1-tutorial folder by running:
+npm run dev
+What Does This Command Do?
+The project script starts Wrangler's local development server. It serves Signal Box at http://localhost:8787/ while the command remains running.
+Return to Google Chrome.
+Load http://localhost:8787/.
+You should see a search field with a Search button above Latest requests. This proves the new form is part of the rendered page.
+Do Not See the Search Form?
+Confirm that the search form sits immediately above the <h2>Latest requests</h2> line.
+Check that renderPage() includes the query = "" parameter.
+Save src/index.ts before refreshing the local page.
+Help me find why the search form is missing from Signal Box.
+Find the current empty-state line inside renderPage():
+? '<li class="empty">No requests yet. Add the first one.</li>'
+Why Update the Empty State?
+A filtered list can be empty while the database still contains feedback. The message needs to describe an empty search result.
+Replace the current empty-state line with this version:
+? '<li class="empty">No matching requests yet.</li>'
+What Does the New Message Clarify?
+The page now tells visitors that their search has no matches. It no longer describes the whole database as empty.
+Find the current textarea style inside the page template:
+textarea { width: 100%; min-height: 110px; resize: vertical; border: 1px solid #3b4668; border-radius: 12px; padding: 0.9rem; background: #0b1020; color: #eef2ff; font: inherit; }
+Why Change This Selector?
+The current selector gives the feedback box its dark styling. The search input needs the same border treatment.
+Replace the current textarea style with these two lines:
+textarea, input { width: 100%; border: 1px solid #3b4668; border-radius: 12px; padding: 0.9rem; background: #0b1020; color: #eef2ff; font: inherit; }
+      textarea { min-height: 110px; resize: vertical; }
+How Do the Shared Styles Work?
+The first selector gives both controls the same appearance. The second selector keeps the taller height plus resize behavior exclusive to the feedback box.
+Save src/index.ts.
+Refresh the local Signal Box in Google Chrome.
+You should see the search input use the same dark background as the feedback box. This proves the shared selector applies to both controls.
+Find the button style in the same style block.
+Add these search selectors immediately below it:
+.search { display: grid; grid-template-columns: 1fr auto; gap: 0.7rem; align-items: end; margin: 1.5rem 0; }
+      .search button { margin: 0; }
+What Do These Selectors Control?
+The grid places the field beside its button. The second selector aligns the button with the bottom of the field.
+Save src/index.ts.
+Refresh the local Signal Box in Google Chrome.
+You should see the search field fill the available space beside its button. The controls now fit the Signal Box layout.
+Connect the bound D1 query
+The form now sends q in the URL. The Worker needs to read that value before choosing the full query or the filtered query.
+Find the current loadFeedback() function:
+async function loadFeedback(db: D1Database): Promise<FeedbackRow[]> {
+  const { results } = await db
+    .prepare("SELECT id, idea, created_at FROM feedback ORDER BY id DESC")
+    .run<FeedbackRow>();
+  return results;
+}
+What Does the Current Function Do?
+The current function always loads every feedback row. It orders higher IDs first so the newest requests stay at the top.
+Replace the complete loadFeedback() function with this version:
+async function loadFeedback(
+  db: D1Database,
+  query = "",
+): Promise<FeedbackRow[]> {
+  if (query === "") {
+    const { results } = await db
+      .prepare("SELECT id, idea, created_at FROM feedback ORDER BY id DESC")
+      .run<FeedbackRow>();
+    return results;
+  }
+
+  const { results } = await db
+    .prepare(
+      "SELECT id, idea, created_at FROM feedback WHERE idea LIKE ?1 ORDER BY id DESC",
+    )
+    .bind(`%${query}%`)
+    .run<FeedbackRow>();
+  return results;
+}
+How Does the Filter Work?
+The empty-query branch preserves the full newest-first list.
+The WHERE idea LIKE ?1 clause limits the result to matching ideas.
+The .bind(`%${query}%`) call supplies the wildcard value separately from the SQL statement.
+Find these two lines near the bottom of the fetch() handler:
+const feedback = await loadFeedback(env.prod_d1_tutorial);
+    return new Response(renderPage(feedback), { headers: HTML_HEADERS });
+What Happens in the Current GET Path?
+The current GET path loads every row. It renders the page without reading a search value from the request URL.
+Replace those two lines with this query-aware version:
+const url = new URL(request.url);
+    const query = (url.searchParams.get("q") ?? "").trim();
+    const feedback = await loadFeedback(env.prod_d1_tutorial, query);
+    return new Response(renderPage(feedback, "", query), {
+      headers: HTML_HEADERS,
+    });
+How Does GET Connect to D1?
+The Worker creates a URL from request.url. It reads q through url.searchParams before trimming extra whitespace.
+The query flows into loadFeedback() before returning to renderPage(). This keeps the search field populated while the matching cards render.
+Save src/index.ts.
+Refresh the local Signal Box in Google Chrome.
+Check whether the local list contains Email me when an idea ships.
+Enter this complete request in the Feature request field if the local list does not contain it:
+Email me when an idea ships
+Why Use This Request?
+This request gives the search a known match. It also makes the local result easy to compare with the public result.
+Click Send feedback if you entered the sample request.
+Before you search, which card do you expect to remain when the query is email?
+Enter email in the Search requests field.
+Click Search.
+You should see Email me when an idea ships while nonmatching cards remain hidden. This proves the bound query filtered the local D1 rows.
+Clear the Search requests field.
+Click Search again.
+You should see the full newest-first list again. The empty query uses the unfiltered SQL statement.
+Does Search Still Show Every Card?
+Confirm that the GET path passes query into loadFeedback().
+Check that the filtered SQL contains WHERE idea LIKE ?1.
+Check that .bind(`%${query}%`) appears before .run<FeedbackRow>().
+Help me debug why the D1 search returns every feedback card.
+Compare your finished source with the complete mission file before you deploy it.
+✔️ Awesome, I've got everything!
+Your local search implementation now matches the Secret Mission version. Make sure src/index.ts is saved before you deploy.
+ⓧ I'd like to double check the full code
+interface Env {
+  prod_d1_tutorial: D1Database;
+}
+
+interface FeedbackRow {
+  id: number;
+  idea: string;
+  created_at: string;
+}
+
+const HTML_ENTITIES: Record<string, string> = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#039;",
+};
+
+const HTML_HEADERS = {
+  "content-type": "text/html; charset=UTF-8",
+};
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (character) => HTML_ENTITIES[character]);
+}
+
+function renderPage(feedback: FeedbackRow[], error = "", query = ""): string {
+  const cards =
+    feedback.length === 0
+      ? '<li class="empty">No matching requests yet.</li>'
+      : feedback
+          .map(
+            (item) => `
+              <li class="card">
+                <p>${escapeHtml(item.idea)}</p>
+                <small>Submitted ${escapeHtml(item.created_at)} UTC</small>
+              </li>`,
+          )
+          .join("");
+
+  const errorMarkup = error
+    ? `<p class="error" role="alert">${escapeHtml(error)}</p>`
+    : "";
+
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signal Box</title>
+    <style>
+      :root { color-scheme: dark; font-family: Inter, system-ui, sans-serif; }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; background: #0b1020; color: #eef2ff; }
+      main { width: min(720px, calc(100% - 2rem)); margin: 0 auto; padding: 4rem 0; }
+      .eyebrow { color: #8b9cff; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+      h1 { margin: 0.4rem 0; font-size: clamp(2.4rem, 8vw, 4.5rem); }
+      .intro { color: #b8c0dc; font-size: 1.1rem; }
+      .panel { margin: 2rem 0; padding: 1.25rem; border: 1px solid #2b3555; border-radius: 18px; background: #121a31; }
+      label { display: block; margin-bottom: 0.6rem; font-weight: 700; }
+      textarea, input { width: 100%; border: 1px solid #3b4668; border-radius: 12px; padding: 0.9rem; background: #0b1020; color: #eef2ff; font: inherit; }
+      textarea { min-height: 110px; resize: vertical; }
+      button { margin-top: 0.8rem; border: 0; border-radius: 999px; padding: 0.75rem 1.2rem; background: #91a0ff; color: #081027; font: inherit; font-weight: 800; cursor: pointer; }
+      .search { display: grid; grid-template-columns: 1fr auto; gap: 0.7rem; align-items: end; margin: 1.5rem 0; }
+      .search button { margin: 0; }
+      .error { color: #ffb4b4; }
+      ul { display: grid; gap: 0.9rem; padding: 0; list-style: none; }
+      .card, .empty { border: 1px solid #2b3555; border-radius: 16px; padding: 1rem 1.1rem; background: #121a31; }
+      .card p { margin: 0 0 0.6rem; white-space: pre-wrap; }
+      small { color: #9ca8cb; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">Full-stack MVP</p>
+      <h1>Signal Box</h1>
+      <p class="intro">Share the next improvement you want to see.</p>
+      <section class="panel">
+        <form method="POST" action="/">
+          <label for="idea">Feature request</label>
+          <textarea id="idea" name="idea" minlength="3" maxlength="120" required></textarea>
+          ${errorMarkup}
+          <button type="submit">Send feedback</button>
+        </form>
+      </section>
+      <form class="search" method="GET" action="/">
+        <div>
+          <label for="q">Search requests</label>
+          <input id="q" name="q" value="${escapeHtml(query)}" placeholder="Try email">
+        </div>
+        <button type="submit">Search</button>
+      </form>
+      <h2>Latest requests</h2>
+      <ul>${cards}</ul>
+    </main>
+  </body>
+</html>`;
+}
+
+async function loadFeedback(
+  db: D1Database,
+  query = "",
+): Promise<FeedbackRow[]> {
+  if (query === "") {
+    const { results } = await db
+      .prepare("SELECT id, idea, created_at FROM feedback ORDER BY id DESC")
+      .run<FeedbackRow>();
+    return results;
+  }
+
+  const { results } = await db
+    .prepare(
+      "SELECT id, idea, created_at FROM feedback WHERE idea LIKE ?1 ORDER BY id DESC",
+    )
+    .bind(`%${query}%`)
+    .run<FeedbackRow>();
+  return results;
+}
+
+export default {
+  async fetch(request, env): Promise<Response> {
+    if (request.method === "POST") {
+      const form = await request.formData();
+      const value = form.get("idea");
+      const idea = typeof value === "string" ? value.trim() : "";
+
+      if (idea.length < 3 || idea.length > 120) {
+        const feedback = await loadFeedback(env.prod_d1_tutorial);
+        return new Response(renderPage(feedback, "Use 3 to 120 characters."), {
+          status: 400,
+          headers: HTML_HEADERS,
+        });
+      }
+
+      await env.prod_d1_tutorial
+        .prepare("INSERT INTO feedback (idea) VALUES (?1)")
+        .bind(idea)
+        .run();
+
+      return new Response(null, {
+        status: 303,
+        headers: { Location: new URL("/", request.url).toString() },
+      });
+    }
+
+    if (request.method !== "GET") {
+      return new Response("Method not allowed", {
+        status: 405,
+        headers: { Allow: "GET, POST" },
+      });
+    }
+
+    const url = new URL(request.url);
+    const query = (url.searchParams.get("q") ?? "").trim();
+    const feedback = await loadFeedback(env.prod_d1_tutorial, query);
+    return new Response(renderPage(feedback, "", query), {
+      headers: HTML_HEADERS,
+    });
+  },
+} satisfies ExportedHandler<Env>;
+Test and deploy the search
+The local result proves the search logic works with your local database. Redeploying the Cloudflare Workers service connects the same code to the remote D1 database.
+Before you deploy, do you expect the stored remote request to remain after the Worker code changes?
+Deploy the updated Worker from another terminal in the d1-tutorial folder by running:
+npm run deploy
+What Does This Command Do?
+The project script runs Wrangler's deployment command. It publishes the updated src/index.ts while keeping the existing remote D1 binding.
+Return to Google Chrome after the deployment finishes.
+Load the public Signal Box URL from earlier.
+Enter email in the Search requests field.
+Click Search.
+You should see Email me when an idea ships while nonmatching cards remain hidden. This proves the deployed Worker searched the remote D1 database.
+Clear the public Search requests field.
+Click Search again.
+You should see the complete remote request list again. The stored feedback remains intact because deployment updated the Worker without replacing its database.
+Does the Public Page Lack Search?
+Confirm that the deployment command completed successfully.
+Refresh the public Signal Box after the deployment finishes.
+Check that you loaded the public URL for the d1-tutorial Worker service.
+Help me troubleshoot why the deployed Signal Box lacks search.
+You pulled it off. Signal Box can now find matching feedback locally plus on its public URL through a bound D1 query.
+Take a screenshot of the public Signal Box showing the filtered email result.
+How does binding the search value protect the D1 query?
+
+## Mission accomplished
+Nice Work!
+You shipped Signal Box! Your public feedback board now collects feature requests in persistent storage through Cloudflare Workers.
+What you learned:
+Built a styled Signal Box that handles browser HTTP GET and POST requests in a TypeScript Worker.
+Proved that process memory loses saved requests after a restart. Moved storage into a D1 database that keeps feedback available across Worker restarts.
+Deployed a public full-stack MVP on Cloudflare Workers. Confirmed that stored feedback remains visible from another browser session or device.
+Secret Mission: Added a safe feedback search that uses a bound prepared SQL query. The filter finds matching requests without concatenating visitor text into SQL.
+Ready to quiz yourself?
+
+## Before you go
+Clean Up Your Resources
+Decide whether to keep your resources running, pause public access, or delete them entirely. This project is designed to stay at $0 on the Cloudflare Workers Free plan while usage remains within the documented limits.
+Cost warning
+Workers Free uses hard capacity limits. Keep Signal Box on this plan to protect your fixed $0 budget.
+Do not upgrade to Workers Paid if your budget must remain strictly $0.
+Resources you used:
+The public d1-tutorial Worker service on Workers Free.
+The remote prod-d1-tutorial Cloudflare D1 database containing the feedback table plus your stored requests.
+The local d1-tutorial project folder containing src/index.ts, schema.sql, wrangler.jsonc, plus the local D1 data.
+Keep everything running
+No action needed. Choose this if you want to keep demonstrating Signal Box or continue improving its search feature.
+Keep the public Signal Box URL available within the Workers Free limits.
+Leave the remote prod-d1-tutorial database in place with its stored feedback.
+Retain the local d1-tutorial folder for future development.
+Pause - I'll come back to this later
+Removing public access can feel permanent. Your D1 database plus local source files stay in place so you can redeploy Signal Box later.
+Return to a terminal in your local d1-tutorial folder.
+Pause public access by deleting the Worker service with this command:
+npx wrangler delete d1-tutorial
+What does this command do?
+The command asks Wrangler to delete the public Worker service named d1-tutorial. It keeps the remote D1 database plus your local project folder.
+You should see Wrangler confirm that the Worker was deleted. The public URL stops serving Signal Box.
+Restore the public demo later from the local d1-tutorial folder by running this command:
+npm run deploy
+What does this command do?
+The project deployment script sends the Worker source back to Cloudflare. It reconnects the Worker to the existing remote prod-d1-tutorial database.
+You should see Wrangler print the public Signal Box URL again, which confirms that access has resumed.
+Delete - I don't want to use this again
+This is the irreversible option, so stop here if you might want to return to Signal Box. It removes every project resource from Cloudflare plus your computer.
+Return to a terminal in your local d1-tutorial folder.
+Delete the public Worker service by running this command:
+npx wrangler delete d1-tutorial
+What does this command do?
+Wrangler deletes the deployed Worker service named d1-tutorial. Its public workers.dev URL stops serving Signal Box.
+You should see Wrangler confirm that the Worker was deleted.
+Delete the remote D1 database plus its stored requests by running this command:
+npx wrangler d1 delete prod-d1-tutorial
+What does this command do?
+Wrangler deletes the remote prod-d1-tutorial database. The feedback table plus its stored requests cannot be recovered through this project.
+You should see Wrangler confirm that the remote database was deleted.
+The final cleanup removes the local source code plus the local D1 data. Choose the tab for your operating system.
+macOS / Linux
+Remove the local d1-tutorial folder by running these commands from inside that folder:
+cd ..
+rm -rf d1-tutorial
+What do these commands do?
+The first command moves the terminal to the folder above d1-tutorial. The second command permanently removes the project folder plus its contents.
+The local source files plus the local D1 data are now removed from your computer.
+Windows
+Remove the local d1-tutorial folder by running these commands in Command Prompt from inside that folder:
+cd ..
+rmdir /s /q d1-tutorial
+What do these commands do?
+The first command moves Command Prompt to the folder above d1-tutorial. The second command permanently removes the project folder plus its contents.
+The local source files plus the local D1 data are now removed from your computer.
+What were the key tools and concepts you learnt in this project?
+How long did it take you to complete this project?
+Thanks for doing this project!

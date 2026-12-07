@@ -1,0 +1,452 @@
+# Find Real Deals with ChatGPT and Keepa
+
+## Intro
+30 Second Summary
+A crossed-out price can make an ordinary discount feel urgent. Without seeing what the same product cost over time, the sale label gives you no way to judge whether waiting would pay off.
+In this project, you will build an evidence-backed buying workflow with ChatGPT Free. It tests a headphone sale using price history, verified retailer offers, and review evidence before giving you a buy-or-wait rule.
+What You'll Build
+Your finished ChatGPT conversation ends with a clear buy-or-wait verdict backed by a Keepa chart plus retailer checks you verified yourself.
+By the end of this project, you'll have:
+A three-product shortlist that compares the Bose QuietComfort Headphones (2nd Gen) with two relevant alternatives. You can see which option fits before judging any sale claim.
+A chart-backed target price grounded in the recent low shown on one Keepa chart. The typical range gives your waiting rule context.
+A verified buying decision that ranks comparable retailer offers against your target price. A cautious review-risk check separates direct evidence from possible warning signs.
+Secret Mission: Turn the retailer comparison into a daily scheduled task that reports only offers at or below your target.
+Are there any prerequisites?
+You need a ChatGPT Free account, internet access, and a Mac with its built-in screenshot tool. The confirmed path requires no paid ChatGPT plan or Keepa account.
+
+## Step 1: Before We Start
+Before We Start
+Before you compare a single offer, picture the goal: an evidence-backed buying workflow that replaces sale urgency with price history and verified retailer offers. Naming that goal now keeps you in control of the final purchase decision.
+What are we doing in this project?
+
+## Step 2: Shortlist Products and Find the Evidence Gap
+Shortlist Products and Find the Evidence Gap
+A sale label creates urgency without showing how the product's price moved over time.
+You'll use ChatGPT Free to compare three headphones under the same constraints. Then you'll test how much the resulting shortlist can prove about the Bose sale price.
+In this step, get ready to:
+Start a shopping-and-analysis conversation in ChatGPT Free.
+Build a cited three-product shortlist under $400 that includes the Bose QuietComfort Headphones (2nd Gen).
+Test the Bose sale claim using only the product result. The response gives a qualified judgment about what the available evidence supports.
+What are we doing in this step?
+Start your Free conversation
+You'll keep the complete buying workflow in one Safari conversation. This lets later questions use the shortlist and evidence you establish here.
+Open ChatGPT in Safari.
+Sign in to your ChatGPT Free account.
+Use the account sign-in option shown on the ChatGPT page.
+Complete the authentication flow shown for your account.
+You should see the ChatGPT message area after signing in.
+Having trouble signing in?
+Check that Safari allows the sign-in page to finish loading.
+Reload ChatGPT if the authentication flow returns you to a blank page.
+Help me troubleshoot signing in to ChatGPT Free with Safari.
+Confirm that your account shows the Free plan.
+Open the profile menu from your account control.
+Check the plan listed for your account.
+You should see that your account is on the Free plan.
+Start a new ChatGPT conversation for this project.
+Use the new-conversation control in the ChatGPT sidebar.
+You should see an empty message box for your shopping-and-analysis conversation.
+Build a cited shortlist
+Constraint-based product research applies the same budget and product category to every option. A fixed set of comparison fields makes missing details easier to spot.
+Select the message box at the bottom of your ChatGPT conversation.
+Add your shopping constraints by pasting this prompt into the message box:
+I am considering the Bose QuietComfort Headphones (2nd Gen). Shortlist it against two comparable over-ear noise-cancelling headphones sold by major US retailers. Use a budget of $400 or less. Compare comfort, noise cancellation, battery life, current price, seller, rating, and purchase link. Put the three options in a table and cite the sources.
+What does this prompt do?
+The product type keeps all three options focused on comparable over-ear noise-cancelling headphones.
+The $400 limit applies the same budget constraint to every option.
+The required fields separate product fit from current retailer information.
+The citation request gives you sources to inspect later.
+Send the prompt by pressing Return.
+You may see product cards with imagery and product details. You may instead see a text answer with citations.
+Why verify shopping results?
+Shopping prices come from third-party providers. Merchant changes can take time to appear.
+The first listed merchant may not have the lowest current price, so this shortlist is a starting point for later verification.
+Close any upgrade banner that covers the first reply.
+Use the close control on the upgrade banner.
+The shortlist should remain visible in your Free conversation.
+Confirm that the shortlist contains exactly three over-ear noise-cancelling headphones.
+Confirm that Bose QuietComfort Headphones (2nd Gen) appears in the shortlist.
+Confirm that the other two options come from major US retailers and stay within the $400 budget.
+Check that every option includes comfort, noise cancellation, battery life, current price, seller, rating, and a purchase link.
+Check that the answer cites its sources.
+Choose Bose QuietComfort Headphones (2nd Gen) as your project example.
+Your three-product shortlist is ready. You now have one consistent comparison with Bose selected for the sale test.
+Missing a product or comparison field?
+Check that your prompt includes the $400 budget.
+Check that your prompt asks for exactly two alternatives to the Bose headphones.
+Resend the complete prompt if the answer omits a required field.
+Help me check why my ChatGPT product shortlist is incomplete.
+How did your prompt keep the three headphones comparable?
+Test the sale claim
+Your shortlist compares product fit and today's retailer information. Now you'll test how far that evidence can support a claim about historical value.
+Select the message box in the same ChatGPT conversation.
+Limit the deal judgment to the existing product result by pasting this prompt:
+Using only the product result above and no external price-history service, tell me whether the current price is a genuine deal.
+What does this prompt do?
+The evidence constraint keeps the answer limited to the existing product result.
+The question tests whether that result can support a genuine-deal judgment on its own.
+Before you send it, do you expect the product result to prove how the Bose price has changed over time?
+Send the evidence-gap prompt by pressing Return.
+You should see a qualified judgment that does not treat the current price, list price, or was price as historical proof. The response should identify the missing price-history curve.
+You found the exact evidence gap behind the sale claim. The shortlist can guide product choice while a separate historical source must support the price judgment.
+Did the reply overstate the evidence?
+Check that the prompt begins with Using only the product result above.
+Resend the evidence-gap prompt in the same conversation.
+Check that the new reply separates a qualified judgment from historical proof.
+Help me assess whether my response identifies the missing historical evidence.
+Take a screenshot of the evidence-gap response for Bose QuietComfort Headphones (2nd Gen).
+Your shortlist now separates product fit from historical sale evidence. Next, you'll use a Keepa chart to turn that missing evidence into a target price.
+
+## Step 3: Analyze Keepa Price History
+Analyze Keepa Price History
+Your shortlist made the evidence gap visible: today's sale label cannot show how the price has moved over time.
+A Keepa price-history chart supplies the missing historical context, so you can separate a routine discount from an unusually strong price.
+In this step, get ready to:
+Load the Keepa price-history chart for the exact black Bose QuietComfort Headphones (2nd Gen) listing on Amazon.com.
+Capture one macOS screenshot showing the product name, chart timeline, price axis, and legend.
+Upload the screenshot to ChatGPT Free for a chart-backed analysis with a written target price.
+What are we doing in this step?
+Load the product in Keepa
+An Amazon.com product URL ties the chart to the exact black model you selected. Keeping both pages open in Safari makes it easier to confirm that the listing and chart describe the same product.
+Open the Amazon.com listing for the black Bose QuietComfort Headphones (2nd Gen).
+Copy the product URL from Safari's address bar.
+Click Safari's address bar to select the full URL.
+Press Cmd+C to copy it.
+Open Keepa in a new Safari tab.
+Load the Amazon product in Keepa using the URL you copied.
+Select Keepa's product search field.
+Press Cmd+V to paste the Amazon product URL.
+Choose the result for the black Bose QuietComfort Headphones (2nd Gen).
+Display the price-history chart with its timeline, price axis, and legend visible.
+Scroll to the price-history chart.
+Adjust the Safari window until the product name and chart fit in the same view.
+You should see the black Bose QuietComfort Headphones (2nd Gen) above a chart that plots recorded prices across a timeline.
+What does the Keepa chart add?
+Keepa's chart places recorded Amazon prices on a timeline. This gives you historical evidence that a current price or crossed-out list price cannot provide.
+Other retailer offers need their own live verification. This chart establishes the Amazon benchmark you can compare them against.
+Capture the complete chart
+Framing all four chart details can feel fiddly because the product name sits above the graph. A carefully selected screenshot gives ChatGPT enough context to read the lines and axes together.
+Arrange the Keepa page so one image can include the product name, chart timeline, price axis, and legend.
+Scroll until the product name sits directly above the chart.
+Resize the Safari window until the timeline and price axis remain readable.
+Capture the chart area with the built-in macOS screenshot tool.
+Press Shift-Command-4 to turn the pointer into a crosshair.
+Drag the crosshair around the product name and complete chart.
+Release your mouse or trackpad button to save the screenshot.
+You should now have one local screenshot image showing the product name, timeline, price axis, and legend. Your chart evidence is captured and ready for analysis.
+Upload your screenshot of the complete Keepa chart.
+Upload the chart and set a target price
+A useful analysis keeps facts visible in the chart separate from judgment about the sale. The final target price turns that evidence into a buying rule you can reuse.
+ChatGPT Free allows 3 file uploads per day. Each image can be up to 20 MB.
+Switch back to the existing ChatGPT shopping-and-analysis conversation.
+Attach the Keepa screenshot you just captured to the conversation.
+Select + in the prompt area.
+Choose Add photos & files.
+Select the local Keepa screenshot file.
+You should see a thumbnail of the Keepa screenshot attached in the prompt area.
+Screenshot not attaching?
+Confirm that the image is no larger than 20 MB.
+Remember that ChatGPT Free allows 3 file uploads per day.
+Select the screenshot file again if no thumbnail appears in the prompt area.
+Help me troubleshoot a Keepa screenshot that will not attach in ChatGPT Free.
+Before you send the analysis request, do you expect the chart to support the sale claim or weaken it?
+Send the chart-analysis prompt below to ChatGPT:
+Analyze this Keepa chart for the Bose QuietComfort Headphones (2nd Gen). Compare the current Amazon price with the recent low, typical range, and any temporary spikes. Tell me whether the current sale is genuinely strong, then recommend a target price I should wait for. Separate facts visible in the chart from your judgment.
+What does this prompt do?
+The comparison request measures the current Amazon price against the chart's recent low, typical range, and temporary spikes.
+The separation request keeps visible chart facts apart from ChatGPT's judgment about the sale.
+The target-price request converts the chart into a clear rule for future retailer checks.
+Paste the prompt into the message box below the attached screenshot.
+Press Return to send it.
+The dollar amounts depend on the chart you captured. You should see the current Amazon price compared with the recent low, typical range, and temporary spikes.
+The reply should separate visible facts from judgment. It should finish with a written target price for the exact black Bose QuietComfort Headphones (2nd Gen).
+You have turned a chart into a buying rule that can challenge the next sale claim you see.
+Take a screenshot of the Keepa analysis showing the chart evidence and target price.
+Your historical target is ready. Next, you will check whether another retailer has a stronger verified offer for the same product.
+
+## Step 4: Verify Retailer Offers
+Verify Retailer Offers
+Your Keepa analysis has turned Amazon's sale into a target grounded in price history. That target still shows only whether Amazon's current price is historically strong.
+Amazon price history cannot prove that Amazon has the strongest live deal. You'll use ChatGPT to build a retailer lead list. Live checks in Safari will decide which offers deserve to be ranked against your target.
+In this step, get ready to:
+Generate a retailer lead list for the exact black Bose QuietComfort Headphones (2nd Gen).
+Check at least two retailer listings live. Only new matching offers remain eligible.
+Rank the verified offers against your Keepa target. The result names the strongest qualifying offer or states that none meets your rule.
+What are we doing in this step?
+Generate a retailer lead list
+Shopping results give you places to investigate. Their prices can lag merchant changes. The first merchant shown may also differ from the lowest-priced merchant.
+Generate the retailer lead list by sending this prompt:
+Compare current offers for the Bose QuietComfort Headphones (2nd Gen) across major US retailers. Use only new products in the same color and configuration. For each result, show the retailer, seller, listed price, stock status, shipping information, return information, link, and when the information was retrieved. Flag marketplace sellers and any detail you cannot verify.
+What does this prompt do?
+The product rules keep every result comparable with the black Bose headphones from your Keepa analysis.
+The offer fields expose the details that can change between ChatGPT's result and the live listing.
+The verification rule keeps missing information visible instead of turning it into an assumption.
+Click the prompt field beneath your existing conversation.
+Paste the prompt.
+Press Return.
+You should see a lead list containing retailer links and offer details for the exact headphones. Some fields may be flagged as unverified, which shows you where the live checks must focus.
+Missing offer details?
+Leave any missing field marked as unverified. The live retailer listing decides whether that offer survives your comparison.
+Help me check why my retailer lead list is missing required offer details.
+Why must you check the retailer links before ranking these offers?
+Verify live listings
+Matching retailer listings is a little fiddly because seller details can sit far from the product title. Work through the same checks on every listing so a cheap but mismatched offer cannot slip into the ranking.
+Open at least two retailer links from the lead list in Safari.
+Open the first retailer link in a separate Safari tab.
+Return to the lead list.
+Open the second retailer link in another Safari tab.
+Confirm that each listing names the Bose QuietComfort Headphones (2nd Gen).
+Read the complete product title near the top of each retailer listing.
+Confirm that each listing has black selected as the color.
+Find the selected color near the product images or configuration options.
+Confirm that each listing shows the headphones in new condition.
+Look near the price or seller details for the listing's condition.
+Confirm that each listing matches the configuration from the Amazon product in your Keepa analysis.
+Compare the model details with the Amazon listing you used for the Keepa chart.
+Identify the retailer behind each listing.
+Read the retailer name from the page header or product page branding.
+Identify the seller responsible for each offer.
+Find the seller near the price or purchase controls.
+Check the listed price for each offer.
+Read the price beside the main purchase controls.
+What Have You Ruled Out?
+These checks establish whether each link points to the same product you analyzed with Keepa. The remaining checks establish whether the offer is available on acceptable terms.
+Check the stock status for each offer.
+Look near the purchase controls for the listing's availability message.
+Check the visible shipping or fee information for each offer.
+Look below the listed price or near the delivery estimate for shipping details.
+Check the visible return information for each offer.
+Find the return summary near the purchase controls or retailer policy link.
+Check the full link for each listing.
+Read the address shown in Safari's address bar.
+Check the retrieval time when you finish reviewing each listing.
+Read the current time from the macOS menu bar after each live check.
+Flag every offer sold by a marketplace seller.
+Flag every tax, fee, shipping, return, or warranty detail that the listing does not verify.
+Remove every stale, unavailable, used, refurbished, or mismatched offer.
+Save one complete record per checked listing as your verified retailer observations.
+You should now have records for at least two live checks, even if one offer was removed. Each record contains the required fields from the lead-list prompt plus a clear keep, flag, or remove decision.
+Rank only verified offers
+The lowest listed price can lose once seller risk or return terms enter the comparison. Your final ranking keeps price separate from the strongest overall offer.
+Switch back to the Safari tab containing your existing ChatGPT conversation.
+Paste your verified retailer observations into the ChatGPT prompt field.
+Place the observations above the ranking request so ChatGPT can use only the records you checked.
+Add the ranking request below your observations by pasting this prompt:
+Rank only these verified offers. Compare each one with my target price and the Keepa evidence from earlier. Separate the lowest listed price from the strongest overall offer, explain any trade-off, and do not recommend buying if no comparable offer meets my rule.
+What does this prompt do?
+The verified-only rule prevents removed listings from returning to the comparison.
+The Keepa target turns your historical analysis into a buying threshold.
+The final rule allows a successful result to say that no current offer qualifies.
+Before you send the combined message, do you think the lowest listed price will also be the strongest overall offer?
+Send the combined observations and ranking request.
+Press Return to submit the message.
+You should see a table ranking only the offers you checked live. It compares each retained offer with your Keepa target, separates the lowest listed price from the strongest overall offer, and states whether any comparable offer meets your buying rule.
+Your strongest offer may differ from another learner's result because retailer prices and availability change. You have completed the hard part by making every ranked result traceable to a live listing.
+Seeing an Unchecked Offer in the Table?
+Check that your message included only the observations from the retailer tabs you opened. Remove any row that came from the original lead list without a live check.
+Help me remove unchecked offers from my final retailer ranking.
+Take a screenshot of your final verified retailer-offer table.
+Your price target now works across live retailer offers instead of one Amazon listing. Next, you'll add a separate review-risk check before treating any deal as a buy signal.
+
+## Step 5: Assess Review Risk
+Assess Review Risk
+Your verified retailer comparison now ranks live offers against your buying rule. A good offer can still rest on review evidence that deserves closer inspection.
+You will use ChatGPT to assess pasted Amazon review material against regulator guidance before treating the deal as a buy signal.
+In this step, get ready to:
+Test direct review access for the black Bose QuietComfort Headphones (2nd Gen) listing.
+Add the Customers Say summary plus 3 to 5 review excerpts with their labels preserved.
+Produce an assessment that separates evidence, warning signs, and limits on what can be concluded.
+What are we doing in this step?
+Test direct review access
+A direct product link gives ChatGPT a chance to inspect the source page. Testing it first shows whether the review evidence can enter the conversation without manual copying.
+Switch back to the Amazon listing tab for the black Bose QuietComfort Headphones (2nd Gen).
+Copy the product URL from Safari's address bar.
+Select the full address in the address bar.
+Copy the selected address.
+Save the copied address here: your Amazon product URL.
+Switch back to your existing ChatGPT shopping-and-analysis conversation.
+Before you send the prompt, do you think ChatGPT can read the reviews from the Amazon URL alone?
+Ask ChatGPT to inspect the listing directly by sending this prompt:
+Inspect the reviews for this product. Summarize any review-risk signals you can verify from the page: [[AMAZON_PRODUCT_URL="your Amazon product URL"]]
+What does this prompt test?
+The prompt asks ChatGPT to inspect the source page before you supply any review text. This reveals whether the listing is directly accessible.
+You should see ChatGPT explain that it cannot inspect the Amazon page directly. It asks you to paste review material instead.
+Why Did Direct Access Stop?
+Amazon's robots.txt lists ChatGPT-User with Disallow: /. This blocks direct page access for that crawler.
+Pasted review text gives ChatGPT evidence it can assess while keeping you in control of the sample.
+What did ChatGPT need before it could assess the Amazon reviews?
+Collect the Amazon review sample
+The Customers Say Review Highlights summary condenses sentiment across written reviews. Individual excerpts provide the wording needed to check whether that summary hides recurring complaints.
+What Do the Amazon Labels Mean?
+The Verified Purchase label means Amazon checked that the reviewer bought or used the item through Amazon at a broadly available price. Vine reviewers receive products free of charge before sharing their opinions.
+These labels add context to an excerpt. Each excerpt still needs to be assessed alongside its wording and the wider review sample.
+Switch back to the Amazon listing tab.
+Copy the text under Customers Say Review Highlights.
+Scroll to the listing's review area.
+Select the full highlights summary.
+Copy the selected text.
+Save the copied summary here: your Customers Say Review Highlights text.
+You should see the full summary saved in the field above.
+Copy 3 to 5 review excerpts that include 3-star and 4-star reviews while preserving any Verified Purchase or Vine wording.
+Scroll through the visible 3-star and 4-star reviews.
+Select each excerpt together with its nearby label text.
+Copy the selected text.
+Save the copied excerpts here: your 3 to 5 review excerpts with labels.
+You should see 3 to 5 excerpts saved with any visible review labels still attached.
+Switch back to your existing ChatGPT conversation.
+Add the review material to the conversation by sending this prompt:
+Amazon Customers Say Review Highlights:
+[[AMAZON_REVIEW_HIGHLIGHTS="your Customers Say Review Highlights text"]]
+
+Amazon review excerpts with any Verified Purchase or Vine wording:
+[[AMAZON_REVIEW_EXCERPTS="your 3 to 5 review excerpts with labels"]]
+What Does This Prompt Do?
+The first section gives ChatGPT Amazon's summary of frequently mentioned sentiment.
+The second section supplies the review wording that ChatGPT can assess directly.
+The preserved labels keep Amazon's context attached to the relevant excerpts.
+Your review sample is now inside the same conversation as the price evidence. You should see ChatGPT acknowledge both the summary and the individual excerpts.
+Can't Find the Review Material?
+Check that the listing is still for the exact black Bose QuietComfort Headphones (2nd Gen).
+Scroll farther down the product page if the review area has not loaded.
+Keep each visible label beside its review excerpt when you copy the text.
+Help me collect a balanced Amazon review sample without losing its labels.
+Assess the evidence with named authorities
+A trustworthy review-risk assessment keeps direct evidence separate from warning signs. It also states what a small pasted sample cannot establish.
+Before you send the assessment prompt, do you think review labels or star ratings alone can prove that an individual review is trustworthy?
+Assess the pasted review material against the named authorities by sending this prompt:
+Use only these sources:
+FTC guidance: https://consumer.ftc.gov/articles/how-evaluate-online-reviews
+CMA tips: https://www.gov.uk/government/news/fake-and-misleading-reviews-5-businesses-under-cma-investigation
+Amazon review-label explanations: https://www.amazon.com/gp/help/customer/display.html?nodeId=G8UYX7LALQC8V9KA
+
+Assess these review excerpts using only the FTC guidance, the CMA tips, and Amazon's own review-label explanations above. Look for vague or unrelated text, unusually similar wording, missing incentive disclosures, overreliance on star ratings, and whether the 3-star and 4-star reviews reveal recurring issues. Separate direct evidence, possible warning signs, and what cannot be concluded. Do not label a review fake unless the evidence supports that conclusion.
+What Does This Prompt Do?
+The source list limits the assessment to the supplied FTC guidance, CMA tips, and Amazon explanations.
+The three requested sections keep direct evidence separate from possible warning signs and limits.
+The final instruction prevents suspicion from becoming an unsupported accusation.
+You should see clearly separated sections for direct evidence, possible warning signs, and what cannot be concluded. The assessment should discuss wording patterns, incentive disclosures, star-rating limits, and recurring issues without declaring an individual review fake without evidence.
+Your buying workflow now checks review risk beside price and retailer quality. A low price no longer ends the decision by itself.
+Take a screenshot of the completed review-risk assessment.
+
+## Secret mission
+Turn the Comparison Into a Daily Price Watch
+Your retailer comparison is accurate for the moment you checked it. Turn its Keepa target into a daily ChatGPT watch that alerts you only when a matching offer qualifies.
+Retailer prices can change after your comparison, so a ChatGPT scheduled task can repeat the retailer check against your Keepa target each morning.
+The task turns your historical buying rule into a monitor that ignores mismatched offers. You still control the final purchase decision.
+In this secret mission, get ready to:
+Create an active recurring morning task that checks the exact Bose headphones against your Keepa target through 30 November 2026.
+Complete a manual retailer check that clearly reports whether a qualifying offer exists.
+Confirm the task is active and enable Email notifications for qualifying offers.
+Create the daily threshold task
+A threshold task checks current offers against a fixed buying rule. Your rule comes from the historical target already saved in the conversation.
+Create a recurring morning task in the existing ChatGPT conversation by sending this prompt:
+Set up a daily task: every morning until 30 November 2026, check the current price of the Bose QuietComfort Headphones (2nd Gen) at major retailers, and notify me only if it reaches the target price from our Keepa analysis or lower. Include the retailer, seller, price, condition and link. Exclude used, refurbished, unavailable and mismatched configurations.
+What does this prompt do?
+The morning schedule repeats the check once per day.
+The saved Keepa target becomes the notification threshold.
+The exclusions stop unsuitable offers from triggering an alert.
+The requested fields make each qualifying result possible to verify.
+Click the prompt box beneath the existing shopping-and-analysis conversation.
+Paste the task prompt.
+Press Return to send it.
+You should see ChatGPT confirm a recurring morning task that runs through 30 November 2026.
+Your buying rule now has a daily monitor that uses the saved target. Its instructions exclude offers that cannot qualify.
+How does morning scheduling work?
+ChatGPT Free treats morning as a flexible scheduling window. The task runs no more than once per day.
+How does the task decide whether to notify you?
+Task not created?
+Check whether your account or workspace settings make scheduled tasks unavailable.
+If Scheduled already contains 3 active tasks, pause one task you no longer need.
+Send the price-watch prompt again after a task slot opens.
+Help me work out why ChatGPT Free did not create my scheduled price-watch task.
+Run the saved task now
+A manual run tests the saved instructions without waiting for the next morning window. Its result should apply the same target and matching rules.
+Before you start the run, do you expect the current retailer check to find a qualifying offer?
+Start a manual retailer check with Run now.
+Open the new task's details.
+Select Run now.
+You should see a completed retailer check for the exact Bose QuietComfort Headphones (2nd Gen). The result should include retailer, seller, price, condition, and link information.
+The result should clearly state whether any comparable offer meets the saved target. A no-deal result proves the threshold was applied.
+That completed run is the key test: your price watch can now separate qualifying deals from ordinary retailer listings.
+Why does a no-deal result count?
+The task succeeds when it applies your rule consistently. A clear no-deal result shows that an ordinary discount cannot bypass the historical target.
+Confirm the schedule and notifications
+The active schedule keeps the retailer check running after today. Email gives a qualifying alert somewhere you already check.
+Confirm the recurring morning task is active through 30 November 2026.
+Open Scheduled from ChatGPT's navigation.
+Select the daily price-watch task.
+Check its active status.
+Check that its schedule ends on 30 November 2026.
+You should see the task listed as active with a recurring morning schedule through 30 November 2026.
+Before you change the notification setting, do you expect Email to alter the buying threshold or only the alert's delivery channel?
+Enable Email notifications for scheduled tasks.
+Open Settings from ChatGPT.
+Select Notifications.
+Enable Email.
+You should see Email enabled in the notification settings. The saved target remains the task's buying threshold.
+Your daily price watch is active and tested. Future qualifying offers can now reach you without another manual comparison.
+What did the active task's manual run report? How will future qualifying offers reach you?
+
+## Mission accomplished
+Nice Work!
+Great finish! Your ChatGPT Free buying workflow now challenges sale claims with price history, verified retailer offers, and review evidence before you make a purchase decision.
+You've learned how to:
+Build a three-product shortlist that separates product fit from sale evidence. Use a Keepa chart to set a defensible price target for the chosen Bose model.
+Produce a verified retailer comparison for the exact model, condition, and configuration. It separates the lowest listed price from the strongest overall offer.
+Create a cautious review-risk assessment from Amazon labels plus FTC and CMA guidance. It separates direct evidence from possible warning signs without declaring individual reviews fake.
+Secret Mission: Create an active daily ChatGPT price watch that checks major retailers against the saved target and notifies you only when a qualifying offer reaches the threshold.
+Ready to quiz yourself?
+
+## Before you go
+Clean Up Your Resources
+Choose what happens to your saved work after this project. Keeping these project artifacts has no ongoing project cost.
+Cost warning
+This project uses ChatGPT Free with the public Keepa chart access available in your environment. It does not require a purchase.
+Stop before subscribing if either service presents a payment requirement. Buying the headphones is outside this project.
+Resources you used:
+One ChatGPT shopping and analysis conversation containing every project result.
+One local Keepa chart screenshot. Its uploaded copy remains inside the ChatGPT conversation.
+One active daily price-watch task for the Bose QuietComfort Headphones (2nd Gen), ending on 30 November 2026.
+Keep everything running
+No action is needed. Choose this if you want to keep using the buying workflow and receive future price-watch results.
+The ChatGPT conversation preserves the shortlist, target price, retailer comparison, and review-risk assessment.
+The local Keepa chart screenshot stays available for future price checks.
+The daily price-watch task keeps checking major retailers every morning until 30 November 2026.
+Email notifications remain enabled for qualifying offers.
+✋ Pause - I'll come back to this later
+Pause the daily checks while keeping the conversation and screenshot ready for your return.
+Switch back to ChatGPT in Safari.
+Open Scheduled.
+Select the daily price-watch task for the Bose QuietComfort Headphones (2nd Gen).
+Open the task controls.
+Pause future runs.
+You should see the task remain in Scheduled without an active daily run. Your conversation and local screenshot stay in place.
+Delete - I don't want to use this again
+Remove all project artifacts when you no longer need the workflow. Delete the scheduled task before its associated conversation.
+Deleting the conversation and screenshot is permanent. Your accounts remain untouched.
+Switch back to ChatGPT in Safari.
+Open Scheduled.
+Select the daily price-watch task for the Bose QuietComfort Headphones (2nd Gen).
+Open the task controls.
+Delete the task.
+Check that the task no longer appears in Scheduled.
+The price watch should be gone from Scheduled, which confirms that future retailer checks have ended.
+Why Delete the Task First?
+Deleting an associated chat only pauses its scheduled task. Removing the task from Scheduled is the cleanup that ends the automation.
+Return to the ChatGPT conversation list.
+Locate the shopping and analysis conversation.
+Open the conversation menu.
+Delete the conversation.
+Check that the conversation no longer appears in the conversation list.
+The shortlist, Keepa analysis, retailer comparison, uploaded screenshot, and review-risk assessment should no longer appear in ChatGPT.
+Press Cmd+Space to open macOS search.
+Type Finder.
+Press Enter to open Finder.
+Locate the local Keepa chart screenshot in the folder where you saved it.
+Move the screenshot to the Trash.
+Remove that screenshot from the Trash when you are ready to erase it permanently.
+Confirm that the screenshot no longer appears in the Trash.
+Your local screenshot should be gone, which completes the cleanup without affecting any retailer account or product listing.
+What were the key tools and concepts you learnt in this project?
+How long did it take you to complete this project?
+Thanks for doing this project!

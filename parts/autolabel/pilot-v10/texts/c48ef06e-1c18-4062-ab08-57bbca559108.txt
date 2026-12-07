@@ -1,0 +1,1565 @@
+# Build a Tested Revenue Pipeline
+
+## Intro
+30 Second Summary
+A tidy chart can still tell the wrong story when one sale appears twice. The number looks believable until someone checks the records behind it.
+In this project, you will build a Snowflake-backed e-commerce revenue pipeline with dbt. You will expose a duplicate order through automated data tests before publishing the corrected result in Tableau Public.
+What You'll Build
+You'll open an interactive Tableau Public dashboard showing trusted monthly revenue, with the tested code and merged review ready for anyone to inspect on GitHub.
+By the end of this project, you'll have:
+A repeatable pipeline run that reveals how duplicate order 1004 inflates completed revenue from 490.00 to 690.00.
+An automated quality gate that fails on the duplicate, followed by a rebuilt revenue mart whose tests pass at 490.00.
+A public portfolio story where visitors can inspect your merged GitHub review and explore your three-month Tableau Public dashboard.
+Secret Mission: Extend the trusted mart and dashboard with average order value for each month-region combination.
+Are there any prerequisites?
+You'll need a Mac running macOS 10.15 or later with administrator access. Step 1 covers every remaining setup task using synthetic data that is safe to publish.
+
+## Step 1: Before We Start
+Before We Start
+A trustworthy dashboard starts with a clear definition of the number behind it. This is your moment to commit to turning unreliable completed revenue from synthetic data into public portfolio evidence that duplicate orders cannot quietly distort.
+What are we doing in this project?
+
+## Step 2: Set Up the Analytics Engineering Workspace
+Set Up the Analytics Engineering Workspace
+Your revenue investigation needs a workspace that can reproduce every result. A missing tool or broken database connection would stop the quality story before the first model runs.
+You will prepare Python. You will connect dbt to Snowflake. You will also authenticate the GitHub CLI so your local work can reach GitHub later.
+In this step, get ready to:
+Install Python 3.15.2. Install dbt 2.0.13. Install GitHub CLI 2.105.0.
+Create the Snowflake source data with the deliberate duplicate order.
+Create the local dbt project with a verified Snowflake connection.
+What are we doing in this step?
+Install and authenticate the command-line tools
+Python provides the runtime that dbt uses on your Mac. The project pins Python to 3.15.2 so every later command runs against the same version.
+Check your installed Python version by running this command in Terminal:
+python3 --version
+What does this command do?
+The command asks the Python 3 executable to report its installed version. The result determines whether you can continue or need the official installer.
+✔️ I see version 3.15.2
+Your Python runtime matches the project version.
+Open Finder.
+Navigate to /Applications/Python 3.15/.
+Open Install Certificates.command.
+Wait for the certificate installation to finish.
+ⓧ I see an older version
+The older runtime cannot provide the pinned environment for this project. Install Python 3.15.2 alongside it.
+Visit the official Python 3.15.2 release page.
+Download the macOS .pkg installer.
+Open the downloaded installer.
+Complete the installation prompts.
+Open Finder.
+Navigate to /Applications/Python 3.15/.
+Open Install Certificates.command.
+Run the version check again after the certificate installation finishes:
+python3 --version
+What should you see?
+The output should now report Python 3.15.2. This confirms the newer interpreter is available from Terminal.
+ⓧ Command not found
+Python 3 is not available from your Terminal yet. The official macOS package installs the interpreter for this project.
+Visit the official Python 3.15.2 release page.
+Download the macOS .pkg installer.
+Open the downloaded installer.
+Complete the installation prompts.
+Open Finder.
+Navigate to /Applications/Python 3.15/.
+Open Install Certificates.command.
+Run the version check after the certificate installation finishes:
+python3 --version
+What should you see?
+The output should report Python 3.15.2. Your terminal can now find the installed interpreter.
+The dbt command turns your SQL files into an ordered transformation pipeline. Check whether the pinned distribution is already available before installing it.
+Check your installed dbt version by running this command:
+dbt --version
+What does this command do?
+The command reports the dbt installation that Terminal can find. This project uses the dbt v2 distribution with the Snowflake adapter included.
+✔️ I see version 2.0.13
+Your dbt installation matches the project pin. You can continue to the GitHub CLI check.
+ⓧ I see an older version
+Install dbt 2.0.13 with Python by running these commands:
+python3 -m pip install dbt==2.0.13
+dbt --version
+What do these commands do?
+The first command installs the pinned dbt package into Python. The second command confirms that Terminal now resolves to dbt 2.0.13.
+ⓧ Command not found
+Install dbt 2.0.13 with Python by running these commands:
+python3 -m pip install dbt==2.0.13
+dbt --version
+What do these commands do?
+The first command adds the dbt executable to your Python environment. The second command proves the installation completed with version 2.0.13.
+GitHub CLI connects your local Git repository to your GitHub account. The pinned installer keeps the later repository flow consistent.
+Check your installed GitHub CLI version by running this command:
+gh --version
+What does this command do?
+The command reports the GitHub CLI version available from Terminal. The project uses version 2.105.0.
+✔️ I see version 2.105.0
+Your GitHub CLI installation matches the project version.
+ⓧ I see an older version
+Visit the GitHub CLI release page.
+Download gh_2.105.0_macOS_universal.pkg.
+Open the downloaded package.
+Complete the installation prompts.
+Run the version check again:
+gh --version
+What should you see?
+The output should report GitHub CLI 2.105.0. This confirms the newer installation is active.
+ⓧ Command not found
+Visit the GitHub CLI release page.
+Download gh_2.105.0_macOS_universal.pkg.
+Open the downloaded package.
+Complete the installation prompts.
+Run the version check after the installer finishes:
+gh --version
+What should you see?
+The output should report GitHub CLI 2.105.0. Terminal can now find the GitHub CLI.
+Authentication authorizes GitHub CLI without placing a password or access token in your project. The next command asks you to choose GitHub.com before opening a browser sign-in flow.
+Start GitHub authentication by running this command:
+gh auth login
+What does this command do?
+The command starts GitHub CLI's interactive authentication flow. The browser completes authentication without writing credentials into your repository files.
+Select GitHub.com when the CLI asks which account to use.
+Choose the browser flow when the CLI asks how to authenticate.
+Copy the one-time code shown in Terminal.
+Complete the authorization page in your browser.
+Return to Terminal after GitHub confirms authentication.
+Your terminal should confirm that GitHub authentication succeeded. That gives the later repository commands permission to create and push your public project.
+Tool version still missing?
+Close Terminal after an installer finishes. Open a new Terminal window so macOS reloads the available command paths.
+If dbt installation fails, confirm that the Python check reports 3.15.2 before trying the install command again.
+Use this prompt to get help with the exact output you see: help me diagnose why my pinned Python, dbt, or GitHub CLI version is unavailable on macOS
+Create the Snowflake trial and source data
+The source data gives your pipeline a believable revenue total with one hidden quality defect. You will create it in Snowsight so the duplicate is present before dbt starts transforming anything.
+This starts a Snowflake trial with $400 in usage for 30 days. Keep the warehouse X-Small with automatic suspension so idle time does not keep reducing the trial balance.
+Visit the Snowflake trial signup page.
+Create the trial account using the fields shown by their displayed purpose.
+Complete the account verification flow.
+Sign in to Snowsight with the account you created.
+Select Projects in Snowsight.
+Select Workspaces.
+Select + Add New.
+Select SQL File.
+The first SQL chunk creates the compute layer and the source database. Automatic suspension stops the warehouse after 60 seconds of inactivity.
+Create the warehouse and source schema by pasting this first chunk into the SQL file:
+USE ROLE SYSADMIN;
+
+CREATE OR REPLACE WAREHOUSE AE_WH
+  WAREHOUSE_SIZE = XSMALL
+  AUTO_SUSPEND = 60
+  AUTO_RESUME = TRUE
+  INITIALLY_SUSPENDED = TRUE;
+
+USE WAREHOUSE AE_WH;
+
+CREATE OR REPLACE DATABASE AE_PORTFOLIO;
+CREATE OR REPLACE SCHEMA AE_PORTFOLIO.RAW;
+What does this SQL do?
+The SYSADMIN role creates the project resources.
+The AE_WH warehouse provides X-Small compute for setup and later dbt runs.
+The AE_PORTFOLIO database contains the raw source layer.
+Select the first SQL chunk.
+Run the selection with Command+Return.
+Create a schema named DEV inside AE_PORTFOLIO using the database's schema creation control.
+You should see successful Snowflake statements for the X-Small warehouse and database. The database should now list both RAW and DEV schemas.
+The customer table supplies the region used by the monthly revenue mart. Its three rows keep the project small enough to inspect by eye.
+Add the customer table below the existing SQL by pasting this chunk:
+CREATE OR REPLACE TABLE AE_PORTFOLIO.RAW.CUSTOMERS (
+  customer_id NUMBER,
+  customer_name VARCHAR,
+  region VARCHAR
+);
+
+INSERT INTO AE_PORTFOLIO.RAW.CUSTOMERS
+  (customer_id, customer_name, region)
+VALUES
+  (1, 'Avery', 'West'),
+  (2, 'Jordan', 'East'),
+  (3, 'Casey', 'West');
+What does this SQL do?
+The table stores one identifier for each customer. The region connects future order revenue to East or West.
+The insert adds Avery, Jordan, and Casey as synthetic customers. No private customer data enters the project.
+Select the customer table chunk.
+Run the selection with Command+Return.
+You should see successful statements for the table creation and three inserted rows. The CUSTOMERS table is now ready for the later regional join.
+The orders table contains the defect that drives the project. Order 1004 appears twice as the same completed 200.00 order.
+Add the order table and revenue check below the customer SQL by pasting this chunk:
+CREATE OR REPLACE TABLE AE_PORTFOLIO.RAW.ORDERS (
+  order_id NUMBER,
+  customer_id NUMBER,
+  order_date DATE,
+  amount NUMBER(10, 2),
+  status VARCHAR
+);
+
+INSERT INTO AE_PORTFOLIO.RAW.ORDERS
+  (order_id, customer_id, order_date, amount, status)
+VALUES
+  (1001, 1, '2026-01-05', 120.00, 'completed'),
+  (1002, 2, '2026-01-15', 80.00, 'completed'),
+  (1003, 1, '2026-02-05', 150.00, 'returned'),
+  (1004, 3, '2026-02-10', 200.00, 'completed'),
+  (1004, 3, '2026-02-10', 200.00, 'completed'),
+  (1005, 2, '2026-03-12', 90.00, 'completed'),
+  (1006, 3, '2026-03-20', 110.00, 'cancelled');
+
+SELECT SUM(amount) AS naive_revenue
+FROM AE_PORTFOLIO.RAW.ORDERS
+WHERE status = 'completed';
+What does this SQL do?
+The table stores seven synthetic order rows with dates, amounts, and statuses. Two rows share the completed order identifier 1004.
+The final query sums every completed row. That calculation accepts the duplicate as valid revenue.
+Before you run this chunk, do you expect the duplicate to change the completed-revenue total?
+Select the order table chunk.
+Run the selection with Command+Return.
+You should see 690.00 as the naive revenue. The number looks plausible because the duplicate contributes an extra 200.00.
+Keep Trial Usage Small
+Your AE_WH warehouse is X-Small with automatic suspension after 60 seconds. That setting limits idle compute usage while preserving the trial for later builds.
+Create the local project and connection profile
+Your local folder keeps model code separate from Snowflake credentials. The reusable profile example belongs in the project while the working profile stays under your home directory.
+Visual Studio Code holds the project files. Git records their history from the main branch.
+Move to your Desktop by running this command in Terminal:
+cd ~/Desktop
+What does this command do?
+The command sets your Desktop as the location for the project folder. This gives the project a predictable path on your Mac.
+Create the project folder by running this command:
+mkdir analytics-engineering-portfolio
+What does this command do?
+The command creates the analytics-engineering-portfolio folder on your Desktop.
+Confirm the project folder exists by running this command:
+ls
+What does this command do?
+The command lists the contents of your Desktop. It provides a visible check that the project folder was created.
+You should see analytics-engineering-portfolio in the output.
+Move into the project folder by running this command:
+cd analytics-engineering-portfolio
+What does this command do?
+The command makes analytics-engineering-portfolio the current terminal location. New project folders now land inside it.
+Create the project subfolders by running these commands:
+mkdir snowflake models tableau
+mkdir models/staging models/marts
+What do these commands do?
+The first command separates Snowflake SQL, dbt models, and Tableau extracts. The second command separates staging models from business-facing marts.
+Confirm the top-level folders exist by running this command:
+ls
+What does this command do?
+The command lists the new top-level structure. It confirms that Terminal is still inside the project folder.
+You should see models, snowflake, and tableau.
+Initialize the Git repository on main by running this command:
+git init -b main
+What does this command do?
+The command creates local Git history inside the project folder. The -b main option names the initial branch main.
+You should see confirmation that an empty Git repository was initialized. Your project now has a version-control foundation.
+Switch back to Visual Studio Code.
+Select File from the top menu.
+Select Open Folder....
+Select analytics-engineering-portfolio from your Desktop.
+Select Open.
+Select Yes, I trust the authors if the workspace trust dialog appears.
+The ignore rules keep generated dbt output and local profiles out of Git. This is especially important because the repository becomes public later.
+Select New File... in the Explorer.
+Name the file .gitignore.
+Paste this content into .gitignore:
+.env
+target/
+dbt_packages/
+logs/
+profiles.yml
+.DS_Store
+What do these rules protect?
+The rules exclude local environment files and generated dbt output. They also prevent a project-level profile from reaching the public repository.
+Save .gitignore with Cmd+S.
+Select New File... in the Explorer.
+Name the file README.md.
+Paste this starter portfolio description into README.md:
+# Analytics Engineering Portfolio: Revenue Health
+
+How much completed revenue did the business generate each month and region, and can stakeholders trust the number?
+What does this file establish?
+The heading names the portfolio project. The business question keeps every later model focused on completed revenue by month and region.
+Save README.md with Cmd+S.
+You should now see .gitignore and README.md in the Explorer. That confirms the repository has its safety rules and starting business question.
+The dbt project file assigns views to staging models and tables to marts. This keeps source cleanup lightweight while giving the future dashboard a stable table.
+Select New File... in the Explorer.
+Name the file dbt_project.yml.
+Paste this project configuration into dbt_project.yml:
+name: 'ae_portfolio'
+version: '1.0.0'
+config-version: 2
+profile: 'ae_portfolio'
+
+models:
+  ae_portfolio:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table
+What does this configuration do?
+The project and profile both use the name ae_portfolio. The folder-level settings determine how dbt materializes staging and mart models.
+Save dbt_project.yml with Cmd+S.
+Select New File... in the Explorer.
+Name the file profiles.yml.example.
+Paste this safe connection template into profiles.yml.example:
+ae_portfolio:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      account: your-account-identifier
+      user: your-snowflake-user
+      authenticator: username_password_mfa
+      role: SYSADMIN
+      database: AE_PORTFOLIO
+      warehouse: AE_WH
+      schema: DEV
+      threads: 4
+Why is this template safe to commit?
+The file documents the required Snowflake settings with placeholders for learner-specific values. It contains no password or live credential.
+The working profile belongs at ~/.dbt/profiles.yml outside the repository. That location separates local connection details from public code.
+Save profiles.yml.example with Cmd+S.
+You should now see dbt_project.yml and profiles.yml.example in the Explorer. The project structure and safe connection contract are in place.
+Your local setup file should match the SQL that created the Snowflake resources. Keeping the source setup in Git makes the synthetic dataset reproducible.
+Select the snowflake folder in the Explorer.
+Select New File....
+Name the file setup.sql.
+Paste the first setup chunk into snowflake/setup.sql:
+USE ROLE SYSADMIN;
+
+CREATE OR REPLACE WAREHOUSE AE_WH
+  WAREHOUSE_SIZE = XSMALL
+  AUTO_SUSPEND = 60
+  AUTO_RESUME = TRUE
+  INITIALLY_SUSPENDED = TRUE;
+
+USE WAREHOUSE AE_WH;
+
+CREATE OR REPLACE DATABASE AE_PORTFOLIO;
+CREATE OR REPLACE SCHEMA AE_PORTFOLIO.RAW;
+What belongs in this first chunk?
+This section reproduces the warehouse and source database configuration. Its values match the resources already running in Snowflake.
+Save snowflake/setup.sql with Cmd+S.
+You should see setup.sql under the snowflake folder in the Explorer.
+Append the customer setup below the existing SQL:
+CREATE OR REPLACE TABLE AE_PORTFOLIO.RAW.CUSTOMERS (
+  customer_id NUMBER,
+  customer_name VARCHAR,
+  region VARCHAR
+);
+
+INSERT INTO AE_PORTFOLIO.RAW.CUSTOMERS
+  (customer_id, customer_name, region)
+VALUES
+  (1, 'Avery', 'West'),
+  (2, 'Jordan', 'East'),
+  (3, 'Casey', 'West');
+What belongs in this chunk?
+This section reproduces the three synthetic customer rows. Their identifiers and regions match the Snowflake source table.
+Save snowflake/setup.sql with Cmd+S.
+The file should now end with Casey in the West region. That confirms the complete customer seed is stored locally.
+Append the order setup and revenue check below the customer SQL:
+CREATE OR REPLACE TABLE AE_PORTFOLIO.RAW.ORDERS (
+  order_id NUMBER,
+  customer_id NUMBER,
+  order_date DATE,
+  amount NUMBER(10, 2),
+  status VARCHAR
+);
+
+INSERT INTO AE_PORTFOLIO.RAW.ORDERS
+  (order_id, customer_id, order_date, amount, status)
+VALUES
+  (1001, 1, '2026-01-05', 120.00, 'completed'),
+  (1002, 2, '2026-01-15', 80.00, 'completed'),
+  (1003, 1, '2026-02-05', 150.00, 'returned'),
+  (1004, 3, '2026-02-10', 200.00, 'completed'),
+  (1004, 3, '2026-02-10', 200.00, 'completed'),
+  (1005, 2, '2026-03-12', 90.00, 'completed'),
+  (1006, 3, '2026-03-20', 110.00, 'cancelled');
+
+SELECT SUM(amount) AS naive_revenue
+FROM AE_PORTFOLIO.RAW.ORDERS
+WHERE status = 'completed';
+What belongs in this final chunk?
+This section preserves all seven synthetic order rows. It deliberately keeps both copies of completed order 1004.
+The closing query documents the naive calculation that returns 690.00 before testing and deduplication.
+Save snowflake/setup.sql with Cmd+S.
+The file should now end with the completed-revenue query. Your local setup script can reproduce the same flawed source data.
+The working dbt profile needs your Snowflake account identifier and user name. These values identify your account without exposing your password.
+Return to Snowsight.
+Open the account selector.
+Select View account details.
+Record the displayed account identifier as your Snowflake account identifier.
+Select your username in the Snowsight navigation.
+Select Settings.
+Record the username shown under Profile as your Snowflake user.
+Create the local dbt profile directory and copy the safe template by running these commands from analytics-engineering-portfolio in Terminal:
+mkdir -p ~/.dbt
+cp profiles.yml.example ~/.dbt/profiles.yml
+What do these commands do?
+The first command creates the recommended dbt profile directory when needed. The second command copies the safe template into the working profile location.
+Confirm the working profile exists by running this command:
+ls ~/.dbt
+What does this command do?
+The command lists the files in your local dbt configuration directory. It checks that the template copy produced profiles.yml.
+You should see profiles.yml in the output.
+Return to Visual Studio Code.
+Select File from the top menu.
+Select Open File....
+Open ~/.dbt/profiles.yml.
+Find these placeholder lines:
+account: your-account-identifier
+      user: your-snowflake-user
+Why replace these placeholders?
+dbt needs the account identifier to find your Snowflake account. It uses the user name to start the configured MFA authentication flow.
+Replace your-account-identifier with your Snowflake account identifier.
+Replace your-snowflake-user with your Snowflake user.
+Confirm the edited lines follow this structure:
+account: [[SNOWFLAKE_ACCOUNT_IDENTIFIER="your Snowflake account identifier"]]
+      user: [[SNOWFLAKE_USER="your Snowflake user"]]
+What should remain unchanged?
+The profile continues to use MFA with the SYSADMIN role. It targets AE_PORTFOLIO, AE_WH, and DEV.
+Save ~/.dbt/profiles.yml with Cmd+S.
+The connection check is the final proof that the runtime, project file, profile, and Snowflake resources agree. It may open a browser or MFA prompt for your Snowflake sign-in.
+Before you run the check, do you expect dbt to find the project and connect to its target database?
+Return to the Terminal inside analytics-engineering-portfolio.
+Verify the dbt project and Snowflake connection by running this command:
+dbt debug
+What does this command check?
+dbt checks the project configuration and the local profile. It then attempts a connection to the configured Snowflake database, warehouse, and schema.
+Complete the Snowflake browser or MFA prompt if one appears.
+Return to Terminal after Snowflake approves the authentication request.
+You should see every connection check report success. That proves dbt can reach AE_PORTFOLIO through AE_WH with the DEV target schema.
+Connection check failing?
+Confirm that ~/.dbt/profiles.yml contains your client-format Snowflake account identifier. It should use the value from View account details.
+Check that the profile still names AE_PORTFOLIO, AE_WH, and DEV exactly.
+Use this prompt with your redacted error output: help me debug my dbt connection without sharing credentials
+✔️ Awesome, I've got everything!
+Great work. Your command-line tools, Snowflake source data, local repository, and dbt connection are ready.
+ⓧ I'd like to double check the full code
+Compare each local project file with the references below. Keep your learner-specific values only in ~/.dbt/profiles.yml.
+.env
+target/
+dbt_packages/
+logs/
+profiles.yml
+.DS_Store
+What should match?
+These six rules keep local settings and generated dbt files out of Git.
+# Analytics Engineering Portfolio: Revenue Health
+
+How much completed revenue did the business generate each month and region, and can stakeholders trust the number?
+What should match?
+The starter README contains only the project title and business question at this stage.
+name: 'ae_portfolio'
+version: '1.0.0'
+config-version: 2
+profile: 'ae_portfolio'
+
+models:
+  ae_portfolio:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table
+What should match?
+The dbt project uses the ae_portfolio profile. Staging models become views while marts become tables.
+ae_portfolio:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      account: your-account-identifier
+      user: your-snowflake-user
+      authenticator: username_password_mfa
+      role: SYSADMIN
+      database: AE_PORTFOLIO
+      warehouse: AE_WH
+      schema: DEV
+      threads: 4
+What should match?
+The repository copy retains safe placeholders. Your working copy under ~/.dbt contains the real account identifier and user name.
+USE ROLE SYSADMIN;
+
+CREATE OR REPLACE WAREHOUSE AE_WH
+  WAREHOUSE_SIZE = XSMALL
+  AUTO_SUSPEND = 60
+  AUTO_RESUME = TRUE
+  INITIALLY_SUSPENDED = TRUE;
+
+USE WAREHOUSE AE_WH;
+
+CREATE OR REPLACE DATABASE AE_PORTFOLIO;
+CREATE OR REPLACE SCHEMA AE_PORTFOLIO.RAW;
+
+CREATE OR REPLACE TABLE AE_PORTFOLIO.RAW.CUSTOMERS (
+  customer_id NUMBER,
+  customer_name VARCHAR,
+  region VARCHAR
+);
+
+INSERT INTO AE_PORTFOLIO.RAW.CUSTOMERS
+  (customer_id, customer_name, region)
+VALUES
+  (1, 'Avery', 'West'),
+  (2, 'Jordan', 'East'),
+  (3, 'Casey', 'West');
+
+CREATE OR REPLACE TABLE AE_PORTFOLIO.RAW.ORDERS (
+  order_id NUMBER,
+  customer_id NUMBER,
+  order_date DATE,
+  amount NUMBER(10, 2),
+  status VARCHAR
+);
+
+INSERT INTO AE_PORTFOLIO.RAW.ORDERS
+  (order_id, customer_id, order_date, amount, status)
+VALUES
+  (1001, 1, '2026-01-05', 120.00, 'completed'),
+  (1002, 2, '2026-01-15', 80.00, 'completed'),
+  (1003, 1, '2026-02-05', 150.00, 'returned'),
+  (1004, 3, '2026-02-10', 200.00, 'completed'),
+  (1004, 3, '2026-02-10', 200.00, 'completed'),
+  (1005, 2, '2026-03-12', 90.00, 'completed'),
+  (1006, 3, '2026-03-20', 110.00, 'cancelled');
+
+SELECT SUM(amount) AS naive_revenue
+FROM AE_PORTFOLIO.RAW.ORDERS
+WHERE status = 'completed';
+What should match?
+The setup script creates the X-Small warehouse and raw source tables. It preserves the duplicate completed order that produces naive revenue of 690.00.
+Take a screenshot of your successful dbt debug connection checks.
+How does the local profile keep connection details out of the public repository?
+Your analytics engineering workspace is connected from local code to Snowflake. Next, you will build the first revenue pipeline and watch the duplicate inflate its result.
+
+## Step 3: Build the First Revenue Pipeline
+Build the First Revenue Pipeline
+Your local workspace now connects to Snowflake. The next goal is to turn the raw tables into a monthly revenue mart with dbt.
+A revenue total can look convincing even when its data grain is wrong. This first build preserves every source row so you can see that risk in a real result.
+In this step, get ready to:
+Declare the raw Snowflake tables as dbt sources.
+Build a naive monthly revenue mart.
+Publish the starter pipeline to GitHub.
+What are we doing in this step?
+Declare the raw sources
+A dbt source gives your raw tables stable names inside the project. Staging models can then reference those names without repeating physical database locations.
+Switch back to the `analytics-engineering-portfolio` folder in VS Code from the setup step.
+Create `models/sources.yml` inside the `models/` folder by pasting this declaration into a new file:
+sources:
+  - name: raw_ecommerce
+    database: AE_PORTFOLIO
+    schema: RAW
+    tables:
+      - name: customers
+      - name: orders
+What Does This Declaration Do?
+`raw_ecommerce` becomes the project name for this source collection.
+`database: AE_PORTFOLIO` points dbt to the project database.
+`schema: RAW` points dbt to the source schema.
+The table entries expose `customers` plus `orders` to the staging models.
+Save `models/sources.yml`.
+You should see `sources.yml` inside the `models/` folder. This confirms the source declaration is part of your dbt project.
+Can't Find the Source File?
+Check that `sources.yml` sits directly inside `models/`. A copy inside `models/staging/` does not match the project structure used in this pipeline.
+Compare the indentation beneath `sources:` carefully. YAML uses indentation to group each setting.
+Help me check my dbt source file structure.
+The first staging model keeps customer identifiers beside their names plus regions. That region becomes the grouping field in the revenue mart.
+Create `models/staging/stg_customers.sql` inside `models/staging/` by pasting this query into a new file:
+select
+  customer_id,
+  customer_name,
+  region
+from {{ source('raw_ecommerce', 'customers') }}
+What Does This Model Do?
+The model selects the three customer fields needed by the pipeline.
+The `source()` reference connects the model to `RAW.CUSTOMERS` through `raw_ecommerce`.
+The source reference also records dependency lineage inside dbt.
+Save `models/staging/stg_customers.sql`.
+Switch back to the terminal from the setup step.
+Check the first source-backed model by running this command from `analytics-engineering-portfolio`:
+dbt build
+What Does This Command Do?
+`dbt build` resolves the declared source before running `stg_customers`. It creates the staging view in the configured `DEV` schema.
+You should see the build complete successfully for `stg_customers`. Your first raw table now flows through a dbt model.
+Customer Model Not Building?
+Check that `stg_customers.sql` uses the source name `raw_ecommerce`. Check that `sources.yml` uses the table name `customers`.
+Make sure the command runs from the `analytics-engineering-portfolio` folder. dbt needs `dbt_project.yml` in the current project path.
+Help me debug my dbt source or stg_customers model.
+Build the naive revenue mart
+The order staging model defines the row-level input to every downstream metric. This first version keeps every raw row exactly once per source record.
+Create `models/staging/stg_orders.sql` inside `models/staging/` by pasting this query into a new file:
+select
+  order_id,
+  customer_id,
+  cast(order_date as date) as order_date,
+  cast(amount as number(10, 2)) as amount,
+  status
+from {{ source('raw_ecommerce', 'orders') }}
+What Does This Model Do?
+The model selects the order fields needed for revenue analysis.
+The casts standardize `order_date` plus `amount` for downstream calculations.
+The query preserves every row supplied by `RAW.ORDERS`.
+Save `models/staging/stg_orders.sql`.
+You should see `stg_orders.sql` beside `stg_customers.sql`. Both raw tables now have staging model files.
+The mart combines completed orders with customer regions. Its grain is one row per month plus region.
+Create `models/marts/fct_monthly_revenue.sql` inside `models/marts/` by pasting this query into a new file:
+{{ config(materialized='table') }}
+
+select
+  date_trunc('month', o.order_date) as order_month,
+  c.region,
+  sum(o.amount) as revenue,
+  count(*) as order_count,
+  count(distinct o.customer_id) as customer_count
+from {{ ref('stg_orders') }} as o
+inner join {{ ref('stg_customers') }} as c
+  on o.customer_id = c.customer_id
+where o.status = 'completed'
+group by order_month, c.region
+How Does the Mart Work?
+The model materializes `fct_monthly_revenue` as a table for repeated reporting queries.
+`date_trunc()` groups order dates into calendar months.
+The join attaches a customer region to each order.
+The completed-status filter excludes returned plus cancelled orders.
+The aggregates calculate revenue, order count, plus customer count for each month-region group.
+Save `models/marts/fct_monthly_revenue.sql`.
+Before you build, do you expect dbt's current checks to reject a repeated order identifier?
+Build the complete pipeline by running this command from `analytics-engineering-portfolio`:
+dbt build
+What Does This Build Run?
+dbt builds the staging views before the mart table because the `ref()` calls define that dependency order. The current project contains models without data tests.
+You should see every model complete successfully. The SQL is valid even though the business result has not been checked yet.
+Pipeline Build Failing?
+Check each `source()` plus `ref()` name against the files above. A model name must match its referenced filename exactly.
+Check that both staging files sit inside `models/staging/`. Check that the mart file sits inside `models/marts/`.
+Help me debug my first dbt revenue pipeline build.
+A successful build proves that the pipeline runs. The revenue query reveals whether its output matches the intended business grain.
+Switch back to the Snowflake `SQL File` from the setup step.
+Before you run the query, what total do you expect from the completed orders?
+Measure the mart's completed revenue by running this query:
+SELECT SUM(revenue) FROM AE_PORTFOLIO.DEV.FCT_MONTHLY_REVENUE;
+What Does This Query Check?
+The query adds every regional revenue value stored in `FCT_MONTHLY_REVENUE`. This gives you one completed-revenue total for the entire mart.
+You'll see `690.00`. February West counts completed order `1004` twice, which adds an extra `200.00` to the trusted total of `490.00`.
+You have exposed the exact defect this portfolio story needs. The mart runs successfully while its duplicated staging grain inflates the result.
+Don't See 690.00?
+Confirm that the query reads from `AE_PORTFOLIO.DEV.FCT_MONTHLY_REVENUE`. A different schema can point to an older table.
+Check that `stg_orders.sql` begins with `select`. This first version must preserve both source rows for order `1004`.
+Help me trace why my naive revenue total differs from 690.00.
+Take a screenshot of the Snowflake result showing the mart total.
+Why does the mart report 690.00 even though dbt build succeeds?
+Publish the pipeline story
+The inflated result becomes useful evidence when the repository records it clearly. A Git commit preserves this first pipeline before the testing work begins.
+Replace the contents of `README.md` by pasting this version into the existing file:
+# Analytics Engineering Portfolio: Revenue Health
+
+## Business question
+
+How much completed revenue did the business generate each month and region, and can stakeholders trust the number?
+
+## Data quality story
+
+- Naive completed revenue: 690.00
+- Failed assumption: one row per order
+What Does the README Record?
+The business question tells readers which metric the pipeline answers. The data quality story records the observed total plus the intended one-row-per-order grain.
+Save `README.md`.
+You should see the business question followed by the two-line data quality story. The repository now explains why the first result needs scrutiny.
+Stage the project files plus create the first pipeline commit by running these commands:
+git add .
+git commit -m "Build naive revenue pipeline"
+What Do These Commands Save?
+`git add .` stages the new models plus the updated README.
+The commit stores that staged snapshot with the message `Build naive revenue pipeline`.
+You should see Git confirm a new commit on `main`. The naive pipeline now has a permanent point in project history.
+Commit Not Created?
+Make sure the terminal is inside `analytics-engineering-portfolio`. Git cannot stage this project from a different folder.
+Check that each new file was saved in VS Code. Unsaved editor tabs do not appear in the commit.
+Help me create the naive pipeline commit.
+The final action creates the public repository through the authenticated GitHub CLI. The interactive flow configures the remote before pushing your committed `main` branch.
+Choose the option that pushes an existing local repository when prompted.
+Select the local `analytics-engineering-portfolio` repository.
+Enter `analytics-engineering-portfolio` as the repository name.
+Choose public visibility.
+Confirm the remote setup.
+Confirm the push of `main`.
+Before you run the command, do you expect the public repository to contain only committed files or every local file?
+Start the interactive repository publisher by running this command:
+gh repo create
+What Does This Command Do?
+`gh repo create` creates the public GitHub repository from your existing local project. The selected push option connects the remote before uploading the committed `main` branch.
+Open the repository URL printed after the push completes.
+You should see the `main` branch with `README.md`, `models/`, plus the Snowflake project files. This confirms that the public repository contains your committed pipeline.
+Repository Not Published?
+Confirm that the command runs inside `analytics-engineering-portfolio`. The publisher needs the existing local repository as its source.
+If authentication interrupts the flow, complete the GitHub browser authorization from the earlier setup. Return to the terminal after the browser confirms access.
+Help me finish publishing my existing GitHub repository.
+✔️ Awesome, I've got everything!
+Your source declaration, staging models, mart, plus README are saved. Double check that your public repository shows the committed `main` branch.
+ⓧ I'd like to double check the full code
+Compare these complete files against the versions in your `analytics-engineering-portfolio` folder.
+sources:
+  - name: raw_ecommerce
+    database: AE_PORTFOLIO
+    schema: RAW
+    tables:
+      - name: customers
+      - name: orders
+select
+  customer_id,
+  customer_name,
+  region
+from {{ source('raw_ecommerce', 'customers') }}
+select
+  order_id,
+  customer_id,
+  cast(order_date as date) as order_date,
+  cast(amount as number(10, 2)) as amount,
+  status
+from {{ source('raw_ecommerce', 'orders') }}
+{{ config(materialized='table') }}
+
+select
+  date_trunc('month', o.order_date) as order_month,
+  c.region,
+  sum(o.amount) as revenue,
+  count(*) as order_count,
+  count(distinct o.customer_id) as customer_count
+from {{ ref('stg_orders') }} as o
+inner join {{ ref('stg_customers') }} as c
+  on o.customer_id = c.customer_id
+where o.status = 'completed'
+group by order_month, c.region
+# Analytics Engineering Portfolio: Revenue Health
+
+## Business question
+
+How much completed revenue did the business generate each month and region, and can stakeholders trust the number?
+
+## Data quality story
+
+- Naive completed revenue: 690.00
+- Failed assumption: one row per order
+Take a screenshot of the public repository showing the main branch and project files.
+Your first revenue pipeline is built plus published. Next, you'll turn its hidden grain defect into an automated test failure.
+
+## Step 4: Make the Duplicate Visible with Tests
+Make the Duplicate Visible with Tests
+Your first dbt pipeline now reports 690.00 from Snowflake. The total looks believable even though duplicate order 1004 is counted twice.
+A dbt data test turns the intended one-row-per-order data grain into an executable rule. This makes the hidden defect visible before it reaches a dashboard.
+You will capture that evidence on a Git feature branch. The naive staging model stays unchanged for this test.
+In this step, get ready to:
+Create test-revenue-grain from main.
+Define the project's dbt data tests in models/schema.yml.
+Preserve the grain-check evidence on the remote branch.
+What are we doing in this step?
+Create the test branch
+A feature branch isolates the new quality rules from main. This preserves the working pipeline while you investigate its grain.
+Return to the terminal from earlier in analytics-engineering-portfolio.
+Create the test branch by running this command:
+git checkout -b test-revenue-grain
+What does this command do?
+The git checkout -b command creates a branch from your current commit.
+The branch name test-revenue-grain describes the assumption you are about to check.
+You should see confirmation that test-revenue-grain is now active. Your existing models remain unchanged.
+Branch command did not complete?
+Confirm your terminal is inside the analytics-engineering-portfolio folder.
+Check that your previous work on main has already been committed.
+help me diagnose why I cannot create the test-revenue-grain branch in my analytics-engineering-portfolio repository.
+Define the data tests
+The new schema file records the quality contract for each model. dbt evaluates those rules against the rows produced by your SQL.
+Switch back to VS Code from earlier.
+Select the models folder in the file sidebar.
+Use the new-file control beside models to create schema.yml.
+Define the customer model checks by pasting this code into models/schema.yml:
+models:
+  - name: stg_customers
+    description: One row per customer.
+    columns:
+      - name: customer_id
+        data_tests:
+          - unique
+          - not_null
+What do these customer tests check?
+The unique test checks that one customer ID does not describe multiple customer rows.
+The not_null test checks that every customer row has an ID.
+Save models/schema.yml.
+Check the models folder in the file sidebar.
+You should see schema.yml beneath the existing model folders. This confirms the project can discover the new configuration file.
+Place your cursor below the stg_customers definition in models/schema.yml.
+Add the order model checks by pasting this code:
+- name: stg_orders
+    description: One deduplicated row per order.
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['completed', 'returned', 'cancelled']
+What do these order tests check?
+The unique test turns one row per order into a rule for order_id.
+The not_null tests require every order to identify itself and its customer.
+The relationships test checks that each order customer exists in stg_customers.
+The accepted_values test limits status values to the three states present in the source data.
+Save models/schema.yml.
+Review the model names shown in the editor.
+You should see stg_orders directly beneath stg_customers. Its order_id column now carries the grain check.
+Place your cursor below the stg_orders definition.
+Add the mart checks by pasting this code:
+- name: fct_monthly_revenue
+    description: Completed revenue metrics by month and customer region.
+    columns:
+      - name: order_month
+        data_tests:
+          - not_null
+      - name: region
+        data_tests:
+          - not_null
+      - name: revenue
+        data_tests:
+          - not_null
+What do these mart tests check?
+The order_month test requires every mart row to identify its month.
+The region test requires every mart row to identify its customer region.
+The revenue test prevents the published metric from becoming empty.
+Save models/schema.yml.
+✔️ Awesome, I've got everything!
+Your schema file now defines quality rules for all three dbt models.
+Keep models/schema.yml saved in VS Code.
+ⓧ I'd like to double check the full code
+Compare your complete models/schema.yml file with this reference.
+models:
+  - name: stg_customers
+    description: One row per customer.
+    columns:
+      - name: customer_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_orders
+    description: One deduplicated row per order.
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['completed', 'returned', 'cancelled']
+
+  - name: fct_monthly_revenue
+    description: Completed revenue metrics by month and customer region.
+    columns:
+      - name: order_month
+        data_tests:
+          - not_null
+      - name: region
+        data_tests:
+          - not_null
+      - name: revenue
+        data_tests:
+          - not_null
+What does this file describe?
+Each model entry documents its intended shape. The nested data_tests entries make those expectations executable during a dbt build.
+The test definitions are ready. Your current models/staging/stg_orders.sql still contains no distinct.
+Before you run the checks, do you think the current one-row-per-order claim will survive the raw duplicate?
+Return to the terminal in analytics-engineering-portfolio.
+Evaluate the models against their data tests by running:
+dbt build
+What does this command do?
+The dbt build command follows the project dependency graph. It runs each model before evaluating its related tests.
+An upstream test failure prevents dependent resources from being treated as trusted output.
+You should see the unique test for stg_orders.order_id fail. This is the intended result because the test has made the broken grain visible.
+Order 1004 appears twice in the raw orders. Its repeated 200.00 contributes the extra amount inside the 690.00 revenue total.
+Do you see a different result?
+Confirm models/schema.yml sits directly inside the models folder.
+Compare the indentation beneath stg_orders with the full-file reference.
+Confirm models/staging/stg_orders.sql still has no distinct.
+help me diagnose why dbt did not report the expected stg_orders grain failure.
+Take a screenshot of your terminal showing the failed unique test for stg_orders.order_id.
+How does duplicate order 1004 explain the inflated revenue total?
+Preserve the failure in GitHub
+A failing test has professional value when its cause is understood. Keeping it in branch history records the exact moment your quality rule exposed the defect.
+Record the new test file in branch history by running these commands:
+git add .
+git commit -m "Add revenue grain tests"
+What do these commands do?
+The first command stages models/schema.yml for the next commit.
+The second command records the test definitions with the message Add revenue grain tests.
+You should see a commit summary naming the new schema file. The failed build remains useful evidence because the naive model stays in this branch.
+Publish test-revenue-grain to the remote repository by running:
+git push --set-upstream origin test-revenue-grain
+What does this command do?
+The first push creates origin/test-revenue-grain on the remote repository. It also connects future pushes from your local branch to that remote branch.
+You should see confirmation that the branch was uploaded to GitHub. That is strong engineering evidence because your remote branch now preserves the quality check that caught the duplicate.
+Push did not complete?
+Confirm your internet connection is active.
+Complete any browser authentication request from GitHub.
+Retry the push from the active test-revenue-grain branch.
+help me troubleshoot why the test-revenue-grain branch will not push to GitHub.
+Committing and pushing changed the branch history only. What do you expect the same dbt check to report now?
+Run the end-of-step grain check again with:
+dbt build
+What does this final check prove?
+This run evaluates the committed branch against the same Snowflake data. The result confirms that versioning the test did not change the model or hide the defect.
+You should again see the unique test for stg_orders.order_id fail. The branch now reliably documents duplicate order 1004 as the source of the extra 200.00.
+You have turned a plausible revenue number into a reproducible quality failure. Next, you will deduplicate orders at the staging boundary before rebuilding the trusted mart.
+
+## Step 5: Fix the Grain and Rebuild the Mart
+Fix the Grain and Rebuild the Mart
+Your failing dbt data test has pinpointed duplicate order 1004 as the source of the inflated revenue. The test branch gives you a safe place to repair the model.
+This step enforces the one-row-per-order data grain at the staging boundary. Every downstream metric in Snowflake then starts from deduplicated orders.
+In this step, get ready to:
+Deduplicate the staging orders at the one-row-per-order grain.
+Rebuild the revenue mart until every data test passes.
+Publish the documented fix to the test branch.
+What are we doing in this step?
+Deduplicate orders at the staging boundary
+A staging model defines the rows that every downstream model receives. Adding deduplication here prevents the repeated order from reaching any future metric.
+Switch back to models/staging/stg_orders.sql in VS Code.
+Find the first line of the model:
+select
+Why does this line preserve the duplicate?
+A plain select returns both copies of order 1004. The completed order therefore reaches the mart twice.
+Replace that line with the deduplicating version below:
+select distinct
+How does distinct repair the grain?
+The distinct keyword collapses identical source rows into one staging row. Order 1004 now appears once before the mart calculates revenue.
+Save models/staging/stg_orders.sql.
+✔️ Awesome, I've got everything!
+The staging model now enforces one deduplicated row per order.
+ⓧ I'd like to double check the full code
+Compare your complete models/staging/stg_orders.sql file with this version.
+select distinct
+  order_id,
+  customer_id,
+  cast(order_date as date) as order_date,
+  cast(amount as number(10, 2)) as amount,
+  status
+from {{ source('raw_ecommerce', 'orders') }}
+Rebuild and inspect the trusted mart
+The next build recreates the staging view before rebuilding the mart. It also reruns the data tests in dependency order.
+Before you run the build, consider whether the duplicate-order test will still fail.
+Return to the terminal in analytics-engineering-portfolio from earlier.
+Rebuild the models plus their data tests by running:
+dbt build
+What does this command prove?
+The staging models rebuild from the raw Snowflake tables.
+The monthly revenue mart rebuilds from the deduplicated staging rows.
+The data tests check the required values plus the one-row-per-order grain.
+You should see every model and data test complete successfully. The unique test that exposed order 1004 now passes.
+You have turned the earlier failure into proof that the staging grain works.
+Does the unique test still fail?
+Confirm that models/staging/stg_orders.sql starts with select distinct. Save the file before rebuilding.
+Ask for help with the remaining failure: help me diagnose why the stg_orders order_id unique test still fails after adding distinct.
+Passing tests proves that the row-level assumptions hold. The metric check now confirms that the repaired rows produce the expected monthly revenue.
+Return to the SQL File in Snowsight from earlier.
+Paste this query into a blank area at the bottom of the SQL File:
+SELECT
+  order_month,
+  region,
+  revenue,
+  order_count,
+  customer_count
+FROM AE_PORTFOLIO.DEV.FCT_MONTHLY_REVENUE
+ORDER BY order_month, region;
+What does this query check?
+This query reads the rebuilt mart at its month-and-region grain. The ordered rows make the corrected revenue for each period visible.
+Before you run the query, consider how removing one 200.00 duplicate should change the February result.
+Select the query you just pasted.
+Run the selection with command + return.
+You should see January East at 80.00 plus January West at 120.00. February West is 200.00.
+January totals 200.00. February totals 200.00.
+March East totals 90.00.
+Still seeing 690.00?
+Confirm that the earlier dbt build completed after you saved the staging model. An older mart table can still contain the duplicated result.
+Ask for help tracing the stale result: help me find why FCT_MONTHLY_REVENUE still contains duplicate revenue after a successful dbt build.
+Publish the documented fix
+A public README turns the repair into an evidence-based data quality story. Your Git history then preserves the failing test plus the fix that made it pass.
+Switch back to README.md in VS Code.
+Replace its contents with the completed revenue story below:
+# Analytics Engineering Portfolio: Revenue Health
+
+This project turns synthetic e-commerce orders into a tested monthly revenue mart with Snowflake and dbt, then publishes the result in Tableau Public.
+
+## Business question
+
+How much completed revenue did the business generate each month and region, and can stakeholders trust the number?
+
+## Data quality story
+
+- Naive completed revenue: 690.00
+- Failed assumption: one row per order
+- Duplicate found: order 1004 repeated a 200.00 completed order
+- Trusted completed revenue after staging deduplication: 490.00
+
+## Deliverables
+
+- Tested dbt models in `models/`
+- Snowflake setup and export queries in `snowflake/`
+- Public dashboard: your-tableau-public-url-here
+- Pull request: your-github-pull-request-url-here
+
+## Monthly result
+
+| Month | Revenue |
+| --- | ---: |
+| 2026-01-01 | 200.00 |
+| 2026-02-01 | 200.00 |
+| 2026-03-01 | 90.00 |
+What does this README show?
+The data quality story records the original 690.00 result plus the failed grain assumption. It identifies duplicate order 1004 as the cause.
+The monthly result records the repaired 490.00 total. Readers can now follow the defect from discovery to resolution.
+Save README.md.
+Confirm that the Data quality story names duplicate order 1004.
+You should see the naive result plus the trusted result documented in the same file.
+✔️ Awesome, I've got everything!
+Your README now documents the failed assumption plus the deduplication fix.
+ⓧ I'd like to double check the full code
+Compare your complete README.md file with this version.
+# Analytics Engineering Portfolio: Revenue Health
+
+This project turns synthetic e-commerce orders into a tested monthly revenue mart with Snowflake and dbt, then publishes the result in Tableau Public.
+
+## Business question
+
+How much completed revenue did the business generate each month and region, and can stakeholders trust the number?
+
+## Data quality story
+
+- Naive completed revenue: 690.00
+- Failed assumption: one row per order
+- Duplicate found: order 1004 repeated a 200.00 completed order
+- Trusted completed revenue after staging deduplication: 490.00
+
+## Deliverables
+
+- Tested dbt models in `models/`
+- Snowflake setup and export queries in `snowflake/`
+- Public dashboard: your-tableau-public-url-here
+- Pull request: your-github-pull-request-url-here
+
+## Monthly result
+
+| Month | Revenue |
+| --- | ---: |
+| 2026-01-01 | 200.00 |
+| 2026-02-01 | 200.00 |
+| 2026-03-01 | 90.00 |
+Stage the repaired model plus the README by running:
+git add .
+What does this command do?
+The git add . command stages the saved changes inside analytics-engineering-portfolio for the next commit.
+Record the grain repair in branch history by running:
+git commit -m "Deduplicate orders at the staging grain"
+What does this commit preserve?
+The commit groups the staging fix plus its documentation under one message. The branch history now shows how the failed test led to deduplication.
+Send the new commit to the existing remote branch by running:
+git push
+What does this push update?
+The push synchronizes the new commit with origin/test-revenue-grain. The public branch now contains the passing fix.
+You should see the push complete without another authentication prompt. The remote test branch now matches your local branch.
+Did the push fail?
+Confirm that your terminal is still inside analytics-engineering-portfolio. The branch already has an upstream remote from the previous step.
+Ask for help with the branch connection: help me diagnose why git push is failing on test-revenue-grain after a successful commit.
+One final total checks the complete repair. This is the number your published dashboard must inherit.
+Return to the SQL File in Snowsight from earlier.
+Paste the trusted-total query into another blank area:
+SELECT SUM(revenue) FROM AE_PORTFOLIO.DEV.FCT_MONTHLY_REVENUE;
+What does this final query prove?
+The query adds every month-and-region revenue row in the rebuilt mart. Its result checks the trusted completed revenue across the full dataset.
+Before you run the final query, predict the new total after removing the repeated 200.00 order.
+Select the trusted-total query.
+Run the selection with command + return.
+You should see 490.00. The mart now matches its intended grain while every dbt test passes.
+That is the core repair complete. Your revenue metric now has test results plus branch history to support it.
+Take a screenshot of the Snowsight result showing trusted completed revenue of 490.00.
+Why does deduplicating stg_orders protect downstream revenue metrics?
+Your tested mart now reports trusted revenue of 490.00. Next, you will turn that result into public portfolio evidence.
+
+## Step 6: Publish the Portfolio Story
+Publish the Portfolio Story
+Your trusted Snowflake mart now reports 490.00. That result still lives where only you can inspect it.
+A public Tableau Public dashboard lets other people interact with the result. A merged GitHub pull request lets them inspect the review history.
+The export carries the dbt-approved rows into a CSV snapshot. Your repository will connect the dashboard to the modeling decisions behind it.
+In this step, get ready to:
+Export the trusted monthly revenue mart to tableau/monthly_revenue.csv.
+Publish E-commerce Revenue Health with monthly revenue and regional revenue views.
+Merge test-revenue-grain into main through a pull request.
+What are we doing in this step?
+Export the trusted mart
+Tableau Public uses an extracted copy of the data. A small export query turns the trusted mart into the public snapshot behind your dashboard.
+Switch back to VS Code from earlier.
+Create export_tableau.sql inside the existing analytics-engineering-portfolio/snowflake folder using the new-file control in the left sidebar.
+Add the trusted mart export query by pasting this code into export_tableau.sql:
+SELECT
+  order_month,
+  region,
+  revenue,
+  order_count,
+  customer_count
+FROM AE_PORTFOLIO.DEV.FCT_MONTHLY_REVENUE
+ORDER BY order_month, region;
+What does this query export?
+The selected fields preserve each month-and-region row from FCT_MONTHLY_REVENUE.
+The ORDER BY order_month, region clause creates a predictable row order for the dashboard extract.
+The order count and customer count keep the revenue metric explainable.
+Save snowflake/export_tableau.sql.
+Return to Snowsight from earlier.
+Select Projects.
+Select Workspaces.
+Select + Add New.
+Select SQL File to create a query editor.
+You should see an empty SQL editor in your workspace.
+Paste the contents of snowflake/export_tableau.sql into the SQL editor.
+Press Cmd+A to select the query.
+Press Cmd+Return to run the selected query.
+You should see four rows ordered by month and region. January has separate East and West rows because region is part of the mart grain.
+Open Query History.
+Select the successful export query.
+The query details should show the same four-row result. This confirms you are exporting the trusted mart.
+Select Export Results.
+Save the export as monthly_revenue.csv inside the existing analytics-engineering-portfolio/tableau folder.
+You should see tableau/monthly_revenue.csv with four data rows. Their revenue values are 80.00, 120.00, 200.00, and 90.00.
+Why Use a CSV Export?
+Tableau Desktop Free Edition cannot publish to Tableau Public. Tableau Public Web Authoring accepts the CSV snapshot directly.
+The project stays free while the trusted Snowflake mart remains the source of the numbers.
+Export Missing Rows?
+Confirm the query reads from AE_PORTFOLIO.DEV.FCT_MONTHLY_REVENUE.
+Confirm the result contains the four month-and-region rows before selecting Export Results.
+Confirm the downloaded file is named monthly_revenue.csv inside the tableau folder.
+Help me diagnose an incomplete Snowflake export from FCT_MONTHLY_REVENUE.
+✔️ Awesome, I've got everything!
+Your export query is saved in snowflake/export_tableau.sql. Your CSV snapshot is ready in tableau/monthly_revenue.csv.
+ⓧ I'd like to double check the full code
+Compare your export query with this complete reference file.
+SELECT
+  order_month,
+  region,
+  revenue,
+  order_count,
+  customer_count
+FROM AE_PORTFOLIO.DEV.FCT_MONTHLY_REVENUE
+ORDER BY order_month, region;
+Build and publish the dashboard
+The monthly view shows whether revenue changes over time. The regional view shows where the trusted revenue came from.
+Publishing makes the workbook and its underlying data visible to anyone. Your synthetic order data is safe to use for this public project.
+Return to your Tableau Public profile from earlier.
+Select My Profile.
+Select Create a Viz.
+You should see the page for connecting a new workbook to data.
+Select Files.
+Select Upload from Computer.
+Your browser should open a file picker.
+Choose analytics-engineering-portfolio/tableau/monthly_revenue.csv.
+You should see the data source page with ORDER_MONTH, REGION, REVENUE, ORDER_COUNT, and CUSTOMER_COUNT available as fields.
+Select Sheet 1 at the bottom of the workbook.
+Drag ORDER_MONTH from the Data pane to the Columns shelf.
+You should see the months arranged across the view.
+Drag REVENUE from the Data pane to the Rows shelf.
+You should see a monthly revenue line with totals of 200.00 for January, 200.00 for February, and 90.00 for March.
+Select New Worksheet at the bottom of the workbook.
+Drag REGION from the Data pane to the Columns shelf.
+You should see East and West arranged as regional categories.
+Drag REVENUE from the Data pane to the Rows shelf.
+You should see a regional revenue bar view. East totals 170.00. West totals 320.00.
+Select New Dashboard at the bottom of the workbook.
+Drag the monthly revenue view from the Sheets list onto the dashboard.
+Drag the regional revenue view from the Sheets list onto the dashboard.
+You should see both views together on one dashboard. The line explains the monthly trend while the bars explain the regional split.
+Use the publish control in the web authoring header.
+You should see the publication dialog for the workbook.
+Enter E-commerce Revenue Health in the workbook name field.
+Confirm publication using the final control in the dialog.
+That is the presentation layer finished. Your public visualization now turns the tested mart into something other people can inspect.
+Copy the published visualization URL from the browser address bar into your-tableau-public-url-here.
+Switch back to VS Code from earlier.
+Find the public dashboard line under ## Deliverables in README.md.
+Replace that line by pasting the following Markdown:
+- Public dashboard: [[TABLEAU_PUBLIC_URL="your-tableau-public-url-here"]]
+What Does This Link Add?
+The dashboard URL connects your repository's modeling story to the published result. A reviewer can move from the defect explanation to the trusted visualization.
+Save README.md.
+You should see your Tableau Public URL beside the public dashboard entry in README.md.
+Dashboard Totals Look Wrong?
+Confirm you uploaded analytics-engineering-portfolio/tableau/monthly_revenue.csv.
+Confirm the monthly view sums REVENUE by ORDER_MONTH.
+Confirm the regional view sums REVENUE by REGION.
+Help me troubleshoot mismatched totals in my Tableau Public revenue dashboard.
+✔️ Awesome, I've got everything!
+Your published visualization is named E-commerce Revenue Health. Double check that you saved its URL in README.md.
+ⓧ I'd like to double check the full code
+Compare your README.md structure with this reference file. Your personal dashboard URL replaces its dashboard placeholder.
+# Analytics Engineering Portfolio: Revenue Health
+
+This project turns synthetic e-commerce orders into a tested monthly revenue mart with Snowflake and dbt, then publishes the result in Tableau Public.
+
+## Business question
+
+How much completed revenue did the business generate each month and region, and can stakeholders trust the number?
+
+## Data quality story
+
+- Naive completed revenue: 690.00
+- Failed assumption: one row per order
+- Duplicate found: order 1004 repeated a 200.00 completed order
+- Trusted completed revenue after staging deduplication: 490.00
+
+## Deliverables
+
+- Tested dbt models in `models/`
+- Snowflake setup and export queries in `snowflake/`
+- Public dashboard: your-tableau-public-url-here
+- Pull request: your-github-pull-request-url-here
+
+## Monthly result
+
+| Month | Revenue |
+| --- | ---: |
+| 2026-01-01 | 200.00 |
+| 2026-02-01 | 200.00 |
+| 2026-03-01 | 90.00 |
+Merge the reviewed project
+A Git commit captures the dashboard export and README link together. The pull request then preserves the branch review before the work reaches main.
+Return to the terminal for your existing analytics-engineering-portfolio folder.
+Commit the portfolio artifacts and push test-revenue-grain by running these commands:
+git add .
+git commit -m "Publish Tableau revenue dashboard"
+git push
+What Do These Commands Save?
+The first command stages the export query, CSV snapshot, and README change.
+The second command records the publication milestone in branch history.
+The third command sends the new commit to the existing remote branch.
+You should see the push complete for test-revenue-grain. The remote branch now contains the dashboard artifacts.
+Push Did Not Complete?
+Confirm your terminal is inside the analytics-engineering-portfolio folder.
+Confirm the current branch is test-revenue-grain.
+Confirm your GitHub CLI authentication from the earlier setup is still active.
+Help me troubleshoot a failed push from test-revenue-grain.
+Return to the public analytics-engineering-portfolio repository on GitHub.
+Select Pull requests.
+Select New pull request.
+Set the destination branch to main using the destination branch selector.
+Set the source branch to test-revenue-grain using the source branch selector.
+Select Create pull request.
+You should see a pull request that includes the failing-test history, the deduplication fix, and the published dashboard artifacts.
+Select Merge pull request.
+Select Confirm merge.
+You should see confirmation that the pull request was merged. The public repository now carries the tested pipeline on main.
+Before you check, which monthly totals do you expect the README link to reveal?
+Return to the repository's main file view.
+Set the branch selector to main.
+Open README.md.
+Open E-commerce Revenue Health using the public dashboard URL in the deliverables list.
+You should see monthly totals of 200.00 for January, 200.00 for February, and 90.00 for March. The merged pull request proves the trusted result passed through a visible review path.
+Take a screenshot of E-commerce Revenue Health showing the three trusted monthly totals.
+How does the merged pull request strengthen the portfolio story?
+
+## Secret mission
+Add Average Order Value
+Revenue shows how much the business earned. This mission adds average order value so the dashboard also shows whether each region's completed revenue came from larger baskets.
+Revenue can rise because customers place more orders. It can also rise because each completed order is worth more.
+In this secret mission, you will extend the Snowflake mart through dbt with average order value at the same month-and-region data grain. The finished Tableau Public dashboard exposes basket size for each pair, while a second GitHub pull request records the metric's grain.
+In this secret mission, get ready to:
+Create the add-average-order-value feature branch.
+Extend FCT_MONTHLY_REVENUE with a tested average_order_value metric.
+Publish the four regional average order values in E-commerce Revenue Health.
+Present the metric's grain in a second pull request.
+Why average order value?
+Average order value divides completed revenue by completed order count. The calculation stays at the existing month-and-region grain.
+The mart retains revenue, order count, and customer count beside the new metric. Those supporting measures make the result easier to explain.
+Extend the mart on a feature branch
+A feature branch keeps this metric extension separate from the trusted version on main. Reviewers can inspect the calculation before deciding whether to merge it.
+Switch to a new Git branch from the terminal panel you used earlier by running this command:
+git checkout -b add-average-order-value
+What does this command do?
+The command creates add-average-order-value from your current project state. It also switches your local repository to that branch.
+You should see confirmation that the branch was created. Your next commit now belongs to the metric extension.
+Branch not created?
+Check that your terminal is still inside the analytics-engineering-portfolio folder. A branch with the same name may already exist if you attempted this mission earlier.
+Use the existing branch if it already contains this mission's work. Help me identify why Git cannot create my feature branch.
+The trusted mart already calculates completed revenue, order count, and customer count. The new expression divides the first measure by the second at the same grouping level.
+In the Explorer sidebar in VS Code, select models/marts/fct_monthly_revenue.sql inside analytics-engineering-portfolio.
+Replace the file contents with this extended mart:
+{{ config(materialized='table') }}
+
+select
+  date_trunc('month', o.order_date) as order_month,
+  c.region,
+  sum(o.amount) as revenue,
+  count(*) as order_count,
+  count(distinct o.customer_id) as customer_count,
+  sum(o.amount) / count(*) as average_order_value
+from {{ ref('stg_orders') }} as o
+inner join {{ ref('stg_customers') }} as c
+  on o.customer_id = c.customer_id
+where o.status = 'completed'
+group by order_month, c.region
+What does this model do?
+The existing filter limits every measure to completed orders.
+The existing grouping produces one row for each order_month and region pair.
+The average_order_value expression divides revenue by the completed order count within each pair.
+The original measures remain in the mart so each average stays explainable.
+Save models/marts/fct_monthly_revenue.sql.
+A metric test protects the new column from silently producing missing values. The test belongs with the existing mart documentation in models/schema.yml.
+Select models/schema.yml in the VS Code Explorer sidebar.
+Add this column definition immediately below the existing revenue test block:
+- name: average_order_value
+        data_tests:
+          - not_null
+What does this test protect?
+The not_null test checks that every month-and-region row has an average order value. A missing denominator or broken expression now causes the build to fail.
+Save models/schema.yml.
+Before you run the build, do you expect the existing tests to stay green after adding this measure?
+Build the extended mart from the terminal panel in analytics-engineering-portfolio by running:
+dbt build
+What does this command check?
+The build recreates the models in dependency order. It also runs the existing grain tests plus the new null check.
+You should see every model and data test complete successfully. That result proves the new measure did not weaken the trusted pipeline.
+Build not passing?
+Check that customer_count ends with a comma before the new expression.
+Confirm that average_order_value uses the same spelling in both edited files.
+Verify that the new YAML block aligns with the existing revenue column block.
+Help me debug my average order value dbt build.
+What does average_order_value measure at the mart's grain?
+Publish the new metric in Tableau Public
+The passing model now exists in Snowflake, but the public extract still has the old five columns. A fresh CSV moves the new field into Tableau Public.
+Return to Snowsight from earlier.
+Select Projects.
+Select Workspaces.
+Create a SQL File for the refreshed export.
+Paste this query into the SQL file:
+-- Return one row per month and region for dashboard validation
+SELECT
+  order_month,
+  region,
+  revenue,
+  order_count,
+  customer_count,
+  average_order_value
+FROM AE_PORTFOLIO.DEV.FCT_MONTHLY_REVENUE
+ORDER BY order_month, region;
+What does this query return?
+The query returns every dashboard measure at the mart's existing grain. The ordering keeps the four month-and-region rows easy to compare.
+Before you run the query, which region-month pair do you expect to have the largest average order value?
+Run the query by pressing Cmd+Return.
+You should see four rows. The average_order_value values are 80.00 for January East, 120.00 for January West, 200.00 for February West, and 90.00 for March East.
+Return to Query History in Snowsight.
+Select the successful average order value query.
+Select Export Results.
+Choose the analytics-engineering-portfolio/tableau folder as the save location.
+Save the result as monthly_revenue.csv.
+Replace the existing tableau/monthly_revenue.csv when your Mac asks for confirmation.
+The refreshed extract now contains AVERAGE_ORDER_VALUE beside the three existing measures. The four rows still match the mart's month-and-region grain.
+Missing the new CSV column?
+Confirm that you exported the successful query containing average_order_value. Check that the new file replaced the copy inside the repository's tableau folder.
+Help me trace why my exported CSV is missing average order value.
+Return to the published E-commerce Revenue Health visualization from earlier.
+Use the visualization's edit control to enter web authoring.
+Select the existing CSV connection from the data source page.
+Upload tableau/monthly_revenue.csv as the new version of the extract.
+Return to the regional revenue view.
+Place ORDER_MONTH with REGION so each mark represents one month-and-region pair.
+Place AVERAGE_ORDER_VALUE on the mark labels so each value is visible.
+Use the publication control in the upper-right corner to save the updated visualization to your public profile.
+You should see average order value beside each regional mark. The monthly revenue totals remain 200.00 for January, 200.00 for February, and 90.00 for March.
+Field not available in Tableau Public?
+Confirm that Tableau Public is using the refreshed monthly_revenue.csv file. The data source should show an AVERAGE_ORDER_VALUE column.
+Help me update my Tableau Public CSV extract without rebuilding the visualization.
+✔️ Awesome, I've got everything!
+Great. Your mart passes its tests, your CSV contains six columns, and your public dashboard shows average order value for every month-and-region pair.
+Save models/marts/fct_monthly_revenue.sql.
+Save models/schema.yml.
+Confirm that tableau/monthly_revenue.csv contains the four refreshed rows.
+ⓧ I'd like to double check the full code
+Compare your mart with this complete version:
+{{ config(materialized='table') }}
+
+select
+  date_trunc('month', o.order_date) as order_month,
+  c.region,
+  sum(o.amount) as revenue,
+  count(*) as order_count,
+  count(distinct o.customer_id) as customer_count,
+  sum(o.amount) / count(*) as average_order_value
+from {{ ref('stg_orders') }} as o
+inner join {{ ref('stg_customers') }} as c
+  on o.customer_id = c.customer_id
+where o.status = 'completed'
+group by order_month, c.region
+This file retains the three existing measures. It adds average_order_value before the existing joins and grouping.
+Compare your model tests with this complete version:
+models:
+  - name: stg_customers
+    description: One row per customer.
+    columns:
+      - name: customer_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_orders
+    description: One deduplicated row per order.
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['completed', 'returned', 'cancelled']
+
+  - name: fct_monthly_revenue
+    description: Completed revenue metrics by month and customer region.
+    columns:
+      - name: order_month
+        data_tests:
+          - not_null
+      - name: region
+        data_tests:
+          - not_null
+      - name: revenue
+        data_tests:
+          - not_null
+      - name: average_order_value
+        data_tests:
+          - not_null
+The final column block applies a null check to the new metric. The existing staging and mart tests remain unchanged.
+Compare your refreshed Tableau extract with these exact rows:
+ORDER_MONTH,REGION,REVENUE,ORDER_COUNT,CUSTOMER_COUNT,AVERAGE_ORDER_VALUE
+2026-01-01,East,80.00,1,1,80.00
+2026-01-01,West,120.00,1,1,120.00
+2026-02-01,West,200.00,1,1,200.00
+2026-03-01,East,90.00,1,1,90.00
+The extract keeps one row per month and region. Its final column holds the four validated average order values.
+Present the metric in a pull request
+The public dashboard proves the metric works. The feature branch captures the model, test, and extract changes so another person can review the calculation.
+Stage the changed project files from the terminal panel in analytics-engineering-portfolio by running these commands:
+git add .
+git commit -m "Add average order value"
+git push --set-upstream origin add-average-order-value
+What do these commands record?
+The first command stages the mart, schema, and CSV changes.
+The second command records the metric extension in branch history.
+The third command publishes add-average-order-value to the public repository.
+You should see confirmation that the commit was created. You should also see that the branch now exists on the remote repository.
+Branch not pushed?
+Check that the earlier GitHub CLI authentication is still active. Confirm that the commit completed before retrying the push.
+Help me diagnose why my average order value branch did not push.
+Return to the public analytics-engineering-portfolio repository on GitHub.
+Select Pull requests.
+Select New pull request.
+Choose add-average-order-value as the comparison branch.
+Select Create pull request to open the pull request form.
+Paste this title into the pull request title field:
+Add average order value at the monthly regional grain
+Why use this title?
+The title names the metric plus its grain. A reviewer can understand the modeling decision before opening the files.
+Paste this explanation into the pull request description field:
+## What changed
+
+- Added `average_order_value` to the trusted monthly revenue mart.
+- Kept `revenue`, `order_count`, and `customer_count` for context.
+- Added a `not_null` data test for the new metric.
+- Refreshed the Tableau Public extract and regional view.
+
+## Metric grain
+
+Each mart row represents one `order_month` and `region` pair. Average order value divides completed revenue by completed order count within that same pair.
+
+## Validation
+
+`dbt build` passes. The validated values are 80.00 for January East, 120.00 for January West, 200.00 for February West, and 90.00 for March East.
+What does this description prove?
+The description connects the formula to its grain. It also records the passing build plus the four values a reviewer can reproduce.
+Select Create pull request to submit the review.
+Before you check the finished result, which four values should appear on the regional marks?
+Return to the public E-commerce Revenue Health visualization.
+Confirm that January East shows 80.00.
+Confirm that January West shows 120.00.
+Confirm that February West shows 200.00.
+Confirm that March East shows 90.00.
+Return to the second pull request on GitHub.
+Confirm that it compares add-average-order-value with main.
+That completes the extension. Your portfolio now shows a tested decision metric, a refreshed public visualization, and a review trail that explains the grain.
+Take a screenshot of the dashboard showing regional average order value.
+How does the pull request explain the average order value grain?
+
+## Mission accomplished
+Nice Work!
+What a finish! You used Snowflake with dbt to turn deliberately duplicated e-commerce data into a tested monthly revenue mart.
+You also created public evidence that shows how you found the inflated result. Your project now demonstrates how you restored trust before publishing the metric.
+You learned how to:
+Built a Snowflake-backed dbt pipeline that transforms raw e-commerce data into the trusted FCT_MONTHLY_REVENUE mart.
+Turned a plausible data quality failure into an automated test. The test exposed duplicate order 1004 before deduplication restored completed revenue from 690.00 to 490.00.
+Published portfolio evidence through the public analytics-engineering-portfolio repository on GitHub. You also published the interactive E-commerce Revenue Health dashboard with Tableau Public.
+Secret Mission: Extended FCT_MONTHLY_REVENUE with average_order_value at the existing month-and-region grain. You refreshed the public dashboard to make every regional value visible. You documented the metric grain through a second pull request.
+Ready to quiz yourself?
+
+## Before you go
+Clean Up Your Resources
+Snowflake compute and storage reduce your trial balance. Choose whether to keep everything available, pause AE_WH, or remove the Snowflake resources and local files.
+Cost warning
+The AE_WH warehouse consumes Snowflake credits whenever it runs. Its auto-suspend setting limits idle compute use.
+The public GitHub repository and Tableau Public are free. Your published Tableau data remains public.
+Resources you used:
+The AE_PORTFOLIO Snowflake database with its RAW and DEV schemas.
+The AE_WH X-Small Snowflake warehouse.
+The local analytics-engineering-portfolio folder.
+Keep everything running
+No action is needed. Choose this if you plan to keep exploring the data or extending the project.
+Leave AE_WH on auto-suspend to limit idle compute use.
+Keep the public analytics-engineering-portfolio repository available.
+Keep E-commerce Revenue Health published on Tableau Public.
+Keep the local analytics-engineering-portfolio folder with your dbt models and Tableau extract.
+Pause - I'll come back to this later
+Suspending the warehouse stops compute use after active statements finish. The AE_PORTFOLIO database remains available.
+Pause AE_WH by running this statement in a Snowsight SQL file:
+ALTER WAREHOUSE AE_WH SUSPEND;
+What Does This Statement Do?
+This tells Snowflake to suspend AE_WH after active statements finish.
+The database remains stored. A future query can resume the warehouse because auto-resume stays enabled.
+Confirm the statement completes successfully.
+A successful result confirms AE_WH is paused. Your public GitHub repository and Tableau visualization remain available.
+Delete - I don't want to use this again
+Deleting the Snowflake database and warehouse is permanent. Your public GitHub repository and Tableau visualization remain online.
+Check that you no longer need the data in AE_PORTFOLIO.
+Delete AE_PORTFOLIO and AE_WH by running these statements in a Snowsight SQL file:
+DROP DATABASE IF EXISTS AE_PORTFOLIO;
+DROP WAREHOUSE IF EXISTS AE_WH;
+What Do These Statements Remove?
+The first statement removes AE_PORTFOLIO. This includes the RAW and DEV schemas.
+The second statement removes AE_WH. This prevents that warehouse from consuming more trial credits.
+Confirm both statements complete successfully.
+Move the local analytics-engineering-portfolio folder to the Trash in Finder.
+Empty your Mac's Trash after checking the folder name.
+You no longer have the Snowflake database, warehouse, or local project files. The public GitHub repository and Tableau visualization remain available.
+What were the key tools and concepts you learnt in this project?
+How long did it take you to complete this project?
+Thanks for doing this project!

@@ -1,0 +1,290 @@
+# Personalize Your ChatGPT
+
+## Intro
+30 Second Summary
+Without personalization, ChatGPT has much less context about who you are, what you care about, and how you like to work.
+In this project, you will configure ChatGPT's personalization features so it knows who you are, how you work, and how you like your responses formatted.
+What You'll Build
+You will ask ChatGPT the same question before and after personalizing it, and see a dramatically better response that reflects your role, your context, and your preferred communication style.
+By the end of this project, you'll have:
+A personalized ChatGPT that delivers responses tuned to your role and format preferences without you re-explaining yourself every time.
+A trained Memory that carries key facts about your life and work across every new conversation.
+A chosen communication style that matches how you actually like to receive information.
+Secret Mission: Create a portable Personal AI Profile you can use across ChatGPT, Claude, and Gemini for consistent personalization everywhere.
+Are there any prerequisites?
+You need a free ChatGPT account at minimum. All personalization features in this project work on the free tier. For the best experience with persistent Memory, ChatGPT Plus ($20/month) is recommended but not required. You also need a web browser and an idea of what you use ChatGPT for, whether that is your job, your hobbies, or your studies.
+No software installation is required. Everything in this project happens on chatgpt.com in your browser.
+
+## Step 1: Before We Start
+Before We Start
+Before we dive in, let's lock in what you're about to build and why it matters. This is your moment to commit to the goal before any hands-on work begins.
+What are we doing in this project?
+
+## Step 2: Open Your Personalization Settings
+Open Your Personalization Settings
+See Your Default ChatGPT
+You cannot improve what you have not seen. Most people use ChatGPT every day without ever opening the Personalization settings.
+In this step, you will find those settings and capture a "before" response so you can measure how much better ChatGPT gets once you personalize it.
+In this step, get ready to:
+Navigate to the Personalization settings.
+Save a baseline "before" response from a generic ChatGPT chat.
+What are we doing in this step?
+Navigate to your Personalization settings
+✔️ I already have a ChatGPT account
+Open your web browser and go to chatgpt.com.
+Sign in to your ChatGPT account if you are not already signed in.
+Click your profile icon in the bottom-left corner of the screen.
+Select Settings.
+In Settings, select Personalization.
+ⓧ I don't have an account yet
+Open your web browser and go to chatgpt.com.
+Click Sign up in the top-right corner of the page.
+Create your account using your email address, Google account, or Apple account.
+Once you are signed in, click your profile icon in the bottom-left corner of the screen.
+Select Settings.
+In Settings, select Personalization.
+Do I need a paid plan?
+Personalization settings are available on all plans, including the free tier. This project works with any ChatGPT account.
+If you want the full 5,000-character Custom Instructions limit (instead of 1,500 on the free plan), you can upgrade to ChatGPT Plus at $20/month from Settings > Subscription.
+ChatGPT profile menu expanded showing the Settings option highlighted.
+You should now see the Personalization page with three key areas: Custom Instructions fields, Memory controls, and Base style and tone.
+The Personalization settings page showing Custom Instructions, Memory, and Base style and tone sections.
+What are these three sections?
+Custom Instructions tell ChatGPT who you are and how you want responses formatted. Memory lets ChatGPT carry specific facts across conversations. Base style and tone controls how ChatGPT communicates with you.
+You will configure each one in the steps ahead. For now, just note that they exist.
+Save your "before" baseline
+Before changing anything, you need a snapshot of how ChatGPT responds to you today. This gives you a clear comparison point once personalization is active.
+Close the Settings panel.
+Click the New chat button in the top-left corner of the sidebar to start a fresh conversation.
+Pick the prompt below that is closest to your situation and send it to ChatGPT:
+Help me figure out what I should do next in my career.
+Help me plan my week.
+What do you think my biggest strengths and weaknesses are?
+Take a screenshot of ChatGPT's response to your baseline prompt.
+Pick a question you actually care about
+The more relevant your question is to your real work, the more dramatic the "before vs. after" comparison will feel. Choose something you ask ChatGPT at least once a week.
+What do you think the response will look like after you tell ChatGPT your role, your preferences, and your context? Keep that prediction in mind.
+Don't see the Personalization option?
+Make sure you are signed in to your ChatGPT account. Personalization settings appear for all plans (including free), but they only show when you are signed in.
+If you are using the ChatGPT browser extension or a third-party app, switch to chatgpt.com directly in your browser instead.
+Still stuck? Help me find my Personalization settings in ChatGPT.
+Take a screenshot of your Personalization settings page showing Custom Instructions, Memory, and Base style and tone.
+What question did you ask ChatGPT for your 'before' baseline, and what was one thing you noticed about the generic response?
+You now have a clear picture of ChatGPT's default experience and a saved response to compare against. Next up, you will fill in your Custom Instructions and watch the difference immediately.
+
+## Step 3: Write Your Custom Instructions
+Write Your Custom Instructions
+Build Your Personalization with ChatGPT's Help
+You found your Personalization settings and saved a baseline response. Now it is time to make the single highest-impact change to your ChatGPT experience.
+Instead of staring at a blank text field, you will let ChatGPT interview you. It asks five simple questions, you answer naturally, and it turns your answers into ready-to-paste Custom Instructions.
+In this step, get ready to:
+Ask ChatGPT to interview you about your preferences and working style.
+Paste the generated Custom Instructions into your settings.
+What are we doing in this step?
+Ask ChatGPT to build your instructions
+Writing Custom Instructions from a blank page is hard. You need to decide what matters, how to phrase it, and what to leave out. Instead of guessing, you can let ChatGPT interview you and turn your answers into ready-to-paste instructions.
+Open a new chat in ChatGPT.
+Paste the following prompt and press Enter:
+Help me build my ChatGPT personalization. Ask me 5 questions, one at a time, about: what I use ChatGPT for, what context about me would make responses more relevant, how I like responses structured, what frustrates me about AI responses, and any preferences you should always follow. After I answer all 5, turn my answers into Custom Instructions I can paste straight into my ChatGPT settings.
+Answer each question as it comes. There are no wrong answers. Just describe your real situation and preferences.
+After you answer all five questions, ChatGPT generates your Custom Instructions ready to paste into your settings.
+Be specific in your answers
+The more specific you are, the better your Custom Instructions will be. Here are three examples of what "specific" looks like:
+"I'm moving from teaching into UX design and need help translating my experience into a resume and portfolio."
+"I manage a busy household and want help planning my week, organizing recurring tasks, and making better use of my time."
+"I'm a second-year business student preparing for internships and trying to figure out which career paths fit my strengths."
+Compare those to "I work in tech" or "I'm a student." Generic descriptions give generic results.
+Paste your instructions into the settings
+ChatGPT just generated your Custom Instructions. Now you need to put them where they actually take effect.
+Copy the Custom Instructions text that ChatGPT generated.
+Click your profile icon in the bottom-left corner of the screen.
+Select Settings.
+Select Personalization.
+Click Custom Instructions.
+The ChatGPT Personalization settings page with Custom Instructions highlighted at the bottom.
+Paste your Custom Instructions into the Custom instructions text field.
+Click Save at the bottom of the panel.
+The Custom Instructions dialog with personalization text filled in and the Save button at the bottom.
+Can I edit what ChatGPT wrote?
+Absolutely. The generated instructions are a starting point. Read through them, remove anything that feels off, and add details ChatGPT missed. These are your instructions - you own them.
+🙋‍♀️ Don't see the Custom Instructions option?
+Make sure you are navigating to Settings then Personalization then Custom Instructions. This option is available on all plans, including free.
+Help me find Custom Instructions in my ChatGPT settings.
+Take a screenshot of your Custom Instructions panel showing your instructions filled in and saved.
+What is one thing you told ChatGPT about yourself during the interview that you think will make the biggest difference?
+Your Custom Instructions are saved. Every new conversation now starts with ChatGPT already knowing who you are and how you like your answers. Next up, you will test whether it actually makes a difference.
+
+## Step 4: Test the Difference
+Test the Difference
+
+## Step 5: Discover the Memory Gap
+Discover the Memory Gap
+Turn On and Understand Memory
+You tested your Custom Instructions and saw the improvement. Now there is one more personalization layer to turn on: Memory.
+Custom Instructions cover things that are generally true about you. Memory carries useful details that change over time - a project you are working on, a tool your team just adopted, a preference you mentioned last week. Without Memory, those details vanish when you close a chat.
+In this step, get ready to:
+Turn on Memory and understand the two toggles.
+Save a memory and verify ChatGPT recalls it.
+Learn how to delete memories and use Temporary Chat.
+What are we doing in this step?
+Turn on Memory
+Click your profile icon, then select Settings.
+Select Personalization.
+Ensure that Enable memory is toggled ON.
+Ensure that Reference record history is toggled ON.
+Memory settings page showing Enable memory and Reference record history both toggled ON.
+What do these two toggles do?
+Enable memory turns on ChatGPT's ability to save and recall facts across conversations. When you ask ChatGPT to remember something, it stays until you delete it.
+Reference record history lets ChatGPT pull useful context from your past conversations automatically. This helps it give more relevant answers based on things you have discussed before.
+🙋‍♀️ Don't see the Memory section?
+Navigate to Settings then Personalization then Memory. If the toggles are not visible, try refreshing the page.
+Help me find the Memory toggles.
+Save a memory and check it works
+Open a new chat in ChatGPT.
+Type a message asking ChatGPT to remember a specific fact. For example:
+Remember that I prefer bullet points over long paragraphs.
+ChatGPT will confirm it saved the memory. You should see a brief confirmation note in the chat.
+Open another new chat.
+Type the following and press Enter:
+What do you remember about me?
+ChatGPT should list the fact you saved, confirming it carries across conversations.
+ChatGPT listing the saved memory when asked What do you remember about me in a new chat.
+Delete a memory and use Temporary Chat
+You are always in control of what ChatGPT remembers. There are two ways to remove a memory.
+Ask ChatGPT to forget the memory you just saved by typing the following in any chat:
+Forget that I prefer bullet points.
+ChatGPT will confirm it deleted that specific memory.
+Alternatively, click your profile icon, then select Settings.
+Select Personalization.
+Click Memory.
+View your saved memories and delete any you want to remove.
+Keep a conversation private with Temporary Chat
+If you ever want to ask something without it affecting your memories, use Temporary Chat. It does not read existing memories or create new ones. Look for the Temporary Chat option in the model selector at the top of a new chat.
+Take a screenshot of your Memory settings showing both toggles turned ON.
+What did you ask ChatGPT to remember, and how did you confirm it worked in a new chat?
+Memory is active and you know how to save, check, and delete what ChatGPT remembers. Next up, you will pick how ChatGPT communicates with you.
+
+## Step 6: Set Your Communication Style
+Set Your Communication Style
+Pick Your Communication Style
+ChatGPT now knows who you are and carries your context across conversations. There is one more layer to configure: how ChatGPT sounds when it talks to you.
+Custom Instructions control what ChatGPT knows. Memory carries your evolving context. But even with perfect information, a response can feel off if the tone does not match how you prefer to work.
+In this step, get ready to:
+Select a Base style and tone that matches how you like to receive information.
+Test your new tone and fine-tune it if needed.
+What are we doing in this step?
+Choose your Base style and tone
+Base style and tone is the final personalization layer. It controls the personality ChatGPT uses when responding to you.
+Return to Settings, then select Personalization.
+Find Base style and tone and click the dropdown next to it.
+Browse the available personality options. You will see Default (clear and neutral) plus several other personalities like Friendly, Efficient, Professional, Candid, and Quirky.
+Select the personality that best matches how you like to receive information.
+The Base style and tone dropdown expanded showing personality options like Default, Friendly, Efficient, Professional, Candid, and Quirky.
+Which personality should I pick?
+If you prefer short, no-fluff responses, try Efficient. If you want a warmer, more approachable tone, try Friendly. If you want straightforward, professional communication, try Professional.
+There is no wrong answer here. Pick whatever feels closest to how you like a collaborator to communicate with you.
+Test your new tone
+Open a brand new chat in ChatGPT.
+Ask a quick question you would normally ask, like this one:
+Describe the tone of voice you're using to talk to me right now.
+The response should feel noticeably different from ChatGPT's default neutral tone. The content is similar, but the delivery should match the personality you selected.
+Response does not feel different?
+Make sure you opened a brand new chat, not the same conversation from earlier.
+Check that your Custom Instructions are still saved by returning to Settings then Personalization then Custom Instructions. If the fields are empty, your changes may not have saved.
+If the tone specifically feels unchanged, confirm your Base style and tone is not set to Default. Default is intentionally neutral and may feel similar to the generic response.
+help me figure out why my personalized ChatGPT response still looks generic
+Take a screenshot of a ChatGPT response using your new personality setting.
+Which personality did you choose, and how does the tone feel compared to the default?
+Fine-tune your personality setting
+Your personality choice is not permanent. You can adjust it any time.
+If the tone feels too strong or too subtle, return to Settings then Personalization and try a different option from the Base style and tone dropdown.
+If none of the presets feel right, switch back to Default and rely on your Custom Instructions for tone control instead.
+Open a new chat and ask a quick question to confirm the adjusted tone feels right.
+What can the personality setting NOT do?
+The personality setting only guides how ChatGPT communicates. It does not change what ChatGPT can or cannot do, and it does not override safety rules.
+It also does not control content you ask ChatGPT to create on your behalf. If you ask for an email draft or a code snippet, ChatGPT matches the tone to your request and context, not necessarily to your selected personality.
+Your personality works alongside Custom Instructions and saved memories. If your Custom Instructions say "no corporate jargon" but you pick a formal personality, the instruction takes priority for that specific preference.
+
+## Secret mission
+Portable AI Profile
+Your personalization lives inside ChatGPT's settings. But what about Claude, Gemini, or the next AI tool you try? In this secret mission, you will create a single portable document that makes any AI tool feel like it already knows you.
+What happens when you switch to a different AI tool?
+Everything you configured today lives inside ChatGPT's settings. If you open Claude, Gemini, or any other AI tool tomorrow, you start from zero. A Personal AI Profile is a single document that captures your "working with me" manual for any AI, so you never have to rebuild your personalization from scratch.
+In this secret mission, get ready to:
+Generate a Personal AI Profile document from your Custom Instructions and Memory.
+Review and edit the profile for accuracy and privacy.
+Test your profile in Claude or Gemini and compare responses across tools.
+Save the document somewhere accessible for ongoing use.
+Ask ChatGPT to write your profile
+ChatGPT already knows everything about you from the Custom Instructions and Memory you configured. You can ask it to synthesize all of that into a structured document.
+Open a new chat in ChatGPT.
+Type the following prompt:
+Based on my Custom Instructions and everything you remember about me, write me a Personal AI Profile document. Structure it as: About Me (role, context, key facts), How I Work (preferences, tools, constraints), and How to Communicate With Me (tone, format, guardrails).
+Why this structure?
+The three sections cover everything an AI needs to personalize responses. "About Me" replaces the first Custom Instructions field. "How I Work" gives situational context (like Memory does). "How to Communicate With Me" replaces tone and format settings.
+Other AI tools do not have separate settings panels for each of these. A single document that covers all three layers is the universal equivalent.
+ChatGPT will generate a draft profile pulling from your Custom Instructions and saved memories.
+ChatGPT generating a structured Personal AI Profile document with About Me, How I Work, and How to Communicate With Me sections.
+Review and edit your profile
+The generated draft is a starting point. You know your working life better than any AI does.
+Read through the profile ChatGPT generated.
+Add anything it missed. Think about preferences or context you have not yet told ChatGPT but would want any AI tool to know.
+Remove anything too personal to paste into another service. Your profile will live in external tools, so keep it to professional context and working preferences.
+Keep it concise
+Aim for a profile between 300 and 500 words. Too short and the AI lacks context. Too long and key details get buried. Think of it like a briefing document for a new teammate on their first day.
+Test your profile in another AI tool
+The real test of portability is whether the profile works outside ChatGPT. Pick at least one other AI tool to try it in.
+Copy the full text of your Personal AI Profile.
+Paste it into another AI tool. In Claude, paste it at the start of a new conversation or into a Project's instructions. In Gemini, paste it as context at the beginning of a new chat.
+Ask the same question you used for your "before" baseline in Step 1.
+Compare the response to what you got from your personalized ChatGPT. The other tool should now give a response that reflects your role, preferences, and communication style.
+The Personal AI Profile pasted into another AI tool like Claude or Gemini as context at the start of a conversation.
+What should you look for?
+Compare the response format (bullet points vs. paragraphs), the tone (formal vs. conversational), and whether it assumed the right context about your role. The profile does not need to produce identical responses across tools. It just needs to get you past the "explain yourself from scratch" phase.
+Save your profile for ongoing use
+Save your final Personal AI Profile in a place you can easily access. A note app, a Google Doc, or a plain text file all work.
+Set a reminder to review and update it quarterly. As your role, tools, or preferences change, your profile should change with them.
+Take a screenshot showing your Personal AI Profile document saved in a note or doc.
+What did you notice when you tested your profile in a different AI tool?
+
+## Mission accomplished
+Nice Work!
+You just transformed a generic, one-size-fits-all ChatGPT into a personalized AI collaborator that knows who you are, remembers your context, and communicates the way you prefer.
+You learned how to:
+Configure Custom Instructions that tell ChatGPT your role, responsibilities, and format preferences so every new conversation starts with the right context.
+Train and manage Memory so ChatGPT carries specific, evolving facts about your life and work across conversations without you repeating yourself.
+Set a Base style and tone that matches your communication preferences, and prove the difference by comparing before-and-after responses to the same question.
+Secret Mission: Created a portable Personal AI Profile document you can paste into Claude, Gemini, or any future AI tool for consistent personalization everywhere.
+Ready to quiz yourself?
+
+## Before you go
+Clean Up Your Resources
+Decide whether to keep your personalization settings active, pause them temporarily, or remove them entirely. This project used your existing ChatGPT Plus subscription with no additional costs, so there are no billing surprises to worry about.
+Resources you used:
+Custom Instructions (two text fields in Settings > Personalization).
+Saved Memories (3-5 facts you taught ChatGPT).
+Base style and tone selection.
+Personal AI Profile Document (saved locally as a note or doc).
+Keep everything running
+No action needed. Choose this if you want ChatGPT to keep delivering personalized responses across all your conversations.
+Your Custom Instructions remain active and apply to every new and existing chat.
+Your Saved Memories persist until you explicitly delete them.
+Your Base style and tone selection continues across all chats.
+Your Personal AI Profile Document stays wherever you saved it (a note, a doc, etc.).
+Pause - I'll come back to this later
+Temporarily disable personalization without losing your work. This is useful if you want to see what generic ChatGPT feels like again or if you are sharing your screen.
+Go to Settings > Personalization > Custom Instructions. Clear both text fields but copy the content to a note first so you can paste it back later.
+Go to Settings > Personalization > Memory. Toggle off both "Reference saved memories" and "Reference chat history". Your saved memories are not deleted, just paused.
+Go to Settings > Personalization > Base style and tone. Select "Default" from the dropdown to return to the clear and neutral style.
+Your Personal AI Profile Document stays wherever you saved it. No action needed.
+Delete - I don't want to use this again
+Remove all personalization settings and start fresh. This cannot be undone for Saved Memories.
+Go to Settings > Personalization > Custom Instructions. Delete all text from both fields and save.
+Go to Settings > Personalization > Memory. Click "Manage memories" to view your full memory list. Delete each saved memory individually, or tell ChatGPT "Forget everything you remember about me" in a new chat.
+Go to Settings > Personalization > Base style and tone. Select "Default" from the dropdown.
+Delete your Personal AI Profile Document from wherever you saved it (your notes app, Google Docs, or local file).
+Deleting a chat does not remove saved memories
+If you delete any of the chat conversations from this project, the memories ChatGPT saved during those conversations still persist. You must delete memories separately through Settings > Personalization > Memory or by asking ChatGPT to forget them.
+What were the key tools and concepts you learnt in this project?
+How long did it take you to complete this project?
+Thanks for doing this project!

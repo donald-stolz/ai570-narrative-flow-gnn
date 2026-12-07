@@ -1,0 +1,83 @@
+{
+  "id": "92664c9b-5395-50c5-82bc-e72e574a6140",
+  "currentVersionId": "92664c9b-5395-50c5-82bc-e72e574a6140_v1",
+  "archived": false,
+  "category": "6 Day DevOps Challenge",
+  "conceptRefs": [
+    "Amazon S3",
+    "AWS IAM",
+    "GitHub"
+  ],
+  "costMaxCents": 0,
+  "costMinCents": 0,
+  "createdAt": "2026-09-08T15:31:29.42901Z",
+  "description": "Project 4 of the 6 Day DevOps Challenge - learn what Continuous Integration means, and how to set it up using AWS CodeBuild!",
+  "difficulty": "hard",
+  "imageUrl": "/covers/screenshot_ee3dc3a939a6c9c650f0308d200550c5.png",
+  "imageUrls": [
+    "/covers/screenshot_ee3dc3a939a6c9c650f0308d200550c5.png",
+    "/covers/screenshot_d02a6fab2b616a47259c61740590c767.png",
+    "/covers/screenshot_c71f02a4fb2158ad36a03c3f3921f46f.png",
+    "/covers/screenshot_82f5d0fb55bc20d18c40d91a81421df4.png",
+    "/covers/screenshot_aca4cd7fabd5addd1cb2631830b4fd44.png",
+    "/covers/screenshot_dfc58b788a9b8d330944cdfc4ff07acc.png",
+    "/covers/screenshot_abe7c22f86f89e4a8e787560ac3ec2ef.png",
+    "/covers/screenshot_c0e4c40101c310fe6e0b66c2a0ac6247.png",
+    "/covers/screenshot_c4e553783b463af98376796166c560f0.png",
+    "/covers/screenshot_3ee4ea65a6966a17b0c0f24a439f8733.png",
+    "/covers/screenshot_4b80862ada16f371b391c40a420b73b2.png",
+    "/covers/screenshot_a0c4a98ceddc150a48320729c95a5081.png"
+  ],
+  "kind": "nextwork",
+  "learnListRefs": [
+    "7d4ea888-e902-5775-b780-3715e1c19e41",
+    "056ca688-f91c-528c-b3ab-bf69849c9876",
+    "aab1ba4b-9f48-58af-973e-28162c35160e",
+    "6bb80e10-0f8b-578f-aafa-ab4798d9dd19",
+    "b7b09569-344f-5863-a57e-996de8f78850",
+    "14d2bee1-2f73-5b03-8717-b25408650e18",
+    "de6b2d1d-83e3-51df-b3f4-52a09ae295dc",
+    "90c3a9c7-a3ed-59e3-a7fb-c7579033c647",
+    "7bcf077e-33d8-5cca-b2b7-c69f43316fb0",
+    "da07d476-100b-558f-85c5-a8977fa34b84",
+    "6819cd60-9631-5761-9bb0-b8c7ee2fb589"
+  ],
+  "migratedFromV1": true,
+  "needRefs": [
+    "90e42921-e1f4-5c44-8a1f-394b21d79093",
+    "b71d29bd-8a1b-5fe0-9572-1c575423d558",
+    "7e90bd3d-4280-57c7-ba1f-0fb7cf5673f3",
+    "8c60d99f-e8ff-519e-a0d6-e8dfe8fa1b67",
+    "836cda66-f725-5082-bdb3-0152b1d7a61b",
+    "7ade5e2f-0020-55fb-9bba-abede6ce1de9"
+  ],
+  "owner": {
+    "name": "Maya Menon",
+    "nickname": "illusionmenon",
+    "photoUrl": "https://lh3.googleusercontent.com/a/ACg8ocK4VIm2l3nx9-kWiANzBs658bBCJFNbHCUzjFIK71QPv6nfTQ=s96-c"
+  },
+  "ownerId": "GHFT30Tv4Ci8b6wEq7OB",
+  "publishedAt": "2026-09-08T15:31:29.42901Z",
+  "shareTemplates": {
+    "facebook": "I've been learning about DevOps automation lately, and I'm so excited to share something I just built!\n\nI put together a project where I automated my web app's build using AWS CodeBuild. The coolest part was definitely seeing the build process kick off automatically after a code push for the first time.\n\nCheck out my work at NextWork:\n#DevOps #AWS #CodeBuild",
+    "instagram": "Day 4 of the 6 Day DevOps Challenge complete! I just automated my web app's build using AWS CodeBuild.\n\nI built a system that automatically builds my code whenever I push changes to GitHub.\n\nMy favorite parts were:\n\n- Connecting my GitHub repository to an AWS CodeBuild project.\n- Defining the entire build process in a `buildspec.yml` file.\n- Troubleshooting IAM roles and permissions to get it all working.\nIt was amazing to see how all the AWS services connect to create a hands-off build process. What's your favorite part of CI/CD?\n\nThanks @itsnextwork for the project idea!\n\nCheck out my documentation to see how I built it:\n\n. . .\n#AWS #CodeBuild #CICD #DevOps",
+    "linkedin": "Just wrapped Day #4 of the 6 Day DevOps Challenge, where I automated my web app's build using AWS CodeBuild! 🏗️\n\nHere's what I did:\n✅ Created and configured an AWS CodeBuild project, connecting it to my GitHub repository.\n✅ Created an S3 bucket to store CodeBuild's build artifacts.\n✅ Defined the build process using a `buildspec.yml` file, learning how to specify build phases, commands, and artifacts.\n✅ Troubleshooted common build errors, like missing YAML files and IAM roles and permissions.\n\nThe highlight was integrating various AWS services to automate my build and deployment pipeline, significantly improving build setup time and deployment reliability. Check the documentation below for my project steps and learnings!\n\n🔥 Keep me accountable! My next post will be about Day #5 of the 6 Day DevOps Challenge, where I'll automate the deployment of my web app using AWS CodeDeploy.\n\nThanks to @NextWork for the 6 Day DevOps Challenge.\n#CICD #CodeBuild #AWS #AWSProject #DevOps #NextWork #6DayDevOpsChallenge",
+    "twitter": "Just completed a new project! I built an automated build pipeline.\n\nIt was a great experience. Here’s a quick look at how I did it:\n\n- Configured an AWS CodeBuild project\n- Set up an S3 bucket for build artifacts\n- Defined the build process with a buildspec.yml file\n\n👇 Check out my step-by-step process here:\n#AWS #DevOps #CICD"
+  },
+  "tags": [],
+  "timeMinutes": 150,
+  "title": "Continuous Integration with CodeBuild",
+  "updatedAt": "2026-09-08T15:31:32.243399Z",
+  "visibility": "public",
+  "pulledAt": "2026-10-27T03:18:19.801Z",
+  "baseUrl": "https://nextwork.ai",
+  "provenance": {
+    "route": "api-pull",
+    "projectId": "92664c9b-5395-50c5-82bc-e72e574a6140",
+    "versionId": "92664c9b-5395-50c5-82bc-e72e574a6140_v1",
+    "pulledAt": "2026-10-27T03:18:19.801Z",
+    "baseUrl": "https://nextwork.ai",
+    "sourceUrl": "https://nextwork.ai/projects/92664c9b-5395-50c5-82bc-e72e574a6140",
+    "contentHash": "sha256:b1201e78d86e877c6fa312242722c458226476af563e5480012ac80dcb2a3cf1"
+  }
+}

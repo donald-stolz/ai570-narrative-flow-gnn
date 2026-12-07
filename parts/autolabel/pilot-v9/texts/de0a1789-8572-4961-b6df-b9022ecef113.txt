@@ -1,0 +1,776 @@
+# Build a 1949 Ford Four-Door LEGO Model
+
+## Intro
+30 Second Summary
+Classic cars can lose their character when photographs are translated into bricks. A roof that sits too high can make an otherwise careful model look like the wrong car.
+In this project, you will use Claude to review a digital LEGO proportion model that you shape in BrickLink Studio. The finished silver-effect 1949 Ford Custom four-door sedan measures 44 studs, or 35.2 cm, from bumper to bumper.
+What You'll Build
+You will rotate a recognizable 1949 Ford Custom in BrickLink Studio, where its low roof, distinct hood, separate trunk, four doors, and wheel placement line up across side, front, and rear views.
+By the end of this project, you'll have:
+A 44-stud footprint that measures 35.2 cm in Studio while keeping all four wheel markers inside the car's bumper-to-bumper envelope.
+A connected four-door body blockout whose low roof, hood, trunk, window bays, and B-pillars read as a 1949 Ford Custom.
+A three-angle Claude review that ranks the remaining proportion differences, plus Studio results covering dimensions, catalog colors, collisions, connectivity, and stability.
+Secret Mission: A linked wheel-arch-module whose matching clone changes whenever you edit the original.
+Are there any prerequisites?
+A Mac plus tightly cropped side, front, and rear photographs of the 1949 Ford Custom are the only prerequisites. The guide handles Claude and BrickLink Studio 2.0 setup, so no prior LEGO design experience or physical pieces are required.
+
+## Step 1: Before We Start
+Before We Start
+This is the moment to commit to a 35 cm silver 1949 Ford Custom four-door sedan before any hands-on design begins. Your reason for wanting a physically buildable LEGO version gives every later proportion choice a clear target.
+What are we doing in this project?
+
+## Step 2: Set Up the Claude and Studio Workspace
+Set Up the Claude and Studio Workspace
+A persistent design workspace keeps Claude anchored to the 1949 Ford Custom four-door brief. It preserves the 44-stud target, color strategy, and verified-parts rule.
+BrickLink Studio gives those rules a digital workspace built around real LEGO parts. Saving a named blank design now creates a reliable starting point for every proportion decision that follows.
+In this step, get ready to:
+Create the Claude design-review project.
+Install the current BrickLink Studio 2.0 release for Mac.
+Save and reopen the blank Studio design.
+Create a Claude Project in Claude named 1949 Ford Custom four-door project. The named project opens.
+Save the LEGO reviewer instructions in the project as: "You are my LEGO vehicle design reviewer for a 1949 Ford Custom four-door sedan. The target finished length is 44 LEGO studs, equal to 35.2 cm in BrickLink Studio. The visual body color is Light Bluish Gray, with Black tires and dark window areas.
+
+Work only from the reference images, screenshots, measurements, and BrickLink part IDs I provide. Never invent a part ID, color, connection, dimension, price, or claim of physical stability. When suggesting a change, use only IDs from my verified palette and explain what visible proportion problem it fixes. Treat Studio's Collision, Connectivity, Stability, Model Info, and color-availability results as the source of truth.
+
+For each review, return:
+1. What you can directly observe.
+2. The three highest-impact proportion differences.
+3. A parts delta using only my verified palette.
+4. One exact screenshot or Studio check needed next.
+
+This first project is a proportion prototype. Wheel markers show tire size and axle position but are not the final engineered wheel mounts." The saved instruction set appears in 1949 Ford Custom four-door project.
+Prepare three tightly cropped reference images named ford-side.jpg, ford-front.jpg, and ford-rear.jpg. Each file shows the matching side, front, or rear view with the car filling the frame.
+Upload the three reference images to the knowledge for 1949 Ford Custom four-door project. All three filenames appear in the project knowledge.
+Install the current BrickLink Studio 2.0 release for Mac from the official Studio Help Center on macOS High Sierra 10.13 or higher. Studio opens successfully.
+Create and verify a blank Studio design with Snap and Collision enabled. Save it locally as ford-1949-four-door-prototype.io. The reopened blank design appears under that exact filename.
+What are we doing in this step?
+Create the Claude design workspace
+Project instructions give Claude a persistent review brief. They stop later conversations from drifting beyond the model's fixed scale, color strategy, and verified part palette.
+Open Claude in your browser.
+Sign in to Claude with an existing or free account.
+Choose the account option that matches whether you already use Claude.
+Complete the account prompts until you reach the Claude workspace.
+You'll see the Claude workspace, which confirms that your browser session is ready.
+Create a Claude Project named 1949 Ford Custom four-door project.
+Select Projects.
+Select + New Project.
+Enter 1949 Ford Custom four-door project in the project name field.
+Use the page's creation control to create the project.
+You'll see 1949 Ford Custom four-door project open as your active Claude Project.
+Set the project's instructions to the reviewer text below.
+Select Set project instructions.
+Select the project instructions field.
+You are my LEGO vehicle design reviewer for a 1949 Ford Custom four-door sedan. The target finished length is 44 LEGO studs, equal to 35.2 cm in BrickLink Studio. The visual body color is Light Bluish Gray, with Black tires and dark window areas.
+
+Work only from the reference images, screenshots, measurements, and BrickLink part IDs I provide. Never invent a part ID, color, connection, dimension, price, or claim of physical stability. When suggesting a change, use only IDs from my verified palette and explain what visible proportion problem it fixes. Treat Studio's Collision, Connectivity, Stability, Model Info, and color-availability results as the source of truth.
+
+For each review, return:
+1. What you can directly observe.
+2. The three highest-impact proportion differences.
+3. A parts delta using only my verified palette.
+4. One exact screenshot or Studio check needed next.
+
+This first project is a proportion prototype. Wheel markers show tire size and axle position but are not the final engineered wheel mounts.
+What do these instructions do?
+The instructions define the car variant, target length, and visual colors. They also prevent Claude from inventing parts or treating visual judgment as a Studio result.
+Every future review follows the same four-part response format. That consistency turns Claude into a constrained design reviewer instead of an open-ended parts generator.
+Save the project instructions.
+Select Save instructions.
+The reviewer instructions remain attached to 1949 Ford Custom four-door project.
+Prepare tightly cropped side, front, and rear JPG reference images named ford-side.jpg, ford-front.jpg, and ford-rear.jpg.
+Keep the car large in each frame. Clear silhouettes give Claude stronger evidence for comparing overhangs, roof height, and body width.
+Upload ford-side.jpg, ford-front.jpg, and ford-rear.jpg to the project's knowledge.
+Return to the knowledge area for 1949 Ford Custom four-door project.
+Select the control for adding project knowledge.
+Choose ford-side.jpg, ford-front.jpg, and ford-rear.jpg in the file chooser.
+Confirm the file selection.
+You'll see all three filenames in the project knowledge, which confirms that Claude can use each reference angle during later reviews.
+Install BrickLink Studio 2.0
+Studio turns the visual brief into a model built from cataloged LEGO parts. Its measurement and validation tools become the source of truth for dimensions, connections, and collisions.
+Studio requires macOS High Sierra 10.13 or higher. BrickLink recommends Studio v.2.25.10_1 or later because earlier releases were affected by a Unity vulnerability.
+Install the current BrickLink Studio 2.0 for Mac release.
+Choose the tab that matches the Studio installation on your Mac.
+✔️ I have the recommended update
+Your installed Studio version is v.2.25.10_1 or later. Keep this installation and continue to opening the app.
+ⓧ I have an older version
+Open the official Studio Help Center.
+Select Download Studio 2.0 for Mac.
+Complete the macOS installer prompts to update Studio.
+The current release replaces the affected older installation while keeping your future Studio files available.
+ⓧ Studio is not installed
+Open the official Studio Help Center.
+Select Download Studio 2.0 for Mac.
+Complete the macOS installer prompts to install Studio.
+The current Studio 2.0 release is now installed on your Mac.
+Studio 2.0 is now installed at the recommended update level.
+Open BrickLink Studio 2.0 on your Mac.
+Press Command-Space bar to open Spotlight.
+Type Studio.
+Select BrickLink Studio 2.0 from the search results.
+You'll see the Studio Welcome Screen, which confirms that the installation opens successfully.
+Complete Studio's built-in tutorial if the interface is unfamiliar.
+Studio does not open?
+Confirm that your Mac meets the macOS requirement. Download the current installer again if the original download or installation did not finish.
+Help me diagnose my Studio installation.
+Save and reopen the blank design
+A named blank design gives the proportion prototype one stable home before any parts are placed. Snap and Collision detection help later placements stay connected and avoid obvious overlaps.
+Create a blank design from the Studio Welcome Screen.
+Select Create New on the Welcome Screen.
+You'll see an empty Studio workspace with no LEGO geometry placed.
+Turn on Snap.
+Find Snap in the Studio workspace controls.
+Select Snap until its enabled state appears.
+Turn on Collision detection.
+Find Collision in the Studio workspace controls.
+Select Collision until its enabled state appears.
+Snap and Collision now show as enabled in the blank workspace.
+Save the blank design locally as ford-1949-four-door-prototype.io.
+Press Cmd+S.
+Enter ford-1949-four-door-prototype.io in the filename field.
+Choose a local folder that you can find again.
+Confirm the save using the dialog's primary control.
+The blank design is now stored locally under the exact filename ford-1949-four-door-prototype.io.
+Return to Studio's Welcome Screen.
+Close the blank design window without quitting Studio.
+Before you reopen the file, what exact filename do you expect the Welcome Screen to show?
+Reopen ford-1949-four-door-prototype.io from the Studio Welcome Screen.
+Find ford-1949-four-door-prototype.io on the Welcome Screen.
+Select ford-1949-four-door-prototype.io to reopen it.
+You'll see the blank design under ford-1949-four-door-prototype.io with Snap and Collision enabled. Your digital workspace is ready for the car's fixed footprint.
+✔️ Awesome, I've got everything!
+Your Claude review workspace and blank Studio design are ready. Keep the Studio file open for the next step.
+ⓧ I'd like to double check the final state
+Confirm 1949 Ford Custom four-door project exists in Claude with the supplied 1949 Ford Custom four-door sedan reviewer instructions.
+Confirm the project knowledge contains ford-side.jpg.
+Confirm the project knowledge contains ford-front.jpg.
+Confirm the project knowledge contains ford-rear.jpg.
+Confirm ford-1949-four-door-prototype.io is a blank local BrickLink Studio design with Snap and Collision detection enabled.
+Confirm the blank design reopens from the Studio Welcome Screen under the exact filename ford-1949-four-door-prototype.io.
+Show your reopened blank Studio design
+Your design rules, reference images, and blank Studio file now share one dependable starting point. Next, you'll lock the car to its 44-stud footprint.
+
+## Step 3: Lock the 35 cm Footprint
+Lock the 35 cm Footprint
+Your blank BrickLink Studio design now has a dependable home. You can give the car a measurable footprint before adding its body.
+The first visible car-like shape locks the non-negotiable 44-stud, 35.2 cm length plus a consistent tire scale before body details can distort the proportions.
+In this step, get ready to:
+Assemble a 44-stud by 16-stud temporary floor from cataloged plates.
+Add four wheel and tire markers inside a linked submodel.
+Lock the measured length plus the side-view overhangs.
+Build the temporary floor in BrickLink Studio 2.0 using two 91405 Plate 16 x 16 parts for studs 1-32. Complete studs 33-44 with two 3028 Plate 6 x 12 parts plus two 2445 Plate 2 x 12 parts. Every plate is Light Bluish Gray. The three floor sections touch without bridges.
+Assemble four wheel and tire markers from one 55982 Wheel 18mm D. x 14mm with Axle Hole, Fake Bolts and Shallow Spokes plus one 58090 Tire 30.4 x 14 Solid per assembly. Four complete assemblies appear in the design.
+Position the front and rear wheel-marker pairs with aligned left and right centers. Keep every tire inside the 44-stud bumper-to-bumper envelope. The model shows two symmetric axle pairs.
+Group the four assemblies into a submodel named wheel-markers. The four assemblies appear together under that exact submodel name.
+Balance the wheel-marker overhangs against ford-side.jpg in 1949 Ford Custom four-door project. Model Info under Physical Information confirms a length of 44 studs or 35.2 cm. The orthographic side view shows balanced front and rear overhangs.
+Save the locked footprint in ford-1949-four-door-prototype.io. The saved file retains the temporary floor plus the wheel-markers submodel.
+What are we doing in this step?
+Assemble the 44-stud floor
+The floor sets the model's outer length plus its body width. Its two visible seams stay weak on purpose so the next step can turn separate sections into one connected structure.
+Place two 91405 Plate 16 x 16 parts in Light Bluish Gray end to end to form studs 1-32 of the floor.
+Click the part-search field in Studio.
+Type 91405.
+Select the Plate 16 x 16 catalog result.
+Choose Light Bluish Gray with the part color selector.
+Drag one plate into the workspace.
+Drag a second copy against the first plate's end.
+Release the second plate when Snap lines up their edges.
+You should see a rectangle that is 32 studs long plus 16 studs wide.
+Complete studs 33-44 with two 3028 Plate 6 x 12 parts plus two 2445 Plate 2 x 12 parts in Light Bluish Gray while leaving both floor seams unbridged.
+Type 3028 in the part-search field.
+Select the Plate 6 x 12 catalog result.
+Choose Light Bluish Gray with the part color selector.
+Place two copies beside each other across the width with their 12-stud edges extending the floor length.
+Type 2445 in the part-search field.
+Select the Plate 2 x 12 catalog result.
+Choose Light Bluish Gray with the part color selector.
+Place two copies along the remaining 2-stud-wide strips without adding parts across either seam.
+You should see a 44-stud by 16-stud floor. The seams after studs 16 and 32 remain visible.
+How does the floor reach 35.2 cm?
+Studio documents one stud as 0.8 cm. A length of 44 studs therefore measures 35.2 cm.
+This fixed conversion keeps later silhouette edits tied to the required physical size.
+Add the wheel-marker submodel
+Cataloged wheels give the blockout a consistent tire diameter from the start. These assemblies mark axle position for proportion reviews while the final mounts remain outside this project.
+Create four marker assemblies using one 55982 Wheel 18mm D. x 14mm with Axle Hole, Fake Bolts and Shallow Spokes plus one 58090 Tire 30.4 x 14 Solid per assembly.
+Type 55982 in the part-search field.
+Select the Wheel 18mm D. x 14mm with Axle Hole, Fake Bolts and Shallow Spokes catalog result.
+Place four copies in an open area beside the floor.
+Type 58090 in the part-search field.
+Select the Tire 30.4 x 14 Solid catalog result.
+Drag one tire onto the first wheel until Snap joins the parts.
+Repeat the tire placement for the other three wheels.
+You should see four complete wheel and tire assemblies beside the floor.
+Position one wheel-marker pair near the front of the floor.
+Select one complete assembly.
+Move it beside the front-left edge of the floor.
+Select a second complete assembly.
+Move it opposite the first assembly beside the front-right edge.
+You should see one wheel marker on each side near the front of the floor.
+Position the remaining wheel-marker pair near the rear of the floor.
+Select the third complete assembly.
+Move it beside the rear-left edge of the floor.
+Select the fourth complete assembly.
+Move it opposite the third assembly beside the rear-right edge.
+You should see a front pair plus a rear pair beneath the floor.
+Align the left and right wheel centers in each axle pair.
+Rotate the camera until both sides of the floor are visible.
+Select the front-left marker.
+Move it until its center shares one crosswise line with the front-right marker.
+Repeat the alignment for the two rear markers.
+You should see each left marker directly opposite its matching right marker.
+Keep every tire inside the 44-stud bumper-to-bumper envelope.
+Inspect the front edge of every tire against the floor's front end.
+Move any tire that extends beyond the front end back inside the floor length.
+Inspect the rear edge of every tire against the floor's rear end.
+Move any tire that extends beyond the rear end back inside the floor length.
+All four tires should now sit within the model's fixed length.
+Create a submodel named wheel-markers from the four complete assemblies.
+Select all four complete wheel and tire assemblies.
+Choose Create into Submodel.
+Type wheel-markers in the name field.
+Confirm the new submodel with the dialog's confirmation control.
+The four assemblies should appear together under the exact name wheel-markers.
+Why use a submodel?
+A submodel groups related parts so you can select or hide them as one unit. This keeps temporary proportion markers separate from the permanent body geometry you build later.
+Confirm the scale and overhangs
+Reference-image scaling works best in an orthographic view because parts stay the same visual size regardless of depth. The bounding-box measurement provides the numerical check.
+Before you measure, do you expect the wheel markers to change the model's 44-stud length?
+Confirm a 44-stud length under Physical Information in Model Info.
+Open the Model menu.
+Select Model Info.
+Choose Physical Information.
+Read the model length under Dimensions.
+You should see a length of 44 studs or 35.2 cm. This proves that every tire remains inside the floor's bumper-to-bumper envelope.
+Switch Studio to an Orthographic side view.
+Open the View menu.
+Select Orientation.
+Choose Orthographic.
+Click the side face of the view cube to face the model from the side.
+You should see the four tire markers beneath one long floor without perspective distortion.
+Adjust only the wheel-marker positions until the front and rear overhangs look balanced against ford-side.jpg.
+Switch back to the browser tab containing 1949 Ford Custom four-door project.
+View ford-side.jpg from the project knowledge.
+Return to the orthographic side view in Studio.
+Select the front wheel-marker pair.
+Move the pair until the front overhang follows the reference image's balance.
+Select the rear wheel-marker pair.
+Move the pair until the rear overhang follows the reference image's balance.
+Leave every floor plate in its existing position.
+You should see balanced front and rear overhangs while the wheel centers remain aligned.
+Save ford-1949-four-door-prototype.io with Cmd+S.
+Press Cmd+S.
+You have the first unmistakable car-shaped checkpoint. The saved design now holds a measured floor plus four consistent tire markers.
+Seeing the wrong length or uneven wheels?
+Check that the two 91405 plates cover the first 32 studs.
+Check that the final section uses two 3028 plates plus two 2445 plates across the full 16-stud width.
+Check that every tire stays inside the floor's front and rear ends.
+Ask for help with the footprint without changing the verified part list.
+Compare your design with the final footprint state before capturing the checkpoint.
+✔️ My footprint matches
+Your measured floor plus the balanced wheel markers are ready for the connected body blockout.
+ⓧ I'd like to double check the final model
+Confirm the floor measures 44 studs long plus 16 studs wide.
+Confirm two 91405 plates form studs 1-32.
+Confirm two 3028 plates plus two 2445 plates form studs 33-44.
+Confirm both floor seams remain unbridged.
+Confirm wheel-markers contains four 55982 and 58090 assemblies with aligned left and right centers.
+Confirm every tire stays inside the 44-stud envelope with balanced side-view overhangs.
+Take a screenshot of the locked 35 cm footprint
+Your scale plus axle positions are locked. Next, you will connect the floor and build the deliberately boxy four-door body that Claude can diagnose.
+
+## Step 4: Build the Deliberately Boxy Four-Door Blockout
+Build the Deliberately Boxy Four-Door Blockout
+Your 44-stud floor and aligned wheel markers now lock the model's scale. BrickLink Studio can use that footprint as the foundation for the first complete body shape.
+A deliberately rectangular four-door body gives Claude a concrete baseline for diagnosing why correct length and door spacing can still miss the 1949 Ford's low sweeping silhouette.
+In this step, get ready to:
+Add the side reference image at the model's 44-stud scale.
+Connect the floor sections with eight bridging plates.
+Build a boxy four-door body and request Claude's restricted-palette review.
+Add and lock the side reference in BrickLink Studio 2.0 using ford-side.jpg. The car in the image spans the same 44 studs as the floor. The image has reduced opacity and uses lock to pin.
+Bridge both floor seams with four Light Bluish Gray 4282 Plate 2 x 16 parts at stud 16 and four more at stud 32. All eight plates run lengthwise within the floor's middle eight studs. The floor forms one connected base.
+Build the boxy four-door body with Light Bluish Gray 3001, 2465, 85984, 11477, and 15068, plus Black 3004 and 3010. Each side has two dark window bays separated by a Light Bluish Gray B-pillar. The connected hood, roof, and trunk remain mostly rectangular.
+Capture the orthographic side view with the macOS screenshot tool. Save the image as side-review.png. The screenshot shows the complete boxy four-door blockout against ford-side.jpg.
+Request Claude's restricted-palette review in Claude by uploading side-review.png to 1949 Ford Custom four-door project and sending "Review side-review.png against ford-side.jpg. The Studio model is exactly 44 studs long, and the wheel assemblies are proportion markers only. Diagnose why the blockout still looks like a generic sedan instead of a 1949 Ford Custom four-door.
+
+Use only this verified palette: 3001, 2465, 85984, 11477, 15068, 3004, 3010. Return exactly three ranked proportion corrections. For each correction, give the target region, the visible problem, the allowed part IDs, and the number of studs or plates to move. Do not introduce any other part ID." Claude returns exactly three ranked corrections using only the permitted part IDs.
+What are we doing in this step?
+Add and lock the side reference
+A reference image places the photographed silhouette directly behind your digital bricks. Matching its bumper span to the floor creates a shared visual scale for every later comparison.
+Add ford-side.jpg to ford-1949-four-door-prototype.io as a reference image.
+Select Model from Studio's menu bar.
+Select Add Reference Image.
+Choose ford-side.jpg from your Mac's file picker.
+Scale ford-side.jpg so the photographed car spans the floor's full 44-stud length.
+Select the new reference image plane in the Studio viewport.
+Use the bottom bar's measurement controls to work in studs.
+Resize the image until the front bumper aligns with one end of the floor.
+Align the rear bumper with the other end of the 44-stud floor.
+Reduce the opacity of ford-side.jpg until the floor and wheel markers remain visible through it.
+Keep the reference image plane selected.
+Lower its opacity with the image controls in the bottom bar.
+Stop when you can see the photograph and the digital model at the same time.
+Set the reference image to lock to pin.
+Select the reference image's lock control in the bottom bar.
+Choose lock to pin.
+You should see ford-side.jpg fixed behind the 44-stud floor at a low enough opacity to keep every brick visible.
+How does the locked reference image support accurate proportion checks?
+Connect the floor sections
+The floor currently has the correct dimensions but remains split at two seams. Overlapping plates transfer the connection across those joins while leaving the outer body edges available for later shaping.
+Bridge the seam at stud 16 with four Light Bluish Gray 4282 Plate 2 x 16 parts running lengthwise within the floor's middle eight studs.
+Enter 4282 in the parts palette search field.
+Select Plate 2 x 16 from the results.
+Choose Light Bluish Gray as the part color.
+Place four plates lengthwise across the seam at stud 16.
+Keep all four plates inside the floor's middle eight studs.
+Bridge the seam at stud 32 with four Light Bluish Gray 4282 Plate 2 x 16 parts running lengthwise within the floor's middle eight studs.
+Select another Light Bluish Gray 4282 plate from the parts palette.
+Place four plates lengthwise across the seam at stud 32.
+Keep all four plates inside the floor's middle eight studs.
+That structural gap is closed: both seams now have four overlapping plates that connect the three floor sections into one base.
+Build the boxy four-door body
+This first body pass focuses on mass and door readability. Simple rectangular forms make the silhouette easy to judge before any detailed shaping begins.
+Build a connected low body belt around the floor with Light Bluish Gray 3001 and 2465 parts.
+Enter 3001 in the parts palette search field.
+Choose Light Bluish Gray.
+Place connected Brick 2 x 4 parts around the lower edge of the floor.
+Enter 2465 in the parts palette search field.
+Extend the body belt with connected Brick 1 x 16 parts.
+You should see a continuous Light Bluish Gray belt defining the car's lower body while wheel-markers remains a separate proportion reference.
+Build two Black window bays on each side with only 3004 and 3010 parts.
+Enter 3004 in the parts palette search field.
+Choose Black.
+Build two separate dark window masses above one side of the body belt.
+Use Black 3010 parts to repeat the same two-bay layout on the opposite side.
+Add a Light Bluish Gray B-pillar between the two window bays on each side with only 3001 or 2465 parts.
+Select a Light Bluish Gray 3001 or 2465 part.
+Place it between the two Black window bays on the first side.
+Place a matching Light Bluish Gray pillar between the window bays on the opposite side.
+Both sides should now show two dark window bays divided by a Light Bluish Gray B-pillar, which makes the body read as a four-door sedan.
+Build a mostly rectangular hood connected to the body belt with only Light Bluish Gray 3001, 2465, 85984, 11477, and 15068 parts.
+Extend a low connected mass from the front window bay toward the front bumper.
+Use only Light Bluish Gray parts from 3001, 2465, 85984, 11477, and 15068.
+Keep the hood surface mostly flat.
+Build a mostly rectangular roof connected above the two window bays with only Light Bluish Gray 3001, 2465, 85984, 11477, and 15068 parts.
+Place connected Light Bluish Gray parts above the two window bays.
+Keep the roof broad enough to cover both window masses.
+Keep the roofline mostly flat.
+Build a mostly rectangular trunk connected behind the rear window bay with only Light Bluish Gray 3001, 2465, 85984, 11477, and 15068 parts.
+Extend a connected Light Bluish Gray mass from the rear window bay toward the rear bumper.
+Keep the trunk visibly lower than the roof.
+Keep the trunk surface mostly flat.
+You should now see a connected body with a distinct hood, cabin, and trunk built entirely from the permitted Light Bluish Gray and Black palette.
+Before you compare the side view, do you think correct length and four-door spacing are enough to capture the 1949 Ford's silhouette?
+Switch Studio to an orthographic side view and compare the blockout with ford-side.jpg.
+Select View from Studio's menu bar.
+Select Orientation.
+Select Orthographic.
+Use the viewport orientation control to face the model directly from the side.
+Compare the hood, roof, and trunk against the locked ford-side.jpg reference.
+You'll see the correct overall length and four-door layout, but the flat hood, roof, and trunk still read as a generic boxy sedan. This shortfall is the intended result of the first blockout.
+Capture the orthographic Studio viewport with the macOS selected-area screenshot tool.
+Press Shift+Command+4.
+Drag the crosshair around the Studio viewport containing the full side profile.
+Release the pointer to capture the selected area.
+Rename the captured screenshot side-review.png on your Desktop.
+Select the newly created screenshot file on your Desktop.
+Press Return to edit its filename.
+Type side-review.png.
+Press Return to save the new filename.
+You should see side-review.png on your Desktop with the complete boxy blockout and locked side reference visible.
+Upload side-review.png to 1949 Ford Custom four-door project.
+Switch back to the browser tab containing 1949 Ford Custom four-door project.
+Select the + button beside the project chat.
+Select Add files or photos.
+Choose side-review.png from your Desktop.
+Paste this exact restricted-palette review prompt into the project chat:
+Click the message box in the existing Claude Project chat.
+Paste the complete prompt below into the message box:
+Review side-review.png against ford-side.jpg. The Studio model is exactly 44 studs long, and the wheel assemblies are proportion markers only. Diagnose why the blockout still looks like a generic sedan instead of a 1949 Ford Custom four-door.
+
+Use only this verified palette: 3001, 2465, 85984, 11477, 15068, 3004, 3010. Return exactly three ranked proportion corrections. For each correction, give the target region, the visible problem, the allowed part IDs, and the number of studs or plates to move. Do not introduce any other part ID.
+What does this prompt enforce?
+The prompt anchors Claude's review to the 44-stud model and the supplied reference image. It also keeps the wheel assemblies outside the scope of this body review.
+The palette restriction prevents invented part IDs from entering the next edit. Requiring exactly three ranked corrections keeps the next shaping pass focused.
+Submit the review prompt in Claude.
+Use the control beside Claude's message box to submit the prompt.
+Claude should return exactly three ranked proportion corrections. Each correction should name a target region, a visible problem, permitted part IDs, and a movement measured in studs or plates.
+Review ignores the palette?
+Do not apply a correction that introduces another part ID or omits a movement amount. The review must stay within 3001, 2465, 85984, 11477, 15068, 3004, and 3010.
+Help me check whether Claude followed every restriction in my LEGO proportion review.
+Show the Claude side review and boxy four-door blockout
+Your first complete body now exposes the silhouette gap clearly. Next, you'll turn Claude's three corrections into a lower and more recognizable 1949 Ford profile.
+
+## Step 5: Shape the 1949 Ford Silhouette with Claude
+Shape the 1949 Ford Silhouette with Claude
+Your boxy four-door body now makes the proportion gap visible. The next pass turns that useful failure into recognizable 1949 Ford body language.
+Claude's image comparison guides BrickLink Studio edits that replace the generic box with the 1949 Ford's low sweeping silhouette.
+The fixed floor and wheel centers keep the scale anchored while you reshape the body above them. Your verified palette keeps every correction tied to cataloged parts.
+In this step, get ready to:
+Apply Claude's three ranked corrections within the verified part palette.
+Tune the front and rear masses while preserving four-door readability.
+Capture three orthographic views and request Claude's final proportion audit.
+Apply Claude's three ranked corrections from the existing 1949 Ford Custom four-door project in Claude to the blockout in BrickLink Studio 2.0 for Mac. Use only 3001, 2465, 85984, 11477, 15068, 3004, and 3010. The 44-stud floor and the wheel centers remain fixed. The hood, roof shoulders, and trunk have smoother transitions.
+Validate the newly added Light Bluish Gray parts with Hide unavailable colors. Replace every unavailable-color or no-price part with one from the permitted palette. No new color warnings remain.
+Tune the front proportions against ford-front.jpg. Keep the roof narrower than the body belt. Keep the left and right wheel markers symmetric. The front view reads as a centered sedan body.
+Tune the rear proportions against ford-rear.jpg. Preserve two dark window bays with a B-pillar on each side. The trunk reads separately from the cabin.
+Capture three orthographic screenshots with the macOS screenshot tool named side-review.png, front-review.png, and rear-review.png. Each image shows the revised blockout straight on.
+Upload the three final screenshots and request a three-angle audit in the existing 1949 Ford Custom four-door project. Send: "Compare side-review.png, front-review.png, and rear-review.png with ford-side.jpg, ford-front.jpg, and ford-rear.jpg. Audit only proportions, four-door readability, symmetry, and the 1949 Ford's low sweeping silhouette.
+
+Return a table with one row per angle. Use the columns Observed match, Remaining mismatch, Pass or Revise, and One permitted change. A permitted change must use only 3001, 2465, 85984, 11477, 15068, 3004, or 3010. Do not suggest mechanical wheel mounts, decorative details, or new part IDs." Claude returns a three-angle table with the strongest match and no more than one high-impact permitted change per angle.
+What are we doing in this step?
+Apply Claude's ranked corrections
+Each ranked correction connects a visible proportion problem to a target region and a permitted change. Apply them one at a time so each edit has a visible result.
+Apply Claude's first ranked correction to its target region without moving the 44-stud floor or the wheel centers.
+Switch back to the 1949 Ford Custom four-door project from earlier.
+Read the target region in Claude's first ranked correction.
+Read the permitted part ID in the correction.
+Read the stated stud or plate movement.
+Switch back to ford-1949-four-door-prototype.io in Studio.
+Select the parts in the stated target region.
+Apply the stated movement with the permitted part ID.
+You should see the first target region shift by the exact number of studs or plates Claude specified.
+Apply Claude's second ranked correction with an ID from the verified palette while keeping wheel-markers fixed.
+Switch back to Claude's ranked response.
+Read the second target region.
+Read its permitted part ID.
+Read its stated stud or plate movement.
+Switch back to the Studio design.
+Select the second target region.
+Apply the stated movement with the permitted part ID.
+You should see the second region move closer to the reference silhouette while all four wheel centers stay in place.
+Apply Claude's third ranked correction with an ID from the verified palette while preserving both dark window bays and each B-pillar.
+Switch back to Claude's ranked response.
+Read the third target region.
+Read its permitted part ID.
+Read its stated stud or plate movement.
+Switch back to the Studio design.
+Select the third target region.
+Apply the stated movement with the permitted part ID.
+The useful boxy failure has done its job. You should now see a lower silhouette with smoother hood, roof-shoulder, and trunk transitions.
+Enable Hide unavailable colors for every newly added Light Bluish Gray part.
+Select every newly added Light Bluish Gray part.
+Open the color controls for the selection.
+Select Hide unavailable colors.
+You should see the color choices limited to options with recorded prices.
+Replace every newly added part that shows no price or an unavailable-color warning with a permitted Light Bluish Gray part.
+Select the first affected part.
+Choose a replacement from 3001, 2465, 85984, 11477, or 15068.
+Set the replacement color to Light Bluish Gray.
+Repeat the replacement for each remaining affected part.
+You should see no unavailable-color warning or missing price on the newly added body parts.
+Which ranked correction changed the silhouette most?
+Tune the front and rear masses
+The side view controls length and door spacing. The front and rear references reveal whether the cabin is too wide or the trunk blends into the roof.
+Narrow the roof against ford-front.jpg while keeping the body belt unchanged and wheel-markers symmetric.
+Switch back to the ford-front.jpg reference in Claude.
+Switch back to the Studio design.
+Open the View menu.
+Select Orientation.
+Select Orthographic.
+Use the viewport controls to face the front of the model straight on.
+Select the outermost roof parts.
+Move the selected roof parts inward while leaving the body belt unchanged.
+You should see a roof that is narrower than the body belt. The left and right wheel markers should remain mirrored around the centerline.
+Shape a distinct rear deck against ford-rear.jpg with only 85984, 11477, or 15068.
+Switch back to the ford-rear.jpg reference in Claude.
+Switch back to the Studio design.
+Use the viewport controls to face the rear of the model straight on.
+Select the upper trunk parts behind the cabin.
+Lower the rear deck enough to separate it visually from the roof.
+Use only 85984, 11477, or 15068 for the softened transition.
+You should see a distinct trunk behind the cabin instead of one continuous rectangular mass.
+Confirm the orthographic side view still shows two dark window bays and one Light Bluish Gray B-pillar on each side.
+Open the View menu.
+Select Orientation.
+Select Orthographic.
+Use the viewport controls to face the side of the model straight on.
+Compare both dark window bays with ford-side.jpg.
+Confirm the Light Bluish Gray B-pillar remains visible between the bays.
+The revised blockout should still read as a four-door sedan. It should contain no grille ornaments, opening doors, steering, suspension, interior, or engineered wheel mounts.
+Capture the three-angle review
+Orthographic screenshots remove perspective distortion from the comparison. Matching the three view directions gives Claude consistent evidence for the final audit.
+Replacing side-review.png is safe because the Claude Project already holds the earlier boxy version.
+Replace side-review.png with an orthographic side screenshot of the revised blockout.
+Switch back to the Studio design.
+Open the View menu.
+Select Orientation.
+Select Orthographic.
+Use the viewport controls to face the side of the model straight on.
+Press Shift-Command-4.
+Drag the crosshair over the Studio viewport.
+Release the trackpad or mouse button to capture the image.
+The screenshot is now saved as a PNG on your Desktop.
+Select the newest PNG on your Desktop.
+Press Return.
+Type side-review.png.
+Press Return.
+Confirm the newer file should replace the existing screenshot if macOS asks.
+You should see side-review.png on your Desktop with the revised low-silhouette side view.
+Save an orthographic front screenshot of the revised blockout as front-review.png.
+Use the viewport controls to face the front of the model straight on.
+Press Shift-Command-4.
+Drag the crosshair over the Studio viewport.
+Release the trackpad or mouse button to capture the image.
+The front screenshot is now saved as a PNG on your Desktop.
+Select the newest PNG on your Desktop.
+Press Return.
+Type front-review.png.
+Press Return.
+You should see front-review.png on your Desktop with the narrowed roof and symmetric wheel markers.
+Save an orthographic rear screenshot of the revised blockout as rear-review.png.
+Use the viewport controls to face the rear of the model straight on.
+Press Shift-Command-4.
+Drag the crosshair over the Studio viewport.
+Release the trackpad or mouse button to capture the image.
+The rear screenshot is now saved as a PNG on your Desktop.
+Select the newest PNG on your Desktop.
+Press Return.
+Type rear-review.png.
+Press Return.
+You should see rear-review.png on your Desktop with the rear deck separated from the cabin.
+Upload side-review.png, front-review.png, and rear-review.png to 1949 Ford Custom four-door project.
+Switch back to the 1949 Ford Custom four-door project from earlier.
+Select the + button.
+Select Add files or photos.
+Select side-review.png, front-review.png, and rear-review.png from your Desktop.
+Confirm the file selection.
+You should see all three final screenshots attached to the Claude Project message.
+Before you submit the audit, predict which angle Claude will identify as the strongest match.
+Send the supplied three-angle review prompt in 1949 Ford Custom four-door project.
+Select the project message box.
+Paste this prompt into the message box:
+Compare side-review.png, front-review.png, and rear-review.png with ford-side.jpg, ford-front.jpg, and ford-rear.jpg. Audit only proportions, four-door readability, symmetry, and the 1949 Ford's low sweeping silhouette.
+
+Return a table with one row per angle. Use the columns Observed match, Remaining mismatch, Pass or Revise, and One permitted change. A permitted change must use only 3001, 2465, 85984, 11477, 15068, 3004, or 3010. Do not suggest mechanical wheel mounts, decorative details, or new part IDs.
+What does this prompt enforce?
+The three screenshot pairs keep Claude's review focused on visible proportion differences from each angle.
+The fixed columns and seven permitted IDs prevent the review from drifting into unverified parts or mechanical design.
+Submit the message.
+Claude should return a table with one row for each angle. It should identify the strongest match and list no more than one remaining high-impact permitted change per angle.
+Does the table break the constraints?
+A missing screenshot or an incomplete prompt can produce extra part IDs or an unfocused review. Do not apply any suggestion outside the seven permitted IDs.
+Help me diagnose the constrained Claude review.
+Which angle is the strongest match, and what remains to revise?
+Show Claude's three-angle review table
+Your generic box now reads as a low, sweeping four-door 1949 Ford blockout. Next, you will separate the permanent body from the temporary wheel markers and run Studio's buildability checks.
+
+## Step 6: Validate and Save the Proportion Prototype
+Validate and Save the Proportion Prototype
+The three-angle review gave your blockout the silhouette of a 1949 Ford Custom four-door sedan. Now you need evidence that the body is connected and ready for chassis engineering.
+Visual resemblance alone cannot prove that a digital LEGO model is buildable. BrickLink Studio checks the body for collisions, disconnected groups, support problems, dimensions, and unavailable colors.
+In this step, get ready to:
+Isolate the connected body in a submodel.
+Validate the body with Collision, Connectivity, Stability, Model Info, and Color Validator.
+Save the prototype and produce a handoff audit with Claude.
+Hide the validation references in BrickLink Studio. Hide wheel-markers, ford-side.jpg, ford-front.jpg, and ford-rear.jpg. Only the connected floor and body remain visible.
+Create the body submodel named ford-body-blockout from the connected floor and body. The submodel appears by itself in the viewport.
+Clear body collisions in ford-body-blockout. No colliding wireframes remain.
+Complete the connectivity and stability checks for ford-body-blockout. No unintended pink disconnected body groups remain. The support zone is green. Any conservative warnings are ready for the handoff audit.
+Confirm the dimensions and colors for ford-body-blockout. Model Info Physical Information shows a length of 44 studs. Color Validator shows no unresolved unavailable-color warnings.
+Attach the final review images in Claude. Attach side-review.png, front-review.png, and rear-review.png in 1949 Ford Custom four-door project. All three images appear with the handoff message.
+Create the chassis-engineering handoff audit by sending this full prompt: “Create a handoff audit for the next chassis-engineering project. Record the fixed 44-stud length, current width and height from Model Info, front and rear wheel-center positions, body color, all unresolved Stability or Connectivity warnings, and the fact that wheel-markers are not engineered mounts. Separate verified Studio results from visual judgments. Do not propose new parts yet.” Claude returns an audit containing every requested handoff detail.
+What are we doing in this step?
+Isolate the connected body
+The body and wheel markers serve different purposes. A dedicated submodel lets Studio assess the connected floor and body without treating the temporary tire markers as permanent geometry.
+Hide wheel-markers during body validation.
+Click the visibility control beside wheel-markers in the model list.
+The four tire-marker assemblies disappear from the viewport. Their positions remain saved inside wheel-markers.
+Hide the Studio reference images ford-side.jpg, ford-front.jpg, and ford-rear.jpg.
+Click the visibility control beside ford-side.jpg.
+Click the visibility control beside ford-front.jpg.
+Click the visibility control beside ford-rear.jpg.
+Only the connected floor and revised body remain visible. This clean view keeps the validation results focused on permanent body geometry.
+Create ford-body-blockout from every connected floor and body part.
+Drag a selection box around every visible floor and body part.
+Click Create into Submodel in the status bar.
+Type ford-body-blockout when the naming dialog appears.
+Confirm the new submodel name with the dialog's confirmation control.
+The floor and revised body now behave as one submodel named ford-body-blockout.
+View ford-body-blockout by itself.
+Right-click ford-body-blockout in the viewport.
+Select Submodel.
+Select View.
+You should see only ford-body-blockout in the viewport. The isolated view proves that the wheel markers and references cannot contaminate the body checks.
+Run the buildability checks
+Studio uses different visual signals for each buildability risk. Wireframes identify collisions. Pink groups identify disconnected geometry. The support zone shows how the body sits on the ground plane.
+Inspect ford-body-blockout for wireframes with Collision still enabled.
+Any colliding part appears as a wireframe. A body with no wireframes passes this collision review.
+Clear every colliding wireframe from ford-body-blockout.
+Select one part displayed as a wireframe.
+Reposition the selected part until the wireframe disappears.
+Replace the part with a permitted 3001, 2465, 85984, 11477, 15068, 3004, or 3010 part if repositioning damages the silhouette.
+Repeat the check until no wireframes remain.
+The isolated body should now display as solid parts with no colliding wireframes.
+Still seeing wireframes?
+Check the softened hood and trunk transitions first. Curved slopes can overlap neighboring bricks when their connection points look aligned from only one angle.
+Rotate the isolated body before moving the highlighted part. A small overlap is easier to identify from the opposite side.
+Help me resolve a remaining collision without changing the 44-stud silhouette.
+Run Stability for ford-body-blockout.
+Click Stability in Studio.
+Studio displays the body's support zone and colors any areas that need inspection.
+Open Connectivity for ford-body-blockout.
+Select the Connectivity tab inside the Stability check.
+The largest connected body group remains transparent. Any separate group appears in pink.
+Reconnect every unintended pink body group to ford-body-blockout.
+Select a part in one unintended pink group.
+Move the selected part until Snap makes a valid connection to the main body.
+Repeat the connectivity check for each remaining pink body group.
+No unintended pink body groups should remain. The connected floor and body now register as one main group.
+Return to Stability to inspect the final support zone.
+Select Stability again.
+You should see a green support zone beneath the body. Any remaining pink or red warnings become explicit items for the handoff audit because Studio's Stability check is conservative.
+That's the structural review complete. Your connected body now has Studio evidence behind its proportions.
+Confirm the handoff state
+The final audit combines measurable Studio results with the visual review from the three orthographic angles. Keeping those evidence types separate gives the next project a clear engineering starting point.
+Choose ford-body-blockout in Model Info.
+Open the Model menu.
+Select Model Info.
+Choose ford-body-blockout from the Model dropdown.
+Choose Physical Information for ford-body-blockout.
+Select Physical Information in the Model Info dialog.
+The bounding-box length should read 44 studs. Keep the displayed width and height available for the chassis-engineering handoff.
+Run Color Validator for ford-body-blockout.
+Close the Model Info dialog.
+Click the Color Validator tab beside the Step List.
+Choose ford-body-blockout in the model selector.
+Color Validator should show no unavailable-color problems in ford-body-blockout.
+Clear every unavailable-color warning with a permitted cataloged part and color.
+Select the first problem part if Color Validator lists one.
+Replace it with a permitted part available in Light Bluish Gray or Black.
+Repeat the validator until the problem-parts list is empty.
+No unresolved unavailable-color warnings remain. The body's silver-effect palette now uses cataloged colors throughout.
+Before the final save, do you expect the file to retain its 44-stud body after the wheel markers and reference images were hidden?
+Save ford-1949-four-door-prototype.io with Cmd+S.
+Press Cmd+S to save ford-1949-four-door-prototype.io.
+The saved file retains ford-body-blockout, the separate wheel-markers submodel, and the fixed 44-stud length.
+Attach side-review.png, front-review.png, and rear-review.png to a new message in 1949 Ford Custom four-door project.
+Switch back to 1949 Ford Custom four-door project in Claude.
+Click the + button beside the message field.
+Select Add files or photos.
+Select side-review.png, front-review.png, and rear-review.png.
+The three orthographic screenshots appear with the new Claude message.
+Before you send the handoff request, do you expect the audit to keep measured Studio results separate from visual judgments?
+Send the chassis-engineering handoff request with this prompt:
+Click the Claude message field.
+Paste the prompt below.
+Create a handoff audit for the next chassis-engineering project. Record the fixed 44-stud length, current width and height from Model Info, front and rear wheel-center positions, body color, all unresolved Stability or Connectivity warnings, and the fact that wheel-markers are not engineered mounts. Separate verified Studio results from visual judgments. Do not propose new parts yet.
+What does this prompt do?
+The prompt turns the current prototype state into a boundary document for the next project. It asks Claude to distinguish Studio measurements and checks from conclusions based on the reference images.
+The audit also preserves the status of wheel-markers as temporary proportion markers. That prevents the next project from treating them as engineered mounts.
+Send the message to Claude.
+Claude should return an audit that records the fixed 44-stud length, current width, current height, wheel-center positions, Light Bluish Gray body color, and unresolved warnings. Verified Studio results appear separately from visual judgments.
+Confirm the audit states that wheel-markers are not engineered mounts.
+Your proportion prototype is ready for handoff. The next chassis-engineering project can preserve the silhouette while solving the physical wheel mounts and internal structure.
+How does the handoff audit separate evidence from visual judgment?
+Show your validated ford-body-blockout
+
+## Secret mission
+Make a Reusable Wheel-Arch Module
+Turn one verified wheel arch into `wheel-arch-module`. Place a linked copy at the other axle. Prove that one edit updates both instances before restoring the validated geometry.
+A linked submodel keeps both axle openings synchronized when one wheel arch changes.
+You will convert one validated arch into a reusable unit in BrickLink Studio. Its linked clone carries every verified revision to the other axle.
+In this secret mission, get ready to:
+Isolate one wheel-arch cluster without moving its fixed wheel center.
+Create and align two linked wheel-arch-module instances.
+Prove synchronization with a temporary one-plate slope movement.
+Restore collision-free geometry in the saved prototype.
+Create a reusable wheel-arch submodel in BrickLink Studio 2.0 from the curved slopes and support bricks in ford-body-blockout. Name it wheel-arch-module without moving the fixed wheel center. The named submodel remains at its original axle.
+Clone and align wheel-arch-module around the other fixed axle center. Both instances stay inside the 44-stud envelope. The four-door spacing remains visible.
+Test linked updating by moving one 11477 or 15068 part by one plate in the original wheel-arch-module. The linked clone matches the temporary movement. The test is undone afterward.
+Rerun Collision on ford-body-blockout. No colliding wireframes remain around either wheel-arch-module instance.
+Save the updated prototype as ford-1949-four-door-prototype.io. The saved design contains ford-body-blockout, hidden wheel-markers, and both linked wheel-arch-module instances.
+Why use a linked wheel arch?
+Studio treats cloned submodels as linked copies. Editing one updates every linked instance automatically.
+This keeps repeat bodywork consistent across both fixed axle centers. Your one-plate test proves the connection without changing the final shape.
+Create the wheel-arch module
+The module needs the curved outer shape plus the bricks that support it. Keeping unrelated floor or door parts outside the selection protects the validated body proportions.
+Select the curved slopes and support bricks around one fixed axle center in ford-body-blockout.
+Click the small arrow beside Select in the Studio toolbar.
+Choose Window Selection.
+Draw a rectangle around the curved slopes and support bricks at one wheel opening.
+Hold Ctrl while clicking any missing curved slope or support brick.
+Hold Ctrl while clicking any selected part that does not belong to the wheel arch.
+Confirm the selection excludes the floor plates, window bays, B-pillar, and fixed wheel-center geometry.
+Create a submodel named wheel-arch-module from the selected cluster.
+Click Create into Submodel in the status bar.
+Enter wheel-arch-module in the name dialog.
+Confirm the name in the dialog.
+You should see wheel-arch-module listed as one submodel at the original axle location. Its fixed wheel center remains unchanged.
+Clone and align the wheel arch
+Cloning the named submodel creates the synchronized copy. The second instance must follow the other axle without changing the car's overall length or door spacing.
+Clone wheel-arch-module once.
+Select wheel-arch-module in the viewport.
+Click Clone in the toolbar.
+Click near the other axle location to place the linked clone.
+Press Esc to stop creating additional copies.
+Align the linked wheel-arch-module clone around the other fixed axle center inside the 44-stud envelope.
+Drag the linked clone until its arch opening is centered on the other fixed axle location.
+Place the linked clone without extending any part beyond either end of the 44-stud floor.
+Confirm the two window bays and B-pillar remain visible beside the linked clone.
+You should see one wheel-arch-module instance around each fixed axle center. Both instances remain inside the body envelope without crowding the four-door spacing.
+Test the linked update and save
+A temporary edit gives you visible proof that the two instances share one definition. Undoing that edit restores the validated shape before the final collision check.
+Before you move the slope, do you expect the linked clone to change at the same moment?
+Move one 11477 or 15068 part inside the original wheel-arch-module by one plate.
+Select the original wheel-arch-module instance.
+Click Edit in the status bar.
+Select one 11477 or 15068 curved slope.
+Move the selected slope vertically by exactly one plate.
+Place the slope in its temporary position.
+You should see the matching slope in the linked wheel-arch-module clone move automatically. This visible change proves both instances are linked.
+Linked clone not updating?
+Confirm you cloned the wheel-arch-module submodel instead of a loose selection of its parts.
+Select both wheel-arch-module instances.
+Click Link Submodels in the status line before repeating the movement test.
+Ask for help if the two instances still behave independently. Help me diagnose why my cloned wheel-arch-module is not updating with the original in BrickLink Studio.
+Undo the one-plate movement with Cmd+Z.
+Press Cmd+Z once.
+You should see both wheel-arch-module instances return to their intended validated geometry.
+Return to ford-body-blockout.
+Click Return to Parent to return to ford-body-blockout.
+Run Collision on the updated ford-body-blockout.
+Click Collision in the Studio toolbar.
+You should see no colliding wireframes around either wheel-arch-module instance. The floor remains 44 studs long with its four-door spacing intact.
+Save ford-1949-four-door-prototype.io with Cmd+S.
+Press Cmd+S to save ford-1949-four-door-prototype.io.
+That synchronization test worked: your prototype now carries two linked wheel-arch-module instances with their validated geometry restored.
+Show both aligned wheel-arch modules
+How did you prove the wheel arches are linked and collision-free?
+
+## Mission accomplished
+Nice Work!
+You did it! Your 44-stud 1949 Ford Custom four-door prototype now has a validated silhouette and a handoff audit for the chassis-engineering project.
+What you learned:
+Built a proportion-locked prototype with a 44-stud Light Bluish Gray body. Preserved the fixed wheel centers and recognizable four-door spacing.
+Used Claude image reviews across side, front, and rear angles to diagnose the generic boxy silhouette. Applied constrained corrections without introducing unverified part IDs.
+Checked dimensions and buildability in BrickLink Studio. Recorded color availability, collisions, connectivity, stability, and temporary wheel-marker limitations in the handoff audit.
+Secret Mission: Created the reusable wheel-arch-module. Proved that one edit updates its linked clone at the other axle.
+Ready to quiz yourself?
+
+## Before you go
+Clean Up Your Resources
+Choose whether to keep your resources available, pause your work, or remove them entirely. The Claude Project uses the available free plan subject to usage limits, while the local BrickLink Studio file has no ongoing cost.
+Resources you used:
+A Claude Project named 1949 Ford Custom four-door project containing ford-side.jpg, ford-front.jpg, ford-rear.jpg, side-review.png, front-review.png, rear-review.png, the review prompts, the reviews, and the chassis-engineering handoff audit.
+A local BrickLink Studio file named ford-1949-four-door-prototype.io containing ford-body-blockout, hidden wheel-markers, and linked wheel-arch-module instances.
+Keep everything running
+No action is needed. Choose this if you plan to continue with the chassis-engineering project.
+Keep 1949 Ford Custom four-door project with its reference images, reviews, and handoff audit.
+Keep ford-1949-four-door-prototype.io with its validated body blockout and linked wheel arches.
+Retain wheel-markers as hidden proportion markers for the next project.
+Pause - I'll come back to this later
+Close Studio while preserving both project resources. Your saved model and Claude Project remain available when you return.
+Press Cmd+S in BrickLink Studio to save ford-1949-four-door-prototype.io.
+Close BrickLink Studio.
+Leave 1949 Ford Custom four-door project unchanged in Claude.
+Delete - I don't want to use this again
+Deleting these resources removes the digital prototype and Claude's stored design record. This option fits when you no longer need the model or its chassis-engineering handoff audit.
+Quit BrickLink Studio.
+Search for ford-1949-four-door-prototype.io in Finder.
+Move ford-1949-four-door-prototype.io to Trash.
+Permanently remove ford-1949-four-door-prototype.io from Trash.
+Select Projects in Claude.
+Open 1949 Ford Custom four-door project.
+Delete 1949 Ford Custom four-door project from its project menu.
+What were the key tools and concepts you learnt in this project?
+How long did it take you to complete this project?
+Thanks for doing this project!

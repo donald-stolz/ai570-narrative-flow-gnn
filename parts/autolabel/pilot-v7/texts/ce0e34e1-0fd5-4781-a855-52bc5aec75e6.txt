@@ -1,0 +1,757 @@
+# Teach a Machine to Balance in Simulation
+
+## Intro
+30 Second Summary
+A balancing controller can look flawless in familiar conditions. One changed physical detail can expose what it never learned.
+In this project, you will build a reinforcement learning lab that teaches a simulated cart to balance a pole. Then you will compare a normally trained policy with one trained across varied physics.
+What You'll Build
+Run your finished lab to watch the pole balance before a three-row stress test reveals how well each policy handles unfamiliar pole lengths.
+By the end of this project, you'll have:
+A visible random-agent baseline where you watch the pole fall under random actions and see its final episode score.
+A trained PPO policy you can replay in a simulator window, with a 10-episode mean score that measures how reliably it balances.
+A three-length stress test that reveals distribution shift at pole half-lengths 0.5, 1.0, and 1.5, plus a second policy trained with domain randomization for comparison.
+Secret Mission: Train SAC on Pendulum-v1 for 20,000 timesteps to graduate from left-or-right actions to continuous control.
+Are there any prerequisites?
+You need Claude Code access through a Pro, Max, Ultra, Team, Enterprise, or Claude Console account.
+The local path requires an Apple Silicon Mac running macOS 13.0+ or a Windows 10 1809+ computer.
+You also need internet access, installation permission, and 20 to 30 uninterrupted minutes for training.
+
+## Step 1: Before We Start
+Before We Start
+Before any setup begins, this checkpoint locks in the machine's goal: learning to balance a pole. It also frames changed physics as a test of assumptions learned during training.
+What are we doing in this project?
+
+## Step 2: Set Up Your Tools
+Set Up Your Tools
+A clean, isolated environment prevents package conflicts while supplying the rendering support needed for later simulator windows.
+You will confirm that your computer can run the local stack. Then you will prepare a virtual environment where Claude Code can help you create the project files in later steps.
+In this step, get ready to:
+Verify that your computer supports the local tools. Confirm that Python and Claude Code are available.
+Create the machine-balance-lab folder with an activated .venv environment.
+Install the pinned packages. Confirm that Python reports the required versions.
+What are we doing in this step?
+Verify your computer and core tools
+The simulator needs a supported computer plus a compatible Python runtime. Claude Code also needs to be available before you ask it to create scripts.
+macOS
+The local macOS path requires Apple Silicon because the machine-learning dependencies used here do not provide current native Intel Mac packages.
+Press Cmd+Space to open Spotlight.
+Type Terminal in Spotlight. Press Enter to open it.
+Check your Mac processor architecture by running this command:
+uname -m
+What does this command do?
+The command asks macOS to print the computer's hardware architecture. The result determines whether this Mac can use the local project path.
+You should see arm64 on a supported Apple Silicon Mac.
+✔️ I see the supported architecture
+Your Mac supports the local machine-learning stack used in this project.
+ⓧ I see the Intel architecture
+A result of x86_64 identifies an Intel Mac. The current local dependency path does not support that architecture.
+Continue this project on a supported Apple Silicon Mac or Windows computer.
+Check your installed Python version by running this command:
+python3 --version
+What does this command do?
+The command asks the default Python 3 interpreter to print its version. This project supports Python 3.11 or 3.12.
+A supported result begins with 3.11 or 3.12.
+✔️ I see a supported version
+Your Python runtime is ready for the project environment.
+ⓧ I see an older version
+Install Python 3.12.10 so the project can use a supported interpreter.
+Open the official Python installer page.
+Download the macOS 64-bit universal2 installer for Python 3.12.10.
+Run the downloaded installer. Follow its setup steps.
+Start a new Terminal session after the installation finishes.
+The version check should now begin with 3.12.
+ⓧ Command not found
+Python is missing from your terminal. Install Python 3.12.10 before continuing.
+Open the official Python installer page.
+Download the macOS 64-bit universal2 installer for Python 3.12.10.
+Run the downloaded installer. Follow its setup steps.
+Start a new Terminal session after the installation finishes.
+The version check should now begin with 3.12.
+Install Claude Code by running this command:
+curl -fsSL https://claude.ai/install.sh | bash
+What does this command do?
+The command downloads the official Claude Code installer from Anthropic. It passes that installer to your shell so Claude Code can be installed for your account.
+Start a new Terminal session after the installer finishes.
+Press Cmd+Space to open Spotlight.
+Type Terminal in Spotlight. Press Enter to open a fresh session.
+Verify the Claude Code installation by running this command:
+claude --version
+What does this command do?
+The command asks Claude Code to report its installed version. A version number confirms that the new terminal session can find the tool.
+You should see a Claude Code version number in the terminal.
+Windows
+The Windows commands below are official platform equivalents. The supplied project demo was not tested on Windows.
+Press the Windows key to open Search.
+Type PowerShell in Search. Press Enter to open it.
+Check whether Python 3.12 is available by running this command:
+py -3.12 --version
+What does this command do?
+The Python launcher searches for an installed Python 3.12 interpreter. It prints the exact version when that interpreter is available.
+A supported result begins with 3.12.
+✔️ I see a supported version
+Your Python runtime is ready for the project environment.
+ⓧ I see an older version
+Install Python 3.12.10 so the Python launcher can use the required interpreter.
+Open the official Python installer page.
+Download the Windows installer (64-bit) for Python 3.12.10.
+Run the downloaded installer. Enable its option that makes Python available from the terminal.
+Start a new PowerShell session after the installation finishes.
+The version check should now begin with 3.12.
+ⓧ The requested Python is unavailable
+Python 3.12 is unavailable through the Python launcher. Install Python 3.12.10 before continuing.
+Open the official Python installer page.
+Download the Windows installer (64-bit) for Python 3.12.10.
+Run the downloaded installer. Enable its option that makes Python available from the terminal.
+Start a new PowerShell session after the installation finishes.
+The version check should now begin with 3.12.
+Install Claude Code by running this command:
+irm https://claude.ai/install.ps1 | iex
+What does this command do?
+The command downloads the official Claude Code PowerShell installer from Anthropic. It executes that installer in your current PowerShell session.
+Start a new PowerShell session after the installer finishes.
+Press the Windows key to open Search.
+Type PowerShell in Search. Press Enter to open a fresh session.
+Verify the Claude Code installation by running this command:
+claude --version
+What does this command do?
+The command asks Claude Code to report its installed version. A version number confirms that the new PowerShell session can find the tool.
+You should see a Claude Code version number in PowerShell.
+Create the isolated project
+The machine-balance-lab folder keeps every experiment in one place. Its .venv environment gives this project its own Python packages.
+macOS
+Move to your Desktop by running this command:
+cd ~/Desktop
+What does this command do?
+The command changes Terminal's current location to your Desktop. Your new project folder will be easy to find there.
+Create the project folder with its isolated environment by running these commands:
+mkdir machine-balance-lab
+cd machine-balance-lab
+python3 -m venv .venv
+source .venv/bin/activate
+What do these commands do?
+The first command creates the machine-balance-lab folder.
+The second command moves Terminal into that folder.
+The third command creates the isolated .venv environment.
+The final command activates that environment for the current Terminal session.
+Your prompt should now begin with (.venv). Terminal is open inside the machine-balance-lab folder.
+Windows
+Move to your Desktop by running this command:
+Set-Location "$HOME\Desktop"
+What does this command do?
+The command changes PowerShell's current location to the Desktop inside your home folder. Your new project folder will be easy to find there.
+Create the project folder with its isolated environment by running these commands:
+mkdir machine-balance-lab
+cd machine-balance-lab
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+What do these commands do?
+The first command creates the machine-balance-lab folder.
+The second command moves PowerShell into that folder.
+The third command creates the isolated .venv environment with Python 3.12.
+The final command activates that environment for the current PowerShell session.
+Your prompt should now begin with (.venv). PowerShell is open inside the machine-balance-lab folder.
+PowerShell blocked activation?
+PowerShell can block the activation script under its current execution policy. Update the policy for your user account by running the command below.
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+Retry the activation command after the policy update finishes.
+How does the virtual environment keep this project isolated?
+Install and verify the pinned packages
+Gymnasium provides the CartPole simulator. Stable-Baselines3 provides the reinforcement-learning algorithms you will use to train policies.
+Install Gymnasium with Classic Control support plus Stable-Baselines3 by running this command inside the activated environment:
+python -m pip install "gymnasium[classic-control]==1.4.0" stable-baselines3==2.9.2
+What does this command do?
+The python -m pip portion installs packages with the Python interpreter from your active environment.
+The gymnasium[classic-control]==1.4.0 package supplies Gymnasium 1.4.0 plus the dependency used by CartPole's windowed renderer.
+The stable-baselines3==2.9.2 package supplies the pinned reinforcement-learning library.
+When the installation finishes, you should return to the (.venv) prompt without an installation failure.
+Why install Classic Control support?
+CartPole uses Gymnasium's Classic Control renderer to display its simulator window. Installing that extra now prepares the visual baseline you will run in the next step.
+Before you run the final check, what two package versions do you expect Python to print?
+Verify both installed package versions by running this command:
+python -c "import gymnasium, stable_baselines3; print(gymnasium.__version__, stable_baselines3.__version__)"
+What does this command do?
+Python imports both installed packages. It prints their __version__ values on one line so you can confirm the environment uses the required releases.
+You should see 1.4.0 2.9.2 in the terminal. That confirms your isolated simulator environment is ready.
+Package check failed?
+Check that your prompt begins with (.venv). Reactivate the environment with the command for your operating system if the marker is missing.
+Rerun the installation command above inside the activated environment. Then repeat the version check.
+help me diagnose why Gymnasium or Stable-Baselines3 cannot be imported from my activated virtual environment
+Take a screenshot of your terminal showing the verified package versions.
+Your local reinforcement-learning stack is ready. Next up, you will watch a random agent drop the pole in a simulator window.
+
+## Step 3: Watch the Pole Fall
+Watch the Pole Fall
+Your isolated lab is ready. Now you can give a reinforcement learning agent its first attempt at CartPole-v1.
+A random agent gives you the visible baseline that learning must beat.
+In this step, get ready to:
+Create random_agent.py with seeded random behavior.
+Watch one rendered CartPole episode under random actions.
+Identify the agent-environment loop from the completed run.
+What are we doing in this step?
+Create the random agent
+Claude Code can turn a precise request into a complete Python file. The prompt fixes the simulator behavior before any learning is added.
+Start Claude Code from the activated terminal by running this command:
+claude
+What does this command do?
+The claude command starts an interactive Claude Code session inside your current machine-balance-lab folder.
+Paste this exact prompt into Claude Code:
+Create random_agent.py for a total beginner. Use Gymnasium 1.4.0 and CartPole-v1 with render_mode="human". Seed the environment and action space with 42. Print the four observation labels in this exact order: cart position, cart velocity, pole angle, pole angular velocity. Print that action 0 pushes left and action 1 pushes right. Run one complete episode using random actions, print the final score with one decimal place, and close the environment. Add short comments and do not create any other files.
+What does this prompt do?
+The prompt asks Claude Code to build one Gymnasium script for a visible CartPole-v1 episode.
+The render_mode="human" setting creates the simulator window.
+The seed value 42 makes the starting state and random action sequence reproducible.
+The printed labels expose what the agent observes before the episode begins.
+The final score records how many rewarded steps the random policy completed.
+Approve the creation of random_agent.py when Claude Code asks for permission.
+Return to the shell after Claude Code confirms the file is ready.
+You should now have random_agent.py inside the machine-balance-lab folder. Claude Code should not create any other files.
+✔️ Awesome, I've got everything!
+Your random agent file is ready for its first run.
+ⓧ I'd like to double check the full code
+The complete random_agent.py file appears below for comparison.
+import gymnasium as gym
+
+OBSERVATION_LABELS = (
+    "cart position",
+    "cart velocity",
+    "pole angle",
+    "pole angular velocity",
+)
+
+env = gym.make("CartPole-v1", render_mode="human")
+observation, _ = env.reset(seed=42)
+env.action_space.seed(42)
+
+print("CartPole observation:")
+for label, value in zip(OBSERVATION_LABELS, observation, strict=True):
+    print(f"  {label}: {value:.6f}")
+
+print("Action 0 pushes left.")
+print("Action 1 pushes right.")
+
+total_reward = 0.0
+terminated = False
+truncated = False
+
+while not (terminated or truncated):
+    action = env.action_space.sample()
+    observation, reward, terminated, truncated, _ = env.step(action)
+    total_reward += float(reward)
+
+print(f"Random policy episode score: {total_reward:.1f}")
+env.close()
+Run the random baseline
+The script chooses each left-or-right action without learning from earlier steps. Running it reveals how long unguided behavior can keep the pole upright.
+Leave the simulator window open while the episode runs.
+The script closes the window when the episode ends.
+Before you run it, predict whether random left-or-right pushes can keep the pole upright for a full episode.
+Run the random agent from the activated terminal by running this command:
+python random_agent.py
+What does this command do?
+Python uses the activated .venv environment to execute random_agent.py. The script keeps sampling random actions until the episode ends.
+A CartPole window opens. You will watch the cart push left or right until the pole falls or the episode reaches its time limit.
+The window closes after the episode. The terminal prints four labeled observation values.
+The terminal also prints both action meanings. Finally, it prints one random-policy episode score.
+That is your first visible result. Its score is the baseline your trained policy must beat.
+Simulator window not opening?
+Confirm that the .venv virtual environment is still activated. The rendering dependency is installed inside that environment.
+Make sure you are running the script in a local desktop session. Windowed rendering needs access to your computer screen.
+A window that closes quickly can be a valid result because random actions often end the episode early.
+Help me diagnose why the CartPole window or score is missing.
+What score did the random policy achieve in your episode?
+Name the loop you observed
+The simulator and random agent formed an agent-environment loop. Each simulator step connected the current state to one choice and one result.
+What happened in the loop?
+An observation describes the current cart position, cart velocity, pole angle, and pole angular velocity.
+An action pushes the cart left or right.
+A reward of +1 is earned for each surviving step.
+An episode covers the full attempt from reset until termination or truncation.
+Use your terminal output to identify each part of the agent-environment loop.
+Take a screenshot of your terminal showing the random-policy episode score.
+Your random baseline is recorded. Next, you will train a policy that improves through repeated interaction.
+
+## Step 4: Train a Balancing Policy
+Train a Balancing Policy
+Your random agent gave you a visible baseline by dropping the pole. Now you can replace those random actions with behavior that improves through experience.
+The random agent cannot improve through experience.
+In this step, get ready to:
+Create train.py with Claude Code. It defines one default CPU PPO MlpPolicy for CartPole-v1.
+Complete one 50,000-timestep training run. The terminal ends with a saved-policy confirmation.
+Interpret ep_rew_mean as the useful balancing signal in the rollout tables.
+What are we doing in this step?
+Create one training script
+A policy maps observations to actions. Stable-Baselines3 uses PPO to update that policy through repeated interaction with the environment.
+Start Claude Code from your activated terminal by running this command:
+claude
+What does this command do?
+The claude command starts an interactive Claude Code session in your current machine-balance-lab folder. It can create train.py without changing random_agent.py.
+Claude Code opens in the terminal and waits for your instructions.
+Paste this prompt into Claude Code:
+Create train.py using Stable-Baselines3 2.9.2. Train one default PPO MlpPolicy on CartPole-v1 for exactly 50_000 timesteps. Use verbose=1 and device="cpu" so the learner sees rollout tables. Do not set a random seed. Save the model with the exact base name cartpole_ppo, close the training environment, and print Saved cartpole_ppo.zip. Do not tune PPO hyperparameters and do not create any other files.
+What does this prompt do?
+It keeps the default PPO settings so this run measures the standard training approach.
+It uses verbose=1 so the terminal displays rollout tables during training.
+It uses device="cpu" because this policy does not need GPU acceleration.
+It saves the trained policy with the base name cartpole_ppo.
+Approve creation of train.py when Claude Code requests permission.
+Decline any additional file changes.
+Return to your activated shell after Claude Code confirms that train.py is ready.
+You now have one new training script. Your existing random_agent.py file remains unchanged.
+✔️ Awesome, I've got everything!
+Your train.py file is ready for one training run.
+ⓧ I'd like to double check the full code
+The complete file should match this reference exactly.
+from stable_baselines3 import PPO
+
+TOTAL_TIMESTEPS = 50_000
+
+model = PPO(
+    "MlpPolicy",
+    "CartPole-v1",
+    verbose=1,
+    device="cpu",
+)
+model.learn(total_timesteps=TOTAL_TIMESTEPS)
+model.save("cartpole_ppo")
+print("Saved cartpole_ppo.zip")
+
+training_env = model.get_env()
+if training_env is not None:
+    training_env.close()
+Which settings keep this PPO run focused on the project baseline?
+Run one training job
+This run can take about 20 to 30 minutes, so the wait is expected.
+Before you run it, what terminal evidence would convince you that training finished and saved a reusable policy?
+Train the policy once by running this command:
+python train.py
+What does this command do?
+Python runs train.py. The script creates one PPO model and trains it for the number of steps stored in TOTAL_TIMESTEPS.
+The script then saves the learned model as cartpole_ppo.zip. Closing the training environment releases its local resources.
+You will see PPO rollout tables while training runs. The final line reads Saved cartpole_ppo.zip.
+That long training run paid off: cartpole_ppo.zip now holds the policy you will reuse.
+Training stopped early?
+Confirm that your terminal is still inside the machine-balance-lab folder.
+Confirm that the local .venv environment is still activated.
+Run the same training command above once more only if the original process was interrupted.
+Help me diagnose why train.py stopped before saving cartpole_ppo.zip.
+Read the useful training signal
+The ep_rew_mean value is the mean reward across recent episodes. It gives you a direct view of how long the policy has been keeping the pole balanced.
+CartPole awards +1 for each surviving step. Each episode is capped at 500 steps.
+Treat the loss values as optimizer diagnostics. The episode reward is the useful balancing score for this experiment.
+What does ep_rew_mean tell you about the policy?
+Find ep_rew_mean in the rollout tables from the completed run.
+Compare its later values with its earlier values from the same run.
+Confirm that the terminal ends with Saved cartpole_ppo.zip.
+The exact reward values can vary because this training run does not set a random seed.
+You should see rollout tables containing ep_rew_mean. The saved-policy confirmation proves that the full run completed.
+Take a screenshot of the terminal showing a PPO rollout table and the Saved cartpole_ppo.zip confirmation.
+Your trained policy is saved. Next up, you will watch it balance and measure its performance across 10 fresh episodes.
+
+## Step 5: Watch It Balance and Score It
+Watch It Balance and Score It
+Your training run produced a saved policy that can make decisions without learning again. Now you need to see its behavior and measure how reliably it balances.
+Training logs are indirect, so you will first watch the saved PPO policy act in CartPole before measuring its mean return over 10 fresh episodes.
+In this step, get ready to:
+Create playback and evaluation in play.py.
+Watch the saved policy balance the pole and measure its 10-episode score.
+Keep the current policy if its mean is at least 450.0 or retrain it once if the mean is lower.
+What are we doing in this step?
+Create playback and evaluation
+The script separates the visible demonstration from the numerical evaluation. Gymnasium drives one rendered episode.
+Stable-Baselines3 uses evaluate_policy with a fresh environment to measure performance without opening another window.
+Start Claude Code in the activated terminal from earlier by running this command:
+claude
+What does this command do?
+The command starts an interactive Claude Code session inside your existing machine-balance-lab folder.
+Paste this prompt into Claude Code:
+Create play.py using Gymnasium 1.4.0 and Stable-Baselines3 2.9.2. Load cartpole_ppo.zip with PPO.load and device="cpu". First create CartPole-v1 with render_mode="human", reset it with seed 42, and run one complete episode using model.predict with deterministic=True. Print the visible episode score and close the rendered environment. Then create a fresh CartPole-v1 environment with no render window and call evaluate_policy for exactly 10 episodes with deterministic=True and warn=True. Print the mean and standard deviation to one decimal place and close the evaluation environment. Do not train or create other files.
+What does this prompt ask for?
+The first phase loads cartpole_ppo.zip and displays one deterministic episode. Deterministic prediction makes the policy choose its preferred action instead of sampling an action.
+The second phase evaluates that same policy over 10 episodes without rendering. This produces a mean reward and a standard deviation for a broader performance check.
+Approve creation of play.py.
+Return to the activated shell when Claude Code finishes creating the file.
+You should now have play.py inside machine-balance-lab.
+✔️ Awesome, I've got everything!
+Great. Confirm that Claude Code created only play.py.
+ⓧ I'd like to double check the full code
+Compare your complete play.py file against this reference.
+import gymnasium as gym
+from stable_baselines3 import PPO
+from stable_baselines3.common.evaluation import evaluate_policy
+
+model = PPO.load("cartpole_ppo.zip", device="cpu")
+
+play_env = gym.make("CartPole-v1", render_mode="human")
+observation, _ = play_env.reset(seed=42)
+visible_score = 0.0
+terminated = False
+truncated = False
+
+while not (terminated or truncated):
+    action, _ = model.predict(observation, deterministic=True)
+    observation, reward, terminated, truncated, _ = play_env.step(action)
+    visible_score += float(reward)
+
+print(f"Visible episode score: {visible_score:.1f}")
+play_env.close()
+
+eval_env = gym.make("CartPole-v1")
+mean_reward, std_reward = evaluate_policy(
+    model,
+    eval_env,
+    n_eval_episodes=10,
+    deterministic=True,
+    warn=True,
+)
+print(f"10-episode mean reward: {mean_reward:.1f}")
+print(f"10-episode reward standard deviation: {std_reward:.1f}")
+eval_env.close()
+Run the saved policy
+The rendered episode shows what the policy does with each observation. The following headless episodes turn that behavior into a score you can compare.
+Predict whether the saved policy keeps the pole upright longer than the random agent.
+Run the playback and evaluation script by running this command:
+python play.py
+What does this command do?
+Python loads and runs play.py. The script reuses cartpole_ppo.zip without changing the saved policy.
+You will see a simulator window where the trained policy pushes the cart to balance the pole. The script closes this window when the visible episode ends.
+The terminal then prints Visible episode score:. It also prints the 10-episode mean reward and reward standard deviation.
+Why keep the Monitor warning?
+The Monitor warning explains that wrappers can change rewards or episode lengths during evaluation. This script uses plain CartPole without those wrappers.
+Keeping warn=True preserves that diagnostic for future environments where wrappers may affect the result.
+You now have both forms of evidence. Your policy has demonstrated its behavior in a window and produced a measured score across 10 episodes.
+No simulator window?
+Confirm that your terminal remains inside the machine-balance-lab folder.
+Confirm that the .venv virtual environment is still active.
+Run the project from a local desktop session so the rendered window can open.
+If the window still does not open, help me troubleshoot the CartPole playback window.
+Why does play.py use separate playback and evaluation environments?
+Use the score to decide
+A single rendered episode is useful for demonstration. The 10-episode mean gives you a stronger basis for deciding whether to keep the policy.
+Compare the reported 10-episode mean reward with 450.0.
+What does the score threshold mean?
+The value 450.0 is the instructional checkpoint for this project. It helps you decide whether one more training run is worthwhile.
+Your exact score can vary because the training script does not set a random seed. The threshold is not an official solved criterion or a guaranteed result.
+Continue without retraining if the mean reward is 450.0 or higher.
+If your mean is lower, expect the second training run to take 20 to 30 minutes. The rollout tables confirm that training is still progressing.
+Retrain the same policy once if the mean reward is below 450.0 by running this command:
+python train.py
+What does this command do?
+The script trains another default CPU policy for 50_000 timesteps. Saving with the same base name replaces the existing cartpole_ppo.zip.
+You will see PPO rollout tables during training. The terminal finishes with Saved cartpole_ppo.zip.
+Predict whether the replacement policy produces a higher 10-episode mean.
+Evaluate the replacement policy by running this command:
+python play.py
+What does this command do?
+The script loads the current cartpole_ppo.zip. It repeats the visible episode and the 10-episode evaluation for the replacement policy.
+You will see a new visible episode score followed by a new 10-episode mean and standard deviation. Keep this replacement policy without running training again.
+Your terminal should now show the measured 10-episode result for the policy you are keeping. That saved policy is ready for the physics stress test.
+Take a screenshot of your terminal showing the visible score and 10-episode results.
+Your policy can balance under the physics it learned. Next, you will change those physics and discover how much that success depends on familiar conditions.
+
+## Step 6: Test Unfamiliar Physics
+Test Unfamiliar Physics
+Your saved PPO policy can balance the pole under the physics it experienced during training. Now you can test whether that behavior survives when the pole changes.
+A policy can look excellent while depending on one simulator configuration. This step exposes that hidden assumption before improving the policy's robustness.
+In this step, get ready to:
+Stress-test the saved policy at three pole lengths. Its score table exposes how performance changes.
+Respond to the stress test with a second training run. It saves cartpole_randomized_ppo.zip.
+Compare both three-row tables. The differences show how training conditions shape behavior.
+What are we doing in this step?
+Stress-test the plain policy
+A distribution shift happens when a policy meets conditions outside its training experience. This stress test changes the pole half-length from the default 0.5 to 1.0 and 1.5.
+Start a fresh Claude Code session by running this command:
+claude
+What does this command do?
+This starts Claude Code inside your existing machine-balance-lab folder. Claude Code can create the stress-test file alongside your existing scripts.
+Paste this prompt into Claude Code:
+Create stress_test.py using Gymnasium 1.4.0 and Stable-Baselines3 2.9.2. Load only cartpole_ppo.zip with PPO.load and device="cpu". Evaluate that one policy at CartPole pole half-length values 0.5, 1.0, and 1.5. For each fresh environment, set env.unwrapped.length to the test value and immediately set env.unwrapped.polemass_length to env.unwrapped.masspole multiplied by that value. Reset first with seed 200, then use evaluate_policy for exactly 10 deterministic episodes. Print columns pole_length, mean_reward, and std_reward with rewards to one decimal place. Close every environment. Do not train and do not create other files.
+What does this prompt create?
+The script loads the existing cartpole_ppo.zip policy without changing it.
+Each fresh environment updates both physics values that depend on the pole half-length.
+Ten deterministic episodes produce a comparable mean score for each condition.
+Approve creation of stress_test.py only.
+Return to the shell after Claude Code finishes creating the file.
+You should have a new stress_test.py file. Your existing cartpole_ppo.zip policy remains unchanged.
+✔️ Awesome, I've got everything!
+Great. Confirm that Claude Code created only stress_test.py.
+ⓧ I'd like to double check the full code
+Compare your complete stress_test.py file with this reference.
+import gymnasium as gym
+from stable_baselines3 import PPO
+from stable_baselines3.common.evaluation import evaluate_policy
+
+POLE_LENGTHS = (0.5, 1.0, 1.5)
+
+
+def make_fixed_length_env(pole_length: float):
+    env = gym.make("CartPole-v1")
+    env.unwrapped.length = pole_length
+    env.unwrapped.polemass_length = env.unwrapped.masspole * pole_length
+    return env
+
+
+model = PPO.load("cartpole_ppo.zip", device="cpu")
+print("pole_length\tmean_reward\tstd_reward")
+
+for pole_length in POLE_LENGTHS:
+    eval_env = make_fixed_length_env(pole_length)
+    eval_env.reset(seed=200)
+    mean_reward, std_reward = evaluate_policy(
+        model,
+        eval_env,
+        n_eval_episodes=10,
+        deterministic=True,
+        warn=True,
+    )
+    print(f"{pole_length:.1f}\t\t{mean_reward:.1f}\t\t{std_reward:.1f}")
+    eval_env.close()
+This file matches the fixed-length stress test used for all three conditions.
+Before you run the stress test, do you expect one policy to score equally well at all three pole lengths?
+Run the fixed-length stress test by running this command:
+python stress_test.py
+What does this command do?
+This runs stress_test.py with the activated virtual environment. The same saved policy faces three separate physics configurations.
+You'll see three rows for pole lengths 0.5, 1.0, and 1.5. A lower score under changed physics is the intended shortfall.
+What did the stress test reveal?
+The 0.5 row uses the default pole half-length from training. The other rows change dynamics that the policy never practiced.
+A lower score shows that strong evaluation results can hide a narrow training assumption. You have now made that assumption measurable.
+How did the plain policy respond to the three pole lengths?
+Train across varied pole lengths
+Domain randomization changes a simulator parameter during training. Here, each episode samples a pole half-length from 0.5 through 1.5 so the policy practices a range of dynamics.
+Start another Claude Code session by running this command:
+claude
+What does this command do?
+This returns you to Claude Code inside machine-balance-lab. The next prompt creates the randomized training script without editing the plain policy files.
+Paste this prompt into Claude Code:
+Create train_random.py using Gymnasium 1.4.0 and Stable-Baselines3 2.9.2. Define a gym.Wrapper named RandomizedPoleLength. On every reset, first reset the wrapped CartPole-v1 environment, then sample a pole half-length uniformly from 0.5 through 1.5 using the environment random number generator. Set env.unwrapped.length to that sample and immediately set env.unwrapped.polemass_length to env.unwrapped.masspole multiplied by the sample. Train one default PPO MlpPolicy for exactly 50_000 timesteps with verbose=1 and device="cpu". Do not set a random seed. Save the model with the exact base name cartpole_randomized_ppo and close the training environment. Then load cartpole_randomized_ppo.zip and evaluate it at fixed lengths 0.5, 1.0, and 1.5, using exactly 10 deterministic episodes per length and seed 200 for the first reset. Print columns pole_length, mean_reward, and std_reward with one decimal place. Close all environments and do not create other files.
+What does this prompt create?
+The RandomizedPoleLength wrapper samples new physics whenever an episode resets.
+One PPO policy trains for exactly 50_000 timesteps on those varied conditions.
+The saved policy faces the same three fixed-length tests as the plain policy.
+Approve creation of train_random.py only.
+Return to the shell after Claude Code finishes creating the file.
+You should have a new train_random.py file. The script keeps cartpole_ppo.zip intact for the final comparison.
+✔️ Awesome, I've got everything!
+Great. Confirm that Claude Code created only train_random.py.
+ⓧ I'd like to double check the full code
+Compare your complete train_random.py file with this reference.
+import gymnasium as gym
+from stable_baselines3 import PPO
+from stable_baselines3.common.evaluation import evaluate_policy
+
+POLE_LENGTHS = (0.5, 1.0, 1.5)
+TOTAL_TIMESTEPS = 50_000
+
+
+class RandomizedPoleLength(gym.Wrapper):
+    def reset(self, *, seed=None, options=None):
+        observation, info = super().reset(seed=seed, options=options)
+        pole_length = float(self.np_random.uniform(0.5, 1.5))
+        self.unwrapped.length = pole_length
+        self.unwrapped.polemass_length = self.unwrapped.masspole * pole_length
+        info["pole_length"] = pole_length
+        return observation, info
+
+
+def make_fixed_length_env(pole_length: float):
+    env = gym.make("CartPole-v1")
+    env.unwrapped.length = pole_length
+    env.unwrapped.polemass_length = env.unwrapped.masspole * pole_length
+    return env
+
+
+training_env = RandomizedPoleLength(gym.make("CartPole-v1"))
+model = PPO(
+    "MlpPolicy",
+    training_env,
+    verbose=1,
+    device="cpu",
+)
+model.learn(total_timesteps=TOTAL_TIMESTEPS)
+model.save("cartpole_randomized_ppo")
+print("Saved cartpole_randomized_ppo.zip")
+training_env.close()
+
+model = PPO.load("cartpole_randomized_ppo.zip", device="cpu")
+print("pole_length\tmean_reward\tstd_reward")
+
+for pole_length in POLE_LENGTHS:
+    eval_env = make_fixed_length_env(pole_length)
+    eval_env.reset(seed=200)
+    mean_reward, std_reward = evaluate_policy(
+        model,
+        eval_env,
+        n_eval_episodes=10,
+        deterministic=True,
+        warn=True,
+    )
+    print(f"{pole_length:.1f}\t\t{mean_reward:.1f}\t\t{std_reward:.1f}")
+    eval_env.close()
+This file matches the randomized training run and the three fixed-length evaluations.
+This is the longest command in the project. Set aside 20 to 30 uninterrupted minutes while the rollout tables continue updating.
+Before you run it, do you expect the second policy's three scores to stay closer together?
+Train and evaluate the randomized policy by running this command:
+python train_random.py
+What does this command do?
+This trains a new policy across sampled pole lengths. It then saves the policy before evaluating it under the same three conditions used in the first table.
+You'll see PPO rollout tables during training. The terminal then confirms Saved cartpole_randomized_ppo.zip before printing a second three-row score table.
+Training stopped before saving?
+Confirm that your virtual environment is still activated. Return to the activated terminal before running the command again.
+Check that train_random.py matches the complete file above if Python reports a syntax problem.
+Ask for help with the exact point where training stopped.
+Compare the two score tables
+Both policies now face identical fixed-length evaluations. This makes the training distribution the important difference between them.
+Scroll to the three-row table printed by stress_test.py.
+Compare each pole_length row with the matching row from train_random.py.
+You can now see how sharply the plain policy changes across the length range. You can also see whether randomized training preserves stronger performance under unfamiliar physics.
+How did randomized training change performance across the three pole lengths?
+Take a screenshot of both three-row score tables.
+
+## Secret mission
+Graduate to Continuous Control
+Move beyond left-or-right CartPole actions by training SAC on Pendulum-v1. Save the continuous-control policy as sac_pendulum.zip. Measure it across five deterministic evaluation episodes.
+CartPole gave your policy two choices. Pendulum asks the agent to choose how much torque to apply at each moment.
+This mission transfers your train-save-evaluate loop to continuous control with SAC on Pendulum-v1.
+In this secret mission, get ready to:
+Create pendulum_sac.py with Claude Code without changing the CartPole scripts.
+Train one SAC policy on Pendulum-v1 for exactly 20,000 timesteps.
+Save the continuous-control policy as sac_pendulum.zip.
+Evaluate the saved policy across five episodes with a printed action-space comparison.
+Why SAC for Pendulum?
+Gymnasium exposes Pendulum's torque through a continuous Box action space.
+Stable-Baselines3 provides SAC for this type of control problem.
+How does Pendulum's action space differ from CartPole's action space?
+Create the Pendulum script
+The prompt gives Claude Code a precise contract for one new file. It preserves every CartPole artifact from the main project.
+Start Claude Code in the activated terminal by running this command:
+claude
+What does this command do?
+The claude command starts Claude Code inside your existing machine-balance-lab folder.
+Paste this prompt into Claude Code:
+Create pendulum_sac.py using Gymnasium 1.4.0 and Stable-Baselines3 2.9.2. Use Pendulum-v1 with no render window. Train SAC with MlpPolicy for exactly 20_000 timesteps using verbose=1 and device="cpu". Save the exact file sac_pendulum.zip. Create a fresh evaluation environment, seed its first reset with 42, and use evaluate_policy for exactly 5 episodes with deterministic=True. Print the mean and standard deviation to one decimal place, then close both environments. Print a final sentence explaining that Pendulum uses a continuous Box action while CartPole uses two discrete actions. Do not create other files.
+What does this prompt create?
+The TOTAL_TIMESTEPS constant fixes the training run at 20_000 timesteps.
+The SAC model learns continuous torque actions on Pendulum-v1.
+The evaluate_policy call measures the saved policy across five deterministic episodes.
+The final print statement names the difference between Pendulum and CartPole actions.
+Approve creation of pendulum_sac.py when Claude Code asks for permission.
+Return to the shell after Claude Code confirms the file is ready.
+Claude Code confirms that it created pendulum_sac.py. Your existing CartPole scripts remain unchanged.
+✔️ Awesome, I've got everything!
+Your generated pendulum_sac.py is ready for the training run.
+ⓧ I'd like to double check the full code
+Compare pendulum_sac.py with this complete file:
+import gymnasium as gym
+from stable_baselines3 import SAC
+from stable_baselines3.common.evaluation import evaluate_policy
+
+TOTAL_TIMESTEPS = 20_000
+
+training_env = gym.make("Pendulum-v1")
+model = SAC(
+    "MlpPolicy",
+    training_env,
+    verbose=1,
+    device="cpu",
+)
+model.learn(total_timesteps=TOTAL_TIMESTEPS)
+model.save("sac_pendulum")
+print("Saved sac_pendulum.zip")
+training_env.close()
+
+eval_env = gym.make("Pendulum-v1")
+eval_env.reset(seed=42)
+mean_reward, std_reward = evaluate_policy(
+    model,
+    eval_env,
+    n_eval_episodes=5,
+    deterministic=True,
+    warn=True,
+)
+print(f"Pendulum mean reward: {mean_reward:.1f}")
+print(f"Pendulum reward standard deviation: {std_reward:.1f}")
+print("Pendulum uses a continuous Box action; CartPole uses two discrete actions.")
+eval_env.close()
+Train and evaluate SAC
+This training run can take several minutes while SAC collects 20,000 timesteps. The rolling log tables show that the process is still active.
+Before you run it, consider which message appears first: the saved-model confirmation or the evaluation score.
+Train the SAC policy by running this command:
+python pendulum_sac.py
+What does this command do?
+The python command runs pendulum_sac.py inside the activated virtual environment.
+The script trains the policy before saving sac_pendulum.zip.
+The same script evaluates the saved policy after training finishes.
+You'll see SAC training tables while the model learns. The terminal then prints Saved sac_pendulum.zip.
+After five evaluation episodes, you'll see the mean reward plus its standard deviation. The final line explains that Pendulum uses a continuous Box action while CartPole uses two discrete actions.
+That completes the transfer. Your lab now includes a continuous-control policy with a five-episode score.
+Training stops before saving?
+Confirm that the terminal still uses the activated .venv environment.
+Check that pendulum_sac.py matches the complete file above.
+Rerun the command after correcting the file.
+Why did my Pendulum SAC run stop before saving the model?
+Show the completed Pendulum evaluation
+
+## Mission accomplished
+Nice Work!
+Superb work! Your reinforcement learning lab now demonstrates how training conditions shape a simulated control policy.
+What you learned:
+Made the agent-environment loop visible with the random_agent.py baseline. Each observation led to an action. Each surviving step earned a reward. The episode ended when the pole fell.
+Trained a PPO policy for 50,000 timesteps. Saved the policy as cartpole_ppo.zip. Watched it balance in CartPole-v1. Measured its mean return across 10 fresh episodes.
+Revealed distribution shift by testing the plain policy at pole half-lengths 0.5, 1.0, and 1.5. Applied domain randomization during training. Compared cartpole_ppo.zip with cartpole_randomized_ppo.zip across the same conditions.
+Secret Mission: Transferred the train-save-evaluate workflow to Pendulum-v1. Trained a SAC policy for 20,000 timesteps. Evaluated it across five episodes. Used its continuous Box action space to move beyond CartPole's two discrete actions.
+Ready to quiz yourself?
+
+## Before you go
+Clean Up Your Resources
+All of your experiments ran locally, so the lab creates no ongoing cloud or infrastructure costs. Choose whether to keep the project, pause by leaving its virtual environment, or delete the folder.
+Resources you used:
+The machine-balance-lab project folder. It contains six Python scripts, three saved policy files, and the .venv environment.
+Keep everything running
+No action is needed. Choose this if you want to demonstrate the policies again or continue experimenting with the physics.
+Keep the machine-balance-lab folder in its current location.
+Keep cartpole_ppo.zip, cartpole_randomized_ppo.zip, and sac_pendulum.zip for future demonstrations.
+Keep .venv so the pinned packages remain ready for the scripts.
+Pause - I'll come back to this later
+Leave the active virtual environment to pause the lab. Every script and saved policy stays inside machine-balance-lab.
+Leave .venv by running this command:
+deactivate
+What does this command do?
+This command returns your terminal to its normal Python environment. It keeps the virtual environment and every installed package on disk.
+Use the matching operating system commands when you return:
+macOS
+Return to machine-balance-lab and reactivate .venv by running these commands:
+cd machine-balance-lab
+source .venv/bin/activate
+What do these commands do?
+The first command enters your saved project folder.
+The second command activates the existing virtual environment.
+Windows
+Return to machine-balance-lab and reactivate .venv by running these commands:
+cd machine-balance-lab
+.\.venv\Scripts\Activate.ps1
+What do these commands do?
+The first command enters your saved project folder.
+The second command activates the existing virtual environment.
+Delete - I don't want to use this again
+Deleting the project folder is permanent. Choose this only if you no longer need the scripts or trained policies.
+Close Claude Code.
+Close the terminal that is currently inside machine-balance-lab.
+macOS
+Press Cmd+Space to open the macOS search bar.
+Type Finder into the search bar.
+Press Enter to open Finder.
+Return to the location where you created machine-balance-lab.
+Select the machine-balance-lab folder.
+Move the selected folder to Trash.
+You should no longer see machine-balance-lab in its original location. Its scripts, saved policies, and virtual environment are removed together.
+Windows
+Press the Windows key to open the Windows search bar.
+Type File Explorer into the search bar.
+Press Enter to open File Explorer.
+Return to the location where you created machine-balance-lab.
+Select the machine-balance-lab folder.
+Delete the selected folder in File Explorer.
+You should no longer see machine-balance-lab in its original location. Its scripts, saved policies, and virtual environment are removed together.
+What were the key tools and concepts you learnt in this project?
+How long did it take you to complete this project?
+Thanks for doing this project!

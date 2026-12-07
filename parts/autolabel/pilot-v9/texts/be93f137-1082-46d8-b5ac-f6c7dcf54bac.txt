@@ -1,0 +1,291 @@
+# Build a Focus Island with Vorssaint
+
+## Intro
+30 Second Summary
+A planned sprint is easy to time because its finish line is known. Open-ended work needs a clock that grows with the task, while repeated focus blocks need clear breaks.
+In this project, you will turn Vorssaint Dynamic Island into a focus island that runs countdown timers, Stopwatch sessions, and Pomodoro focus cycles. This shorter follow-on extends the toolkit you built in Build a Mac Toolkit with Vorssaint.
+What You'll Build
+Your focus island will sit at the top of your Mac display as you watch one timer fall to zero, another climb upward, then a focus phase hand over to a break.
+By the end of this project, you'll have:
+A one-minute countdown that keeps ticking in the closed focus island until it reaches zero.
+A stopwatch test that counts upward for at least 10 seconds before you stop it at the elapsed duration.
+A three-mode timing rule that matches countdown to fixed deadlines, Stopwatch to unknown durations, and Pomodoro to repeated focus cycles.
+Secret Mission: Configure a two-session Pomodoro test cycle and advance it from a one-minute focus phase into a one-minute break.
+Are there any prerequisites?
+You'll need a completed Build a Mac Toolkit with Vorssaint project plus an Apple silicon Mac running macOS 14 or later. Vorssaint must already be installed.
+
+## Step 1: Before We Start
+Before We Start
+Your existing Vorssaint toolkit gives you the base for this shorter follow-on project. Before you change it, picture the goal: one focus island in Dynamic Island that handles a countdown, elapsed time, and a Pomodoro cycle without another app.
+What are we doing in this project?
+
+## Step 2: Update Vorssaint and Open Dynamic Island
+Update Vorssaint and Open Dynamic Island
+Your completed Vorssaint toolkit needs Dynamic Island before it can show live timing at the top of your display.
+This step updates the app to 3.4.5 on your Mac. You will install only the Timer section needed for the focus island.
+In this step, get ready to:
+Run Vorssaint 3.4.5 normally.
+Install Dynamic Island with its Timer section available.
+Open Timer in a focus island visible at the top of the display.
+What are we doing in this step?
+Update to Vorssaint 3.4.5
+Vorssaint checks its canonical GitHub releases source for newer versions. Its updater downloads an offered disk image from GitHub.
+Open Vorssaint on your Mac.
+Press Cmd+Space to open Spotlight.
+Type Vorssaint.
+Press Enter to open it.
+What is Vorssaint?
+Vorssaint is a modular macOS menu bar app. It keeps optional tools in one place without loading features you have not installed.
+Reach for it when small utilities belong near the top of your display. A full desktop app fits work that needs a larger workspace.
+The update controls sit inside the About section, so they can take a moment to spot.
+Run the update check from the About section in Vorssaint Settings.
+Open Vorssaint Settings.
+Select the About section.
+Use the control for checking for updates.
+Install the offered update for version 3.4.5.
+Choose the offered update action in the About section.
+Follow the on-screen update flow.
+Relaunch Vorssaint if the updater asks you to.
+You should see the installed version read 3.4.5. Vorssaint should open normally after the update.
+Your toolkit is now on the exact release used throughout this project.
+How did you confirm Vorssaint is on the required version?
+Install Dynamic Island
+Dynamic Island is an optional Vorssaint feature that keeps controls near the top of your display. Installing it creates the surface that becomes your focus island.
+Install Dynamic Island from Vorssaint's feature browser.
+Open Vorssaint's feature browser.
+Find Dynamic Island.
+Use its installation control.
+You should see an island or floating capsule at the top of the display. Macs without a camera cutout use a simulated presentation.
+Add Timer from the same feature browser if its section is missing.
+Return to Vorssaint's feature browser.
+Find the Timer timing feature.
+Use its installation control if the feature is not installed.
+You should see Timer available as a Dynamic Island section.
+Can't see the focus island?
+Confirm that Dynamic Island shows as installed in the feature browser.
+Add the Timer timing feature if its section is absent.
+Help me troubleshoot why Dynamic Island or Timer is missing in Vorssaint.
+What does the focus island at the top of the display confirm?
+Keep the project focused
+Installed Vorssaint features can be selected individually. Keeping Timer available gives this project one compact timing workspace.
+Keep Timer available in Dynamic Island's content settings.
+Open Dynamic Island's content settings.
+Find the control that determines which sections stay available.
+Keep Timer available.
+You should see Timer remain available in the focus island.
+The Calendar, Downloads, Watch, and every other integration remain unconfigured.
+Before you open the timing page, what should appear inside the focus island if the configuration is complete?
+Make Timer the active section in the focus island.
+Interact with the island or floating capsule at the top of the display to expand it.
+Select the Timer section.
+You should see the timing controls inside Dynamic Island. The focus island remains visible at the top of the display.
+Take a screenshot of the focus island showing the open Timer section.
+Your focus island is visible with Timer ready for its first session. Next, you will start a one-minute countdown and watch it reach its fixed endpoint.
+
+## Step 3: Run a Countdown Session
+Run a Countdown Session
+Your focus island is ready at the top of the display. Now it needs a visible timing job inside Dynamic Island.
+A countdown gives the focus island a visible activity whose fixed endpoint exposes the limit of timing work with an unknown duration.
+In this step, get ready to:
+Start the countdown test at one minute. Its reading decreases.
+Close the focus island during the countdown test. Reopen it once. The timer reaches zero. Its finished state remains visible.
+What are we doing in this step?
+Start the countdown test
+A countdown starts from a chosen duration and decreases toward zero. The one-minute countdown test makes that behavior visible without creating a long wait.
+Set the countdown test to standard countdown mode.
+In the open Timer section, use the mode control to choose the fixed-duration option.
+You should see controls for choosing a fixed duration.
+Set the countdown test duration to 1 minute.
+Use the minute selector on the timing page to set the displayed duration to 1 minute.
+You should see a one-minute duration ready to start.
+Start the countdown test.
+Use the start control on the timing page to begin the session.
+You should see the timing reading begin decreasing.
+Countdown Not Decreasing?
+Confirm standard countdown mode is still selected.
+Confirm the duration is set to one minute.
+Start the countdown test again.
+Help me find why my Vorssaint countdown is not decreasing.
+Observe the fixed-duration limit
+The closed focus island turns the countdown into a compact live activity at the top of the display. Opening it again should preserve the same active countdown test.
+Close the expanded focus island without cancelling the countdown test.
+Use the focus island's collapse control to return it to its closed state.
+You should see the countdown continue inside the closed focus island.
+Reopen the focus island once while the countdown test is running.
+Click the active focus island at the top of the display to expand it.
+You should see the same countdown test still running with less time remaining.
+Close the focus island again without cancelling the countdown test.
+Use the focus island's collapse control to return to the compact view.
+You should see the active countdown continue decreasing at the top of the display.
+The countdown takes only one minute, so this is a quick wait.
+Before it finishes, do you think the focus island will keep measuring time after zero?
+Let the countdown test reach zero without cancelling it.
+You should see the countdown reach zero and enter its finished state.
+Leave the finished countdown test visible without dismissing it.
+Your countdown test made it all the way to zero. The finished timer stays visible in the focus island until you dismiss it.
+Why Does the Countdown Stop?
+A countdown answers how much planned time remains. Zero is its fixed endpoint.
+It cannot continue measuring an activity that runs beyond the deadline.
+Why is a countdown better suited to fixed-duration work than open-ended work?
+Take a screenshot of the finished countdown test at zero in the focus island
+Your countdown test now gives the focus island a clear endpoint. Next, you'll track work whose duration is unknown by switching to elapsed time.
+
+## Step 4: Track Open-Ended Work with Stopwatch
+Track Open-Ended Work with Stopwatch
+Your countdown test reached zero in the focus island. Open-ended work has no known finish time, so the Vorssaint Dynamic Island needs a clock that keeps counting upward.
+Stopwatch replaces remaining time with elapsed time. The focus island can now measure work whose duration is unknown.
+In this step, get ready to:
+Switch the focus island from the finished countdown test to Stopwatch. The reading starts counting upward from zero.
+Test the stopwatch across two focus island close-and-reopen cycles. Its elapsed reading keeps advancing.
+Stop the stopwatch test after at least 10 seconds. Its elapsed duration stays visible without a reset.
+What are we doing in this step?
+Switch timing models
+A countdown tracks time left before a planned endpoint. Stopwatch tracks time already spent when the endpoint is unknown.
+Dismiss the completed countdown test.
+Click the focus island at the top of the display to expand its finished timing page.
+Use the control beside the finished countdown reading to clear the session.
+You'll see the finished countdown disappear. The focus island is ready for its open-ended test.
+Switch the timing page to Stopwatch.
+Find the timing mode choices inside the Timer section.
+You'll see the Stopwatch reading ready at zero.
+Start the stopwatch test.
+Use the control beneath the Stopwatch reading that begins the current session.
+The digits begin increasing from zero. Your open-ended clock is now running.
+Reading Still at Zero?
+Make sure Stopwatch is the selected timing mode before using the start control.
+Dismiss the finished countdown test if it still occupies the timing page.
+Help me start the stopwatch test in Vorssaint.
+Measure an open-ended action
+The stopwatch test keeps its state as the focus island moves between open and closed views. Two close-and-reopen cycles make that persistence visible.
+Close the focus island while the stopwatch test keeps running.
+Use the focus island control that returns it to its closed view.
+You'll see the closed focus island remain at the top of the display. Its stopwatch reading keeps increasing.
+Reopen the focus island for the first time.
+Click the closed focus island at the top of the display.
+You'll see the expanded Stopwatch view with a later elapsed reading.
+Close the focus island for the second time.
+Use the focus island control that returns it to its closed view again.
+You'll see the compact focus island continue showing the active stopwatch test.
+Reopen the focus island for the second time.
+Click the closed focus island at the top of the display again.
+You'll see the expanded Stopwatch view with an elapsed reading that continued across both cycles.
+Keep the stopwatch test running until its reading reaches at least 10 seconds.
+You'll see an elapsed duration of at least 10 seconds.
+Before you stop it, do you think the elapsed duration will stay visible or return to zero?
+Stop the stopwatch test without resetting it.
+Use the session control whose purpose is to stop the active Stopwatch session.
+You'll see the digits stop changing while the elapsed duration remains visible.
+Compare the preserved Stopwatch reading with the countdown test's decreasing clock.
+You'll see at least 10 seconds of elapsed time preserved in the stopped stopwatch test. You've now measured how long the activity took without counting down to zero.
+What timing question does the stopped stopwatch test answer?
+Take a screenshot of the stopped stopwatch test showing at least 10 seconds.
+Your focus island now covers fixed-duration work and open-ended work. In the Secret Mission, you'll turn those ideas into a repeating Pomodoro focus-and-break cycle.
+
+## Secret mission
+Build a Pomodoro Test Cycle
+Your focus island can time one stretch of work. This challenge configures a two-session Pomodoro test cycle. You will advance its first finished focus phase into a one-minute break.
+What happens when one timed stretch needs to become a repeatable focus-and-break rhythm?
+A Pomodoro focus cycle gives each focus phase a planned break. Vorssaint keeps both phases inside the same focus island.
+In this secret mission, get ready to:
+Switch from the stopped stopwatch test to Pomodoro mode.
+Configure two total focus sessions. Give each phase a one-minute duration. Set the long-break interval to two.
+Finish the first one-minute focus phase.
+Explicitly start the one-minute short break. The closed focus island shows its countdown.
+Configure the Pomodoro test cycle
+Your stopwatch test is already stopped. Its elapsed duration can stay preserved while the timing page moves to Pomodoro mode.
+Leave the stopped stopwatch test without resetting it.
+Switch the timing page to Pomodoro mode.
+Use the mode selector inside the Timer section.
+Choose Pomodoro from the available timing modes.
+You should see configuration controls for focus phases, breaks, the long-break interval, and total sessions.
+Set the focus duration to 1 minute.
+Use the focus-duration control in Pomodoro mode to choose 1 minute.
+The focus duration should now show 1 minute.
+Set the short-break duration to 1 minute.
+Use the short-break duration control to choose 1 minute.
+The short-break duration should now show 1 minute.
+Set the long-break duration to 1 minute.
+Use the long-break duration control to choose 1 minute.
+The long-break duration should now show 1 minute.
+Set the long-break interval to 2.
+Use the long-break interval control to choose 2.
+The cycle should now place a long break after two focus sessions.
+Set the total number of focus sessions to 2.
+Use the total-sessions control to choose 2.
+The Pomodoro test cycle should now contain two focus sessions.
+How does this cycle work?
+Each focus phase lasts one minute. A one-minute break separates the focus sessions.
+The long-break interval of two places the longer break after the second focus session.
+Start the Pomodoro test cycle.
+Use the start control beneath the Pomodoro configuration.
+You should see the first focus phase begin counting down from one minute. Your two-session cycle is now running.
+Advance into the break
+The end of a focus phase creates a transition point. You will observe how the focus island handles that boundary before moving forward.
+Close the expanded focus island while the first focus phase runs.
+Use the control that collapses the expanded focus island.
+You should see the active focus countdown at the top of the display.
+This phase takes one minute. The steady countdown shows that the cycle is still running.
+Before the focus phase ends, do you think the short break starts automatically or waits for you?
+Let the first one-minute focus phase finish in the closed focus island.
+You should see the first focus phase finish. The short break has not started.
+That pause is the phase boundary. Vorssaint waits for an explicit action before the Pomodoro test cycle advances.
+Reopen the focus island.
+Select the finished focus activity at the top of the display.
+You should see the finished focus phase with an action for beginning the next phase.
+Explicitly start the next phase.
+Use the action shown in the finished focus-phase view to begin the next phase.
+You should see a one-minute short break counting down.
+Before you close the focus island, what should its compact view show if the break remains active?
+Close the expanded focus island while the short break runs.
+Use the control that collapses the expanded focus island.
+Your three-mode focus island now has its repeated-work mode. You should see the active one-minute short-break countdown at the top of the display.
+Break not counting down?
+Reopen the focus island if the first focus phase still shows as finished. Use the action in that finished-phase view to begin the next phase.
+Stop the Pomodoro test cycle if the break uses a different duration. Set the short-break duration to one minute before starting the cycle again.
+Help me work out why my Pomodoro test cycle is not advancing into its one-minute short break.
+What does the explicit phase-start action control in the Pomodoro test cycle?
+Take a screenshot of the closed focus island showing the active one-minute short break.
+
+## Mission accomplished
+Nice Work!
+You made it! You extended your earlier Vorssaint toolkit with a focus island that runs three timing modes inside Dynamic Island.
+You've learned how to:
+Set up a compact focus island in Vorssaint 3.4.5 with Dynamic Island and its Timer section ready at the top of your display.
+Run a one-minute countdown test from one minute to zero in the closed focus island.
+Preserve a stopped stopwatch test with at least 10 seconds of elapsed time to measure work with no known endpoint.
+Secret Mission: Configure a two-session Pomodoro test cycle and advance it from focus into a break.
+Ready to quiz yourself?
+
+## Before you go
+Clean Up Your Resources
+Choose whether to keep your focus island ready, pause its current session, or remove it entirely. Everything runs locally in Vorssaint, so there are no ongoing costs.
+Resources you used:
+A focus island in Vorssaint 3.4.5 with Dynamic Island installed and its Timer section available.
+A stopped Stopwatch test with at least 10 seconds of preserved elapsed time.
+An active Pomodoro test cycle with two focus sessions and a one-minute break counting down.
+Keep everything running
+No action is needed. Choose this if you want the focus island ready for your next timing session.
+Leave Dynamic Island and its Timer section installed in Vorssaint.
+Let the active one-minute Pomodoro break finish.
+Use countdown for work with a fixed deadline.
+Use Stopwatch for work with an unknown duration.
+Use Pomodoro for repeated focus and break phases.
+✋ Pause - I'll come back to this later
+Pause the active timing session so the current break stops counting down. Your focus island configuration stays ready for later.
+Open the focus island at the top of the display.
+Use the session control beside the active break to pause the Pomodoro test cycle.
+Leave Dynamic Island and its Timer section installed.
+Resume the Pomodoro test cycle later with the session control beside the paused break.
+You'll see the one-minute break stop decreasing, which confirms the Pomodoro test cycle is paused.
+Delete - I don't want to use this again
+Remove the project resources and return Vorssaint to the toolkit you had before this project.
+This cleanup removes only Dynamic Island. Your original toolkit features stay installed.
+Open the focus island at the top of the display.
+Use the cancel control for the active break to end the Pomodoro test cycle.
+Return to Vorssaint's feature browser.
+Remove Dynamic Island with the removal control on its feature card.
+Leave the original toolkit features installed.
+You'll no longer see the focus island at the top of the display, which confirms Dynamic Island and its timing sessions are no longer active.
+What were the key tools and concepts you learnt in this project?
+How long did it take you to complete this project?
+Thanks for doing this project!

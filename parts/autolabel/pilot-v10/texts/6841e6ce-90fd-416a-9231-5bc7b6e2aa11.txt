@@ -1,0 +1,725 @@
+# Build a 3D Bookshelf with Three.js
+
+## Intro
+30 Second Summary
+Websites with 3D product viewers, virtual showrooms, and interactive data visualizations all share something in common. They start with the same fundamental building blocks: a scene, a camera, some geometry, and light.
+In this project, you will build a scrollable 3D bookshelf from scratch in a single HTML file using Three.js. By the end, seven hardcover books stand on a wooden shelf, lit with real shading and browsable with smooth scroll navigation.
+Post: Original inspiration on X
+Demo: Live demo of the finished bookshelf
+Repo: Source code on GitHub
+What You'll Build
+Open the finished page in your browser and you see seven hardcovers in rich colors standing on a warm wooden shelf, with the camera gliding smoothly left and right as you scroll.
+A 3D bookshelf scene built with Three.js showing seven clothbound hardcover books standing on a wooden shelf, lit with physically-based materials and warm directional lighting
+By the end of this project, you'll have:
+Seven 3D books with distinct colors and proportions standing on a warm wooden shelf, each built by grouping multiple shapes into a single object.
+Physically-based lighting that gives every surface real depth, with highlights catching on book edges and a genuine sense of form.
+Scroll-based camera navigation with smooth easing that lets you browse the collection interactively, just like a polished 3D web experience.
+An optional Secret Mission to push your skills even further.
+Do I need 3D experience?
+No prior Three.js or 3D experience is needed. You should be comfortable with JavaScript fundamentals like ES6 modules, DOM manipulation, and event listeners.
+
+## Step 1: Before We Start
+Before We Start
+Before we dive in, let's lock in what you're about to build and why it matters.
+What are we doing in this project?
+
+## Step 2: Set Up Your Three.js Project
+Set Up Your Three.js Project
+Every Three.js project starts with the same three building blocks: a renderer that draws pixels to the screen, a scene that holds your 3D objects, and a camera that determines what you see.
+In this step, you will create a minimal Three.js project inside a single HTML file, confirm the rendering pipeline works with a spinning test cube, and serve it all from a local Python HTTP server.
+In this step, get ready to:
+Create a project folder and an HTML file with a Three.js CDN import map.
+Write a Three.js scene with a renderer, camera, and spinning test cube.
+Start a local Python HTTP server and verify the cube renders in the browser.
+What are we doing in this step?
+Create the project folder and HTML file
+Press Cmd+Space (macOS) or the Windows key (Windows) to open your search bar.
+Type Terminal and press Enter to open it.
+Move to your Desktop by running this command:
+cd ~/Desktop
+Create your project folder and move into it by running these commands:
+mkdir bookshelf-3d
+cd bookshelf-3d
+Press Cmd+Space (macOS) or the Windows key (Windows) to open your search bar.
+Type VS Code and press Enter to open it.
+In VS Code, click File in the top menu bar.
+Click Open Folder.
+Select the bookshelf-3d folder on your Desktop, then click Open.
+Now create the HTML file that will hold everything.
+In the Explorer sidebar on the left, hover over BOOKSHELF-3D and click the New File icon.
+Type index.html and press Enter.
+Paste the following HTML boilerplate into index.html:
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Bookshelf</title>
+    <!-- Reset browser defaults so the canvas fills the viewport -->
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { overflow: hidden; }
+        canvas { display: block; }
+    </style>
+    <!-- Import map: lets the browser resolve 'three' to the CDN -->
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.185.1/examples/jsm/"
+        }
+    }
+    </script>
+</head>
+<body>
+    <canvas id="c"></canvas>
+    <script type="module">
+    </script>
+</body>
+</html>
+What does this code do?
+The <style> block strips all default browser margins and makes the <canvas> element fill the entire viewport with no scrollbars.
+The <script type="importmap"> block tells the browser where to find Three.js when your code writes import * as THREE from 'three'. It maps the bare name "three" to the CDN URL for version 0.185.1.
+The <canvas id="c"> element is the rectangle Three.js will draw into. The <script type="module"> tag is where all your JavaScript will go.
+Save index.html by pressing Cmd+S (macOS) or Ctrl+S (Windows).
+Confirm the file exists by switching to your terminal and running:
+ls
+You should see index.html listed in the output.
+Don't see index.html?
+Make sure you saved the file in VS Code before running ls.
+Check that your terminal is inside the bookshelf-3d folder. Run pwd to see your current directory.
+Help me figure out why my index.html file isn't showing up in the terminal.
+Write the Three.js scene code
+Three.js needs three core objects to display anything: a renderer, a scene, and a camera. You will set all three up now, then add a test cube to prove the pipeline works.
+In index.html, find the empty <script type="module"> tag and paste the following code between the opening and closing tags:
+import * as THREE from 'three';
+
+// Renderer: connects Three.js output to the canvas
+const canvas = document.querySelector('#c');
+const renderer = new THREE.WebGLRenderer({ antialias: true, canvas });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+// Scene: the container for all 3D objects
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x1a1a2e);
+
+// Camera: the viewpoint into the 3D world
+const camera = new THREE.PerspectiveCamera(
+    45,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    100
+);
+camera.position.set(0, 0, 3);
+What does this code do?
+WebGLRenderer takes the <canvas> element and draws 3D graphics into it using your GPU. The antialias option smooths jagged edges.
+The Scene is the container that holds every 3D object, light, and helper. 0x1a1a2e sets a dark navy background.
+PerspectiveCamera mimics how human eyes see the world. Objects farther away appear smaller. The four arguments are field of view (45 degrees), aspect ratio, near clipping plane, and far clipping plane.
+camera.position.set(0, 0, 3) moves the camera 3 units back along the Z axis so it can see objects placed at the center of the scene.
+Diagram showing the structure of a Three.js app with a Renderer connected to a Scene and Camera, where the Scene contains Mesh objects made from Geometry and Material
+The scene infrastructure is ready, but there is nothing to look at yet. Time to add a cube.
+Directly below the camera.position.set(0, 0, 3); line, paste this code:
+// A test cube to verify the rendering pipeline
+const geometry = new THREE.BoxGeometry(1, 1, 1);
+const material = new THREE.MeshBasicMaterial({ color: 0x00aaaa });
+const cube = new THREE.Mesh(geometry, material);
+scene.add(cube);
+
+// Animation loop: rotates the cube and redraws each frame
+function animate() {
+    cube.rotation.x += 0.01;
+    cube.rotation.y += 0.01;
+    renderer.render(scene, camera);
+}
+
+renderer.setAnimationLoop(animate);
+What does this code do?
+BoxGeometry(1, 1, 1) creates a 1x1x1 unit cube shape. MeshBasicMaterial colors it teal (0x00aaaa). A Mesh combines the shape and the material into a visible object.
+scene.add(cube) places the cube in the scene so the camera can see it.
+renderer.setAnimationLoop(animate) tells Three.js to call your animate function roughly 60 times per second. Each call nudges the cube's rotation and redraws the frame.
+Save index.html.
+Start the local server and verify
+Why do I need a local server?
+Browsers block ES module imports (the import statement) when you open an HTML file directly from disk. A local HTTP server lets the browser load the Three.js module from the CDN without triggering that security restriction.
+Switch back to your terminal. Make sure you are still inside the bookshelf-3d folder.
+Start a local HTTP server by running:
+python3 -m http.server 4173
+What does this command do?
+python3 -m http.server 4173 starts a simple web server that serves files from the current folder on port 4173. Your terminal will display a message like Serving HTTP on 0.0.0.0 port 4173 and stay occupied until you stop the server with Ctrl+C.
+Before you open the browser, take a guess. What do you think you will see at http://localhost:4173?
+Open your browser (Chrome or Firefox).
+Type http://localhost:4173 in the address bar and press Enter.
+You should see a spinning teal cube in the center of the browser window against a dark navy background. The cube rotates smoothly on both axes.
+Seeing a blank page or an error?
+Open the browser console (Cmd+Option+J on macOS, Ctrl+Shift+J on Windows). If you see a CORS or module error, make sure you are loading the page from http://localhost:4173 and not opening the file directly.
+If you see a blank dark page with no cube, double check that your <script type="module"> tag contains all the JavaScript code and that you saved the file.
+If the terminal says the address is already in use, stop whatever is using port 4173 or try a different port number (e.g. python3 -m http.server 4174).
+Help me troubleshoot my Three.js spinning cube not appearing in the browser.
+✔️ Awesome, I've got everything!
+Great. Double check you have saved index.html and that the cube is spinning smoothly in your browser.
+ⓧ I'd like to double check the full code
+Your index.html should have two main sections. Scroll up and confirm each is present, in order:
+The HTML boilerplate chunk: <!DOCTYPE html> through the closing </html> tag, including the <style> block, the <script type="importmap"> block with the Three.js CDN URLs, and the <canvas id="c"> element.
+The JavaScript inside <script type="module">: the import line, the renderer/scene/camera setup, the cube geometry with MeshBasicMaterial, and the animate function wired up through renderer.setAnimationLoop.
+Take a screenshot of your spinning teal cube in the browser.
+What are the three core objects every Three.js scene needs to display something on screen?
+Your rendering pipeline is wired up and proven. Next, you will replace that test cube with a 3D book shape built from multiple meshes grouped together.
+
+## Step 3: Build a 3D Book
+Build a 3D Book
+You have a spinning cube on screen. That proves your Three.js pipeline is working. The renderer, camera, and animation loop are all doing their jobs.
+A cube is a single mesh. Real 3D objects are assembled from multiple meshes grouped together. In this step, you will replace the cube with a 3D book built from two separate geometries: a colored cover shell and a cream-colored page block.
+In this step, get ready to:
+Create a reusable createBook function that groups multiple geometries into a single 3D object.
+Replace the spinning cube with a rotating 3D book you can inspect from all sides.
+What are we doing in this step?
+Create the book function
+Three.js provides THREE.Group, a container that holds multiple meshes and lets them move, rotate, and scale as a single unit. Your book will be a group containing two box meshes: an outer cover and an inner page block.
+In index.html, find the cube code that starts with const geometry and runs all the way down to renderer.setAnimationLoop(animate); at the bottom of the script.
+const geometry = new THREE.BoxGeometry(1, 1, 1);
+const material = new THREE.MeshBasicMaterial({ color: 0x00aaaa });
+const cube = new THREE.Mesh(geometry, material);
+scene.add(cube);
+
+function animate() {
+    cube.rotation.x += 0.01;
+    cube.rotation.y += 0.01;
+    renderer.render(scene, camera);
+}
+
+renderer.setAnimationLoop(animate);
+Delete all of that code. You will replace it with the book function.
+In the empty space where the cube code was, paste the following createBook function:
+// Create a 3D book from two box geometries grouped together
+function createBook({ color, height, coverWidth, thickness }) {
+    const book = new THREE.Group();
+
+    // Cover uses the passed-in color
+    const coverMat = new THREE.MeshBasicMaterial({ color });
+    // Pages are always cream-colored
+    const pageMat = new THREE.MeshBasicMaterial({ color: 0xf5f0e8 });
+
+    // Cover shell spans the full book dimensions
+    const coverGeom = new THREE.BoxGeometry(thickness, height, coverWidth);
+    const cover = new THREE.Mesh(coverGeom, coverMat);
+    book.add(cover);
+
+    // Page block is slightly smaller so it peeks out at the edges
+    const inset = 0.015;
+    const pageGeom = new THREE.BoxGeometry(
+        thickness - inset,
+        height - inset,
+        coverWidth - inset * 2
+    );
+    const pages = new THREE.Mesh(pageGeom, pageMat);
+    // Offset pages so they sit slightly lower and back
+    pages.position.y = -inset / 4;
+    pages.position.z = -inset / 2;
+    book.add(pages);
+
+    return book;
+}
+What does this code do?
+createBook accepts an object with color, height, coverWidth, and thickness. Every book you create later will use this same function with different values.
+THREE.Group() creates a container. Both the cover mesh and the page mesh are added to this container so they move as one object.
+The page block is sized slightly smaller than the cover using the inset value. This gap lets the cream-colored pages peek out from the cover edges, just like a real hardcover.
+What are the two mesh parts your createBook function assembles, and why does it use a Group to hold them?
+Add a book to the scene
+The function exists but nothing calls it yet. You need to create a book, position it, and set up a new animation loop that rotates it instead of the old cube.
+First, adjust the camera so it looks at the book's center. Find this line near the top of your script:
+camera.position.set(0, 0, 3);
+Change the second value from 0 to 0.6 so the line reads:
+camera.position.set(0, 0.6, 3);
+Now add the book creation and animation loop below your createBook function by pasting this code:
+// Create one book with sample dimensions
+const book = createBook({ color: 0x2d5a27, height: 1.2, coverWidth: 0.85, thickness: 0.18 });
+// Stand the book upright (y = half its height)
+book.position.y = 1.2 / 2;
+scene.add(book);
+
+// Rotate the book each frame so you can see all sides
+function animate() {
+    book.rotation.y += 0.01;
+    renderer.render(scene, camera);
+}
+
+renderer.setAnimationLoop(animate);
+What does this code do?
+createBook is called with a dark green cover color (0x2d5a27) and specific dimensions. It returns the grouped book object.
+position.y = 1.2 / 2 lifts the book so its bottom edge sits at y = 0. Without this, the book would be half buried below the origin point.
+The animation loop rotates only book.rotation.y (the Y axis) so the book spins like it is on a turntable.
+Before you save and refresh, what do you think the book will look like? Will it have the same 3D shading and depth you see in video game objects?
+Save index.html and refresh your browser at http://localhost:4173.
+You should see a rotating book shape. As it spins, the cream-colored page block peeks out from the edges of the green cover.
+But notice something. The book looks completely flat, like a colored cardboard cutout. There are no shadows, no highlights, no sense of depth. That is not a bug in your code.
+Why does the book look so flat?
+MeshBasicMaterial ignores all lights in the scene. It paints a flat, uniform color on every face regardless of how the surface is angled toward a light source. That is why your book looks like a paper cutout instead of a solid 3D object.
+You will fix this in the next step by switching to a physically-based material and adding lights to the scene.
+🙋‍♀️ Don't see a book shape?
+Check that you deleted all of the old cube code. If const geometry, const material, or const cube still exist, the old animate function will throw an error.
+Make sure the createBook function is defined before the line that calls it. JavaScript hoists function declarations, but only within the same scope.
+Open your browser's developer console (Cmd+Option+J on macOS or Ctrl+Shift+J on Windows) and look for red error messages pointing to specific line numbers.
+Help me debug why my 3D book is not appearing in the browser
+✔️ Awesome, I've got everything!
+Great. Double check that you have saved index.html.
+ⓧ I'd like to double check the full code
+Your index.html should have these sections in order inside the <script type="module"> tag. Scroll up and confirm each one is present.
+import * as THREE from 'three'; at the top.
+Renderer setup with WebGLRenderer, setSize, and setPixelRatio.
+Scene and camera with camera.position.set(0, 0.6, 3).
+The createBook function with cover and page meshes inside a THREE.Group.
+A createBook call with color 0x2d5a27, the book added to the scene, and position.y set to 1.2 / 2.
+An animate function that rotates book.rotation.y and renders, followed by renderer.setAnimationLoop(animate).
+Take a screenshot of your rotating 3D book in the browser.
+Why does the book look flat even though it is made of 3D geometry?
+Your book shape is built and spinning. The geometry is right, but the material is holding it back. Next up, you will switch to physically-based materials and add lights to give this book real depth and form.
+
+## Step 4: Light Up the Scene
+Light Up the Scene
+In the previous step, you composed a 3D book from two box geometries and grouped them together. The shape is right, but something feels off. The book looks like a flat cardboard cutout with no shading, no highlights, and no sense of depth.
+The culprit is MeshBasicMaterial. It paints a solid color and completely ignores every light in the scene. In this step, you will switch to physically-based materials and add real lights that give the book genuine depth and form.
+In this step, get ready to:
+Replace flat materials with physically-based MeshStandardMaterial.
+Add ambient and directional lights to illuminate the scene.
+Enable shadow mapping for realistic light interaction.
+What are we doing in this step?
+Replace the flat materials with standard materials
+MeshBasicMaterial is the simplest material in Three.js. It completely ignores lighting and renders a flat color. MeshStandardMaterial uses physically-based rendering, which means it responds to lights in the scene just like real surfaces do.
+In index.html, scroll to the createBook function.
+Find these two material lines:
+const coverMat = new THREE.MeshBasicMaterial({ color });
+const pageMat = new THREE.MeshBasicMaterial({ color: 0xf5f0e8 });
+Replace those two lines with the following code:
+const coverMat = new THREE.MeshStandardMaterial({
+    color,
+    roughness: 0.75,
+    metalness: 0.05,
+});
+const pageMat = new THREE.MeshStandardMaterial({
+    color: 0xf5f0e8,
+    roughness: 0.9,
+    metalness: 0.0,
+});
+What do roughness and metalness control?
+These two properties define how the surface interacts with light.
+roughness controls how blurry reflections are. A value of 0.75 gives the cover a matte, cloth-like feel.
+metalness controls how metallic the surface appears. A value of 0.05 keeps the book looking like a non-metallic material such as cloth or paper.
+Before you save and refresh, what do you think the book will look like now that it uses a material that responds to light?
+Save index.html and refresh your browser.
+The book is completely black. It is still rotating, but every surface is pitch dark.
+Why is the book completely black?
+This is expected. MeshStandardMaterial calculates its color based on the lights hitting it. Your scene has zero lights, so the material receives zero light. No light means total darkness.
+This is one of the most common Three.js beginner mistakes. You will fix it next by adding lights to the scene.
+Add ambient and directional lights
+To see anything with MeshStandardMaterial, you need lights. You will add two types: an ambient light for soft, even fill across every surface, and a directional light for a focused beam that creates highlights and shadows.
+In index.html, find the camera setup line that says camera.position.set(0, 0.6, 3);.
+Add the following lighting code below that line, before the createBook function:
+// Lighting
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+scene.add(ambientLight);
+
+const dirLight = new THREE.DirectionalLight(0xffeedd, 1.5);
+dirLight.position.set(5, 8, 6);
+dirLight.castShadow = true;
+scene.add(dirLight);
+What do these two lights do?
+AmbientLight lights every surface equally from all directions. It fills in the dark side of objects so they are never completely black. The intensity of 0.5 keeps it subtle.
+DirectionalLight shines parallel rays from a position, like sunlight. The warm white color 0xffeedd and intensity of 1.5 give the scene a warm, editorial feel. Positioned above and to the right, it creates visible highlights on the book's edges.
+Diagram illustrating how a Three.js DirectionalLight shines parallel rays from a position toward a target, creating highlights and shadows on 3D surfaces like sunlight
+Save index.html and refresh your browser.
+The book springs to life. You should see visible shading across the surfaces, with the edges catching highlights from the directional light. The difference from the pitch-black version is dramatic.
+Still seeing a black book?
+Make sure the lighting code is placed outside the createBook function, not inside it. The lights need to be added to the scene directly.
+Check that both scene.add(ambientLight) and scene.add(dirLight) lines are present. Creating a light without adding it to the scene has no effect.
+Confirm you changed MeshBasicMaterial to MeshStandardMaterial on both the cover and page materials. If either one still says MeshBasicMaterial, that mesh will still render flat.
+Why is my book still black after adding lights?
+Enable shadow mapping
+The directional light is set to cast shadows, but the renderer needs shadow mapping turned on to process them. The cover mesh also needs to be marked as a shadow caster.
+In index.html, find this line near the top of the <script> tag:
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+Add this line directly below it:
+renderer.shadowMap.enabled = true;
+Now scroll down to the createBook function and find this line:
+const cover = new THREE.Mesh(coverGeom, coverMat);
+Add this line directly below it:
+cover.castShadow = true;
+What does shadow mapping do?
+Shadow mapping is a three-part system. The renderer must have shadowMap.enabled turned on. The light needs castShadow = true (you already set that on dirLight). And individual meshes need to be flagged as casters or receivers.
+The cover mesh is now a shadow caster. When you add a shelf surface in the next step, it will receive those shadows.
+Save index.html and refresh your browser.
+The rotating book now has visible shading, highlights on the edges catching the directional light, and a genuine sense of 3D depth. The difference from the flat MeshBasicMaterial version is dramatic.
+✔️ Awesome, I've got everything!
+Great. Double check that you have saved index.html.
+ⓧ I'd like to double check the full code
+The full file is too long to show in one block. Scroll up through your index.html and confirm each of these sections is present, in order:
+renderer.shadowMap.enabled = true right after the setPixelRatio line.
+The AmbientLight and DirectionalLight block between the camera setup and the createBook function.
+Both materials inside createBook changed from MeshBasicMaterial to MeshStandardMaterial with roughness and metalness properties.
+cover.castShadow = true right after the cover mesh is created.
+Take a screenshot of your browser showing the rotating book with visible shading and highlights.
+Why did the book appear completely black after you switched to MeshStandardMaterial, before adding lights?
+Your book has real depth now. The flat cardboard cutout is gone, replaced by a warm, naturally lit 3D object. Next up, you will build out the full shelf with seven uniquely styled books standing side by side.
+
+## Step 5: Build the Full Shelf
+Build the Full Shelf
+Your single book proves the geometry and lighting work. But a bookshelf is not a bookshelf with only one book on it.
+In this step, you'll replace the lone test book with a collection of seven uniquely sized and colored books. You'll build a wooden shelf plank for them to stand on, then arrange them side by side with proper spacing.
+In this step, get ready to:
+Define book data for seven uniquely sized and colored books.
+Create a wooden shelf plank for the books to stand on.
+Arrange all seven books side by side on the shelf.
+What are we doing in this step?
+Define the book collection
+Right now your scene has a single hardcoded book spinning in place. To build a full shelf, you need a data-driven approach: an array where each entry describes one book's color, height, and proportions.
+In index.html, scroll down to the bottom of your <script> block and find these three lines that create the test book:
+const book = createBook({ color: 0x2d5a27, height: 1.2, coverWidth: 0.85, thickness: 0.18 });
+book.position.y = 1.2 / 2;
+scene.add(book);
+Delete all three of these lines.
+Inside the animate function, find this line:
+book.rotation.y += 0.01;
+Delete this line too. The animate function should now only contain renderer.render(scene, camera);.
+Now you need data for all seven books. Each entry stores a title, a hex color, and the book's physical proportions.
+Add the following bookData array between the scene.add(dirLight) line and the createBook function:
+// Book data
+const bookData = [
+    { title: 'Codex', color: 0x2d5a27, height: 1.2, coverWidth: 0.85, thickness: 0.18 },
+    { title: 'Signals', color: 0x8b2252, height: 1.1, coverWidth: 0.78, thickness: 0.14 },
+    { title: 'Lattice', color: 0x1a5276, height: 1.25, coverWidth: 0.9, thickness: 0.2 },
+    { title: 'Prism', color: 0x6c3483, height: 1.15, coverWidth: 0.82, thickness: 0.16 },
+    { title: 'Ember', color: 0xba4a00, height: 1.2, coverWidth: 0.88, thickness: 0.17 },
+    { title: 'Flux', color: 0x1a6e5c, height: 1.18, coverWidth: 0.84, thickness: 0.15 },
+    { title: 'Orbit', color: 0x34495e, height: 1.22, coverWidth: 0.86, thickness: 0.19 },
+];
+What does this code do?
+Each object in bookData describes one book's identity and physical shape.
+color sets the cover color as a hex value.
+height, coverWidth, and thickness control the book's 3D proportions. Each book gets slightly different values so the shelf looks natural.
+title stores the book's name. The createBook function does not use it yet, but it will be useful later.
+Save index.html and refresh your browser.
+The scene is now empty. You see only the dark background. The old test book is gone and the new books are not rendered yet because nothing calls createBook with the data.
+Seeing an error in the console?
+If you see a reference error mentioning book, make sure you deleted the book.rotation.y += 0.01; line from the animate function. That line references the old test book variable which no longer exists.
+Make sure the bookData array is placed before the createBook function, not after it.
+Help me debug my bookData setup
+Build the shelf plank
+Books need a surface to stand on. The shelf plank's width needs to match the total space your books will occupy, so the first step is calculating how wide all seven books are when placed side by side.
+Add the following code directly after the closing } of the createBook function:
+// Calculate total shelf width
+const gap = 0.04;
+let totalWidth = 0;
+bookData.forEach((d, i) => {
+    totalWidth += d.thickness;
+    if (i < bookData.length - 1) totalWidth += gap;
+});
+
+// Shelf plank
+const shelfGeom = new THREE.BoxGeometry(totalWidth + 0.4, 0.06, 1.0);
+const shelfMat = new THREE.MeshStandardMaterial({
+    color: 0x8b6914,
+    roughness: 0.65,
+    metalness: 0.1,
+});
+const shelf = new THREE.Mesh(shelfGeom, shelfMat);
+shelf.position.y = -0.03;
+shelf.receiveShadow = true;
+scene.add(shelf);
+What does this code do?
+The forEach loop adds up every book's thickness plus a small gap between each one. The result, totalWidth, tells you exactly how much horizontal space the row of books will need.
+The shelf plank is a thin, wide BoxGeometry (0.06 units tall) sized to totalWidth + 0.4 so it extends a bit past the books on each side.
+The warm wood color (0x8b6914) and receiveShadow = true let the plank catch shadows from the books above it.
+Positioning the shelf at y = -0.03 puts its top surface right at y = 0. That way, books positioned at half their height will rest neatly on top.
+Save index.html and refresh your browser.
+A warm, wood-colored plank now appears in the scene. It is thin and wide, sitting just below center.
+Don't see the shelf plank?
+Make sure the shelf code is placed after the createBook function's closing brace. If it is placed inside the function, the shelf will only be created when createBook is called.
+Check that scene.add(shelf) is present at the end of the shelf block. Without it, the mesh exists but is not part of the scene.
+Help me debug my shelf plank
+Why does the code calculate totalWidth from the bookData array before creating the shelf plank?
+Arrange the books on the shelf
+The shelf is ready. Now you need to loop through bookData, create each book, and position it in the right spot along the X axis so all seven stand side by side.
+Add the following code directly after the scene.add(shelf) line:
+// Place books on the shelf
+const books = [];
+let xPos = -totalWidth / 2;
+
+bookData.forEach((data) => {
+    xPos += data.thickness / 2;
+    const book = createBook(data);
+    book.position.x = xPos;
+    book.position.y = data.height / 2;
+    scene.add(book);
+    books.push(book);
+    xPos += data.thickness / 2 + gap;
+});
+How does the positioning work?
+The loop starts at negative half the total width (-totalWidth / 2) so the row of books is centered on the origin. Each book's X position is calculated by accumulating the previous books' thicknesses plus the gap between them.
+Setting position.y to half the book's height makes it stand upright on the shelf surface. A box geometry's origin is at its center, so lifting it by half its height puts the bottom edge right at y = 0.
+The books are in position, but the camera is still at the old angle from the single-book test. You need to move it up and closer so it frames the full shelf nicely.
+Scroll up to the camera setup near the top of your script and find this line:
+camera.position.set(0, 0.6, 3);
+Replace it with this to raise and pull the camera forward:
+camera.position.set(0, 1.2, 2.5);
+Now scroll down to the animate function and add camera.lookAt(0, 0.6, 0); on the line before renderer.render(scene, camera); so the camera always points at the center of the shelf.
+Your animate function should now look like this:
+function animate() {
+    camera.lookAt(0, 0.6, 0);
+    renderer.render(scene, camera);
+}
+Before you save and refresh, take a guess: what do you think the shelf will look like? How many books will you see, and will they all be the same height?
+Save index.html and refresh your browser.
+Seven books of different heights and colors stand side by side on a warm-toned wooden shelf. The scene has a warm editorial feel with natural-looking lighting and visible depth on every surface.
+Books are overlapping or off-center?
+Check that xPos starts at -totalWidth / 2. Starting at 0 will push the entire row to the right.
+Each loop iteration should add data.thickness / 2 before setting the position AND data.thickness / 2 + gap after it. If both additions happen on the same side, books will overlap.
+If only one book is visible, make sure the book placement loop is outside the createBook function.
+Help me fix my book positioning
+Take a screenshot of your browser showing the seven books standing on the shelf.
+✔️ Awesome, I've got everything!
+Great. Double check you have saved index.html.
+ⓧ I'd like to double check the full code
+The full file is long, so scroll through your code and confirm each section is present in this order:
+HTML boilerplate with the import map pointing to Three.js 0.185.1.
+Renderer, scene, and camera setup with camera.position.set(0, 1.2, 2.5).
+AmbientLight and DirectionalLight setup.
+The bookData array with seven entries.
+The createBook function (unchanged from the previous step).
+The totalWidth calculation and the shelf plank mesh.
+The bookData.forEach loop that creates and positions seven books.
+The animate function with camera.lookAt(0, 0.6, 0) and renderer.render(scene, camera). No rotation line.
+Make sure the old test book lines (const book = createBook(...), book.position.y = 1.2 / 2, scene.add(book)) are completely removed.
+Your shelf looks great, but it is a static scene. You cannot scroll or browse the collection. In the next step, you'll wire up scroll-based camera navigation so the user can glide left and right along the bookshelf.
+
+## Step 6: Add Scroll Navigation
+Add Scroll Navigation
+Your bookshelf has seven beautifully lit books arranged on a warm wooden plank. The scene looks great, but right now it is a static image that could just as well be a screenshot.
+Scroll-based camera movement turns a static scene into something a user actually interacts with. In this step, you will wire up smooth scrolling with eased motion and add responsive window resizing.
+In this step, get ready to:
+Wire up scroll-based camera movement with smooth easing and clamped bounds.
+Add responsive window resizing so the scene adapts to any screen size.
+What are we doing in this step?
+Wire up scroll-based camera movement
+Setting the camera position directly from each scroll event would produce jumpy, mechanical movement. A smoother approach is the "target/current lerp" pattern.
+You track where the user wants the camera (targetX) and smoothly glide the actual camera position (currentX) toward it each frame. The small gap between target and current is what creates the easing feel.
+In index.html, find the line function animate() { and paste this code above it:
+// Scroll navigation
+let targetX = 0;
+let currentX = 0;
+const scrollSpeed = 0.003;
+const maxScroll = totalWidth / 2;
+
+window.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    targetX += e.deltaY * scrollSpeed;
+    targetX = THREE.MathUtils.clamp(targetX, -maxScroll, maxScroll);
+}, { passive: false });
+What does this code do?
+targetX stores where the user wants the camera. currentX stores where the camera actually is right now. The gap between the two is what produces the smooth easing.
+scrollSpeed controls how far each scroll tick moves the target. maxScroll is half the shelf width, so the camera cannot scroll past either end.
+THREE.MathUtils.clamp pins targetX between -maxScroll and maxScroll so the user cannot scroll into empty space.
+{ passive: false } tells the browser this listener will call e.preventDefault(), which stops the page itself from scrolling and keeps all scroll input inside the 3D scene.
+The listener updates targetX, but the animation loop does not read it yet. Next, you will connect the two so the camera actually moves.
+Find the existing animate function. It currently looks like this:
+function animate() {
+    camera.lookAt(0, 0.6, 0);
+    renderer.render(scene, camera);
+}
+Replace the entire animate function with this updated version:
+// Animation loop
+function animate() {
+    // Ease currentX toward targetX (lerp)
+    currentX += (targetX - currentX) * 0.08;
+    camera.position.x = currentX;
+    camera.lookAt(currentX, 0.6, 0);
+
+    renderer.render(scene, camera);
+}
+What changed in the animation loop?
+currentX += (targetX - currentX) * 0.08 is the lerp (linear interpolation). Each frame, currentX closes 8% of the remaining gap toward targetX. The motion starts fast and decelerates naturally.
+camera.position.x = currentX physically moves the camera along the shelf each frame.
+camera.lookAt(currentX, 0.6, 0) keeps the camera pointed at the spot directly in front of it as it slides. Without this, the camera would drift sideways while still staring at the original center.
+The MengTo Complete Shelf project showing seven clothbound hardcover books on a 3D shelf with scroll-based camera navigation, built entirely in Three.js
+Before you try scrolling, what do you think will happen when you scroll the mouse wheel? Will the camera jump instantly or glide?
+Save index.html and refresh your browser.
+Scroll your mouse wheel up and down.
+The camera glides smoothly left and right along the shelf. The 0.08 lerp factor means the camera eases into and out of motion rather than jumping. Scrolling past the edges stops cleanly thanks to the clamp.
+Scrolling does nothing?
+Make sure the scroll variables (targetX, currentX, scrollSpeed, maxScroll) are declared outside the animate function, not inside it.
+Check that your updated animate function uses currentX in both camera.position.x and camera.lookAt(). If lookAt still points at 0 instead of currentX, the camera moves but keeps staring at the center.
+Open the browser console (Cmd+Option+J on macOS, Ctrl+Shift+J on Windows) and check for any red error messages.
+Help me debug why scrolling is not moving the camera on my Three.js bookshelf.
+Handle window resizing
+Try resizing your browser window right now. The 3D scene stretches and squashes because the camera's aspect ratio and the renderer's canvas size are still set to the original window dimensions.
+In index.html, find the closing }, { passive: false }); of the wheel listener. Paste this code below it:
+// Resize handler
+window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+});
+What does this code do?
+camera.aspect gets the new width-to-height ratio of the window. Without this update, the camera would render as if the window were still its original shape.
+camera.updateProjectionMatrix() tells Three.js to recalculate the camera's internal math using the new aspect ratio.
+renderer.setSize() resizes the actual <canvas> element to fill the new window dimensions.
+Save index.html and refresh your browser.
+Drag the edge of your browser window to make it wider, then narrower.
+The shelf and books stay properly proportioned at any window size. No more stretching or squashing.
+Scene still stretches on resize?
+Make sure you included the camera.updateProjectionMatrix() call. Updating camera.aspect alone does nothing until the projection matrix is rebuilt.
+Check that the resize listener is outside the animate function. It should be a standalone window.addEventListener call at the top level of your script.
+Help me fix my Three.js resize handler so the scene does not stretch when I resize the window.
+Verify the finished bookshelf
+Your bookshelf is now fully interactive. Before you call it done, think about this: what do you expect to happen if you scroll all the way to the left, then all the way to the right?
+Refresh your browser and try it. Scroll all the way left, then all the way right.
+The camera glides smoothly to show every book on the shelf, then stops at each end. The easing makes the motion feel natural, and the clamp prevents scrolling into empty space.
+✔️ Awesome, I've got everything!
+Great. Double check you have saved index.html.
+ⓧ I'd like to double check the full code
+The full file is too long to show in one block. Scroll up through your index.html and confirm each of these sections is present, in order:
+The HTML boilerplate, <style> block, and import map pointing to Three.js 0.185.1.
+The <canvas id="c"> element and the opening <script type="module"> tag.
+Scene setup: renderer, scene background, and camera at (0, 1.2, 2.5).
+Lighting: AmbientLight (0.5 intensity) and DirectionalLight (1.5 intensity).
+The bookData array with seven book objects.
+The createBook function with MeshStandardMaterial for cover and pages.
+The shelf plank and the bookData.forEach loop placing books along the X axis.
+Scroll navigation: targetX, currentX, scrollSpeed, maxScroll, and the wheel event listener with THREE.MathUtils.clamp.
+The resize event listener updating aspect ratio, projection matrix, and renderer size.
+The updated animate function with the lerp, camera.position.x = currentX, and camera.lookAt(currentX, 0.6, 0).
+renderer.setAnimationLoop(animate) at the very end of the script.
+Take a screenshot of your bookshelf while scrolled to one side, showing the camera has moved along the shelf.
+How does the lerp pattern create smooth camera movement instead of jumpy scrolling?
+
+## Secret mission
+Add Spine Titles with Canvas Textures
+Your books have color and shape, but no identity. In this Secret Mission, you will use the browser's Canvas 2D API to generate text textures at runtime and map them onto 3D geometry. This is a production technique used throughout real Three.js work.
+Scroll across your bookshelf. Every book has a distinct color and height, but could you tell which one is Codex and which is Ember?
+In this mission, you will render title text onto an off-screen Canvas 2D element, convert it into a Three.js texture, and map it onto a thin spine mesh on each book. The titles already exist in your bookData array. You just need to make them visible.
+In this secret mission, get ready to:
+Create a createSpineTexture function that renders title text onto an off-screen canvas.
+Update createBook to generate and attach a spine mesh with the canvas texture.
+Verify that each book displays its title vertically on the spine.
+Create the spine texture function
+The approach here is procedural texturing. Instead of loading image files, you draw text onto a hidden <canvas> element, then hand it to Three.js as a texture. This keeps everything self-contained in your single HTML file.
+In index.html, find the line that says function createBook({ color, height, coverWidth, thickness }) {.
+Add the following new function directly above it:
+// Generate a spine title texture from a canvas
+function createSpineTexture(title, color) {
+    const cvs = document.createElement('canvas');
+    cvs.width = 128;
+    cvs.height = 512;
+    const ctx = cvs.getContext('2d');
+
+    // Fill with book cover color
+    ctx.fillStyle = '#' + new THREE.Color(color).getHexString();
+    ctx.fillRect(0, 0, 128, 512);
+
+    // Draw title text rotated 90 degrees (reads top to bottom)
+    ctx.save();
+    ctx.translate(64, 256);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 28px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(title, 0, 0);
+    ctx.restore();
+
+    return new THREE.CanvasTexture(cvs);
+}
+What does this code do?
+This function creates an invisible <canvas> element (128 pixels wide, 512 pixels tall) that never gets added to the page. The tall, narrow shape matches the proportions of a book spine.
+ctx.fillRect floods the entire canvas with the book's cover color so the spine blends seamlessly.
+ctx.rotate(-Math.PI / 2) rotates the drawing context 90 degrees counterclockwise. This makes the text read from top to bottom, following the Western book spine convention.
+THREE.CanvasTexture(cvs) converts the 2D canvas drawing into a texture that Three.js can map onto 3D geometry.
+Save index.html. The function is defined but not called yet, so nothing will change in the browser.
+Wire spine meshes into each book
+Now you need to update createBook to accept each book's title and attach a thin spine mesh that carries the generated texture.
+In index.html, find the createBook function signature. It currently looks like this:
+function createBook({ color, height, coverWidth, thickness }) {
+Add title as the first destructured parameter, so the line now looks like this:
+function createBook({ title, color, height, coverWidth, thickness }) {
+Your bookData array already includes a title property for each book, so the value will flow through automatically.
+Inside createBook, find these two lines near the bottom of the function:
+book.add(pages);
+
+    return book;
+Add the following spine mesh code between book.add(pages); and return book;:
+// Spine with title texture
+const spineTexture = createSpineTexture(title, color);
+const spineMat = new THREE.MeshStandardMaterial({
+    map: spineTexture,
+    roughness: 0.75,
+    metalness: 0.05,
+});
+const spineGeom = new THREE.BoxGeometry(
+    thickness + 0.001,
+    height + 0.001,
+    0.005
+);
+const spine = new THREE.Mesh(spineGeom, spineMat);
+spine.position.z = coverWidth / 2;
+book.add(spine);
+What does this code do?
+createSpineTexture(title, color) generates the canvas texture with the book's title drawn in white serif text on the cover color background.
+The spine geometry is a very thin box (0.005 units deep) that acts like a label stuck to the front of the book. It is sized slightly larger than the cover (thickness + 0.001, height + 0.001) to prevent z-fighting, a flickering artifact that happens when two surfaces occupy the exact same position.
+spine.position.z = coverWidth / 2 places the spine on the front face of the book, facing the camera.
+Save index.html and refresh your browser.
+Each book now displays its title vertically on the spine in white serif text. Scroll left and right to read every title.
+Titles not showing up?
+Make sure you added title to the destructured parameter in the createBook function signature. Without it, title will be undefined and the canvas will render blank.
+Check that your createSpineTexture function is placed above createBook. JavaScript can call functions declared later with function declarations (hoisting), but placing it above keeps the reading order clear.
+If the text appears but looks clipped, make sure the canvas dimensions are 128 wide by 512 tall and the font size is 28px.
+Why aren't my spine titles appearing on the books?
+Double check your code
+✔️ Awesome, I've got everything!
+Great. Make sure you have saved index.html and refreshed your browser one more time to confirm all seven titles are visible.
+ⓧ I'd like to double check the full code
+Scroll through your index.html and confirm each of these pieces is present, in order:
+The createSpineTexture(title, color) function sits directly above createBook. It creates a 128x512 canvas, fills it with the book color, rotates the context, draws the title in white, and returns a THREE.CanvasTexture.
+The createBook function signature now destructures { title, color, height, coverWidth, thickness }.
+After book.add(pages); and before return book;, the spine mesh block calls createSpineTexture, creates a thin BoxGeometry (0.005 deep), and positions it at coverWidth / 2 on the Z axis.
+Take a screenshot of your bookshelf with spine titles visible on at least three books.
+How does the createSpineTexture function turn plain text into a 3D texture?
+
+## Mission accomplished
+That's a Wrap!
+Nice work! You just built a scrollable 3D bookshelf from scratch in a single HTML file, powered by Three.js and zero other dependencies.
+You've learned how to:
+Set up a Three.js scene from scratch with ES module imports and a CDN-hosted library, and experienced first-hand how switching from MeshBasicMaterial to MeshStandardMaterial with directional and ambient lighting transforms flat objects into shapes with real depth.
+Built a reusable book-building function that composes multiple BoxGeometry meshes into a grouped 3D object, then arranged seven uniquely styled books on a wooden shelf with proper spacing and positioning.
+Wired up scroll-based camera navigation with smooth easing, clamped bounds, and responsive resizing that turns a static scene into an interactive experience.
+Secret Mission: Generated procedural spine title textures using the Canvas 2D API and mapped them onto 3D geometry.
+Ready to quiz yourself?
+
+## Before you go
+Clean Up Your Resources
+This project runs entirely locally, so there are no ongoing costs. Decide whether to keep your files for the next project in this series or delete them entirely.
+Resources you used:
+Your project folder on the Desktop containing index.html.
+A local Python HTTP server running at http://localhost:4173.
+Keep everything running
+No action needed. Choose this if you are still actively building or plan to continue with Project 2 in this series, which adds book inspection and page-flip mechanics.
+Your Python HTTP server is still running in the terminal. Return to your browser at http://localhost:4173 any time to see your bookshelf.
+To share your bookshelf online, push the project folder to a GitHub repository and enable GitHub Pages to host it for free.
+Pause - I'll come back to this later
+Stop the running Python HTTP server to free up your terminal. Your project files stay on your Desktop for when you come back.
+Switch to the terminal where the Python server is running.
+Press Ctrl+C to stop the server.
+When you are ready to resume, open your terminal, cd into your project folder, and restart the server with:
+python3 -m http.server 4173
+Delete - I don't want to use this again
+Remove all project files and stop the server. You can always rebuild from scratch by following this project again.
+Switch to the terminal where the Python server is running.
+Press Ctrl+C to stop the server.
+Delete the project folder from your Desktop by running this command (macOS/Linux):
+cd ~/Desktop
+rm -rf [[PROJECT_FOLDER="your project folder name"]]
+On Windows, run this instead:
+cd ~\Desktop
+Remove-Item -Recurse -Force [[PROJECT_FOLDER="your project folder name"]]
+That is everything. No cloud resources, accounts, or installed tools need to be cleaned up.
+What were the key tools and concepts you learnt in this project?
+How long did it take you to complete this project?
+Thanks for doing this project!

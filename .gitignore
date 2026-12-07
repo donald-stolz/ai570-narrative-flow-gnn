@@ -1,0 +1,8 @@
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+# Internal working logs: kept locally, not published
+STATUS.md
+PLAN.md
+slides/DECK-PLAN.md
+reviews/

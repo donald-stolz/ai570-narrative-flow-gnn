@@ -1,0 +1,811 @@
+# Fraud Detection Decision Lab
+
+## Intro
+30 Second Summary
+Card payments happen in seconds. Deciding which suspicious transactions deserve attention takes careful judgment.
+In this project, you will build a rendered Markdown decision lab for a fraud-risk system that supports analyst decisions. The finished lab connects a clear business purpose to machine learning fundamentals before ending with accountable human review.
+What You'll Build
+You'll open a polished fraud decision lab that lets you trace a suspicious transaction from its business context to a risk prediction that a human analyst can challenge.
+By the end of this project, you'll have:
+A business brief you can use to explain the analyst's decision, the transaction inputs, the expected output, and the cost of mistakes.
+A terminology map that connects the major concepts across the machine learning lifecycle. A scored knowledge-gate record shows where you can teach each concept back confidently.
+A worked accuracy-trap experiment with a confusion matrix that proves 95% accuracy can still catch no fraud. Its human-review architecture traces separate training and inference paths into an analyst feedback loop.
+An optional Secret Mission: Build a cost-sensitive review policy that decides which five cases receive analyst attention when twenty transactions compete for limited capacity.
+Are there any prerequisites?
+You can start without machine learning experience or advanced mathematics. Visual Studio Code and Git should already be installed.
+
+## Step 1: Before We Start
+Before We Start
+This first checkpoint locks in the purpose of your fraud-risk decision-support system before the hands-on work begins. The system supports an analyst's judgment while the human keeps responsibility for the final action.
+What are we doing in this project?
+
+## Step 2: Set Up the Decision Lab Workspace
+Set Up the Decision Lab Workspace
+Your commitment from Step 0 needs a durable home. A saved workspace makes every lesson observable plus reviewable.
+You will use Visual Studio Code to render the decision lab. Git records each completed lesson as a snapshot.
+In this step, get ready to:
+Build the decision-lab landing page inside a local workspace.
+Record the workspace with two Git commits.
+Pass the setup knowledge gate with at least 8/10.
+What are we doing in this step?
+Create your workspace and README
+Markdown turns plain text into a rendered document. Your README.md becomes the landing page for the full decision lab.
+Click an empty area of your Mac Desktop.
+Press Shift-Command-N to create a folder.
+Type financial-fraud-ml as the folder name.
+Press Return to finish creating the folder.
+You should now see the financial-fraud-ml folder on your Desktop.
+Press Command-Space bar to open Spotlight.
+Type Visual Studio Code into Spotlight.
+Press Return to launch Visual Studio Code.
+Click File in the menu bar.
+Select Open Folder....
+Choose your Desktop in the folder dialog.
+Select the financial-fraud-ml folder.
+Click Open.
+Visual Studio Code now treats financial-fraud-ml as the workspace. You should see the folder name in the Explorer sidebar.
+Select Yes, I trust the authors if the Workspace Trust dialog appears.
+Folder missing from Explorer?
+Confirm that you selected the financial-fraud-ml folder itself. Selecting the Desktop would open every Desktop item in the workspace.
+Still stuck? Help me open my financial-fraud-ml folder in Visual Studio Code.
+Control-click the financial-fraud-ml folder in the Explorer sidebar.
+Choose the option for creating a new file.
+Enter README.md as the file name.
+Press Return to create the file.
+The empty README.md file should appear beneath the workspace folder in Explorer.
+Type # Fraud Detection Decision Lab on the first line.
+Save README.md by pressing Command-S.
+Before you open the preview, picture which line should become the largest heading.
+Press ⇧⌘V while README.md is open.
+You should see Fraud Detection Decision Lab rendered as the page title. That first visible artifact confirms your workspace can turn plain text into a readable decision lab.
+Press ⇧⌘V to return to the editor.
+Write your one-sentence commitment to human-led fraud decision support beneath the title.
+Write a five-item roadmap covering Foundations, Data, Models, Deployment, plus Monitoring.
+Save README.md by pressing Command-S.
+Before you preview the full page, picture the order in which the title, commitment, plus roadmap should appear.
+Press ⇧⌘V to render the updated Markdown preview.
+You should see the title first. Your commitment should appear beneath it. The roadmap should name foundations, data, models, deployment, plus monitoring.
+Preview missing your latest changes?
+Return to the editor with ⇧⌘V. Confirm that README.md has been saved.
+Need another pair of eyes? Help me troubleshoot my Markdown preview.
+Save the first Git snapshot
+A Git repository records changes made inside a folder. The first commit captures the initial decision-lab landing page before later lessons expand it.
+Click View in the Visual Studio Code menu bar.
+Select Terminal to open the integrated terminal.
+The terminal starts inside the open financial-fraud-ml workspace. Commands you run here apply to this project folder.
+Initialize the local repository by running this command:
+git init
+What does this command do?
+The git init command creates an empty Git repository inside financial-fraud-ml.
+The working tree contains the files you currently see plus edit.
+The staging area holds the changes selected for the next snapshot.
+A commit stores that staged snapshot in the repository history.
+Repository initialization failed?
+Confirm that the integrated terminal is open beneath the financial-fraud-ml workspace. The terminal should use that folder as its current location.
+Need help checking the terminal location? Help me troubleshoot git init in Visual Studio Code.
+Stage the current workspace contents by running this command:
+git add .
+What does this command do?
+The git add . command places the current project contents in the staging area. Git now knows which changes belong in the next commit.
+Inspect the staging area by running this command:
+git status
+What should you see?
+Git should list README.md as ready for the next commit. This proves the file moved from the working tree into the staging area.
+Save the staged landing page as the first snapshot by running this command:
+git commit -m "Create fraud detection decision lab"
+What does this command do?
+Git stores the staged version of README.md as a commit. The message Create fraud detection decision lab explains what this snapshot introduced.
+Your terminal should show a commit summary containing the message Create fraud detection decision lab. Your initial workspace now has a recoverable history point.
+Commit did not complete?
+Git may ask you to configure author information before creating your first commit. Follow the instructions printed in your terminal.
+If Git reports that there is nothing to commit, confirm that README.md is saved. Run the staging command again after saving it.
+Still blocked? Help me troubleshoot my first Git commit.
+Document your motivation and pass the knowledge gate
+The next section makes the lab personal enough to revisit after this project. The knowledge gate checks that you can explain the workspace plus version-control flow in your own words.
+Switch back to the open README.md tab.
+Press ⇧⌘V if the file is still showing its preview.
+Write a new section titled ## Why this project matters to me using an original explanation of your motivation.
+Save README.md by pressing Command-S.
+Before you render the finished page, picture where your personal motivation should appear.
+Press ⇧⌘V to render the completed README.md.
+You should see the original motivation section after the roadmap. The preview should now read like a landing page for the full fraud decision lab.
+✔️ Awesome, I've got everything!
+Your README.md contains the title, your human-led decision-support commitment, the five-part roadmap, plus your original motivation.
+ⓧ I'd like to double check the full code
+Compare your file with this structure. Your own commitment plus motivation replace the two editable prompts.
+# Fraud Detection Decision Lab
+
+[[DECISION_SUPPORT_COMMITMENT="your one-sentence commitment to human-led fraud decision support"]]
+
+## Roadmap
+
+- Foundations
+- Data
+- Models
+- Deployment
+- Monitoring
+
+## Why this project matters to me
+
+[[PROJECT_MOTIVATION="your original reason this project matters to you"]]
+Take a screenshot of the rendered decision-lab landing page.
+How does the knowledge gate work?
+Each prompt is worth two points. Continue after your instructor awards at least 8/10.
+Write the answers independently. The score confirms that you understand the workflow before the project introduces machine learning concepts.
+Explain why opening financial-fraud-ml as a workspace helps you manage the decision lab.
+Describe what the working tree contains after you edit README.md.
+Explain what the staging area contributes before a commit.
+Describe what a commit preserves in the repository history.
+Explain what a clean working tree proves about your saved changes.
+Answer the five knowledge-gate prompts for instructor grading.
+Continue after your instructor records a score of at least 8/10.
+Return to the integrated terminal from earlier.
+Stage the completed motivation section by running this command:
+git add .
+What does this command do?
+Git places the updated README.md in the staging area. The staged version now includes your original motivation.
+Save the motivation section as the second snapshot by running this command:
+git commit -m "Document project motivation"
+What does this command do?
+Git creates a second commit with the message Document project motivation. The repository history now separates the initial workspace from your personal project motivation.
+Second commit missing your motivation?
+Confirm that the Why this project matters to me section appears in the saved README.md file. Stage the file again after saving any missing changes.
+Need help reading the result? Help me troubleshoot my motivation commit.
+Switch back to the open README.md tab.
+Press ⇧⌘V to confirm the rendered title plus completed sections.
+The preview should show Fraud Detection Decision Lab at the top. It should also show your commitment, roadmap, plus original motivation.
+Before you check Git, consider whether both commits captured every saved change.
+Return to the integrated terminal from earlier.
+Check the final repository state by running this command:
+git status
+What should you see?
+Git should report nothing to commit, working tree clean. This confirms that every saved change belongs to one of your two commits.
+Your decision lab now renders correctly plus carries a clean Git history. Next up, you will turn the fraud problem into a precise business brief.
+
+## Step 3: Frame the Fraud Decision
+Frame the Fraud Decision
+Your Visual Studio Code workspace now has a rendered README.md with your project commitment. Git preserves that starting point in a clean working tree.
+A machine learning model creates business value only after the team agrees on the decision it supports. The same agreement must define the prediction target.
+This step turns the fraud idea into a business brief connected to an analyst workflow. It also makes the costs of mistakes visible before any model work begins.
+In this step, get ready to:
+Define the fraud problem plus its human decision boundary.
+Translate a transaction decision into machine learning language.
+Complete an independent scenario with an 8/10 knowledge gate.
+What are we doing in this step?
+Build the business brief
+A business brief gives every future model choice a defined purpose. It connects the customer problem to the decision a fraud analyst needs to make.
+Why start with a brief?
+Starting with a public dataset would pull your attention toward access plus preprocessing. This brief establishes the decision that future data must support.
+A business requirement states the operational result the fraud team needs.
+A technical requirement states what the system must produce from available information.
+A success metric defines how the team evaluates useful performance without inventing a target.
+A stakeholder is a person or group affected by the system.
+A constraint limits how the system can operate.
+Create a folder named docs inside financial-fraud-ml with the New Folder button in the Explorer toolbar.
+You will see docs beneath README.md in the Explorer sidebar.
+Select docs in the Explorer sidebar.
+Create business-problem.md with the New File... button in the Explorer toolbar.
+The new file opens in an editor tab. Its Explorer path is docs/business-problem.md.
+Draft the opening beneath the title # Fraud Decision Business Brief in a section named ## Customer pain point. The section explains the customer problem created by suspicious transactions.
+Save docs/business-problem.md with ⌘S on macOS or Ctrl+S on Windows.
+Render the opening by pressing ⇧⌘V while docs/business-problem.md is open.
+Your first Markdown section now appears as a rendered brief instead of editor syntax. The customer problem gives the rest of the document a reason to exist.
+Return to the editor by pressing ⇧⌘V again.
+Draft the decision context under ## User and workflow plus ## Decision timing and boundaries. This block identifies a card-issuer fraud analyst as the user. It defines the transaction as the decision object. It places the risk output before the analyst's final action.
+Save docs/business-problem.md.
+Render the updated decision context by pressing ⇧⌘V.
+You will see the analyst workflow beneath the customer problem. The decision boundary keeps any declaration of guilt or final action under human responsibility.
+Return to the editor by pressing ⇧⌘V again.
+Draft the planning block under ## Requirements and success plus ## Stakeholders and constraints. This block applies each definition from the callout to the card-issuer alert queue. Its success metric avoids unsupported performance targets.
+Save docs/business-problem.md.
+Render the planning block by pressing ⇧⌘V.
+The brief now connects the alert queue to business requirements plus technical requirements. It also names the people affected by the system and the limits that shape it.
+Translate the decision into ML language
+Each transaction becomes an example with features available at decision time. The historical fraud outcome is its label.
+The model's prediction is a fraud-risk output for a new transaction. The shape of that output determines classification versus regression.
+How does a transaction become an ML example?
+A feature is an input available to the model.
+Transaction amount plus account age are candidate features for this fictional scenario.
+A label records the known historical outcome for supervised learning.
+A prediction is the model output for a new transaction.
+Binary classification predicts one of two classes.
+Regression predicts a number.
+Return to the editor by pressing ⇧⌘V.
+Draft ## Transaction example and data roles with one fictional card transaction. This block identifies the decision time. It separates transaction amount plus account age from the historical fraud outcome. It names the fraud-risk output as the prediction.
+Save docs/business-problem.md.
+Render the transaction example by pressing ⇧⌘V.
+You will see one transaction separated into inputs, a historical answer, and a proposed output. That separation is the foundation of a supervised fraud example.
+Return to the editor by pressing ⇧⌘V.
+Draft ## Prediction types with a comparison between fraud classification and dollar-loss regression. Fraud versus legitimate uses two mutually exclusive classes. Dollar-loss prediction produces a numerical value.
+Save docs/business-problem.md.
+Render the prediction comparison by pressing ⇧⌘V.
+The rendered comparison now ties each model type to the output the business wants. A clearly defined output prevents the project from mixing two different prediction problems.
+Why do both error costs matter?
+A false positive sends a legitimate transaction toward unnecessary intervention. It can consume analyst capacity or disrupt a customer.
+A false negative treats a fraudulent transaction as legitimate. It can expose the card issuer or customer to financial harm.
+Return to the editor by pressing ⇧⌘V.
+Draft ## Risk output, analyst action, and error costs around a fraud-risk prediction sent to the analyst. This block defines the proposed analyst action. It documents the false-positive cost. It documents the false-negative cost. It keeps the final decision with the analyst.
+Save docs/business-problem.md.
+Render the error-cost section by pressing ⇧⌘V.
+The business brief now shows how the same prediction can create different consequences. Human review gives those consequences an accountable decision point.
+Complete the scenario and knowledge gate
+The guided transaction proves that you can follow the terminology. Your independent scenario proves that you can apply it without copying an example.
+Return to the editor by pressing ⇧⌘V.
+Draft ## Independent transaction scenario with a new fictional transaction of your own. The block identifies its features. It flags information unavailable at decision time. It defines the label. It defines the prediction. It names the user. It states the analyst action.
+Save docs/business-problem.md.
+Render your independent scenario by pressing ⇧⌘V.
+Your new scenario should stand on its own beside the guided example. Its unavailable information should remain outside the feature list used at decision time.
+Your Five Knowledge-Gate Prompts
+Each prompt is worth two points. Answer from your own brief without copying a prepared response.
+Explain the difference between the business requirement and technical requirement in your alert-queue brief.
+Identify one feature plus the label plus the prediction in your independent scenario.
+Explain why fraud versus legitimate is a binary-classification problem.
+Describe the numerical output that a dollar-loss regression problem would predict.
+Explain one false-positive cost plus one false-negative cost plus the reason an analyst keeps final responsibility.
+Add a section named ## Knowledge gate to docs/business-problem.md.
+Answer all five prompts independently beneath that heading.
+Submit the five answers to your instructor for a score out of 10.
+Pause the project if your score is below 8/10.
+Revise each weak answer using the instructor's feedback.
+Resubmit your answers until the score reaches at least 8/10.
+That gate protects the next lesson from shaky foundations. Reaching 8/10 shows that you can explain the decision in your own words.
+Record your final score beneath ## Knowledge gate.
+Save docs/business-problem.md.
+Before you open the final preview, which parts of the business decision do you expect to find without returning to the editor?
+Render the completed brief by pressing ⇧⌘V.
+Trace the document from the analyst's problem through to the human-owned final action.
+What should I see?
+The card-issuer fraud analyst is identified as the user.
+A transaction is identified as the decision object.
+Transaction amount plus account age appear as candidate features.
+The historical fraud outcome appears as the label.
+A fraud-risk output appears as the prediction.
+Fraud versus legitimate is explained as binary classification.
+Dollar-loss prediction is explained as regression.
+False-positive plus false-negative costs are documented.
+The system is prohibited from declaring guilt or taking final action automatically.
+Your original transaction scenario identifies unavailable information.
+Your knowledge-gate record shows a score of at least 8/10.
+Take a screenshot of the rendered docs/business-problem.md preview showing the decision roles and error costs.
+How does your brief keep the final fraud action under human responsibility?
+A local commit records the completed brief as one reviewable snapshot. The source-control view lets you confirm exactly which file enters that snapshot.
+Select the Source Control view in the Activity Bar.
+Hover over Changes and select Stage All Changes.
+You will see docs/business-problem.md move into the staged changes for the next commit.
+Enter Frame the fraud decision in the commit message input box.
+Select Commit.
+The staged file disappears from the pending changes list. Your completed business brief is now recorded in local Git history.
+Select View in the top menu bar.
+Select Terminal.
+Before you check, do you expect Git to report another pending change or a clean working tree?
+Confirm the completed brief is committed by running this command:
+git status
+What does this command do?
+The command compares your working tree with the latest commit. It reports any staged, unstaged, or untracked paths that still need attention.
+You should see nothing to commit, working tree clean. That result confirms the rendered brief matches the snapshot stored in Git.
+Working tree still has changes?
+If docs/business-problem.md appears as modified, save the file before staging it again. A late edit after staging stays outside the commit.
+If the file appears under untracked paths, return to Source Control and stage it before creating another commit.
+Still seeing pending work? Help me understand why my Git working tree is not clean after committing the business brief.
+Your fraud decision now has a user, a target, measurable error costs, and a human-owned action. Next, you will build the terminology map that connects this business brief to the wider machine learning lifecycle.
+
+## Step 4: Map the Machine Learning Language
+Map the Machine Learning Language
+Your business brief now gives the fraud-risk system a clear purpose. It also keeps final action with the analyst.
+Precise machine learning language keeps that design defensible. This step separates the field hierarchy from the learning methods.
+You will also separate the training procedure from the fitted result. That distinction stops every part of the lifecycle from being called the model.
+In this step, get ready to:
+Build a field map for the AI hierarchy using financial-services examples.
+Map the learning approaches plus model lifecycle vocabulary.
+Pass the independent categorization knowledge gate with at least 8/10.
+What are we doing in this step?
+Build the field map
+The field map places each concept inside its wider field. Financial-services examples make the hierarchy easier to explain without relying on abstract definitions.
+How does the field fit together?
+Artificial intelligence is the broad field of non-human systems that perform sophisticated tasks. A case assistant that organizes evidence for a fraud analyst is one financial-services example.
+Machine learning is a subfield that trains models from data. A model trained on historical fraud outcomes can produce predictions for new transactions.
+Deep learning is neural-network-based machine learning with more than one hidden layer. A multilayer neural network that analyzes transaction sequences is one example.
+In Visual Studio Code's file sidebar, create ml-foundations.md inside the existing docs folder in financial-fraud-ml.
+Draft a nested field map beneath the title Machine Learning Foundations using the hierarchy above.
+Press ⇧⌘V to render the Markdown preview.
+You should see the page title above a nested hierarchy. Each level should sit inside the broader field that contains it.
+Press ⇧⌘V again to return to the editor.
+Add one financial-services example at each level of the hierarchy.
+Press ⇧⌘V to review the updated field map.
+That hierarchy now has a concrete shape. Your examples show how the three levels differ in a fraud-risk setting.
+Preview not showing your map?
+Confirm that ml-foundations.md sits inside the docs folder. A file outside that folder will not match the decision-lab structure.
+Return to the editor if the preview shows older content. Save docs/ml-foundations.md before reopening the preview.
+Still stuck? Help me troubleshoot why my Markdown terminology map is not appearing in the Visual Studio Code preview.
+Build the lifecycle map
+The field hierarchy describes where a technique belongs. Learning approaches describe what kind of feedback shapes the model.
+How do the learning approaches differ?
+Supervised learning trains from features paired with known labels. Historical transactions with confirmed outcomes support this approach.
+Unsupervised learning searches for patterns without labels. A fraud team might use it to find unusual groups of transactions for further investigation.
+Reinforcement learning learns from rewards or penalties tied to actions in an environment. The learned result is a policy for choosing future actions.
+Press ⇧⌘V to return to the editor.
+Write a Learning approaches section using the three distinctions above.
+Press ⇧⌘V to render the new section.
+You should see three distinct approaches. Each approach should connect its source of feedback to a financial-services example.
+What moves through the model lifecycle?
+An algorithm is the procedure used during training. Training reads historical examples to determine learned values.
+A fitted model is the learned result of that procedure. Inference applies the fitted model to a new transaction to produce a prediction.
+Model parameters are values learned during training. Hyperparameters are settings selected before or between training runs.
+A lifecycle map can show historical labeled transactions flowing into training. The fitted model then supports inference on new transactions.
+Press ⇧⌘V to return to the editor.
+Write a Model lifecycle section using arrows to show the flow above plus the parameter distinction.
+Press ⇧⌘V to render the lifecycle map.
+You should see historical examples lead to training before a fitted model appears. A separate path should carry each new transaction through inference to a prediction.
+Complete the knowledge gate
+A terminology map becomes useful when you can apply it to unfamiliar cases. Some cases can have a learning approach plus a prediction type such as classification or regression.
+Six scenarios to categorize
+A card issuer uses transactions with confirmed outcomes to predict fraud or legitimate.
+A lender uses accounts with known outcomes to estimate a future dollar loss.
+A bank groups transactions without historical labels to discover unusual patterns.
+A routing agent chooses investigation actions through rewards or penalties.
+An insurer uses claims with known outcomes to predict whether each claim needs manual review.
+A merchant uses labeled daily records to predict the next day's chargeback amount.
+Press ⇧⌘V to return to the editor.
+Add a Six-scenario categorization section by assigning every applicable category to each scenario.
+Press ⇧⌘V to review your independent classifications.
+Your rendered exercise should contain all six scenarios. Cases with known outcomes may carry both a learning approach and a prediction type.
+Five-question knowledge gate
+Each prompt is worth two points. Complete every answer in your own words.
+Explain how artificial intelligence contains machine learning plus deep learning.
+Compare supervised learning with unsupervised learning based on label availability.
+Describe how reinforcement learning uses rewards or penalties.
+Distinguish an algorithm from a fitted model.
+Contrast training with inference plus learned parameters with selected hyperparameters.
+Press ⇧⌘V to return to the editor.
+Add a Knowledge gate section by answering all five prompts independently.
+Ask your instructor to grade the five responses out of 10.
+Stop at this gate until your score reaches at least 8/10.
+Record the passing score in docs/ml-foundations.md.
+Save docs/ml-foundations.md.
+Before you open the final preview, picture where each lifecycle arrow should lead.
+Press ⇧⌘V to open the final preview.
+Explain every arrow aloud without reading the definitions verbatim.
+You should be able to trace the field hierarchy without mixing its levels. You should also be able to trace historical examples through training before following a new transaction through inference.
+Take a screenshot of the rendered terminology map showing the field hierarchy plus model lifecycle.
+How do training and inference use the fitted model at different times?
+Return to the integrated terminal from earlier.
+Use the Git staging workflow from earlier to save the terminology map as a new commit.
+Confirm that docs/ml-foundations.md no longer appears in the pending-changes list.
+You have turned machine learning vocabulary into a map you can teach from. Next, you will test whether an impressive accuracy number can hide a complete fraud-detection failure.
+
+## Step 5: Expose the Accuracy Trap
+Expose the Accuracy Trap
+Your terminology map now connects machine learning ideas to the fraud analyst's workflow. You have the vocabulary needed to test whether a model result deserves trust.
+A single accuracy score can hide which transactions were missed. In this step, you will test a deliberately simple baseline rule before deciding whether its headline result deserves trust.
+In this step, get ready to:
+Build a Markdown baseline experiment with 20 fictional transactions.
+Diagnose the baseline with a confusion matrix.
+Create an independent two-feature rule and pass the knowledge gate.
+What are we doing in this step?
+Run the majority-class baseline
+A baseline gives you a simple result to challenge. This experiment uses a fixed label pattern so every number can be traced back to the table.
+In the Visual Studio Code sidebar from earlier, use the new-file icon beside docs to create docs/accuracy-trap.md.
+Add # The Accuracy Trap as the first line.
+Save docs/accuracy-trap.md.
+Press ⇧⌘V while docs/accuracy-trap.md is open.
+Good start. Your rendered title confirms that the experiment has its own visible page in the decision lab.
+Why use fictional transactions?
+A constructed table keeps this lesson focused on evaluation. It removes account setup and data preparation from the experiment.
+Every result comes directly from the 20 rows you document. This keeps the evidence reproducible without inventing model performance.
+Press ⇧⌘V to return to the editor.
+Add a section named ## Manual baseline.
+Write Rule: predict every transaction as legitimate beneath the section heading.
+Press ⇧⌘V to confirm that the rule renders beneath the heading.
+The rule now makes one proposal for every transaction. The table supplies the evidence needed to judge that proposal.
+Press ⇧⌘V to return to the editor.
+Add a table with the columns Transaction, Amount, Account age, Historical label, and Baseline prediction.
+Populate the transaction column with IDs from T01 through T20.
+Press ⇧⌘V to confirm that the preview contains 20 transaction rows.
+You now have one row for every fictional decision. The two feature columns make the same table usable for the independent rule later in this step.
+Press ⇧⌘V to return to the editor.
+Enter a fictional transaction amount in every Amount cell.
+Enter a fictional account age in every Account age cell.
+Press ⇧⌘V to confirm that every row has both features.
+These values are documented assumptions for a manual exercise. They do not represent customers or measured fraud patterns.
+Press ⇧⌘V to return to the editor.
+Set the historical label for T01 through T19 to Legitimate.
+Set the historical label for T20 to Fraud.
+Press ⇧⌘V to confirm that the preview shows 19 legitimate labels and 1 fraud label.
+The historical labels now represent the known outcomes. The baseline must make its proposal without changing that evidence.
+Press ⇧⌘V to return to the editor.
+Set every value in the Baseline prediction column to Legitimate.
+Save docs/accuracy-trap.md.
+Press ⇧⌘V to inspect the completed baseline table.
+Before you count the matches, do you expect this baseline's accuracy to look weak or strong?
+Press ⇧⌘V to return to the editor.
+Add a section named ## Worked baseline result.
+Record the number of rows where the historical label matches the baseline prediction.
+Calculate the percentage of correct predictions out of all 20 transactions.
+Press ⇧⌘V to compare your calculation with the table.
+You should count 19 correct predictions out of 20. That produces 95% accuracy.
+Press ⇧⌘V to return to the editor.
+Count the rows where the historical label is Fraud and the baseline prediction is also Fraud.
+Record the count under a line named Detected fraud.
+Save docs/accuracy-trap.md.
+Press ⇧⌘V to reveal the fraud-detection result.
+You have reproduced the trap. The baseline reaches 95% accuracy while detecting zero fraud.
+Inspect the failure with a confusion matrix
+The headline percentage counts correct predictions without showing which class was missed. A confusion matrix separates correct and incorrect predictions by their actual class.
+Press ⇧⌘V to return to the editor.
+Add a section named ## Confusion matrix.
+Build a two-by-two table with actual labels as rows and predicted labels as columns. Place 19 in the actual-legitimate and predicted-legitimate cell. Place 0 in the actual-legitimate and predicted-fraud cell. Place 1 in the actual-fraud and predicted-legitimate cell. Place 0 in the actual-fraud and predicted-fraud cell.
+Press ⇧⌘V to inspect the rendered matrix.
+The matrix should show TN = 19, FP = 0, FN = 1, and TP = 0.
+Press ⇧⌘V to return to the editor.
+Add a key that defines a true negative as a legitimate transaction predicted as legitimate.
+Define a false positive as a legitimate transaction predicted as fraud.
+Define a false negative as a fraudulent transaction predicted as legitimate.
+Define a true positive as a fraudulent transaction predicted as fraud.
+Press ⇧⌘V to confirm that every matrix cell has a plain-language meaning.
+Why does accuracy fail here?
+This table has severe class imbalance because one class has 19 examples while the other has 1. Predicting only the majority class therefore looks accurate.
+The false negative exposes what that percentage hides. The baseline has no power to detect the only fraud case in the exercise.
+Press ⇧⌘V to return to the editor.
+Write a short paragraph explaining how the false negative could leave fraudulent activity unflagged. Describe the resulting risk of financial loss and customer harm without inventing a dollar amount.
+Save docs/accuracy-trap.md.
+Press ⇧⌘V to confirm that the business consequence appears beneath the matrix.
+The document now connects a technical error to the decision it can damage. That link is what turns model evaluation into responsible decision support.
+Test a second rule and pass the gate
+A second manual rule lets you compare error patterns against the baseline. You will design this rule independently so the document records your reasoning.
+Press ⇧⌘V to return to the editor.
+Add a section named ## Independent two-feature rule.
+Write your own rule using both Amount and Account age. Label every cutoff as an assumption for this fictional exercise.
+Press ⇧⌘V to confirm that the rule and its assumptions render clearly.
+Your rule now proposes a different decision process. The historical labels must remain fixed so the comparison stays fair.
+Press ⇧⌘V to return to the editor.
+Add a column named Second-rule prediction to the 20-row table.
+Apply your two-feature rule to every transaction without changing any historical label.
+Press ⇧⌘V to inspect the completed prediction column.
+You should see a recorded second prediction for all 20 rows. Those predictions now support a like-for-like error comparison.
+Press ⇧⌘V to return to the editor.
+Count the second rule's true negatives, false positives, false negatives, and true positives.
+Record all four counts beneath the independent rule.
+Press ⇧⌘V to confirm that the four counts account for all 20 transactions.
+Your exact counts depend on the fictional feature values and assumptions you chose. Their sum should still equal 20.
+Press ⇧⌘V to return to the editor.
+Compare the error types introduced by your second rule with the baseline's single false negative.
+State that the comparison applies only to this 20-row fictional exercise. Avoid claims about real-world savings or future model performance.
+Save docs/accuracy-trap.md.
+Press ⇧⌘V to inspect the completed comparison.
+Knowledge gate
+Each question is worth two points. Answer in your own words before asking your instructor to grade the section.
+Question 1: Explain how the baseline can reach 95% accuracy while detecting zero fraud.
+Question 2: Identify the confusion-matrix cell containing the only fraud case and explain why it belongs there.
+Question 3: Explain which error occurs when the second rule flags a legitimate transaction as fraud.
+Question 4: Explain why the historical labels must stay unchanged when the two rules are compared.
+Question 5: Describe the evidence required before making claims about business savings or real-world model performance.
+Press ⇧⌘V to return to the editor.
+Add a ## Knowledge gate section containing your answer to question 1.
+Add your answer to question 2.
+Press ⇧⌘V to review the first two answers.
+The first two answers should connect the headline metric to the exact error shown in the matrix.
+Press ⇧⌘V to return to the editor.
+Add your answer to question 3.
+Add your answer to question 4.
+Press ⇧⌘V to review the next two answers.
+These answers should show that you can name an error and preserve a fair comparison.
+Press ⇧⌘V to return to the editor.
+Add your answer to question 5.
+Save docs/accuracy-trap.md.
+Press ⇧⌘V to review all five answers.
+Ask your instructor to grade the knowledge gate out of 10.
+Your score determines whether the baseline analysis is ready for its version-control snapshot.
+✔️ I scored 8/10 or higher
+You have cleared the knowledge gate. Your answers show that you can challenge an accurate-looking result with evidence.
+Record your score beneath the five answers.
+Save docs/accuracy-trap.md.
+ⓧ I scored below 8/10
+The gate has identified concepts that need another pass. Keep the current score as part of your learning record.
+Review your instructor's feedback.
+Revise the answers that lost points.
+Ask your instructor to grade the revised answers.
+Pause the project until your score reaches at least 8/10.
+Record the passing score beneath the five answers.
+Before you preview the finished file, which confusion-matrix cell do you expect to contain the only fraud case?
+Press ⇧⌘V while docs/accuracy-trap.md is open.
+You should see 20 transactions with 19 legitimate labels and 1 fraud label. The baseline result should show TN = 19, FP = 0, FN = 1, TP = 0, Accuracy = 95%, and zero detected fraud.
+You should also see your two-feature rule with unchanged labels. Its comparison should avoid unsupported performance claims and show a knowledge-gate score of at least 8/10.
+Take a screenshot of the rendered confusion matrix with the baseline result visible.
+Why is 95% accuracy misleading in this experiment?
+The analysis is complete. A Git snapshot preserves the table and your reasoning together.
+Open the integrated terminal in the financial-fraud-ml repository.
+Stage and commit the baseline analysis by running:
+git add .
+git commit -m "Document accuracy trap"
+What do these commands do?
+The first command stages the completed accuracy-trap document for the next snapshot.
+The second command creates a named snapshot in the repository history.
+Commit did not complete?
+Check that docs/accuracy-trap.md is saved.
+Follow the terminal guidance if Git asks you to configure your author identity.
+Repeat the staging and commit commands after resolving the issue.
+Still stuck? Help me troubleshoot why my accuracy-trap commit did not complete.
+Before the final check, what should the working tree report if the latest document is included in the snapshot?
+Check the repository state by running:
+git status
+What does this command do?
+This command compares the files in your current working tree with the latest snapshot. It reveals any staged, modified, or untracked content.
+You should see nothing to commit, working tree clean in the output. That confirms the baseline analysis is committed.
+Working tree is not clean?
+Save any file that the terminal lists as modified.
+Repeat the staging and commit commands above.
+Run the final status check again.
+Need another pair of eyes? Help me understand why my Git working tree is not clean.
+You have exposed how an accurate-looking baseline can miss every fraud case. Next, you will design a risk score and human-review path that handles decisions with more care.
+
+## Step 6: Design the Human Review System
+Design the Human Review System
+The baseline looked strong at 95% accuracy. It still caught zero fraud because every transaction received the same decision.
+A human-in-the-loop system turns model output into decision support for an analyst. You will use a risk score plus a classification threshold to route cases while keeping the final action under human control.
+In this step, get ready to:
+Draw separate training and inference paths for historical transactions and new transactions.
+Define threshold trade-offs plus the responsibilities required in production.
+Write a human-review policy and pass a five-question knowledge gate.
+What are we doing in this step?
+Draw separate training and inference paths
+Training learns from historical transactions with known outcomes. Inference applies the saved result to new transactions that still need a decision.
+Why separate the paths?
+The training path creates and validates the model. The inference path uses that saved model to score a new transaction.
+The training path starts with historical labeled transactions. It continues through preparation, training, validation, and a saved model.
+The inference path starts with a new transaction. It continues through identical preparation, inference, a risk score, a decision threshold, an explanation, and an analyst review queue.
+Identical preparation keeps each field in the same form the saved model learned from during training.
+The analyst review queue presents a proposed class plus supporting context. The analyst remains responsible for the final action.
+In the file sidebar, select the docs folder.
+Select the new-file icon at the top of the file sidebar.
+You will see a field where you can name the new file.
+Enter system-design.md as the file name.
+Press Enter to create the file inside docs.
+You will see a blank docs/system-design.md tab in the editor.
+Draft a plain-text architecture titled Human Review System Design using the two paths in the checklist above.
+Save docs/system-design.md.
+Press ⇧⌘V while docs/system-design.md is open to render the Markdown preview.
+You should see two readable paths. The historical path ends at a saved model while the new-transaction path ends at analyst review.
+Paths difficult to follow?
+Place each stage on its own line. Check that preparation appears in both paths before training or inference.
+Need a second pair of eyes? Help me check whether my training and inference paths are complete.
+Why should training and inference use identical preparation?
+Add production responsibilities
+A threshold converts a continuous risk score into a proposed class. Its position changes which mistakes reach the analyst queue.
+How does the threshold change errors?
+Assume fraud is the positive class. A lower threshold routes more transactions toward review.
+A lower threshold can reduce false negatives because more suspicious cases are flagged.
+A lower threshold can increase false positives because more legitimate cases are also flagged.
+A higher threshold can reduce false positives because fewer cases are flagged.
+A higher threshold can increase false negatives because some fraudulent cases may remain below the cutoff.
+The proposed class supports the analyst. It does not declare guilt or trigger an unsupported final action.
+Press ⇧⌘V to switch from the preview back to the editor.
+Add a Threshold and Error Trade-Offs section that explains how moving the threshold affects false positives and false negatives.
+Press ⇧⌘V to render the updated preview.
+You should see a threshold section that connects routing choices to both error types. It should avoid unsupported claims about real-world performance.
+A production system also needs model validation before use. Ongoing monitoring checks whether the system continues to behave as expected.
+What makes the design production-ready?
+Validation assesses reliability and documents limitations before the model supports live decisions.
+Monitoring checks whether data or operating conditions have changed.
+Documentation records the purpose, preparation steps, assumptions, threshold policy, and known limits.
+Feedback records analyst outcomes plus override reasons for later review.
+Human owners are named for development, independent validation, operations, monitoring, and final analyst decisions.
+A notebook experiment tests whether an idea is promising. A production system must be reliable, repeatable, monitored, and governed.
+Press ⇧⌘V to switch back to the editor.
+Expand the document with Production Responsibilities and Experiment Versus Production sections using the checklist above.
+Save docs/system-design.md.
+Press ⇧⌘V to render the updated preview.
+Your preview should now name the controls and people that keep the design accountable. It should also show why a working notebook is only the beginning of a production system.
+Write the review policy and pass the gate
+The architecture shows where review happens. Your independent policy now defines how analysts use that queue without pretending this fictional exercise has discovered a safe real-world threshold.
+Your policy boundaries
+Define how low-risk transactions continue through the normal route without an automatic declaration of legitimacy.
+Define when a case reaches an analyst because of elevated risk, uncertainty, or a concerning explanation.
+Require each analyst override to record its reason, supporting evidence, and final action.
+State that the model has limitations arising from its data, assumptions, and changing conditions.
+Avoid a numerical real-world threshold because this project has not trained or validated a model.
+Press ⇧⌘V to switch back to the editor.
+Write an original Human Review Policy section using the boundaries above.
+Press ⇧⌘V to inspect the rendered policy.
+You should see a policy that covers low-risk routing, escalation, override records, and model limitations. The policy should preserve the analyst's authority over the final decision.
+Your five-question knowledge gate
+Each prompt is worth two points. Answer from your own design without copying a worked response.
+Explain why historical transactions and new transactions follow separate paths.
+Describe why both paths require identical preparation.
+Explain how a classification threshold changes false-positive and false-negative trade-offs.
+Compare a notebook experiment with a production system.
+Identify the human owner responsible for each major control in your design.
+Press ⇧⌘V to switch back to the editor.
+Complete a Knowledge Gate section with your answers to all five prompts.
+Save docs/system-design.md.
+Press ⇧⌘V to confirm all five answers render in the preview.
+You should see five complete answers in the rendered knowledge gate.
+Share the five answers with your instructor for a score out of 10.
+Your instructor awards two points per answer. The gate requires a score of at least 8/10.
+Revise the answers identified by your instructor if your score is below 8/10.
+Request another grade after completing those revisions.
+Stop here until your recorded score is at least 8/10.
+Record the passing score in the Knowledge Gate section.
+Save docs/system-design.md.
+Before you render the final design, can you trace both paths without losing the transaction or the responsible person?
+Press ⇧⌘V while docs/system-design.md is open.
+Trace one historical transaction from its known label through preparation, training, validation, and the saved model.
+Trace one new transaction through identical preparation, inference, a risk score, a decision threshold, an explanation, and the analyst review queue.
+Confirm the rendered design includes threshold trade-offs, validation, monitoring, documentation, feedback, human owners, production responsibilities, the review policy, and a passing knowledge-gate score.
+That is the full decision loop working on paper. Your design now moves from historical evidence to a governed analyst decision without handing final authority to the model.
+Missing a stage in the final trace?
+Return to the editor and compare each path with the architecture checklist. Look for a missing preparation stage or a jump from risk score directly to final action.
+Want help reviewing the gap? Help me identify the missing stage in my fraud system design.
+Take a screenshot of the rendered system design showing both paths and the human-review loop.
+The rendered document is your completed artifact. A Git commit now records the passing design in the repository history.
+Select the source-control icon in the left activity bar.
+You should see docs/system-design.md listed under Changes.
+Select the plus icon beside docs/system-design.md to stage the file.
+The file should move from Changes to Staged Changes.
+Enter Design human review system in the commit message input box.
+Select Commit.
+You should see docs/system-design.md disappear from Staged Changes.
+Expand Source Control Graph in the source-control view.
+Find the Design human review system commit in the local history.
+Your fraud decision lab now contains a committed human-review system design with separate lifecycle paths, production controls, accountable owners, and a passing knowledge gate.
+
+## Secret mission
+Build a Cost-Sensitive Review Policy
+Your human-review design now has to survive a capacity limit. Build an assumed cost matrix for all four outcomes. Defend which five of 20 fictional transactions earn analyst attention.
+Limited review capacity turns fraud detection into a choice about which cases deserve human attention.
+Your system design already routes appropriate cases to an analyst. This mission adds a cost-sensitive review policy that allocates five review slots across a fictional queue.
+In this secret mission, get ready to:
+Build a hypothetical cost matrix for the four classification outcomes.
+Rank 20 fictional transactions for five analyst review slots.
+Defend when review coverage should change.
+Pass a final knowledge gate with a score of at least 8/10.
+Why Costs Change Review Priorities
+A cost matrix assigns an assumed consequence to each classification outcome. It exposes which mistakes matter most under your fictional policy.
+Every number in this mission is hypothetical. The Assumption: label separates the exercise from measured organizational data.
+A human-in-the-loop system uses these costs to prioritize attention. The analyst remains responsible for the final action.
+Create the assumed cost matrix
+The four outcomes from a confusion matrix capture correct decisions plus two kinds of mistakes. Your assumed costs turn those outcomes into an explicit operating choice.
+In the file sidebar in Visual Studio Code, create docs/review-policy.md inside the existing docs folder.
+You'll see review-policy.md listed with the other decision-lab documents.
+Add Cost-Sensitive Review Policy as the top-level title.
+Save docs/review-policy.md.
+Press ⇧⌘V to render the preview.
+The Markdown preview shows the policy title at the top of the page.
+Press ⇧⌘V to switch back to the editor.
+Add an assumptions notice stating that every number is hypothetical.
+Create a four-row table with the columns Outcome, Assumed cost units, Rationale, and Evidence status.
+Press ⇧⌘V to preview the table.
+You'll see one row for a true positive, true negative, false positive, and false negative.
+Press ⇧⌘V to return to the editor.
+Enter each hypothetical numeric value with the prefix Assumption:.
+Add a one-sentence operational rationale for each outcome.
+Press ⇧⌘V to inspect the completed matrix.
+Every row now distinguishes its assumed cost from its operational consequence.
+Press ⇧⌘V to return to the editor.
+Save docs/review-policy.md.
+Press ⇧⌘V to confirm the saved matrix renders correctly.
+That first policy block is doing real work. It makes your assumptions inspectable before they influence analyst workload.
+Prioritize five review slots
+A fictional queue tests whether your policy can make a constrained decision. Each risk score supplies evidence without replacing analyst judgment.
+Press ⇧⌘V to return to the editor.
+Add a section titled Fictional Review Queue.
+Create a table with exactly 20 transaction rows plus a header row.
+Press ⇧⌘V to preview the empty queue structure.
+You'll see space for 20 cases under the new queue heading.
+Press ⇧⌘V to return to the editor.
+Give every transaction a unique fictional identifier.
+Assign every transaction a fictional score prefixed with Fictional:.
+Press ⇧⌘V to check the identifiers plus scores.
+The rendered queue now contains 20 distinct scored transactions.
+Press ⇧⌘V to return to the editor.
+Rank all 20 transactions from highest fictional risk to lowest fictional risk.
+Add a short explanation summary to every transaction.
+Press ⇧⌘V to inspect the ranked queue.
+You'll see a complete risk order with an explanation beside every case.
+Press ⇧⌘V to return to the editor.
+Assign an explanation-quality category to every transaction.
+Add a human escalation criterion or No escalation to every transaction.
+Press ⇧⌘V to check the non-score evidence.
+Each transaction now shows the evidence quality plus any reason for human escalation.
+Press ⇧⌘V to return to the editor.
+Write an ordered prioritization rule that uses risk rank, explanation quality, and human escalation criteria.
+Apply the rule to select exactly five transactions for analyst review.
+Press ⇧⌘V to count the selected cases.
+The queue shows exactly five selected transactions. The remaining 15 cases stay outside the limited review capacity.
+Press ⇧⌘V to return to the editor.
+Add a one-sentence priority rationale to each selected transaction.
+Save docs/review-policy.md.
+Press ⇧⌘V to review the completed queue.
+Your five review choices now have a visible reason. A reader can trace each choice back to the policy.
+Defend the coverage trade-off
+A defensible policy names the trade-off created by limited capacity. It also states what evidence would justify changing review coverage.
+Press ⇧⌘V to return to the editor.
+Add a section titled Review Coverage Trade-Off.
+State which assumed error cost had the greatest influence on your five selections.
+Press ⇧⌘V to inspect the trade-off statement.
+The preview now links your selected cases to a specific assumed error cost.
+Press ⇧⌘V to return to the editor.
+Write one condition that would justify increasing review coverage.
+Write one condition that would justify decreasing review coverage.
+Press ⇧⌘V to compare both conditions.
+Your policy now explains how new evidence or changed capacity could alter the review boundary.
+Press ⇧⌘V to return to the editor.
+Add a section titled Final Knowledge Gate.
+Press ⇧⌘V to confirm the heading renders.
+The final gate contains five questions worth two points each.
+Press ⇧⌘V to return to the editor.
+Answer question 1 by explaining why every cost value is labeled as an assumption.
+Answer question 2 by identifying the most consequential error under your matrix.
+Press ⇧⌘V to review your first two answers.
+The first two answers connect evidence quality to the cost-sensitive decision.
+Press ⇧⌘V to return to the editor.
+Answer question 3 by describing how risk rank affected the five review slots.
+Answer question 4 by explaining how non-score evidence changed the queue order.
+Press ⇧⌘V to review your next two answers.
+These answers show whether your prioritization rule uses more than the fictional score.
+Press ⇧⌘V to return to the editor.
+Answer question 5 by naming one condition that should change review coverage.
+Save docs/review-policy.md.
+Press ⇧⌘V to inspect all five answers.
+The complete gate now tests assumptions, error costs, prioritization, non-score evidence, and policy adaptation.
+Send your five answers to your instructor for grading at two points each.
+Stop here if your score is below 8/10.
+Revise any answer that did not earn full credit.
+Resubmit the revised answers for grading.
+Record the final score only after it reaches at least 8/10.
+Press ⇧⌘V to return to the editor.
+Add the final knowledge-gate score to docs/review-policy.md.
+Save docs/review-policy.md.
+Before you preview, predict whether the five review slots follow the rule you wrote.
+Press ⇧⌘V to perform the final policy check.
+You'll see the assumed four-outcome cost matrix. You'll also see 20 fictional scored transactions with exactly five selected.
+The preview also shows the prioritization rule, coverage trade-off, error cost that drove the choice, and a final score of at least 8/10.
+That is a strong finish. Your decision lab now shows how limited capacity changes model policy while a human remains accountable.
+Preview Missing Part of the Policy?
+Confirm that docs/review-policy.md is saved inside the existing docs folder. An unsaved edit can leave the rendered preview behind.
+If a table renders as plain text, compare the separators with a table from an earlier decision-lab document.
+Help me fix my Markdown preview.
+Take a screenshot of the rendered review policy showing the matrix and five selected cases.
+Which assumed error cost most influenced your five review choices, and why?
+
+## Mission accomplished
+Nice Work!
+You did it! Your version-controlled fraud detection decision lab now shows how risk scoring can support analysts while preserving human responsibility for final actions.
+You've learned how to:
+Frame a fraud-risk business problem around the analyst's decision. You can identify features, the historical label, the prediction, the analyst action, and the costs of false positives and false negatives.
+Build a precise terminology map from AI to machine learning to deep learning. You can trace how an algorithm becomes a fitted model through training. You can distinguish inference, parameters, and hyperparameters in the fraud workflow.
+Expose the accuracy trap with a reproducible 20-transaction baseline and confusion matrix. Your worked result shows 95% accuracy alongside zero detected fraud. You used that failure to design a human-review architecture with separate training and inference paths plus accountable analyst oversight.
+Secret Mission: Built a cost-sensitive review policy for 20 scored transactions with only 5 analyst review slots. You prioritized cases by risk rank, explanation quality, and human escalation criteria. Every value in the cost matrix remains explicitly labeled as an assumption.
+Ready to quiz yourself?
+
+## Before you go
+Clean Up Your Resources
+All project artifacts live locally on your Mac, so keeping them creates no ongoing cost. You can retain the repository, pause your work, or remove it completely.
+Resources you used:
+The local financial-fraud-ml repository with its complete Git history.
+The decision-lab landing page in README.md.
+The fraud problem brief in docs/business-problem.md.
+The terminology map in docs/ml-foundations.md.
+The baseline experiment in docs/accuracy-trap.md.
+The human-review architecture in docs/system-design.md.
+The cost-sensitive review policy in docs/review-policy.md.
+Keep everything running
+No action is needed. This option keeps the decision lab ready for the next data-preparation project.
+Keep the financial-fraud-ml folder on your Mac.
+Return to the repository in Visual Studio Code when you are ready to extend the decision lab.
+Use the repository's Git history to revisit each stage of your fraud-risk design.
+Pause - I'll come back to this later
+Pausing closes the editor while preserving every local file and Git commit for later.
+Close Visual Studio Code.
+Leave the financial-fraud-ml folder in its current location.
+Delete - I don't want to use this again
+Deletion permanently removes every project document and local Git commit after the trash is emptied. This is the only irreversible option, so a backup gives you a safe way back.
+Copy the financial-fraud-ml folder to another location if you want a backup.
+Close Visual Studio Code.
+Locate the original financial-fraud-ml folder in Finder.
+Move the original financial-fraud-ml folder to your Mac's trash.
+Check your Mac's trash for other items you still need.
+Empty your Mac's trash once you are certain that its contents can be removed.
+Confirm that Finder no longer lists financial-fraud-ml in its previous location.
+What were the key tools and concepts you learnt in this project?
+How long did it take you to complete this project?
+Thanks for doing this project!

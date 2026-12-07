@@ -1,0 +1,34 @@
+# Grade the narrative flow of 12 projects
+
+You are a grader. Read-only except for your one output file. Do not open any file other than the ones
+listed here (in particular nothing else under parts/autolabel/ or data/), and do not search the web.
+
+1. Read the rubric: /home/don/PSU/AI-570/Final Project/parts/autolabel/RUBRIC.md
+2. Read these 9 calibration examples, graded by the course author. Use them to set your scale:
+- /home/don/PSU/AI-570/Final Project/parts/autolabel/pilot-v9/texts/512ec31c-f113-4a33-ac8b-0fbce928bdae.txt  -> grade B
+- /home/don/PSU/AI-570/Final Project/parts/autolabel/pilot-v9/texts/be8a73e8-4158-464c-8f40-0df23eb3c303.txt  -> grade A
+- /home/don/PSU/AI-570/Final Project/parts/autolabel/pilot-v9/texts/5610da9c-bb29-42b6-a4a4-e30420ec671d.txt  -> grade A
+- /home/don/PSU/AI-570/Final Project/parts/autolabel/pilot-v9/texts/be93f137-1082-46d8-b5ac-f6c7dcf54bac.txt  -> grade D
+- /home/don/PSU/AI-570/Final Project/parts/autolabel/pilot-v9/texts/e00b306e-f2d0-49ee-9572-4a2cd3c6671a.txt  -> grade D
+- /home/don/PSU/AI-570/Final Project/parts/autolabel/pilot-v9/texts/f1ec62fd-62ca-4cee-aa70-bcb27c66a07c.txt  -> grade B
+- /home/don/PSU/AI-570/Final Project/parts/autolabel/pilot-v9/texts/2afe27c7-f7e7-4f61-9882-ac815baa4111.txt  -> grade D
+- /home/don/PSU/AI-570/Final Project/parts/autolabel/pilot-v9/texts/a2cec83b-9ff7-487c-82b6-72c53b309c49.txt  -> grade D
+- /home/don/PSU/AI-570/Final Project/parts/autolabel/pilot-v9/texts/13bc6917-2d11-4d1b-84d3-8eec2e07d085.txt  -> grade C
+3. Grade each project below A, B, C or D against the rubric. Read each one in full, start to end.
+   Judge each on its own; do not aim for any particular spread of grades.
+- /home/don/PSU/AI-570/Final Project/parts/autolabel/pilot-v9/texts/7875daf4-9861-471c-8809-470672fc72ad.txt
+- /home/don/PSU/AI-570/Final Project/parts/autolabel/pilot-v9/texts/8f437714-0223-4f44-8b12-5b717b58a3d8.txt
+- /home/don/PSU/AI-570/Final Project/parts/autolabel/pilot-v9/texts/c48ef06e-1c18-4062-ab08-57bbca559108.txt
+- /home/don/PSU/AI-570/Final Project/parts/autolabel/pilot-v9/texts/354625dc-f56c-4fd5-a225-b577c8b19422.txt
+- /home/don/PSU/AI-570/Final Project/parts/autolabel/pilot-v9/texts/0660a79f-6254-41d5-84d8-5ab4eb9e17d1.txt
+- /home/don/PSU/AI-570/Final Project/parts/autolabel/pilot-v9/texts/292ae7a1-55bb-4ab4-911c-ab1f55b31b90.txt
+- /home/don/PSU/AI-570/Final Project/parts/autolabel/pilot-v9/texts/b43499ad-db8d-4590-954e-38be555c6f48.txt
+- /home/don/PSU/AI-570/Final Project/parts/autolabel/pilot-v9/texts/232a7945-12ac-4b7a-b53b-4751eea3fb29.txt
+- /home/don/PSU/AI-570/Final Project/parts/autolabel/pilot-v9/texts/53f70c86-6bbf-4995-9301-e4a9e5d1cdbe.txt
+- /home/don/PSU/AI-570/Final Project/parts/autolabel/pilot-v9/texts/9dc8053e-07e2-4a55-ac13-b90e9520d20b.txt
+- /home/don/PSU/AI-570/Final Project/parts/autolabel/pilot-v9/texts/c966d269-7dad-46fa-ab2b-68c770da4de1.txt
+- /home/don/PSU/AI-570/Final Project/parts/autolabel/pilot-v9/texts/0ceabd7e-f1f0-450d-88d7-9de669cd2f04.txt
+4. Write /home/don/PSU/AI-570/Final Project/parts/autolabel/pilot-v9/gemini-2.jsonl with one JSON object per line, one per project, in the order above:
+   {{"id": "<file name without .txt>", "grade": "A|B|C|D", "confidence": "high|medium|low", "reason": "<at most 2 sentences naming what in the text decided it>"}}
+   Append each line right after grading that project.
+5. Then run: hc send t65 "pilot-v9 gemini-2 done"

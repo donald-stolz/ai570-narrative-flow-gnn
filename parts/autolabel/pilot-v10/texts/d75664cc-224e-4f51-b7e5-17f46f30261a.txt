@@ -1,0 +1,892 @@
+# Part 4: Azure DevOps CI Pipeline
+
+## Intro
+30 Second Summary
+A small code change can look harmless on one computer while quietly breaking the version everyone else relies on. Without an automatic check, the problem often appears when someone tries to use the finished app.
+In this project, you will automate the Java web app from Parts 1 to 3 with a commit-driven continuous integration pipeline in Azure DevOps. The finished workflow will run on Microsoft-hosted compute or your own Ubuntu VM.
+What You'll Build
+A pull request merge into main becomes a green Azure Pipelines run with example-web-project.war ready to download from the Summary.
+By the end of this project, you'll have:
+Automatic builds that start whenever a change reaches main.
+Flexible compute that runs the same workflow on a Microsoft-hosted Ubuntu agent or your self-hosted Ubuntu VM.
+A downloadable WAR artifact produced by Maven with build logs that show how the package was created.
+Secret Mission: Break a JUnit quality gate on purpose. Diagnose the failed run before repairing the test to restore artifact publishing.
+Are there any prerequisites?
+This project continues directly from Parts 1 to 3. You need the existing example-web-project repository plus an active Ubuntu VM running OpenJDK 17 and Apache Maven 3.9 or newer.
+Your Azure DevOps access must include Azure Pipelines, Azure Artifacts, and permission to register an agent in the Default pool.
+
+## Step 1: Before We Start
+Before We Start
+Before any hands-on work, lock in what this pipeline will automate. You will also define why a failed test must block the release artifact.
+What are we doing in this project?
+
+## Step 2: Verify the Part 3 Environment
+Verify the Part 3 Environment
+Your continuous integration pipeline can only be trusted if the Part 3 environment still matches the app you intend to build. This step confirms that baseline before any pipeline file or agent is introduced.
+You will confirm the existing app in Azure Repos within Azure DevOps Services from Microsoft Edge. You will also verify the Ubuntu virtual machine's Java build toolchain.
+In this step, get ready to:
+Confirm access to the existing Azure DevOps project.
+Inspect the Part 3 repository on the main branch.
+Capture the VM's build-tool versions and Java home path.
+What are we doing in this step?
+Confirm access to Azure DevOps
+Azure DevOps Services keeps the existing Part 3 project in one place. Seeing Repos and Azure Pipelines confirms that your account can reach the source area and automation area.
+Press the Windows key to open the search bar.
+Type Microsoft Edge into the search bar.
+Press Enter to open Microsoft Edge.
+Enter your existing Azure DevOps Services organization URL in the address bar.
+Sign in with the Azure account you used in Part 3.
+Select the existing Azure DevOps project from Part 3.
+Confirm that Repos is visible in the left navigation.
+Confirm that Pipelines is visible in the left navigation.
+Your existing project is reachable again. You now have access to the source and pipeline areas needed for this project.
+Can't find the project or Pipelines?
+Confirm that Microsoft Edge is signed in with the same Azure account you used for Part 3.
+Confirm that the organization URL belongs to the Azure DevOps Services organization from Part 3.
+Ask your project administrator to confirm your pipeline permissions if Pipelines is missing.
+Get help checking your account and project access.
+Inspect the repository and branch
+The pipeline will build whatever is stored in the selected repository branch. Confirming the Part 3 files on main prevents the next step from targeting the wrong source.
+Select Repos in the left navigation.
+Select example-web-project from the repository selector.
+Select main from the branch selector.
+Confirm that the branch selector shows main.
+Confirm that pom.xml is visible at the top level of the repository.
+Expand the src/main/webapp folder path in the file tree.
+Confirm that index.jsp is visible inside src/main/webapp.
+Why do these files matter?
+The pom.xml file tells Maven how to build the app. The finalName setting from Part 1 produces target/example-web-project.war when Maven runs the clean package goals.
+The src/main/webapp/index.jsp file is the web page packaged inside that WAR artifact. Seeing both files confirms that you opened the intended Part 3 repository.
+That's the source baseline confirmed. The repository is on main with the Maven configuration and web page in place.
+Take a screenshot of example-web-project on main with pom.xml and index.jsp visible.
+Verify Maven and Java on the VM
+The Maven version check reports the build tool plus the Java runtime it uses. Its output also gives you the Java home path that the self-hosted agent may need later.
+Reconnect to the active Ubuntu VM using the same method you used in Part 2.
+Before you run the check, do you expect the VM to report the same Maven and Java versions you used in Part 3?
+Check the VM's build toolchain by running this command:
+mvn -v
+What does this command confirm?
+The mvn -v command checks the Maven installation without changing the repository.
+The first part of the output identifies the installed Maven version.
+The Java details identify the runtime Maven uses for builds.
+The Java home entry shows the runtime path on the Ubuntu VM.
+You should see Apache Maven 3.9 or newer with OpenJDK 17. The output also shows the Java home path.
+Locate the Java home path in the command output.
+Record the path here: your Java home path.
+Seeing the wrong toolchain?
+Restore the Maven installation from Part 1 if the terminal cannot run the command.
+Upgrade Maven if the reported version is lower than 3.9.
+Restore the OpenJDK 17 setup from Part 1 if Maven reports another Java version.
+Get help interpreting your Maven and Java version output.
+Take a screenshot of the terminal showing the Maven and Java version output.
+Your Part 3 baseline is confirmed. Next, you will turn this working Maven project into its first hosted CI run.
+
+## Step 3: Build the Hosted CI Pipeline
+Build the Hosted CI Pipeline
+Your Part 3 repository now has a confirmed WAR path and build toolchain. This step turns that baseline into a hosted continuous integration run.
+The build must also keep dependency traffic inside Azure Artifacts. You will commit a pipeline-specific Maven settings file that authenticates with the job token without changing the agent user's persistent configuration.
+Hosted capacity is assigned at the organization level. Checking it first prevents a missing grant from looking like a YAML failure.
+In this step, get ready to:
+Check whether Microsoft-hosted parallelism is available.
+Grant the build identity access to the Maven feed.
+Merge the hosted pipeline through a pull request and inspect its output.
+What are we doing in this step?
+Check hosted capacity and feed access
+A Microsoft-hosted job needs an organization allocation before Azure DevOps can provide its temporary VM. The allocation is separate from the YAML file.
+Select Organization settings in the lower-left corner.
+Select Parallel jobs under Pipelines.
+Find the Microsoft-hosted parallel jobs allocation.
+✔️ Microsoft-hosted shows 1 or more
+Your organization can run the hosted baseline. Continue with the feed permission check below.
+ⓧ Microsoft-hosted shows 0
+A value of 0 means this organization cannot start a Microsoft-hosted job yet. This project still works through the self-hosted path.
+Open the free parallelism grant request form.
+Submit the organization details requested by Microsoft.
+Continue through the pipeline setup so the YAML reaches main.
+Skip the hosted-result inspection when prompted.
+Continue to the Default-pool step to use your self-hosted VM.
+Why can I continue?
+Grant requests can take several business days. Using the self-hosted route keeps this project moving while Microsoft reviews the request.
+The pipeline runs as the project's Build Service identity. That identity needs permission to download packages and save packages from upstream sources.
+Return to your Azure DevOps project.
+Select Artifacts in the left navigation.
+Select example-devops-feed from the feed selector.
+Select the gear icon to open Feed settings.
+Select Permissions.
+Select Add users/groups.
+Search for the Build Service identity for this project.
+Assign Feed and Upstream Reader (Collaborator) and save the permission.
+The Build Service can now restore packages through the feed. This role also lets the feed save a package the first time an upstream source supplies it.
+Select Connect to feed on example-devops-feed.
+Select Maven.
+Copy the project-scoped Maven feed URL.
+Record the URL here: your Maven feed URL.
+Define the hosted build
+A repository-scoped settings file keeps the feed configuration consistent on hosted and self-hosted agents. Maven reads the job token at runtime, so the committed file contains no credential.
+Select Repos in the left navigation.
+Select Files.
+Open the repository file toolbar.
+Select New.
+Select File.
+Enter ci-settings.xml as the file name so it sits at the repository root.
+Add the pipeline-specific Maven configuration by pasting:
+<settings xmlns="http://maven.apache.org/SETTINGS/1.0.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.0.0 https://maven.apache.org/xsd/settings-1.0.0.xsd">
+  <servers>
+    <server>
+      <id>example-devops-feed</id>
+      <username>AzureDevOps</username>
+      <password>${env.SYSTEM_ACCESSTOKEN}</password>
+    </server>
+  </servers>
+  <mirrors>
+    <mirror>
+      <id>example-devops-feed</id>
+      <url>[[MAVEN_FEED_URL="your Maven feed URL"]]</url>
+      <mirrorOf>*</mirrorOf>
+    </mirror>
+  </mirrors>
+</settings>
+How does the feed routing work?
+The server entry matches the example-devops-feed mirror and uses AzureDevOps as the username.
+The password reads SYSTEM_ACCESSTOKEN from the Maven task's environment, so no secret is committed.
+The mirrorOf value * sends every repository request through the Azure Artifacts feed.
+The pipeline leaves ~/.m2/settings.xml unchanged, which makes repeated self-hosted runs safe.
+Commit ci-settings.xml to a new branch named add-ci-settings.
+Create a pull request targeting main.
+Complete the pull request.
+Select Pipelines in the left navigation.
+Select New pipeline.
+Choose Azure Repos Git as the code location.
+Select the example-web-project repository.
+Create the pipeline from Starter pipeline by replacing its contents with this workflow:
+trigger:
+- main
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+- task: Maven@4
+  displayName: 'Build WAR with Maven'
+  inputs:
+    mavenPOMFile: 'pom.xml'
+    goals: 'clean package'
+    options: '-s ci-settings.xml'
+    publishJUnitResults: false
+    javaHomeOption: 'JDKVersion'
+    jdkVersionOption: '1.17'
+    jdkArchitectureOption: 'x64'
+    mavenVersionOption: 'Default'
+  env:
+    SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+
+- task: PublishPipelineArtifact@1
+  displayName: 'Publish WAR artifact'
+  inputs:
+    targetPath: '$(System.DefaultWorkingDirectory)/target/example-web-project.war'
+    artifact: 'war-package'
+    publishLocation: 'pipeline'
+What does the build publish?
+The options input tells Maven to use ci-settings.xml instead of the agent user's settings file.
+The task maps System.AccessToken to the environment name referenced by the settings file.
+The clean package goals use the finalName setting from Part 1.
+The artifact task publishes target/example-web-project.war as war-package.
+The workflow and its Maven settings now live in source control. Compare the complete pipeline before you create its branch.
+✔️ Awesome, I've got everything!
+Your workflow uses the committed Maven settings, maps the runtime token, builds with Java 17, and publishes the expected WAR file.
+ⓧ I'd like to double check the full code
+trigger:
+- main
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+- task: Maven@4
+  displayName: 'Build WAR with Maven'
+  inputs:
+    mavenPOMFile: 'pom.xml'
+    goals: 'clean package'
+    options: '-s ci-settings.xml'
+    publishJUnitResults: false
+    javaHomeOption: 'JDKVersion'
+    jdkVersionOption: '1.17'
+    jdkArchitectureOption: 'x64'
+    mavenVersionOption: 'Default'
+  env:
+    SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+
+- task: PublishPipelineArtifact@1
+  displayName: 'Publish WAR artifact'
+  inputs:
+    targetPath: '$(System.DefaultWorkingDirectory)/target/example-web-project.war'
+    artifact: 'war-package'
+    publishLocation: 'pipeline'
+Seeing a YAML warning?
+Confirm that ci-settings.xml is at the repository root.
+Check that the server and mirror IDs both match example-devops-feed.
+Check that options and env are aligned with inputs and the Maven task.
+Check that the WAR path ends with target/example-web-project.war.
+Help me check the completed hosted pipeline.
+Merge the pipeline and inspect the result
+Part 2 protects main with a pull request policy. The pipeline definition must follow the same reviewed route as application code.
+Select Save and run in the upper-right corner.
+Select the option to create a new branch.
+Enter add-hosted-ci-pipeline as the branch name.
+Select the option to start a pull request.
+Save the pipeline definition to the new branch.
+Create the pull request with main as the target branch.
+Complete the required pull request policy checks.
+Complete the pull request to merge the YAML into main.
+Before you inspect the run, do you expect the merge commit to receive a fresh hosted VM or reuse your Ubuntu VM?
+✔️ Hosted capacity is available
+The merge into main starts the hosted run. The first dependency restore can take a few minutes while the feed saves upstream packages.
+Open the run created by the completed pull request.
+Expand Build WAR with Maven.
+Confirm that dependency download lines contain pkgs.dev.azure.com.
+Confirm that the Maven log ends with BUILD SUCCESS.
+Open the run's Summary.
+Open war-package.
+Confirm that it contains example-web-project.war.
+That hosted baseline is complete. Maven used the repository settings and runtime job token to reach Azure Artifacts, then preserved the deployable WAR outside the temporary VM.
+ⓧ Hosted capacity is 0
+The merge may report No hosted parallelism has been purchased or granted. This is an organization-capacity result, not a build-definition failure.
+Confirm that the completed pull request placed azure-pipelines.yml on main.
+Keep the grant request for later hosted runs.
+Continue to the Default-pool step.
+Downloads missing from pkgs.dev.azure.com?
+If the log reports an authorization failure, return to Feed settings and confirm that the project's Build Service identity has the Feed and Upstream Reader (Collaborator) role.
+Confirm that the Maven task maps SYSTEM_ACCESSTOKEN to $(System.AccessToken) and that the settings file uses the same environment-variable name.
+If downloads still show Maven Central, confirm that mirrorOf is * and that the feed URL ends with /maven/v1.
+Help me troubleshoot the Azure Artifacts restore.
+Take a screenshot of your hosted-path result: example-web-project.war in a green Summary, or Parallel jobs showing 0.
+How does the build use example-devops-feed?
+Your hosted definition now lives on protected main. Next, you will point the same feed-backed workflow at the Default pool and expose its missing-agent dependency.
+
+## Step 4: Switch to the Default Pool
+Switch to the Default Pool
+Your feed-backed pipeline definition is now on protected main. If hosted capacity was available, it also produced the first downloadable WAR.
+Azure Pipelines uses an agent pool to match each job with compute. This step points the same workflow at the private Default pool without weakening its feed or build configuration.
+No compatible agent is registered yet. The resulting queue makes that missing compute visible before you configure the VM.
+In this step, get ready to:
+Replace the hosted pool with the Default pool and Maven demand.
+Merge the pool change through a pull request.
+Inspect the queued job and identify its missing requirement.
+What are we doing in this step?
+Replace the hosted pool
+The pool block controls where Azure Pipelines schedules the job. Every feed, Maven, and artifact task stays unchanged.
+Open the example-web-project pipeline.
+Select Edit to open azure-pipelines.yml.
+Find this hosted pool block:
+pool:
+  vmImage: ubuntu-latest
+Replace the hosted pool block with this Default-pool configuration:
+pool:
+  name: Default
+  demands:
+  - maven
+How does pool matching work?
+The name setting sends the job to the private Default pool.
+The maven demand requires an agent that advertises Maven.
+The scheduler holds the job until one online agent satisfies both requirements.
+The pool is the only workflow change. Use the complete reference to confirm that Azure Artifacts and the corrected WAR path remain in place.
+✔️ Awesome, I've got everything!
+Your pool edit preserves authentication, mirror routing, the Maven build, and WAR publication.
+ⓧ I'd like to double check the full code
+trigger:
+- main
+
+pool:
+  name: Default
+  demands:
+  - maven
+
+steps:
+- task: Maven@4
+  displayName: 'Build WAR with Maven'
+  inputs:
+    mavenPOMFile: 'pom.xml'
+    goals: 'clean package'
+    options: '-s ci-settings.xml'
+    publishJUnitResults: false
+    javaHomeOption: 'JDKVersion'
+    jdkVersionOption: '1.17'
+    jdkArchitectureOption: 'x64'
+    mavenVersionOption: 'Default'
+  env:
+    SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+
+- task: PublishPipelineArtifact@1
+  displayName: 'Publish WAR artifact'
+  inputs:
+    targetPath: '$(System.DefaultWorkingDirectory)/target/example-web-project.war'
+    artifact: 'war-package'
+    publishLocation: 'pipeline'
+Before you save, do you think the job can start immediately when the pool requires an online agent with Maven?
+Select Validate and save in the pipeline editor.
+Select the option to create a new branch.
+Enter switch-to-default-pool as the branch name.
+Select the option to start a pull request.
+Save the YAML to the new branch.
+Create the pull request with main as the target branch.
+Complete the required pull request policy checks.
+Complete the pull request.
+The merge into main starts a run that targets the Default pool. It stays queued because no online agent currently satisfies the maven demand.
+Did the run start on hosted compute?
+If the new run starts on hosted compute, confirm that the merged version of azure-pipelines.yml contains name: Default.
+Help me check why the latest run still uses hosted compute.
+Inspect the queued job
+A queued job separates valid pipeline instructions from unavailable compute. Its scheduling details reveal whether the blocker is agent availability, capability matching, or authorization.
+Open the latest run from the pipeline history.
+Select the queued job.
+Read the scheduling details.
+Identify the requirement blocking the job.
+What does the diagnosis mean?
+A message about no online agent means the Default pool has no active compute for this job.
+A message about an unmet maven demand means an agent is present without the required Maven capability.
+A pool authorization message means the pipeline cannot use the selected pool.
+Keep the maven demand in place. It records the software contract that the build machine must satisfy.
+Before you open the run history, predict the two compute states it should preserve.
+Return to the pipeline's run history.
+If hosted capacity was available, you will see the earlier ubuntu-latest run with its artifact. You will also see the latest Default run waiting in the queue.
+Take a screenshot of the queued Default-pool job and its scheduling details.
+Which scheduling requirement is blocking the latest run?
+Your pipeline now targets the private pool without losing its feed-backed Maven build. Next, you will register the Ubuntu VM as the compatible agent this queue needs.
+
+## Step 5: Register the Self-Hosted Agent
+Register the Self-Hosted Agent
+Your feed-backed pipeline is waiting in the Default pool. It needs an online machine that advertises Maven.
+Your existing Ubuntu VM already has Java 17 and Maven 3.9 or newer. You will register an Azure Pipelines Agent and run it as a service.
+Agent registration needs a temporary credential. A narrowly scoped personal access token provides that one-time access without becoming a long-lived agent secret.
+In this step, get ready to:
+Create a short-lived PAT for agent registration.
+Register the Linux agent in the Default pool and revoke the PAT.
+Verify the agent capabilities and release the queued run.
+What are we doing in this step?
+Create the registration token
+A personal access token is as sensitive as a password. This token receives only the agent-pool scope and the shortest practical expiry.
+Open your user settings from the Azure DevOps header.
+Select Personal access tokens.
+Select New Token.
+Enter temporary-agent-registration as the token name.
+Select only the current Azure DevOps organization.
+Set the shortest expiry that gives you enough time to finish registration.
+Select Show all scopes.
+Select only Agent Pools (Read and manage).
+Confirm that every other scope is cleared.
+Select Create.
+Copy the token into a secure temporary location.
+Protect the temporary token
+The token appears only once. Keep it out of screenshots, source files, pipeline YAML, and terminal history.
+Azure DevOps uses this PAT only during initial agent registration. The configured agent uses its own connection afterward, so you can revoke the PAT as soon as registration succeeds.
+Download and register the Linux agent
+The portal supplies the current Linux agent package and extraction commands. Using those displayed commands avoids pinning this project to an old agent download.
+Select Organization settings in the lower-left corner.
+Select Agent pools.
+Select the Default pool.
+Select the Agents tab.
+Select New agent.
+Choose Linux.
+Choose x64.
+Copy the displayed download command.
+Return to the Ubuntu VM terminal.
+Run the copied download command.
+Copy the displayed extraction commands.
+Run the extraction commands in their displayed order.
+Move into the extracted agent directory using the displayed command.
+You should now be inside the extracted agent directory. The registration script in this directory connects the VM to the organization.
+Agent package did not extract?
+Confirm that every copied command came from the Linux x64 instructions. A package for another platform cannot configure this VM.
+Help me troubleshoot the agent download or extraction.
+The next command asks for your organization URL, authentication type, PAT, pool, and agent name. Use PAT as the authentication type and Default as the pool.
+Start the interactive registration by running:
+./config.sh
+What does this command do?
+The script registers this Linux machine in the selected pool. The PAT authorizes only this initial registration.
+Enter the Azure DevOps organization URL when prompted.
+Enter PAT when prompted for the authentication type.
+Paste the temporary token at the token prompt.
+Enter Default at the agent-pool prompt.
+Enter a descriptive agent name at the agent-name prompt.
+Accept the default work-folder value.
+Wait for the terminal to confirm successful registration.
+The registration is complete. Revoke the PAT now because the agent no longer needs it.
+Return to Personal access tokens from your user settings.
+Select temporary-agent-registration.
+Select Revoke.
+Select Revoke in the confirmation dialog.
+The token can no longer register or manage agents. Your configured agent remains valid because subsequent communication does not use that PAT.
+Install and start the agent service by running:
+sudo ./svc.sh install
+sudo ./svc.sh start
+sudo ./svc.sh status
+What do these commands do?
+The first command installs the configured agent as a system service.
+The second command starts the listener.
+The final command reports the service state.
+You should see the service reported as running.
+Configuration did not finish?
+Confirm that the organization URL is correct and that the PAT had only Agent Pools (Read and manage) selected. Create a replacement short-lived PAT if the first one expired before registration completed.
+Help me troubleshoot the registration.
+Verify capabilities and release the run
+A self-hosted agent reports installed software as capabilities. The pipeline's maven demand accepts this VM only when Maven is visible to the service.
+Return to the Agents tab for the Default pool.
+Refresh the page.
+Confirm that the new Linux agent shows Online.
+Select the agent.
+Select the Capabilities tab.
+Confirm that maven is listed.
+Confirm that the detected Maven version is 3.9 or newer.
+Confirm that Java 17 is available to the agent.
+✔️ Maven and Java are detected
+The agent satisfies the pipeline demand. Your VM is ready to claim the waiting job.
+ⓧ A capability is missing
+The service captured its environment during registration. Refresh that snapshot so it can detect the installed toolchain.
+Return to the extracted agent directory.
+Refresh the service environment by running:
+./env.sh
+sudo ./svc.sh stop
+sudo ./svc.sh start
+Return to the agent's Capabilities tab.
+Refresh the page.
+Confirm that maven and Java 17 now appear.
+Capabilities still missing?
+Confirm that Maven 3.9 or newer and Java 17 are available to the same Linux account that owns the agent service.
+Help me restore the missing capabilities.
+Before you refresh the queued run, do you think the online agent now satisfies every scheduling requirement?
+Return to the queued Default-pool run.
+Refresh the run page.
+You should see the job leave the queue and begin on the self-hosted Linux agent. If the earlier attempt cannot resume, rerun it from the run page.
+Run still queued?
+Confirm that the agent remains Online and still advertises maven.
+Use the authorization control in the queued-job details if Azure DevOps reports that the pipeline cannot use the pool.
+Help me diagnose the queued run.
+Take a screenshot of the Linux agent showing Online in the Default pool.
+What allows the Default pool to schedule this pipeline now?
+Your Ubuntu VM can now claim feed-backed Maven jobs from the Default pool. Next, you will inspect the run to prove the expected agent, feed, and WAR output were used.
+
+## Step 6: Inspect the Self-Hosted Build
+Inspect the Self-Hosted Build
+Your Ubuntu VM is now an online self-hosted agent in the Default pool. The waiting job can finally run on that machine.
+A green result alone cannot prove which machine or package source handled the build. The logs must name the agent, report Java 17 and Maven 3.9 or newer, and show downloads from pkgs.dev.azure.com.
+You will then merge a page edit through a pull request. The merge commit should trigger the same self-hosted workflow without a manual start.
+In this step, get ready to:
+Inspect the self-hosted job and its Azure Artifacts downloads.
+Verify the published WAR artifact.
+Merge a page edit and observe the main-branch trigger.
+What are we doing in this step?
+Inspect the successful self-hosted job
+The online agent satisfies the maven demand. The job details and logs now provide evidence that the intended VM executed the workflow.
+Open Pipelines in your Azure DevOps project.
+Open the example-web-project pipeline.
+Open the completed Default-pool run.
+Open its job log.
+Find the agent name in the job details.
+Confirm that it matches the Online Linux agent in the Default pool.
+Expand Build WAR with Maven.
+What proves the correct path ran?
+The job details name the same Linux agent shown as Online in the Default pool.
+The Maven task reports Java 17.
+The Maven task reports Apache Maven 3.9 or newer.
+Dependency download lines contain pkgs.dev.azure.com.
+The Maven task ends with BUILD SUCCESS.
+You have traced the green result to your Ubuntu VM and the Azure Artifacts feed. The same workflow now has evidence for its compute and dependency path.
+Run queued or failing?
+If the run remains queued, confirm that the agent shows Online and advertises maven.
+If feed authentication fails, confirm that the project's Build Service identity still has Feed and Upstream Reader (Collaborator) on example-devops-feed.
+Help me diagnose the self-hosted run.
+Verify the WAR artifact
+The build log proves that Maven packaged the application. The artifact check proves that Azure Pipelines preserved the exact file produced by the Part 1 finalName setting.
+Expand Publish WAR artifact in the job log.
+Confirm that the publication path contains target/example-web-project.war.
+Return to the run's Summary.
+Select the war-package artifact.
+Expand its contents.
+Confirm that example-web-project.war is listed.
+Download example-web-project.war.
+The downloaded file is the deployable output from your self-hosted build. Its name now matches the Maven configuration established in Part 1.
+Use the tabs below to confirm that the source-controlled pipeline matches the workflow that produced it.
+✔️ Awesome, I've got everything!
+Your self-hosted run authenticated to Azure Artifacts and published example-web-project.war inside war-package.
+ⓧ I'd like to double check the full code
+trigger:
+- main
+
+pool:
+  name: Default
+  demands:
+  - maven
+
+steps:
+- task: Maven@4
+  displayName: 'Build WAR with Maven'
+  inputs:
+    mavenPOMFile: 'pom.xml'
+    goals: 'clean package'
+    options: '-s ci-settings.xml'
+    publishJUnitResults: false
+    javaHomeOption: 'JDKVersion'
+    jdkVersionOption: '1.17'
+    jdkArchitectureOption: 'x64'
+    mavenVersionOption: 'Default'
+  env:
+    SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+
+- task: PublishPipelineArtifact@1
+  displayName: 'Publish WAR artifact'
+  inputs:
+    targetPath: '$(System.DefaultWorkingDirectory)/target/example-web-project.war'
+    artifact: 'war-package'
+    publishLocation: 'pipeline'
+Cannot find example-web-project.war?
+Check that the Maven build ends with BUILD SUCCESS before the artifact task begins.
+Check that the artifact task uses target/example-web-project.war and that you opened the latest successful run.
+Help me find the missing WAR artifact.
+Trigger another run from a pull request merge
+A repeatable continuous integration workflow reacts when reviewed code reaches main. The protected branch means the page edit must arrive through a pull request.
+Open src/main/webapp/index.jsp in Azure Repos.
+Select Edit.
+Create a new branch named trigger-self-hosted-ci from main.
+Change one visible page line to Self-hosted CI verified.
+Enter Trigger self-hosted CI check as the commit message.
+Commit the edit to trigger-self-hosted-ci.
+Create a pull request targeting main.
+Complete the required pull request policy checks.
+Before you complete the pull request, do you expect the main trigger to start a run from the merge commit?
+Complete the pull request.
+Return to Pipelines.
+Open the run created by the merge commit.
+Wait for the run to finish.
+Confirm that the job names your self-hosted Linux agent.
+Confirm that Maven downloads use pkgs.dev.azure.com.
+Confirm that the Maven task ends with BUILD SUCCESS.
+Confirm that war-package contains example-web-project.war.
+You have proved the full loop. A reviewed merge into main automatically launches the workflow on your Ubuntu VM and produces the corrected WAR artifact.
+Did the merge-triggered run fail?
+Confirm that the pull request completed and its merge commit reached main. Check that the YAML trigger still includes main.
+If the run stays queued, confirm that the Default-pool agent remains Online and advertises maven.
+Help me troubleshoot the triggered run.
+Take a screenshot of the successful merge-triggered run showing example-web-project.war in war-package.
+
+## Secret mission
+Break and Repair the JUnit Quality Gate
+Publish JUnit results, watch CI catch a broken test after it reaches main, then add Build validation so the next regression is blocked before merge.
+A green package proves that the project can compile. A published test result proves that the code also met an explicit expectation.
+You will add a JUnit dependency and test to the existing Maven build. You will first expose the risk of post-merge CI, then protect main with pre-merge Build validation.
+In this secret mission, get ready to:
+Add the JUnit dependency and publish a passing test result.
+Break the assertion and observe CI fail after the change merges.
+Repair the regression and restore the WAR artifact.
+Protect main with required Build validation, then repair a blocked pull request on the same branch.
+Why does a test become a gate?
+A quality gate turns a test result into a release decision. The artifact task follows the Maven task, so a failed test prevents example-web-project.war from being published.
+Publishing Surefire's XML report exposes the same result on the Azure Pipelines Tests tab. You can inspect a failure without searching the raw Maven log.
+Add and publish the JUnit gate
+The test needs JUnit on Maven's test classpath. Adding the dependency to pom.xml makes the API available during test compilation.
+Open pom.xml in Azure Repos.
+Create a branch named add-junit-gate from main.
+Find the closing </dependencies> tag.
+Add this dependency immediately before it:
+<dependency>
+  <groupId>junit</groupId>
+  <artifactId>junit</artifactId>
+  <version>3.8.1</version>
+  <scope>test</scope>
+</dependency>
+What does this dependency do?
+junit:junit:3.8.1 supplies the JUnit 3 test API.
+test scope keeps the dependency out of the packaged application.
+Save pom.xml to the add-junit-gate branch.
+Create src/test/java/com/example/PipelineGateTest.java on the same branch using the repository file toolbar.
+Add the passing test:
+package com.example;
+
+import junit.framework.TestCase;
+
+public class PipelineGateTest extends TestCase {
+    // Protect the build with a simple, deterministic assertion
+    public void testBuildMath() {
+        assertEquals(2, 1 + 1);
+    }
+}
+What does this test do?
+Extending TestCase provides JUnit assertions.
+The class name ends in Test so Maven Surefire can discover the file.
+The method name begins with test so JUnit 3 runs it.
+Before you merge this test, do you expect Maven to accept or reject the assertion?
+Commit pom.xml and PipelineGateTest.java to the branch.
+Create a pull request targeting main.
+Complete the pull request.
+Open the run created by the merge commit.
+Expand Build WAR with Maven.
+Confirm that PipelineGateTest passes before BUILD SUCCESS.
+Confirm that war-package contains example-web-project.war.
+The passing test now protects the build. The next change publishes its result outside the raw Maven log.
+Test missing from the Maven log?
+Confirm that the JUnit dependency sits inside the existing <dependencies> element.
+Confirm that the test path and package com.example; declaration match.
+Confirm that the branch merged into main before opening the run.
+Help me diagnose the missing JUnit test.
+The pipeline currently runs tests but leaves their results inside Maven's log. A small YAML edit publishes Surefire's XML report to Azure Pipelines.
+Open azure-pipelines.yml in Azure Repos.
+Create a branch named publish-junit-results from main.
+Find this Maven input:
+publishJUnitResults: false
+Replace it with these test-publication inputs:
+publishJUnitResults: true
+    testResultsFiles: '**/surefire-reports/TEST-*.xml'
+    testRunTitle: 'Maven unit tests'
+What changed in the pipeline?
+publishJUnitResults enables result publication.
+testResultsFiles selects Surefire's JUnit XML files.
+testRunTitle labels the result Maven unit tests on the run.
+Before you merge the YAML change, predict where the passing test will appear.
+Commit the YAML edit to publish-junit-results.
+Create a pull request targeting main.
+Complete the pull request.
+Open the run created by the merge commit.
+Select the Tests tab.
+Confirm that Maven unit tests contains one passed test.
+Return to the Summary and confirm that the WAR artifact still exists.
+The Tests tab now records the passing result beside the build. Your pipeline has a visible quality gate without losing Azure Artifacts routing or WAR publication.
+Tests tab empty?
+Confirm that publishJUnitResults: true and the Surefire pattern are indented inside the Maven@4 inputs.
+Inspect the Maven log to confirm that PipelineGateTest ran in this build.
+Help me find the missing published result.
+Break and repair after merge
+The current CI trigger starts only after main changes. You will let a deliberate regression merge so you can see the gap that Build validation closes.
+Open src/test/java/com/example/PipelineGateTest.java in Azure Repos.
+Create a branch named break-junit-after-merge from main.
+Find the passing assertion:
+assertEquals(2, 1 + 1);
+Replace the passing assertion with this deliberate failure:
+assertEquals(3, 1 + 1);
+Before you complete the pull request, do you expect the current CI trigger to test the change before or after it enters main?
+Commit the broken assertion to break-junit-after-merge.
+Create a pull request targeting main.
+Complete the pull request.
+Open Pipelines from the left sidebar.
+Open the run created by the merge commit.
+Select the Tests tab.
+You will see the assertion fail after the broken commit has reached main. The missing WAR artifact shows that CI stopped the package, but it could not stop the merge.
+Post-merge run still green?
+Confirm that the merged file contains assertEquals(3, 1 + 1); and that you opened the run for its merge commit.
+Help me diagnose the missing post-merge failure.
+What proved that CI found the regression only after it merged?
+The regression is now visible in main. Repair it before adding the policy that prevents the same mistake next time.
+Open PipelineGateTest.java in Azure Repos.
+Create a branch named repair-junit-after-merge from the current main.
+Find the broken assertion:
+assertEquals(3, 1 + 1);
+Restore the passing assertion:
+assertEquals(2, 1 + 1);
+Before you merge the repair, predict which test result and artifact should return.
+Commit the repair to repair-junit-after-merge.
+Create a pull request targeting main.
+Complete the pull request.
+Open the CI run created by the repair merge.
+Confirm that the Tests tab shows one passed test.
+Confirm that war-package contains example-web-project.war.
+The repair is green, but the experiment exposed a timing problem. Next, you will move that same pipeline check in front of the merge.
+Protect main with build validation
+A Build validation policy runs the pipeline against proposed pull request changes. This keeps a broken test out of main instead of discovering it after the merge.
+Open Project settings in the lower-left corner.
+Select Repositories.
+Select example-web-project.
+Select Policies.
+Select main under Branch Policies.
+Select the + button beside Build validation.
+Select your existing CI pipeline under Build pipeline.
+Select Automatic under Trigger.
+Select Required under Policy requirement.
+Select After 12 hours if main has been updated under build expiration.
+Enter CI build validation in Display name.
+Select Save.
+CI after merge and validation before merge
+CI after merge runs because main changed, so it checks code already accepted into the branch.
+Build validation before merge tests the pull request's proposed merge and blocks completion until it passes.
+The policy is live. Any new or updated pull request targeting main now queues the selected pipeline automatically.
+Open PipelineGateTest.java in Azure Repos.
+Create a branch named validate-junit-gate from main.
+Find the passing assertion:
+assertEquals(2, 1 + 1);
+Replace the assertion with this deliberate failure:
+assertEquals(3, 1 + 1);
+Before you open the pull request, do you expect the required policy to allow this assertion into main?
+Commit the failing assertion to validate-junit-gate.
+Create a pull request targeting main.
+Wait for the automatic Build validation run on the pull request to finish.
+Select View checks on the pull request's Overview tab.
+Open the failed CI build validation check.
+Confirm that Complete is blocked while the required build is failing.
+The failed required policy keeps the pull request open, so the broken assertion cannot enter main. Leave any bypass option unused because the policy failure is the evidence you need.
+Pull request not blocked?
+If no run starts, confirm that the policy uses Automatic and that the pull request is not a draft.
+If the run passes, confirm that the source branch contains assertEquals(3, 1 + 1); and that the policy uses the CI pipeline from this project.
+Help me diagnose a pull request that was not blocked.
+Take a screenshot of the pull request blocked by failed Build validation.
+Open Repos from the left sidebar.
+Select Files.
+Choose validate-junit-gate from the branch selector.
+Open src/test/java/com/example/PipelineGateTest.java.
+Find the failing assertion.
+Restore the passing assertion on this same branch:
+assertEquals(2, 1 + 1);
+Before you commit the repair, do you expect the same pull request to unlock automatically?
+Commit the repaired assertion to the existing validate-junit-gate branch.
+Return to the open pull request's Overview tab.
+Wait for the automatic Build validation run to finish.
+Select View checks.
+Confirm that CI build validation passed.
+Select Complete to merge the repaired branch into main.
+That is the protection loop complete. The same pull request stayed blocked while the test was broken, then unlocked when its updated source branch passed.
+Open Pipelines from the left sidebar.
+Open the CI run created after the merge.
+Select the Tests tab and confirm that it shows one passed test.
+Return to the Summary and confirm that war-package contains example-web-project.war.
+You have proved both controls. Build validation kept the regression out of main, while CI checked the commit after it merged.
+Use the final reference to check the test and pipeline files behind both validation runs.
+✔️ Awesome, I've got everything!
+Your final run is green with one passed test and the corrected WAR artifact.
+ⓧ I'd like to double check the full code
+trigger:
+- main
+
+pool:
+  name: Default
+  demands:
+  - maven
+
+steps:
+- task: Maven@4
+  displayName: 'Build and test WAR with Maven'
+  inputs:
+    mavenPOMFile: 'pom.xml'
+    goals: 'clean package'
+    options: '-s ci-settings.xml'
+    publishJUnitResults: true
+    testResultsFiles: '**/surefire-reports/TEST-*.xml'
+    testRunTitle: 'Maven unit tests'
+    javaHomeOption: 'JDKVersion'
+    jdkVersionOption: '1.17'
+    jdkArchitectureOption: 'x64'
+    mavenVersionOption: 'Default'
+  env:
+    SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+
+- task: PublishPipelineArtifact@1
+  displayName: 'Publish WAR artifact'
+  inputs:
+    targetPath: '$(System.DefaultWorkingDirectory)/target/example-web-project.war'
+    artifact: 'war-package'
+    publishLocation: 'pipeline'
+package com.example;
+
+import junit.framework.TestCase;
+
+public class PipelineGateTest extends TestCase {
+    // Protect the build with a simple, deterministic assertion
+    public void testBuildMath() {
+        assertEquals(2, 1 + 1);
+    }
+}
+Take a screenshot of the completed pull request with passing Build validation.
+
+## Mission accomplished
+Nice Work!
+Brilliant work! You have turned the Maven web app from Part 3 into a pull-request-driven Azure Pipelines workflow that produces example-web-project.war only after validation passes.
+What you learned:
+Built a source-controlled continuous integration workflow that authenticates to Azure Artifacts and routes Maven downloads through example-devops-feed.
+Moved the same workflow from a Microsoft-hosted agent to your self-hosted agent while keeping Java 17, Maven 3.9 or newer, and the Default-pool capability checks.
+Used protected-branch delivery to merge changes through pull requests. Each merge to main produced example-web-project.war in the war-package artifact.
+Secret Mission: Added a JUnit dependency and published Surefire results to the Tests tab. A deliberate failure blocked WAR publication until the repair reached main.
+Ready to quiz yourself?
+
+## Before you go
+Clean Up Your Resources
+Choose whether to keep the CI resources active, pause the running compute, or remove the pipeline and agent registration. Your Microsoft-hosted capacity depends on the allocation shown under Parallel jobs.
+Cost warning
+Microsoft-hosted capacity is available only when your organization has a grant or purchased parallelism. The earlier Parallel jobs check shows the capacity available to your organization.
+The existing Ubuntu VM continues to incur its normal charges while allocated. Pause or deallocate that VM when you are finished using it.
+Resources you used:
+The Azure Pipelines definition for example-web-project. Its run history includes the published test results and downloadable war-package artifacts.
+The Linux x64 Azure Pipelines Agent 4.x service and its registration in the Default pool.
+The existing Ubuntu VM that provides the self-hosted build compute.
+What stays in the repository?
+The example-web-project repository remains the source of truth for this project series. Keep azure-pipelines.yml committed on main.
+Keep the JUnit gate at src/test/java/com/example/PipelineGateTest.java. These files let you recreate the pipeline after removing its Azure DevOps definition.
+Keep everything running
+No action needed. Choose this if you plan to keep building the web app or want future commits to run through continuous integration.
+Leave the agent service running on the Ubuntu VM.
+Retain the example-web-project pipeline and its run history.
+Keep the Ubuntu VM allocated while you are actively using its self-hosted agent.
+Merge future changes into main through pull requests when you want the pipeline to build the WAR file.
+Pause - I'll come back to this later
+Stop the agent service to pause self-hosted jobs. Your pipeline definition and repository remain available for later.
+Return to the extracted agent directory on the Ubuntu VM from earlier.
+Stop the agent service and check its state by running:
+sudo ./svc.sh stop
+sudo ./svc.sh status
+What do these commands do?
+The first command stops the generated agent service.
+The second command reports the service status so you can confirm that it is no longer listening for jobs.
+You should see that the agent service is no longer running.
+Agent service still running?
+Confirm that your terminal is inside the extracted agent directory. The svc.sh script lives in that directory.
+Help me troubleshoot why the Azure Pipelines Agent service did not stop.
+Deallocate the existing Ubuntu VM using the same procedure from Part 2.
+Confirm that the VM is deallocated and no longer using active compute.
+Reallocate the existing Ubuntu VM when you are ready to resume.
+Return to the extracted agent directory on the Ubuntu VM.
+Start the agent service and check its state by running:
+sudo ./svc.sh start
+sudo ./svc.sh status
+What do these commands do?
+The first command starts the registered agent service.
+The second command confirms that the service is running again.
+Return to Organization settings in Azure DevOps Services.
+Open Agent pools.
+Select Default.
+Select Agents.
+Confirm that your Linux agent shows Online.
+Your self-hosted runner is ready again. New commits to main can now reach the agent.
+Agent remains offline?
+Check that the Ubuntu VM is running. Confirm that the service status reports a running agent.
+Help me reconnect my offline Azure Pipelines Agent.
+Delete - I don't want to use this again
+Removing the registration looks final because the agent disappears from the pool. Your existing example-web-project repository stays intact as the source of truth for the series.
+Return to the extracted agent directory on the Ubuntu VM from earlier.
+Prepare to reuse the same Azure DevOps authentication method if the removal script requests it.
+Stop the service and remove the agent registration by running:
+sudo ./svc.sh stop
+sudo ./svc.sh uninstall
+./config.sh remove
+What do these commands do?
+The first command stops the agent so it cannot accept another job during cleanup.
+The second command uninstalls the generated service from the Ubuntu VM.
+The final command removes the agent registration from Azure DevOps Services.
+Delete the extracted agent directory from the Ubuntu VM using the same terminal file-management method you used when creating it.
+Confirm that the extracted agent directory no longer appears in its parent directory.
+Switch back to Azure DevOps Services in Microsoft Edge.
+Select Organization settings.
+Open Agent pools.
+Select Default.
+Select Agents.
+Confirm that the removed Linux agent is no longer listed.
+That clears the agent service and its organization registration. The VM no longer participates in the Default pool.
+Agent still listed?
+Refresh the Agents page after the removal script finishes. If the registration remains, rerun the removal command from the extracted agent directory.
+Help me remove a lingering self-hosted agent registration.
+Deallocate the existing Ubuntu VM using the same procedure from Part 2.
+Confirm that the VM is deallocated and no longer using active compute.
+Return to the Pipelines list in Azure DevOps Services.
+Select the example-web-project pipeline.
+Select More actions.
+Select Delete only if you no longer need the run history.
+Complete the confirmation prompt.
+The pipeline definition and its retained run history are removed from Azure DevOps Services. The committed YAML and JUnit test remain safely stored in the repository.
+What were the key tools and concepts you learnt in this project?
+How long did it take you to complete this project?
+Thanks for doing this project!

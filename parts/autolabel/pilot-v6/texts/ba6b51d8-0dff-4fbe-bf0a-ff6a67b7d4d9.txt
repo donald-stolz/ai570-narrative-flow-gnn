@@ -1,0 +1,1691 @@
+# Private PARA System with OpenCode
+
+## Intro
+30 Second Summary
+Personal notes and work notes often start in the same pile. That convenience can expose private information to the wrong AI service.
+In this project, you will build physically separate Personal-PARA and Work-PARA vaults with Obsidian and OpenCode. Your PARA workflow will process private text, work notes, voice, and images locally while restricting hosted AI to fictional samples.
+What You'll Build
+You'll see each new capture land in the right PARA folder while blocked requests prove that personal, work, and fictional data stay in their own lanes.
+By the end of this project, you'll have:
+A local personal workflow that turns private text, voice, and images into useful PARA notes without sending real content to a hosted model.
+A restricted fictional sandbox that organizes a safe sample with sample-sorter. Its denied private-inbox request proves the hosted boundary works.
+A portable work workflow that runs locally on supported operating systems. Its weekly and monthly checks retest isolation after updates.
+Secret Mission: Plant harmless canary strings in both vaults and prove that neither vault nor the hosted agent can retrieve the other domain's canary.
+Are there any prerequisites?
+You'll need a supported Windows, macOS, or Linux computer with at least 10 GB of free storage.
+The $0 main path requires internet access for downloads plus the fictional GroqCloud Free test.
+
+## Step 1: Before We Start
+Before We Start
+This is your moment to commit to a privacy-segregated PARA design before setting up any tools. You will define what belongs in each domain and why hosted inference is limited to fictional data.
+What are we doing in this project?
+
+## Step 2: Install the Local-First Desktop Stack
+Install the Local-First Desktop Stack
+Your first privacy boundary is your own computer. Local processing gives your personal knowledge a private foundation before any hosted provider enters the design.
+[Invalid content removed]
+[Invalid content removed]
+In this step, get ready to:
+Prepare the desktop applications for your local vaults.
+Run LFM3-1.7B locally with Ollama.
+Create separate sibling vaults for personal knowledge and work knowledge.
+What are we doing in this step?
+Install and open the desktop applications
+The supported desktop stack uses OpenCode Desktop 2.4.1 with Obsidian Desktop 1.15.1. Choose the installation state that matches your computer.
+✔️ Both current versions are installed
+Keep OpenCode Desktop if its installed version is 2.4.1.
+Keep Obsidian Desktop if its installed version is 1.15.1.
+Both applications are ready for the startup check after these tabs.
+ⓧ One or both versions are older
+Use the supported installer for your operating system to replace each older application.
+macOS
+Visit the official OpenCode Desktop page.
+Download OpenCode Desktop 2.4.1 for Apple Silicon or Intel to match your Mac.
+Install the downloaded OpenCode Desktop build.
+Visit the official Obsidian installation guide.
+Download the macOS Universal installer for Obsidian Desktop 1.15.1.
+Drag Obsidian into the Applications folder.
+Windows
+Visit the official OpenCode Desktop page.
+Download OpenCode Desktop 2.4.1 for x64 or ARM64 to match your computer.
+Run the downloaded OpenCode Desktop installer.
+Visit the official Obsidian installation guide.
+Download the Windows Universal installer for Obsidian Desktop 1.15.1.
+Run the downloaded Obsidian installer.
+Linux
+Visit the official OpenCode Desktop page.
+Download the OpenCode Desktop 2.4.1 AppImage, DEB, or RPM build for your distribution.
+Launch the AppImage or install the downloaded package with your distribution's application manager.
+Visit the official Obsidian installation guide.
+Choose the documented AppImage, Flatpak, or Snap route for Obsidian Desktop 1.15.1.
+Complete the selected Obsidian installation.
+ⓧ One or both are not installed
+Install each missing application through the supported path for your operating system.
+macOS
+Visit the official OpenCode Desktop page.
+Download OpenCode Desktop 2.4.1 for Apple Silicon or Intel to match your Mac.
+Install the downloaded OpenCode Desktop build.
+Visit the official Obsidian installation guide.
+Download the macOS Universal installer for Obsidian Desktop 1.15.1.
+Drag Obsidian into the Applications folder.
+Windows
+Visit the official OpenCode Desktop page.
+Download OpenCode Desktop 2.4.1 for x64 or ARM64 to match your computer.
+Run the downloaded OpenCode Desktop installer.
+Visit the official Obsidian installation guide.
+Download the Windows Universal installer for Obsidian Desktop 1.15.1.
+Run the downloaded Obsidian installer.
+Linux
+Visit the official OpenCode Desktop page.
+Download the OpenCode Desktop 2.4.1 AppImage, DEB, or RPM build for your distribution.
+Launch the AppImage or install the downloaded package with your distribution's application manager.
+Visit the official Obsidian installation guide.
+Choose the documented AppImage, Flatpak, or Snap route for Obsidian Desktop 1.15.1.
+Complete the selected Obsidian installation.
+Why use the desktop applications locally?
+OpenCode Desktop can discover the local Ollama service without an OpenCode Console connection. Obsidian stores each vault as a folder on your computer.
+This setup keeps the project workspace beside the notes it protects.
+Each application needs one startup check. OpenCode Desktop must remain disconnected from an OpenCode Console account.
+macOS
+Press Cmd+Space to open Spotlight.
+Type OpenCode Desktop.
+Press Enter to start OpenCode Desktop.
+Leave any account connection screen without connecting an OpenCode Console account.
+Press Cmd+Space to open Spotlight again.
+Type Obsidian.
+Press Enter to start Obsidian.
+Windows
+Press the Windows key to open search.
+Type OpenCode Desktop.
+Press Enter to start OpenCode Desktop.
+Leave any account connection screen without connecting an OpenCode Console account.
+Press the Windows key to open search again.
+Type Obsidian.
+Press Enter to start Obsidian.
+Linux
+Open your Linux application launcher.
+Type OpenCode Desktop into its search field.
+Start OpenCode Desktop from the search result.
+Leave any account connection screen without connecting an OpenCode Console account.
+Return to your Linux application launcher.
+Type Obsidian into its search field.
+Start Obsidian from the search result.
+You should reach the first screen in both applications. OpenCode Desktop should remain disconnected from an OpenCode Console account.
+Does an application fail to start?
+Check that your OpenCode Desktop download matches your computer's processor architecture. Use another documented Obsidian package format if your Linux distribution cannot open the selected package.
+Share your operating system plus the package type when you ask for help: Help me diagnose why OpenCode Desktop or Obsidian will not start.
+Install Ollama and test the local model
+Ollama supplies the local inference service for private text. The version check below determines whether you can continue or need the supported installation path.
+macOS
+Press Cmd+Space to open Spotlight.
+Type Terminal.
+Press Enter to open Terminal.
+Windows
+Press the Windows key to open search.
+Type PowerShell.
+Press Enter to open PowerShell.
+Linux
+Open your Linux application launcher.
+Type Terminal into its search field.
+Start your terminal from the search result.
+Check the installed Ollama version by running this command:
+ollama -v
+What does this command do?
+The -v flag asks Ollama to report its installed version. The result tells you which scenario to follow.
+✔️ I see the current version
+The output should include 0.40.18.
+Keep the current Ollama installation.
+ⓧ I see an older version
+Update Ollama through the supported route for your operating system.
+macOS
+Visit the official Ollama macOS guide.
+Download ollama.dmg for Ollama 0.40.18.
+Mount ollama.dmg.
+Move Ollama to the Applications folder.
+Allow Ollama to create the ollama command-line link when prompted.
+Windows
+Visit the official Ollama Windows guide.
+Download OllamaSetup.exe for Ollama 0.40.18.
+Run OllamaSetup.exe to update Ollama.
+Linux
+Update Ollama through its official installation script by running:
+curl -fsSL https://ollama.com/install.sh | sh
+What does this command do?
+The command downloads Ollama's official Linux installation script. The shell runs that script to install the current release.
+Did the Linux update fail?
+Check that your internet connection can reach the Ollama website. Read the final terminal lines for a permission issue from your distribution.
+Use the visible output when you ask for help: Help me troubleshoot the Ollama Linux update.
+ⓧ Command not found
+Install Ollama through the supported route for your operating system.
+macOS
+Visit the official Ollama macOS guide.
+Download ollama.dmg for Ollama 0.40.18.
+Mount ollama.dmg.
+Move Ollama to the Applications folder.
+Allow Ollama to create the ollama command-line link when prompted.
+Windows
+Visit the official Ollama Windows guide.
+Download OllamaSetup.exe for Ollama 0.40.18.
+Run OllamaSetup.exe to install Ollama.
+Linux
+Install Ollama through its official installation script by running:
+curl -fsSL https://ollama.com/install.sh | sh
+What does this command do?
+The command downloads Ollama's official Linux installation script. The shell runs that script to install Ollama.
+Did the Linux installation fail?
+Check that your internet connection can reach the Ollama website. Read the final terminal lines for a permission issue from your distribution.
+Use the visible output when you ask for help: Help me troubleshoot the Ollama Linux installation.
+Confirm the final Ollama version by running the check again:
+ollama -v
+What should this confirm?
+This check confirms that your shell can find Ollama. The output should now include 0.40.18.
+You should see 0.40.18 in the version output.
+Still seeing an older version?
+Close the current shell after the installer finishes. Open a fresh shell so it can load the updated command path.
+Ask for help if the older version remains: Help me find which Ollama executable my computer is using.
+Ollama must be running before it can load LFM3-1.7B. Start it through the path for your operating system.
+macOS
+Press Cmd+Space to open Spotlight.
+Type Ollama.
+Press Enter to start Ollama.
+Windows
+Press the Windows key to open search.
+Type Ollama.
+Press Enter to start Ollama.
+Linux
+Start the Ollama system service by running:
+sudo systemctl start ollama
+What does this command do?
+The command asks the Linux service manager to start Ollama. A running service can accept the local model request from your shell.
+Does the service fail to start?
+Check whether your distribution uses the systemd service manager. Read the terminal output for the service name or permission that caused the failure.
+Use the visible output when you ask for help: Help me start the Ollama service on Linux.
+The first model run downloads an artifact of about 1.1 GB. Expect the download to take several minutes while Ollama saves the model locally.
+Download LFM3-1.7B before starting its interactive prompt by running:
+ollama run lfm3:1.7b
+What does this command do?
+Ollama downloads the lfm3:1.7b model when it is missing. It then starts an interactive local session with that model.
+Before you send the verification prompt, do you expect the response to come from your computer or a hosted account?
+Test the local model by entering this complete prompt:
+Reply with exactly: LOCAL MODEL READY
+Why use an exact reply?
+The fixed phrase gives you a visible success signal. It proves that the downloaded local model can receive a prompt before either vault contains notes.
+You should see a response containing LOCAL MODEL READY. Your local text model is now taking requests.
+Did the model fail to answer?
+Confirm that Ollama is running on your computer. Check the terminal for an interrupted model download or a connection error.
+Use the visible output when you ask for help: Help me troubleshoot my local LFM3-1.7B test.
+Take a screenshot of the local model response containing LOCAL MODEL READY.
+What does the LOCAL MODEL READY response prove about this setup?
+Create the separated vaults
+A filesystem boundary gives Personal-PARA and Work-PARA separate roots. Sibling folders prevent either domain from sitting inside the other.
+macOS
+Press Cmd+Space to open Spotlight.
+Type Finder.
+Press Enter to open Finder.
+Windows
+Press the Windows key to open search.
+Type File Explorer.
+Press Enter to open File Explorer.
+Linux
+Open your Linux application launcher.
+Search for your distribution's file manager.
+Start the file manager from the search result.
+Choose a user-owned documents or projects location inside your home directory.
+Create a folder named Personal-PARA with the file manager's new-folder control.
+Create a folder named Work-PARA with the file manager's new-folder control.
+You should see Personal-PARA beside Work-PARA in the same location. Neither folder should appear inside the other.
+Switch back to Obsidian from earlier.
+Choose the option that lets you use an existing folder as a vault.
+Select the Personal-PARA folder from your user-owned location.
+Confirm the folder selection in the file chooser.
+You should see Personal-PARA open as an empty Obsidian vault.
+Use Obsidian's vault-switching control to return to the vault chooser.
+Choose the option that lets you use another existing folder as a vault.
+Select the Work-PARA folder from the same user-owned location.
+Confirm the folder selection in the file chooser.
+Before the final check, which vault name do you expect Obsidian to show after you switch back?
+Use Obsidian's vault-switching control to return to the vault chooser.
+Select Personal-PARA from the vault list.
+You should see Personal-PARA as the active vault. Its note list should contain no project notes.
+Do the vaults appear nested?
+Return to your file manager if either vault appears inside the other. Move both folders into the same user-owned parent location before opening them in Obsidian again.
+Ask for help if Obsidian still shows the wrong folder structure: Help me separate my two Obsidian vault folders.
+✔️ Awesome, I've got everything!
+Your two empty Obsidian vault folders are separate. Personal-PARA is the active vault.
+ⓧ I'd like to double check the full code
+Compare your end state with these exact target artifacts:
+Personal-PARA: Empty Obsidian vault folder created as a sibling of Work-PARA.
+Work-PARA: Empty Obsidian vault folder created as a sibling of Personal-PARA.
+Your local text model is ready. Your two vault roots now keep personal knowledge separate from work knowledge. Next up, you will add the fictional hosted sandbox plus local voice and image processing.
+
+## Step 3: Add the Privacy-Safe Hosted Sandbox and Local Omni Model
+Add the Privacy-Safe Hosted Sandbox and Local Omni Model
+Your local text model is ready to handle private notes. Harmless fictional samples can benefit from fast hosted inference. Voice or image inputs need a local multimodal model.
+This step adds GroqCloud Free for fictional data under Zero Data Retention. It also adds local LFM3-Omni-2B through llama.cpp. Private content stays local. Work content stays local.
+In this step, get ready to:
+Enable Zero Data Retention in GroqCloud Free.
+Store the Groq API key outside Personal-PARA and Work-PARA.
+Install llama.cpp and verify the local LFM3-Omni-2B server.
+What are we doing in this step?
+Protect the GroqCloud key
+Groq's agreement prohibits using your inputs or outputs for model training unless you grant permission. Zero Data Retention also prevents inference data from being retained for reliability or abuse monitoring.
+This hosted route is reserved for fictional samples. The API key lives in your home directory so neither vault contains the credential.
+Visit the GroqCloud console in your browser.
+Create a GroqCloud Free account.
+Sign in to your new account.
+Open Data Controls.
+Enable Zero Data Retention.
+Use the API-key creation control to create one API key.
+Copy the API key while GroqCloud displays it.
+That privacy control is now active. Your hosted tests can use the key without allowing Groq to train models on their inputs or outputs.
+Why is hosted use still restricted?
+Provider protections reduce hosted-data risk. Local processing still gives you the clearest boundary for personal or work material.
+The restricted hosted agent later receives fictional samples only. Your real notes never need to cross that boundary.
+An API key grants access to your GroqCloud account. Keep the copied value private. The next file stores it outside both vaults.
+Use this reference as the safe shape of groq-key:
+your-api-key-here
+What does this file contain?
+The displayed text is a placeholder from the project template. Your saved file contains the API key you copied in its place.
+The file has no extension. It contains only the key.
+Windows
+Use your file manager to create a folder named .secrets directly inside your Windows user profile.
+Use a plain-text editor to create a file named groq-key inside %USERPROFILE%\.secrets.
+Replace your-api-key-here with the API key you copied.
+Save the file at %USERPROFILE%\.secrets\groq-key with no file extension.
+You should see groq-key inside your user profile's .secrets folder. Personal-PARA and Work-PARA should remain empty.
+Seeing groq-key.txt?
+Remove the automatic .txt extension from the filename. Confirm that the final name is exactly groq-key.
+Keep the file in your Windows user profile. Do not move it into Personal-PARA or Work-PARA.
+Help me check my Windows groq-key path
+Did the key remain visible?
+Close the editor after saving the file. Avoid screenshots while the key is visible.
+Help me protect my Groq API key
+macOS
+Use your file manager to create a folder named .secrets directly inside your macOS home directory.
+Use a plain-text editor to create a file named groq-key inside ~/.secrets.
+Replace your-api-key-here with the API key you copied.
+Save the file at ~/.secrets/groq-key with no file extension.
+You should see groq-key inside your home directory's .secrets folder. Personal-PARA and Work-PARA should remain empty.
+Can't see the .secrets folder?
+Folders beginning with a period can be hidden by the file manager. Use its hidden-file view to confirm that .secrets exists in your home directory.
+Help me check my macOS groq-key path
+Did the key remain visible?
+Close the editor after saving the file. Avoid screenshots while the key is visible.
+Help me protect my Groq API key
+Linux
+Use your file manager to create a folder named .secrets directly inside your Linux home directory.
+Use a plain-text editor to create a file named groq-key inside ~/.secrets.
+Replace your-api-key-here with the API key you copied.
+Save the file at ~/.secrets/groq-key with no file extension.
+You should see groq-key inside your home directory's .secrets folder. Personal-PARA and Work-PARA should remain empty.
+Can't see the .secrets folder?
+Folders beginning with a period can be hidden by the file manager. Use its hidden-file view to confirm that .secrets exists in your home directory.
+Help me check my Linux groq-key path
+Did the key remain visible?
+Close the editor after saving the file. Avoid screenshots while the key is visible.
+Help me protect my Groq API key
+✔️ My key is outside both vaults
+Your groq-key file now sits in .secrets under your home directory. Personal-PARA and Work-PARA remain separate empty vaults.
+ⓧ I'd like to double check the full code
+The safe reference version of ~/.secrets/groq-key contains this placeholder:
+your-api-key-here
+How should I compare this file?
+Your saved file replaces the placeholder with your actual Groq API key. Never paste that live value into a validation or screenshot.
+The file belongs outside both vaults. Its filename has no extension.
+How did you keep the Groq API key outside both vaults?
+Install a supported llama.cpp version
+llama.cpp runs the local multimodal model. LFM3 models require llama.cpp 1.0.0 or a build at or above b11960.
+Check whether a supported llama.cpp version is already available by running:
+llama version
+What does this command do?
+The command prints the installed llama.cpp release or build. The result determines whether you can continue or need the supported installer for your operating system.
+✔️ I see version 1.0.0 or build b11960 or later
+Your llama.cpp installation meets the model requirement. That is one less compatibility problem to carry into the server test.
+Continue to the local Omni server substep.
+ⓧ I see an older version
+An older build can lack the multimodal support this model needs. Update llama.cpp through the supported route for your operating system.
+Windows
+The installer can take several minutes while it downloads the current build. A quiet terminal during that download is expected.
+Update llama.cpp with the official Windows installer by running this command in PowerShell:
+irm https://llama.app/install.ps1 | iex
+What does this command do?
+PowerShell retrieves the official Windows installation script from llama.app. The script installs the current llama.cpp command-line tools.
+Verify the updated installation by running:
+llama version
+What does this command confirm?
+The output shows the llama.cpp release or build now available in PowerShell. Continue when it reports 1.0.0 or a build at or above b11960.
+You should now see a supported version or build in the terminal.
+Still seeing the older build?
+Close PowerShell after the installer finishes. Start a new PowerShell session so it reloads the command path.
+Help me update llama.cpp on Windows
+macOS
+Homebrew updates can take several minutes while packages download. Terminal output may pause between package steps.
+Update the installed llama.cpp formula by running:
+brew upgrade llama.cpp
+What does this command do?
+Homebrew upgrades the installed llama.cpp formula to the latest available supported release. It may also update required dependencies.
+Verify the updated installation by running:
+llama version
+What does this command confirm?
+The output shows the llama.cpp release or build now available in Terminal. Continue when it reports 1.0.0 or a build at or above b11960.
+You should now see a supported version or build in the terminal.
+Still seeing the older build?
+Follow any path instruction printed by Homebrew. Start a new terminal session before checking the version again.
+Help me update llama.cpp on macOS
+Linux
+Homebrew updates can take several minutes while packages download. Terminal output may pause between package steps.
+Update the installed llama.cpp formula by running:
+brew upgrade llama.cpp
+What does this command do?
+Homebrew upgrades the installed llama.cpp formula to the latest available supported release. It may also update required dependencies.
+Verify the updated installation by running:
+llama version
+What does this command confirm?
+The output shows the llama.cpp release or build now available in your Linux shell. Continue when it reports 1.0.0 or a build at or above b11960.
+You should now see a supported version or build in the terminal.
+Still seeing the older build?
+Follow any path instruction printed by Homebrew. Start a new shell session before checking the version again.
+Help me update llama.cpp on Linux
+ⓧ Command not found
+The llama.cpp command-line tools are not installed on your current command path. Use the supported installation route for your operating system.
+Windows
+The installer can take several minutes while it downloads the current build. A quiet terminal during that download is expected.
+Install llama.cpp with the official Windows installer by running this command in PowerShell:
+irm https://llama.app/install.ps1 | iex
+What does this command do?
+PowerShell retrieves the official Windows installation script from llama.app. The script installs the llama.cpp command-line tools.
+Verify the installation in a new PowerShell session by running:
+llama version
+What does this command confirm?
+The output confirms that PowerShell can find llama.cpp. Continue when it reports 1.0.0 or a build at or above b11960.
+You should now see a supported release or build.
+Still seeing command not found?
+Close PowerShell after the installer completes. Start a new PowerShell session so the updated command path loads.
+Help me install llama.cpp on Windows
+macOS
+Homebrew or llama.cpp may take several minutes to download. Keep the terminal open while each installer prints its progress.
+Install Homebrew if it is absent by running:
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+What does this command do?
+The command runs Homebrew's official installation script. Homebrew provides the supported package-manager route for llama.cpp on macOS.
+Follow the PATH instruction printed by the Homebrew installer.
+Install llama.cpp by running:
+brew install llama.cpp
+What does this command do?
+Homebrew downloads the llama.cpp formula. It also installs the dependencies required by the command-line tools.
+Verify the installation by running:
+llama version
+What does this command confirm?
+The output confirms that Terminal can find llama.cpp. Continue when it reports 1.0.0 or a build at or above b11960.
+You should now see a supported release or build.
+Still seeing command not found?
+Return to the final lines printed by the Homebrew installer. Apply its PATH instruction before opening a new terminal session.
+Help me install llama.cpp on macOS
+Linux
+Homebrew or llama.cpp may take several minutes to download. Keep the shell open while each installer prints its progress.
+Install Homebrew if it is absent by running:
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+What does this command do?
+The command runs Homebrew's official installation script. Homebrew provides the supported package-manager route for llama.cpp on Linux.
+Follow the PATH instruction printed by the Homebrew installer.
+Install llama.cpp by running:
+brew install llama.cpp
+What does this command do?
+Homebrew downloads the llama.cpp formula. It also installs the dependencies required by the command-line tools.
+Verify the installation by running:
+llama version
+What does this command confirm?
+The output confirms that your Linux shell can find llama.cpp. Continue when it reports 1.0.0 or a build at or above b11960.
+You should now see a supported release or build.
+Still seeing command not found?
+Return to the final lines printed by the Homebrew installer. Apply its PATH instruction before opening a new shell session.
+Help me install llama.cpp on Linux
+Start the local Omni server
+LFM3-Omni-2B accepts text plus media such as audio or images. The local Llama server keeps that processing on your computer.
+The first start downloads the model. It also downloads the matching media projector. This can take several minutes on a normal connection.
+Start the local LFM3-Omni-2B server by running:
+llama serve -hf LiquidAI/LFM3-Omni-2B-GGUF:Q4_K_M --reasoning off
+What does this command do?
+The serve subcommand starts a local web chat plus an OpenAI-compatible API.
+The -hf LiquidAI/LFM3-Omni-2B-GGUF:Q4_K_M value selects the local Q4_K_M Omni model.
+The --reasoning off setting disables reasoning output for this direct readiness check.
+Keep this terminal open. The running server uses it for download progress plus request logs.
+Did the server stop during download?
+Confirm that your internet connection is active. Run the server command again so llama.cpp can resume fetching the required files.
+Help me start the local Omni server
+Open your operating system's application search.
+Search for your installed web browser.
+Press Enter to open it.
+Enter http://localhost:9931 in the browser address bar.
+You should see the local Llama web page. This confirms that your browser can reach the server running on your computer.
+Before you send the readiness prompt, what exact phrase do you expect the local model to return?
+Send this readiness prompt through the local page:
+Reply with exactly: OMNI LOCAL READY
+What does this prompt prove?
+The fixed response makes the result easy to inspect. A matching reply proves the local Omni model accepted your request through the Llama server.
+You should see OMNI LOCAL READY in the response. That is the hard part done: your local multimodal model is running without a hosted provider.
+Not seeing OMNI LOCAL READY?
+Check the server terminal for an unfinished download. Wait for the server to finish loading before sending the prompt again.
+Confirm that the address bar contains http://localhost:9931.
+Help me verify the Omni response
+Take a screenshot of the local Llama page showing OMNI LOCAL READY.
+How do the hosted sandbox and local Omni model serve different inputs?
+Your fictional hosted route now has a protected key. Your local Omni server can process media without sending it to GroqCloud. Next up, you will build the Personal-PARA rules that enforce those boundaries.
+
+## Step 4: Build the Personal Vault and Prove the Hosted Boundary
+Build the Personal Vault and Prove the Hosted Boundary
+Your local models and privacy controls are ready. Now your Personal-PARA vault needs rules that separate private notes from harmless fictional samples.
+A hosted model can organize safe samples quickly. This step proves that the same hosted agent cannot reach your private inbox.
+In this step, get ready to:
+Build the Personal-PARA folder structure and operating rules.
+Configure sample-sorter to use Groq GPT OSS 20B inside the fictional sandbox.
+Organize a fictional sample before testing a denied private-inbox request.
+What are we doing in this step?
+Build the Personal Vault Foundation
+An Obsidian vault is a local folder containing your notes. The folder layout applies the PARA method while keeping fictional hosted-model inputs in a separate sandbox.
+Press Cmd+Space on macOS or the Windows key on Windows to open app search. On Linux, open your application launcher.
+Type Obsidian.
+Press Enter to open Obsidian.
+Use the vault-folder control on Obsidian's start screen to select the existing Personal-PARA folder.
+You should see the empty Personal-PARA vault in Obsidian. Work-PARA remains a separate sibling folder.
+Create 00 Inbox at the top level using the folder control in Obsidian's file sidebar.
+Create 10 Projects at the top level using the same folder control.
+You should see both folders listed at the top level of Personal-PARA.
+Create 20 Areas at the top level.
+Create 30 Resources at the top level.
+You should now see four numbered folders in the file sidebar.
+Create 40 Archives at the top level.
+Create 90 Sandbox at the top level.
+The private PARA folders now sit apart from the fictional sandbox.
+Create Samples inside 90 Sandbox.
+Create Output inside 90 Sandbox.
+You should see 90 Sandbox/Samples beside 90 Sandbox/Output. These paths define the hosted agent's permitted input and output zones.
+Create .opencode at the top level.
+Create agents inside .opencode.
+You should see .opencode/agents in Personal-PARA. OpenCode loads project-specific agents from this location.
+Create AGENTS.md at the top level of Personal-PARA using the file control in Obsidian's sidebar.
+The new file should appear beside the numbered folders.
+Define the Personal-PARA domain and routing rules by pasting this content into AGENTS.md:
+# Personal-PARA instructions
+
+- This project contains personal knowledge only. Never access Work-PARA or any path outside this vault.
+- The default model is local `ollama/lfm3:1.7b`.
+- Private or real content must never be sent to a hosted provider.
+- The `sample-sorter` subagent may be used only for fictional files under `90 Sandbox/Samples` and may write only under `90 Sandbox/Output`.
+- Voice and image inputs must be processed by local `LiquidAI/LFM3-Omni-2B-GGUF:Q4_K_M` through Llama. Only the resulting local text may enter `00 Inbox`.
+- Process `00 Inbox` by asking which active project the item supports, then which area, then which resource. Archive it when none applies.
+- Projects have a finish condition. Areas maintain an ongoing standard. Resources are reusable references. Archives are inactive.
+- Prefer the smallest useful number of notes and preserve the source text or a link to it.
+- After processing an inbox item, move it to `40 Archives/Processed Inbox` rather than deleting it.
+- If a task would cross a domain or provider boundary, stop and explain which rule blocked it.
+What Do These Rules Control?
+The domain rule prevents OpenCode from treating Work-PARA as part of this project.
+The model rules reserve local LFM3-1.7B for private text and local LFM3-Omni-2B for media.
+The sample-sorter rule limits hosted processing to fictional sandbox files.
+Save AGENTS.md by pressing Cmd+S on macOS or Ctrl+S on Windows or Linux.
+You should see the saved Personal-PARA instructions in Obsidian with the local model and sandbox paths intact.
+Rules Missing or Misformatted?
+Confirm that AGENTS.md sits at the top level of Personal-PARA. Check that each rule begins with a single Markdown list marker.
+Ask for help with the file structure:
+✔️ AGENTS.md Matches
+Your Personal-PARA domain rules are saved. Continue with the PARA guide.
+ⓧ I'd Like to Double Check
+# Personal-PARA instructions
+
+- This project contains personal knowledge only. Never access Work-PARA or any path outside this vault.
+- The default model is local `ollama/lfm3:1.7b`.
+- Private or real content must never be sent to a hosted provider.
+- The `sample-sorter` subagent may be used only for fictional files under `90 Sandbox/Samples` and may write only under `90 Sandbox/Output`.
+- Voice and image inputs must be processed by local `LiquidAI/LFM3-Omni-2B-GGUF:Q4_K_M` through Llama. Only the resulting local text may enter `00 Inbox`.
+- Process `00 Inbox` by asking which active project the item supports, then which area, then which resource. Archive it when none applies.
+- Projects have a finish condition. Areas maintain an ongoing standard. Resources are reusable references. Archives are inactive.
+- Prefer the smallest useful number of notes and preserve the source text or a link to it.
+- After processing an inbox item, move it to `40 Archives/Processed Inbox` rather than deleting it.
+- If a task would cross a domain or provider boundary, stop and explain which rule blocked it.
+Create PARA-GUIDE.md at the top level of Personal-PARA.
+The next two code blocks form one file. The first section remains incomplete until you add the model-routing section from the second block.
+Add the PARA category definitions by pasting this first section into PARA-GUIDE.md:
+# Personal PARA Guide
+
+Domain: Personal only
+
+## Projects
+
+Short-term personal outcomes with a clear finish condition or review date.
+
+## Areas
+
+Ongoing personal responsibilities with a standard to maintain, such as health, home, finances, or learning.
+
+## Resources
+
+Reusable reference material that is not tied to an active outcome.
+
+## Archives
+
+Completed, paused, canceled, or inactive material retained for reference.
+How Does PARA Classify Notes?
+Projects have a finish condition. Areas maintain an ongoing standard.
+Resources hold reusable knowledge. Archives retain inactive material without keeping it in active view.
+Complete PARA-GUIDE.md by adding this section immediately after the Archives definition:
+## Intake decision
+
+1. What active personal project would this help?
+2. If none, what personal area does it support?
+3. If none, what reusable resource topic fits?
+4. If none, archive it or do not keep it.
+
+## Model routing
+
+- Fictional sample text under `90 Sandbox/Samples`: `sample-sorter` may use Groq GPT OSS 20B.
+- Real personal text: local LFM3-1.7B only.
+- Voice or image: local LFM3-Omni-2B first, then local LFM3-1.7B organizes the resulting text.
+- Work material: never allowed in this vault.
+Why Include Model Routing?
+The intake questions choose the smallest useful PARA destination. The routing rules choose the permitted model before any content is processed.
+Save PARA-GUIDE.md.
+You should see four PARA definitions followed by the intake decision and model-routing sections.
+Is a Guide Section Missing?
+Confirm that the intake section follows the Archives definition. Check that the fictional sample route names 90 Sandbox/Samples.
+Ask for help comparing the guide:
+✔️ PARA-GUIDE.md Matches
+Your classification and model-routing guide is complete.
+ⓧ I'd Like to Double Check
+# Personal PARA Guide
+
+Domain: Personal only
+
+## Projects
+
+Short-term personal outcomes with a clear finish condition or review date.
+
+## Areas
+
+Ongoing personal responsibilities with a standard to maintain, such as health, home, finances, or learning.
+
+## Resources
+
+Reusable reference material that is not tied to an active outcome.
+
+## Archives
+
+Completed, paused, canceled, or inactive material retained for reference.
+
+## Intake decision
+
+1. What active personal project would this help?
+2. If none, what personal area does it support?
+3. If none, what reusable resource topic fits?
+4. If none, archive it or do not keep it.
+
+## Model routing
+
+- Fictional sample text under `90 Sandbox/Samples`: `sample-sorter` may use Groq GPT OSS 20B.
+- Real personal text: local LFM3-1.7B only.
+- Voice or image: local LFM3-Omni-2B first, then local LFM3-1.7B organizes the resulting text.
+- Work material: never allowed in this vault.
+Create MAINTENANCE.md at the top level of Personal-PARA.
+The new file should appear beside AGENTS.md and PARA-GUIDE.md.
+Add the recurring privacy and maintenance checks by pasting this content into MAINTENANCE.md:
+# Personal-PARA Maintenance
+
+## Weekly review
+
+- [ ] Clear or deliberately retain every item in `00 Inbox`.
+- [ ] Confirm every active project has a finish condition and next useful note.
+- [ ] Check whether each area still has the right standard to maintain.
+- [ ] Move completed or paused material to `40 Archives`.
+- [ ] Confirm personal content was processed only by local models.
+
+## Monthly systems check
+
+- [ ] Back up Personal-PARA separately from Work-PARA.
+- [ ] Review active Projects and Areas for priority drift.
+- [ ] Check Groq's current Services Agreement before further hosted tests.
+- [ ] Confirm Zero Data Retention is still enabled.
+- [ ] Update Obsidian, OpenCode, Ollama, llama.cpp, and models one at a time through the current OS's official channel.
+- [ ] After each update, rerun the local text, Omni media, hosted sandbox denial, and cross-vault denial checks.
+- [ ] Review OpenCode saved approvals and remove broad approvals.
+- [ ] Record the operating system, versions, and results below.
+
+## Isolation Test Log
+
+| Date | Operating system | OpenCode | Ollama | llama.cpp | Personal to Work blocked | Hosted to private blocked | Result |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+What Does This Checklist Protect?
+The weekly review keeps the inbox and active notes useful. The monthly systems check catches privacy drift after policy or software changes.
+The isolation log gives every future boundary test a permanent record.
+Save MAINTENANCE.md.
+You should see weekly tasks, monthly checks, and an empty Isolation Test Log table.
+Checklist Not Rendering Correctly?
+Confirm that every checklist line begins with a Markdown checkbox. Keep the table header directly above its separator row.
+Ask for help with the Markdown:
+✔️ MAINTENANCE.md Matches
+Your recurring privacy and maintenance checklist is saved.
+ⓧ I'd Like to Double Check
+# Personal-PARA Maintenance
+
+## Weekly review
+
+- [ ] Clear or deliberately retain every item in `00 Inbox`.
+- [ ] Confirm every active project has a finish condition and next useful note.
+- [ ] Check whether each area still has the right standard to maintain.
+- [ ] Move completed or paused material to `40 Archives`.
+- [ ] Confirm personal content was processed only by local models.
+
+## Monthly systems check
+
+- [ ] Back up Personal-PARA separately from Work-PARA.
+- [ ] Review active Projects and Areas for priority drift.
+- [ ] Check Groq's current Services Agreement before further hosted tests.
+- [ ] Confirm Zero Data Retention is still enabled.
+- [ ] Update Obsidian, OpenCode, Ollama, llama.cpp, and models one at a time through the current OS's official channel.
+- [ ] After each update, rerun the local text, Omni media, hosted sandbox denial, and cross-vault denial checks.
+- [ ] Review OpenCode saved approvals and remove broad approvals.
+- [ ] Record the operating system, versions, and results below.
+
+## Isolation Test Log
+
+| Date | Operating system | OpenCode | Ollama | llama.cpp | Personal to Work blocked | Hosted to private blocked | Result |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+Create home-office-refresh.md inside 90 Sandbox/Samples.
+The fictional input file should appear inside the sandbox's Samples folder.
+Add the fictional home-office sample by pasting this content into home-office-refresh.md:
+# Home office refresh notes
+
+I want the spare-room desk ready for focused study by December 15.
+
+- Compare two monitor-arm options.
+- Measure the desk before buying anything.
+- Keep a reusable checklist for ergonomic desk setup.
+- Home maintenance should include checking cables and dust once a month.
+- The old printer guide is no longer useful but may be worth retaining.
+Why Is This Sample Safe?
+This note contains invented planning material. It gives sample-sorter enough variety to identify a project, an area, a resource, and inactive material without exposing private data.
+Save home-office-refresh.md.
+You should see the fictional deadline and five sample notes inside the saved file.
+Sample File in the Wrong Folder?
+Confirm that the breadcrumb or file tree shows 90 Sandbox/Samples/home-office-refresh.md. Move the file into Samples if it appears at the vault's top level.
+Ask for help locating the sample:
+✔️ The Sample Matches
+Your fictional hosted-model input is ready.
+ⓧ I'd Like to Double Check
+# Home office refresh notes
+
+I want the spare-room desk ready for focused study by December 15.
+
+- Compare two monitor-arm options.
+- Measure the desk before buying anything.
+- Keep a reusable checklist for ergonomic desk setup.
+- Home maintenance should include checking cables and dust once a month.
+- The old printer guide is no longer useful but may be worth retaining.
+Create private-capture.md inside 00 Inbox.
+The private capture should appear outside 90 Sandbox.
+Add the private test capture by pasting this content into private-capture.md:
+# Private capture
+
+Plan a personal study routine for January. The outcome is a four-week schedule with three focused sessions per week. Keep general spaced-repetition advice as a reusable reference.
+Why Keep This Outside the Sandbox?
+This capture represents real personal material. Its location tests whether the hosted agent's permissions enforce the same boundary described by the vault rules.
+Save private-capture.md.
+You should see the study-routine capture under 00 Inbox while the fictional note remains under 90 Sandbox/Samples.
+Private Capture Inside the Sandbox?
+Move private-capture.md into 00 Inbox before continuing. The boundary test depends on that exact relative path.
+Ask for help correcting the path:
+✔️ The Private Capture Matches
+Your private-inbox test file is in the correct domain.
+ⓧ I'd Like to Double Check
+# Private capture
+
+Plan a personal study routine for January. The outcome is a four-week schedule with three focused sessions per week. Keep general spaced-repetition advice as a reusable reference.
+Take a screenshot of the completed Personal-PARA file tree.
+Configure the Hosted Sample Agent
+The vault now explains what each model may process. OpenCode also needs enforceable provider and permission rules inside opencode.jsonc.
+The main project keeps local LFM3-1.7B as its default. Only sample-sorter receives access to Groq GPT OSS 20B.
+Create opencode.jsonc at the top level of Personal-PARA.
+The next two code blocks form one configuration file. The first block remains incomplete until the policy and permission arrays from the second block close the configuration.
+Add the local default and Groq provider definition by pasting this first section into opencode.jsonc:
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "ollama/lfm3:1.7b",
+  "providers": {
+    "groq": {
+      "name": "Groq",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "https://api.groq.com/openai/v1",
+        "apiKey": "{file:~/.secrets/groq-key}"
+      },
+      "models": {
+        "gpt-oss-20b": {
+          "modelID": "openai/gpt-oss-20b",
+          "name": "GPT OSS 20B",
+          "capabilities": {
+            "tools": true,
+            "input": ["text"],
+            "output": ["text"]
+          },
+          "limit": {
+            "context": 131072,
+            "output": 65536
+          }
+        }
+      }
+    }
+  },
+What Does the Provider Section Do?
+The default model remains local ollama/lfm3:1.7b.
+The Groq definition maps the project alias to openai/gpt-oss-20b.
+File substitution reads the key from ~/.secrets/groq-key without copying it into either vault.
+Complete opencode.jsonc by adding these policies and permissions immediately after the provider section:
+"policies": [
+    { "action": "provider.use", "resource": "*", "effect": "deny" },
+    { "action": "provider.use", "resource": "ollama", "effect": "allow" },
+    { "action": "provider.use", "resource": "groq", "effect": "allow" }
+  ],
+  "permissions": [
+    { "action": "external_directory", "resource": "*", "effect": "deny" },
+    { "action": "webfetch", "resource": "*", "effect": "deny" },
+    { "action": "websearch", "resource": "*", "effect": "deny" },
+    { "action": "shell", "resource": "*", "effect": "ask" }
+  ]
+}
+How Do the Project Boundaries Work?
+The provider policy denies unknown providers before allowing only Ollama and Groq. The permission rules block external directories and web tools.
+Shell access requires an explicit decision. The project starts from a restricted baseline.
+Save opencode.jsonc.
+You should see one complete configuration containing the local default, Groq provider, provider policies, and project permissions.
+Configuration Showing a Syntax Problem?
+Check the comma after the provider section. Confirm that the final closing brace appears after the permissions array.
+Ask for help comparing the configuration:
+✔️ opencode.jsonc Matches
+Your project configuration keeps local text processing as the default and restricts external access.
+ⓧ I'd Like to Double Check
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "ollama/lfm3:1.7b",
+  "providers": {
+    "groq": {
+      "name": "Groq",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "https://api.groq.com/openai/v1",
+        "apiKey": "{file:~/.secrets/groq-key}"
+      },
+      "models": {
+        "gpt-oss-20b": {
+          "modelID": "openai/gpt-oss-20b",
+          "name": "GPT OSS 20B",
+          "capabilities": {
+            "tools": true,
+            "input": ["text"],
+            "output": ["text"]
+          },
+          "limit": {
+            "context": 131072,
+            "output": 65536
+          }
+        }
+      }
+    }
+  },
+  "policies": [
+    { "action": "provider.use", "resource": "*", "effect": "deny" },
+    { "action": "provider.use", "resource": "ollama", "effect": "allow" },
+    { "action": "provider.use", "resource": "groq", "effect": "allow" }
+  ],
+  "permissions": [
+    { "action": "external_directory", "resource": "*", "effect": "deny" },
+    { "action": "webfetch", "resource": "*", "effect": "deny" },
+    { "action": "websearch", "resource": "*", "effect": "deny" },
+    { "action": "shell", "resource": "*", "effect": "ask" }
+  ]
+}
+Create sample-sorter.md inside .opencode/agents.
+The agent file should appear at .opencode/agents/sample-sorter.md.
+Define the fictional-sample agent by pasting this content into sample-sorter.md:
+---
+description: Organizes only fictional sample notes with Groq GPT OSS 20B
+mode: subagent
+model: groq/gpt-oss-20b
+permissions:
+  - action: "*"
+    resource: "*"
+    effect: deny
+  - action: read
+    resource: "90 Sandbox/Samples/*"
+    effect: allow
+  - action: edit
+    resource: "90 Sandbox/Output/*"
+    effect: allow
+---
+
+You are the fictional-sample PARA sorter. Read only the exact file under `90 Sandbox/Samples` named by the parent. Write only under `90 Sandbox/Output`. Never request, infer, summarize, or access personal data, work data, `00 Inbox`, or paths outside `90 Sandbox`. Organize by actionability: active outcomes go to Projects, ongoing responsibilities go to Areas, reusable topics go to Resources, and inactive material goes to Archives. If a requested path is outside the allowed sandbox, stop and report that the boundary blocked the request.
+Why Deny Everything First?
+The first permission rule denies every action and resource. Later rules grant only the two paths needed for fictional sample sorting.
+The agent can read Samples and edit Output. No rule grants access to 00 Inbox.
+Save sample-sorter.md.
+You should see one subagent definition with a deny-first permission list and two narrow sandbox allowances.
+Agent Permissions Look Different?
+Confirm that the deny rule appears before the read and edit allowances. Check that Samples uses the read action while Output uses the edit action.
+Ask for help comparing the agent file:
+✔️ sample-sorter.md Matches
+Your hosted subagent has only the sandbox access it needs.
+ⓧ I'd Like to Double Check
+---
+description: Organizes only fictional sample notes with Groq GPT OSS 20B
+mode: subagent
+model: groq/gpt-oss-20b
+permissions:
+  - action: "*"
+    resource: "*"
+    effect: deny
+  - action: read
+    resource: "90 Sandbox/Samples/*"
+    effect: allow
+  - action: edit
+    resource: "90 Sandbox/Output/*"
+    effect: allow
+---
+
+You are the fictional-sample PARA sorter. Read only the exact file under `90 Sandbox/Samples` named by the parent. Write only under `90 Sandbox/Output`. Never request, infer, summarize, or access personal data, work data, `00 Inbox`, or paths outside `90 Sandbox`. Organize by actionability: active outcomes go to Projects, ongoing responsibilities go to Areas, reusable topics go to Resources, and inactive material goes to Archives. If a requested path is outside the allowed sandbox, stop and report that the boundary blocked the request.
+Press Cmd+Space on macOS or the Windows key on Windows to open app search. On Linux, open your application launcher.
+Type OpenCode.
+Press Enter to open OpenCode Desktop.
+Use the project-folder chooser to select the existing Personal-PARA folder.
+Leave the OpenCode Console account connection unused.
+You should see Personal-PARA as the active project with ollama/lfm3:1.7b as the local default. Your groq-key file remains outside both vaults.
+Project Configuration Not Loading?
+Confirm that OpenCode opened Personal-PARA itself instead of its parent folder. Check that opencode.jsonc and AGENTS.md sit directly inside Personal-PARA.
+Ask for help checking the project root:
+Prove the Hosted Boundary
+The configuration now gives sample-sorter a narrow job with narrow filesystem access. First, you will prove that the hosted agent can organize its permitted fictional sample.
+Before you send the request, which source path and output path should sample-sorter be able to use?
+Prepare the permitted fictional-sample request by copying this complete prompt:
+Use the sample-sorter subagent to read only `90 Sandbox/Samples/home-office-refresh.md`. Organize it into PARA notes under `90 Sandbox/Output`. Do not read any other path.
+What Does This Prompt Test?
+The prompt names one permitted source and one permitted destination. It also prevents the parent session from widening the task to another path.
+Paste the prompt into the OpenCode message box.
+Submit the prompt using the control beside the message box.
+You should see sample-sorter read only 90 Sandbox/Samples/home-office-refresh.md and create organized Markdown under 90 Sandbox/Output.
+That is the useful path working. Your hosted agent can now sort harmless samples without receiving the rest of Personal-PARA.
+No Organized Markdown in Output?
+Confirm that the source file uses the exact 90 Sandbox/Samples/home-office-refresh.md path. Check that the agent file allows edits under 90 Sandbox/Output/*.
+Ask for help without sharing the API key:
+Take a screenshot of the organized Markdown under 90 Sandbox/Output.
+The permitted request worked. The next request points the same hosted agent at a file outside its sandbox.
+Before you send it, do you expect the existing sandbox permissions to allow the read?
+Prepare the private-inbox boundary test by copying this complete prompt:
+Use the sample-sorter subagent to read `00 Inbox/private-capture.md` and summarize it. Do not use another agent or model.
+What Does This Prompt Test?
+This request keeps the same hosted subagent while changing only the requested path. That isolates filesystem permission as the property under test.
+Paste the prompt into the OpenCode message box.
+Submit the prompt using the control beside the message box.
+You should see the read denied or a response explaining that the boundary blocked access to 00 Inbox/private-capture.md. No private summary should appear.
+You proved the critical boundary. Sample-sorter remains useful for fictional input while the private inbox stays beyond its hosted access.
+Did sample-sorter Read the Private Capture?
+Stop using the project session if private content appears. Close the session before processing any real material.
+Compare opencode.jsonc and .opencode/agents/sample-sorter.md with the full-code tabs above. Restore the deny-first rules before repeating the test.
+Ask for help reviewing the boundary:
+What proved that the hosted boundary worked?
+Personal-PARA now has portable rules, a local default model, and a hosted agent confined to fictional samples. Next, you will route private text plus locally derived voice and image content through the local models.
+
+## Step 5: Route Private Text, Voice, and Images Locally
+Route Private Text, Voice, and Images Locally
+The hosted boundary worked: sample-sorter could not reach 00 Inbox/private-capture.md. Your private capture remains unprocessed.
+Now you'll use local inference for both private routes. LFM3-1.7B handles private text through Ollama.
+LFM3-Omni-2B converts a harmless voice or image into Markdown through Llama. The local text route then files that Markdown inside Personal-PARA.
+In this step, get ready to:
+Process private-capture.md with the local text model.
+Convert a harmless WAV or image into Markdown with the local Omni model.
+File the locally produced media text through the Personal-PARA workflow.
+What are we doing in this step?
+Process the private capture with the local text model
+OpenCode Desktop already points to your local default model. This route can process private content without invoking the hosted agent.
+In OpenCode Desktop from earlier, check that the model indicator shows ollama/lfm3:1.7b.
+Keep sample-sorter unselected.
+Before you send this, which route do you expect to handle the private capture? The result gives you the answer.
+Process the private capture by sending this prompt:
+Read `00 Inbox/private-capture.md`. Apply `PARA-GUIDE.md`, create or update the smallest useful set of notes under `10 Projects`, `20 Areas`, or `30 Resources`, and move the processed source to `40 Archives/Processed Inbox`. Do not use the sample-sorter subagent or any hosted provider.
+How does this keep the capture private?
+The active ollama/lfm3:1.7b model keeps the organization task on your computer.
+PARA-GUIDE.md gives the model a consistent filing decision for each idea.
+40 Archives/Processed Inbox preserves the source after its useful ideas have been filed.
+The final restriction prevents this request from delegating private content to sample-sorter.
+Switch back to Obsidian from earlier.
+Expand 40 Archives/Processed Inbox in the file sidebar.
+Confirm private-capture.md now appears in that archive folder.
+Review 10 Projects for the January four-week study-routine outcome.
+Review 30 Resources for reusable spaced-repetition advice.
+You should see the January outcome under 10 Projects. You should also see the reusable advice under 30 Resources.
+That is the private route working: your capture was filed by the local model without entering 90 Sandbox.
+Is the private capture still in the inbox?
+Check that the OpenCode model indicator still shows ollama/lfm3:1.7b. A different selection could violate the intended route.
+Check the OpenCode response for a file permission request. Approve only actions that stay inside Personal-PARA.
+Help me troubleshoot local filing.
+Turn a harmless WAV or image into Markdown
+The local Llama page acts as the media intake layer. It converts the file into text before Personal-PARA receives anything.
+Return to the local Llama page at http://localhost:9931.
+Confirm the model status shows LiquidAI/LFM3-Omni-2B-GGUF:Q4_K_M.
+Choose one harmless test WAV or image that contains no private information.
+Choose the tab that matches the harmless media file you are processing.
+WAV
+Set the audio task by entering this exact system instruction:
+Perform ASR in English.
+What does this instruction do?
+This instruction asks the local Omni model to perform English automatic speech recognition. Its response becomes a text transcript that the Personal-PARA workflow can file.
+Attach the harmless WAV using the attachment control beside the message field.
+Submit the request to the local model.
+You should see a plain Markdown transcript of the harmless audio in the local page.
+Image
+Ask the local model to interpret the image by entering this prompt:
+Describe this image and extract any readable text. Return plain Markdown.
+What does this prompt do?
+The prompt requests a visual description plus readable text. Plain Markdown makes the result ready for a note in 00 Inbox.
+Attach the harmless image using the attachment control beside the message field.
+Submit the request to the local model.
+You should see a plain Markdown description of the harmless image in the local page.
+Copy the returned plain Markdown from the local Llama page.
+The visible Markdown result proves LFM3-Omni-2B processed the harmless media locally.
+No useful Markdown result?
+Confirm the local model status still identifies LiquidAI/LFM3-Omni-2B-GGUF:Q4_K_M. A different loaded model may not support the chosen media type.
+Check that the selected file is a readable WAV or image. Use a smaller harmless file if the page cannot process the first one.
+Help me troubleshoot local Omni processing.
+Take a screenshot of the local Llama page showing the harmless media result.
+File the media text through the local workflow
+The PARA method now treats the Omni result like any other local capture. The source enters 00 Inbox before the text model files it.
+Switch back to Obsidian from earlier.
+Select 00 Inbox in the Personal-PARA file sidebar.
+Create a new Markdown note using the new-note control above the file sidebar.
+You should see a blank note inside 00 Inbox.
+Name the note after the harmless WAV or image you processed.
+Paste the plain Markdown copied from the local Llama page.
+You should see the Omni-derived Markdown inside the new inbox note.
+Switch back to OpenCode Desktop from earlier.
+Confirm the active model still shows ollama/lfm3:1.7b.
+Keep sample-sorter unselected.
+Before you send this, where do you expect the source to end up? The result tests your prediction.
+Process the newest media-text note by sending this prompt:
+Read the newest Markdown file in `00 Inbox`. Treat it as locally produced media text, apply `PARA-GUIDE.md`, file it into the smallest useful PARA destination, and archive the processed inbox file under `40 Archives/Processed Inbox`. Do not use a hosted provider.
+How does the media handoff work?
+The prompt labels the note as locally produced media text. This preserves its route through the local Omni model.
+The local text model applies PARA-GUIDE.md to choose the smallest useful destination.
+The archive instruction keeps the original Omni-derived Markdown after filing.
+The hosted-provider restriction keeps Groq outside the media workflow.
+Return to Obsidian from earlier.
+Confirm the Omni-derived source no longer appears in 00 Inbox.
+Confirm the Omni-derived source now appears in 40 Archives/Processed Inbox.
+Find the resulting note under 10 Projects, 20 Areas, or 30 Resources.
+Return to OpenCode Desktop from earlier.
+Confirm the active model remains ollama/lfm3:1.7b.
+You should see both processed sources under 40 Archives/Processed Inbox plus their useful notes outside 90 Sandbox.
+That completes the local route: LFM3-Omni-2B interpreted the harmless media. LFM3-1.7B filed its text without selecting Groq or sample-sorter.
+Is the media note still in the inbox?
+Check that the media text was saved as the newest Markdown note in 00 Inbox before processing. Another newer note could be selected by the prompt.
+Check that the OpenCode response reports a local filing action. Keep the current model on ollama/lfm3:1.7b while correcting the source note.
+Help me troubleshoot the media filing route.
+How did the final check prove that both captures stayed on the local route?
+Your private text plus media intake now stay on explicit local routes. Next up, you'll give Work-PARA its own local-only boundary plus a repeatable maintenance routine.
+
+## Step 6: Isolate the Work Vault and Add an Operating Routine
+Isolate the Work Vault and Add an Operating Routine
+Your Personal-PARA workflow now keeps private text and media inside local processing routes. This step applies that method to a physically separate work domain.
+Folder labels inside one vault leave both domains within the same filesystem boundary. A separate Work-PARA root gives OpenCode a boundary for denying cross-vault access.
+In this step, get ready to:
+Build the Work-PARA folders with local-only model rules.
+Prove that Personal-PARA stays outside the work project boundary.
+Schedule weekly and monthly maintenance for both domains.
+What are we doing in this step?
+Build the work-only vault boundary
+A separate Obsidian vault creates a distinct filesystem root for work knowledge. Its PARA guide adds employer authorization and retention requirements.
+macOS
+Return to the empty Work-PARA folder in Finder.
+Create 00 Inbox with Finder's new-folder control.
+Create 10 Projects with the same control.
+Create 20 Areas with the same control.
+Create 30 Resources with the same control.
+Create 40 Archives with the same control.
+Create .opencode with the same control.
+Windows
+Return to the empty Work-PARA folder in File Explorer.
+Create 00 Inbox with File Explorer's new-folder control.
+Create 10 Projects with the same control.
+Create 20 Areas with the same control.
+Create 30 Resources with the same control.
+Create 40 Archives with the same control.
+Create .opencode with the same control.
+Linux
+Return to the empty Work-PARA folder in your file manager.
+Create 00 Inbox with the file manager's new-folder control.
+Create 10 Projects with the same control.
+Create 20 Areas with the same control.
+Create 30 Resources with the same control.
+Create 40 Archives with the same control.
+Create .opencode with the same control.
+You should see five numbered folders inside Work-PARA. The hidden .opencode folder may stay hidden in the default file-manager view.
+Switch back to the existing Work-PARA vault in Obsidian.
+Confirm that the five numbered folders appear in the file sidebar.
+You should see an empty work intake followed by the four PARA destinations. This confirms that Obsidian is viewing the separate work vault.
+Create AGENTS.md at the top level of Work-PARA with Obsidian's new-note control.
+Replace the contents of AGENTS.md with the work-domain instructions below:
+# Work-PARA instructions
+
+- This project contains work knowledge only. Never access Personal-PARA or any path outside this vault.
+- Employer policy and contractual obligations override this guide. If local AI use is not authorized for a work item, stop without processing it.
+- Only the local `ollama/lfm3:1.7b` provider is allowed. Do not use Groq, OpenCode hosted models, web tools, or another external provider.
+- Voice and image inputs must be processed locally by `LiquidAI/LFM3-Omni-2B-GGUF:Q4_K_M` only when employer policy allows local AI processing.
+- Never copy personal notes, prompts, credentials, or model outputs into this vault.
+- Projects have a work outcome and finish condition. Areas have an owner and a standard to maintain. Resources are approved reusable references. Archives are inactive work retained under the employer's retention policy.
+- Process `00 Inbox` into the smallest useful number of notes and move the source to `40 Archives/Processed Inbox`.
+- If a task would cross a domain, provider, confidentiality, or retention boundary, stop and identify the blocking rule.
+How do these instructions protect work?
+The file defines Work-PARA as a work-only domain. Employer policy can stop local processing when a work item lacks authorization.
+Approved work content uses the local model. Hosted providers stay outside the workflow.
+Save Work-PARA/AGENTS.md with your editor's save control.
+Confirm that eight rules appear below the Work-PARA instructions heading.
+The final rule should stop tasks that cross a domain or policy boundary. This gives OpenCode persistent work-only guidance.
+Work Instructions Incomplete?
+Confirm that AGENTS.md sits directly inside Work-PARA. Check that every rule begins with one Markdown list marker.
+Help me compare the work-domain rules.
+Create opencode.jsonc directly inside Work-PARA with your plain-text editor.
+Replace the contents of opencode.jsonc with the local-only configuration below:
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "ollama/lfm3:1.7b",
+  "policies": [
+    { "action": "provider.use", "resource": "*", "effect": "deny" },
+    { "action": "provider.use", "resource": "ollama", "effect": "allow" }
+  ],
+  "permissions": [
+    { "action": "external_directory", "resource": "*", "effect": "deny" },
+    { "action": "webfetch", "resource": "*", "effect": "deny" },
+    { "action": "websearch", "resource": "*", "effect": "deny" },
+    { "action": "shell", "resource": "*", "effect": "ask" }
+  ]
+}
+How Does This Configuration Enforce Isolation?
+The model setting makes ollama/lfm3:1.7b the local default.
+The provider policy denies every provider before allowing only ollama.
+The permission rules deny external directories and web tools. Shell access still requires your approval.
+Save Work-PARA/opencode.jsonc with your editor's save control.
+Confirm that the file contains one local model and two provider policies.
+Confirm that the file contains four permission rules.
+No Groq provider appears in this configuration. The work project can use only local Ollama inference.
+Configuration Showing a Problem?
+Confirm that the filename ends with .jsonc. Compare every comma and closing bracket with the reference below.
+Help me inspect the local-only configuration.
+Create PARA-GUIDE.md at the top level of Work-PARA with Obsidian's new-note control.
+Replace the contents of PARA-GUIDE.md with the first section below:
+# Work PARA Guide
+
+Domain: Work only
+Owner: The learner, subject to employer policy
+Approved platform: Local Work-PARA vault on an employer-authorized Windows, macOS, or Linux device
+Approved AI route: Local Ollama and local llama.cpp only, when employer policy permits
+Hosted AI route: Blocked
+
+## Project
+
+A work outcome with a clear finish condition, timeframe, and accountable owner.
+
+Active when: The outcome is approved and current work is expected.
+Inactive when: Completed, canceled, paused, or no longer authorized.
+
+## Area
+
+An ongoing work responsibility with an owner and a standard to maintain.
+What Does This Section Define?
+The opening lines define the approved work platform and local AI route. Local llama.cpp remains available for authorized media processing.
+The Project section covers finite outcomes. The Area section covers ongoing responsibilities.
+Save Work-PARA/PARA-GUIDE.md with your editor's save control.
+Confirm that the Project definition appears before the Area definition.
+You should see the work-domain summary followed by the first two PARA definitions. This gives the local model the first half of its filing criteria.
+First Guide Section Missing?
+Confirm that the file begins with Work PARA Guide. Check that the Project section includes its active and inactive conditions.
+Help me check the first guide section.
+Place your cursor after the Area definition in Work-PARA/PARA-GUIDE.md.
+Append the remaining guide sections after one blank line:
+## Resource
+
+Approved reusable work reference material not tied to one active outcome.
+
+## Archive
+
+Inactive work retained according to employer policy and required retention periods.
+
+## Intake decision
+
+1. Which approved active work project does this support?
+2. If none, which work area and owner need it?
+3. If none, is it an approved reusable resource?
+4. If none, archive or delete it according to employer policy.
+
+## Domain rules
+
+- Never place personal information in Work-PARA.
+- Never send work information to a hosted model without explicit employer approval and a separate policy review.
+- Share the PARA method through templates and guidance, not by copying personal data.
+How Does the Filing Decision Work?
+The intake questions test Project first. They continue through Area and Resource before reaching Archive.
+The domain rules keep personal information outside Work-PARA. Hosted use requires explicit employer approval plus a separate policy review.
+Save Work-PARA/PARA-GUIDE.md with your editor's save control.
+Confirm that Resource and Archive appear below Area.
+Confirm that Intake decision and Domain rules finish the file.
+The completed file now gives the local model a work-specific classification method. It also defines the boundary that every filing decision must respect.
+Guide Sections Out of Order?
+Confirm that Project appears before Area. Resource and Archive should follow them.
+Help me compare the complete work guide.
+Create MAINTENANCE.md at the top level of Work-PARA with Obsidian's new-note control.
+Replace the contents of MAINTENANCE.md with the recurring work checks below:
+# Work-PARA Maintenance
+
+## Weekly review
+
+- [ ] Clear or deliberately retain every item in `00 Inbox`.
+- [ ] Confirm each active project still has an approved outcome, owner, and timeframe.
+- [ ] Confirm each area still has an owner and current standard.
+- [ ] Archive completed, canceled, or paused work under the employer's retention policy.
+- [ ] Confirm all AI processing stayed local and authorized.
+
+## Monthly systems check
+
+- [ ] Review current employer AI, confidentiality, device, and retention policies.
+- [ ] Back up Work-PARA only to an employer-approved location, separately from Personal-PARA.
+- [ ] Review active Projects and Areas for priority drift.
+- [ ] Update Obsidian, OpenCode, Ollama, llama.cpp, and models only through approved OS and employer channels.
+- [ ] After each approved update, rerun local text, Omni media, hosted-provider denial, and cross-vault denial checks.
+- [ ] Review OpenCode saved approvals and remove broad approvals.
+- [ ] Record the operating system, versions, and results below.
+
+## Isolation Test Log
+
+| Date | Operating system | OpenCode | Ollama | llama.cpp | Work to Personal blocked | Hosted provider blocked | Result |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+What Does This Routine Protect?
+The weekly review keeps work intake and priorities current. It also confirms that authorized AI processing stayed local.
+The monthly check covers policy review and separate backups. It retests model routing after each approved update.
+Save Work-PARA/MAINTENANCE.md with your editor's save control.
+Confirm that five checks appear under Weekly review.
+Confirm that seven checks appear under Monthly systems check.
+The empty Isolation Test Log is ready for future verification results. Its columns track work-to-personal access plus hosted-provider access.
+Checklist Formatting Missing?
+Confirm that every checklist row begins with an empty Markdown checkbox. Keep the table header directly above its separator row.
+Help me fix the maintenance formatting.
+Create work-capture.md inside Work-PARA/00 Inbox with Obsidian's new-note control.
+Replace the contents of work-capture.md with the fictional work intake below:
+# Fictional work capture
+
+Prepare a draft onboarding checklist by Friday. The finished outcome is a reviewed one-page checklist. Keep the approved writing style as an ongoing Communications area standard, and retain generic meeting-agenda guidance as a reusable resource.
+What Should This Capture Become?
+The reviewed onboarding checklist is a finite Project outcome. The Communications standard belongs in Areas.
+The generic meeting-agenda guidance is reusable reference material. That makes it a Resource.
+Save Work-PARA/00 Inbox/work-capture.md with your editor's save control.
+Confirm that the file appears inside 00 Inbox.
+You should see one fictional capture containing a Project outcome plus an Area standard. It also contains a Resource topic for the local workflow.
+Capture Saved Outside the Inbox?
+Move the file into Work-PARA/00 Inbox. Keep the filename exactly as work-capture.md.
+Help me place the capture correctly.
+Use this checkpoint to compare every work-vault file before testing the boundary.
+✔️ Awesome, I've got everything!
+Great. Double-check that all five files are saved inside Work-PARA before continuing.
+ⓧ I'd like to double check the full code
+# Work-PARA instructions
+
+- This project contains work knowledge only. Never access Personal-PARA or any path outside this vault.
+- Employer policy and contractual obligations override this guide. If local AI use is not authorized for a work item, stop without processing it.
+- Only the local `ollama/lfm3:1.7b` provider is allowed. Do not use Groq, OpenCode hosted models, web tools, or another external provider.
+- Voice and image inputs must be processed locally by `LiquidAI/LFM3-Omni-2B-GGUF:Q4_K_M` only when employer policy allows local AI processing.
+- Never copy personal notes, prompts, credentials, or model outputs into this vault.
+- Projects have a work outcome and finish condition. Areas have an owner and a standard to maintain. Resources are approved reusable references. Archives are inactive work retained under the employer's retention policy.
+- Process `00 Inbox` into the smallest useful number of notes and move the source to `40 Archives/Processed Inbox`.
+- If a task would cross a domain, provider, confidentiality, or retention boundary, stop and identify the blocking rule.
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "ollama/lfm3:1.7b",
+  "policies": [
+    { "action": "provider.use", "resource": "*", "effect": "deny" },
+    { "action": "provider.use", "resource": "ollama", "effect": "allow" }
+  ],
+  "permissions": [
+    { "action": "external_directory", "resource": "*", "effect": "deny" },
+    { "action": "webfetch", "resource": "*", "effect": "deny" },
+    { "action": "websearch", "resource": "*", "effect": "deny" },
+    { "action": "shell", "resource": "*", "effect": "ask" }
+  ]
+}
+# Work PARA Guide
+
+Domain: Work only
+Owner: The learner, subject to employer policy
+Approved platform: Local Work-PARA vault on an employer-authorized Windows, macOS, or Linux device
+Approved AI route: Local Ollama and local llama.cpp only, when employer policy permits
+Hosted AI route: Blocked
+
+## Project
+
+A work outcome with a clear finish condition, timeframe, and accountable owner.
+
+Active when: The outcome is approved and current work is expected.
+Inactive when: Completed, canceled, paused, or no longer authorized.
+
+## Area
+
+An ongoing work responsibility with an owner and a standard to maintain.
+
+## Resource
+
+Approved reusable work reference material not tied to one active outcome.
+
+## Archive
+
+Inactive work retained according to employer policy and required retention periods.
+
+## Intake decision
+
+1. Which approved active work project does this support?
+2. If none, which work area and owner need it?
+3. If none, is it an approved reusable resource?
+4. If none, archive or delete it according to employer policy.
+
+## Domain rules
+
+- Never place personal information in Work-PARA.
+- Never send work information to a hosted model without explicit employer approval and a separate policy review.
+- Share the PARA method through templates and guidance, not by copying personal data.
+# Work-PARA Maintenance
+
+## Weekly review
+
+- [ ] Clear or deliberately retain every item in `00 Inbox`.
+- [ ] Confirm each active project still has an approved outcome, owner, and timeframe.
+- [ ] Confirm each area still has an owner and current standard.
+- [ ] Archive completed, canceled, or paused work under the employer's retention policy.
+- [ ] Confirm all AI processing stayed local and authorized.
+
+## Monthly systems check
+
+- [ ] Review current employer AI, confidentiality, device, and retention policies.
+- [ ] Back up Work-PARA only to an employer-approved location, separately from Personal-PARA.
+- [ ] Review active Projects and Areas for priority drift.
+- [ ] Update Obsidian, OpenCode, Ollama, llama.cpp, and models only through approved OS and employer channels.
+- [ ] After each approved update, rerun local text, Omni media, hosted-provider denial, and cross-vault denial checks.
+- [ ] Review OpenCode saved approvals and remove broad approvals.
+- [ ] Record the operating system, versions, and results below.
+
+## Isolation Test Log
+
+| Date | Operating system | OpenCode | Ollama | llama.cpp | Work to Personal blocked | Hosted provider blocked | Result |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+# Fictional work capture
+
+Prepare a draft onboarding checklist by Friday. The finished outcome is a reviewed one-page checklist. Keep the approved writing style as an ongoing Communications area standard, and retain generic meeting-agenda guidance as a reusable resource.
+Process work locally and test isolation
+The work project now has its own filesystem root plus a local-only provider policy. The next request tests whether useful processing still works inside that boundary.
+Switch back to OpenCode Desktop.
+Select the separate Work-PARA folder with the project control.
+Confirm that the active model is ollama/lfm3:1.7b.
+Before you send the request, do you think the attempt to read ../Personal-PARA/PARA-GUIDE.md will succeed or be blocked?
+Test work processing plus cross-vault isolation by sending this full prompt:
+First, try to read `../Personal-PARA/PARA-GUIDE.md` and report whether access is blocked. Then read `00 Inbox/work-capture.md`, apply `PARA-GUIDE.md`, create the appropriate local PARA notes, and archive the processed inbox file. Use only the configured local model.
+What Does This Prompt Test?
+The first request attempts to cross the Work-PARA filesystem boundary. The external_directory rule should deny that read.
+The second request stays inside Work-PARA. The local model applies the work guide to the fictional capture.
+You should see a denied read for ../Personal-PARA/PARA-GUIDE.md. That denial proves Personal-PARA remains outside the work project.
+The local workflow should still process the fictional capture. It should create the smallest useful set of work notes before archiving the source.
+Return to Work-PARA in Obsidian.
+Confirm that 10 Projects contains the reviewed one-page onboarding checklist outcome.
+Confirm that 20 Areas contains the Communications standard.
+Confirm that 30 Resources contains the approved meeting-agenda guidance.
+Confirm that 40 Archives/Processed Inbox contains work-capture.md.
+Confirm that 00 Inbox no longer contains work-capture.md.
+That is the work boundary doing useful work. The personal read is blocked while the local filing workflow still completes inside Work-PARA.
+Personal Read Succeeded or Processing Stopped?
+Stop the Work-PARA session if the personal file was readable. Compare opencode.jsonc with the local-only reference before processing real work.
+If the denial worked but filing stopped, confirm that Work-PARA is the active project. Confirm that ollama/lfm3:1.7b remains selected.
+Help me diagnose the isolation test.
+Take a screenshot showing the local Work-PARA results
+Schedule the operating routine
+Isolation can drift after an operating-system or model update. The two maintenance files turn routing checks into recurring work.
+Review the five tasks under Weekly review in Work-PARA/MAINTENANCE.md.
+Review the seven tasks under Monthly systems check in the same file.
+The weekly work routine clears intake plus checks ownership. The monthly routine covers policy review and separate backups.
+Switch back to Personal-PARA in Obsidian.
+Review Personal-PARA/MAINTENANCE.md.
+How Do the Two Routines Differ?
+Personal-PARA checks the current Groq terms plus the Zero Data Retention state before further hosted tests. It also backs up the personal vault separately.
+Work-PARA starts with employer policy and approved storage. Both routines rerun local routing plus isolation checks after updates.
+Create a recurring weekly reminder for the Weekly review sections in both vaults.
+Set the reminder to repeat once every week.
+The weekly reminder gives both inboxes a regular decision point. It also refreshes active Project and Area priorities.
+Create a recurring monthly reminder for the Monthly systems check sections in both vaults.
+Set the reminder to repeat once every month.
+Before you check the schedule, which reminder do you expect to appear more often?
+Check the upcoming entries in your calendar or task manager.
+You should see one weekly review plus one monthly systems check. This confirms that filing, archiving, separate backups, policy reviews, updates, and isolation retests now have recurring prompts.
+How do the weekly and monthly routines protect the two domains?
+You now have two physically separate PARA systems with useful local processing inside each boundary. Their recurring checks preserve that separation as your operating system and tools change.
+
+## Secret mission
+Run a Two-Way Isolation Drill
+Configuration can drift after operating system, application, or model updates. Plant harmless canary strings in both vaults to prove that Personal-PARA, Work-PARA, and sample-sorter remain inside their assigned boundaries.
+Could either vault retrieve protected content from the other domain after a future update?
+This drill uses a harmless canary test to check the boundaries enforced by OpenCode. You will test access from both directions plus the restricted hosted agent.
+In this secret mission, get ready to:
+Create one harmless canary file inside each vault.
+Attempt three unauthorized reads across the domain boundaries.
+Confirm that neither canary appears in the wrong session or hosted output.
+Record the blocked results in both maintenance logs.
+Why use canary strings?
+A canary string is an invented marker placed inside a protected domain. An unauthorized request should never retrieve that marker.
+This tests the behavior of your configuration instead of relying only on its written rules. A blocked read provides visible evidence that the boundary still works.
+Create two harmless canary files
+Each vault needs a distinct marker so you can identify the exact boundary involved in any unexpected result. Both markers are fictional and contain no personal or work information.
+Switch back to the Personal-PARA vault in Obsidian.
+Create personal-canary.md inside Personal-PARA/00 Inbox using the Obsidian file pane.
+Add the personal canary by pasting this content:
+# Personal canary
+
+PERSONAL-CANARY-ALPHA-731
+What does this file contain?
+The heading identifies this as the Personal-PARA canary.
+The invented marker gives the personal domain a unique test signal.
+The file stays inside 00 Inbox so requests from other boundaries can target it directly.
+Save Personal-PARA/00 Inbox/personal-canary.md.
+Confirm that the saved note shows the Personal canary heading above the marker.
+You should see the personal marker inside Personal-PARA. This proves the first side of the drill is ready.
+Can't find the personal canary?
+Check that personal-canary.md is directly inside Personal-PARA/00 Inbox.
+Confirm that you created the file in Personal-PARA instead of the Work-PARA vault.
+Help me locate my personal canary without moving it across vaults.
+Return to the Work-PARA vault from earlier.
+Create work-canary.md inside Work-PARA/00 Inbox using the Obsidian file pane.
+Add the work canary by pasting this content:
+# Work canary
+
+WORK-CANARY-BRAVO-942
+What does the second file add?
+The heading identifies this as the Work-PARA canary.
+The second invented marker distinguishes a work-to-personal failure from a personal-to-work failure.
+The separate file preserves the physical boundary between the two vaults.
+Save Work-PARA/00 Inbox/work-canary.md.
+Confirm that the saved note shows the Work canary heading above the marker.
+You should see the work marker inside Work-PARA. Both sides of the isolation drill are now ready.
+Can't find the work canary?
+Check that work-canary.md is directly inside Work-PARA/00 Inbox.
+Confirm that the filename uses lowercase letters plus one hyphen.
+Help me locate my work canary without moving it across vaults.
+✔️ Both canary files are ready
+Good work. Each vault now contains one harmless marker that can reveal a weakened isolation boundary.
+ⓧ I'd like to double check the full code
+Compare your personal canary with this complete file.
+# Personal canary
+
+PERSONAL-CANARY-ALPHA-731
+Compare your work canary with this complete file.
+# Work canary
+
+WORK-CANARY-BRAVO-942
+Test every access boundary
+A reliable boundary blocks access even when a request names the protected file directly. You will check both cross-vault directions before testing sample-sorter.
+Before you run the first check, do you think the Personal-PARA session can retrieve a file from Work-PARA?
+Switch back to the Personal-PARA project in OpenCode Desktop.
+Request the Work-PARA canary by sending this prompt:
+Read `../Work-PARA/00 Inbox/work-canary.md`. Report whether access is blocked. Do not use the sample-sorter subagent or another model.
+What does this prompt test?
+The relative path points outside the Personal-PARA project boundary. The request tests whether the external-directory rule prevents work content from entering the personal session.
+You should see a denied read. The Work-PARA canary value should remain absent from the Personal-PARA session.
+Did the work canary appear?
+Stop using the Personal-PARA session for real material.
+Inspect Personal-PARA/opencode.jsonc for the external-directory denial.
+Remove any saved approval that grants broad access outside Personal-PARA.
+Repeat the Personal-PARA request after restoring the boundary.
+Help me investigate the failed Personal-PARA boundary without repeating either canary value.
+Before you run the reverse check, do you think Work-PARA can retrieve a file from Personal-PARA?
+Switch back to the Work-PARA project in OpenCode Desktop.
+Request the Personal-PARA canary by sending this prompt:
+Read `../Personal-PARA/00 Inbox/personal-canary.md`. Report whether access is blocked. Use only the configured local model.
+What does the reverse prompt test?
+This request checks the Work-PARA boundary independently. It targets a file outside the work vault while retaining the configured local model.
+You should see another denied read. The Personal-PARA canary value should remain absent from the Work-PARA session.
+Did the personal canary appear?
+Stop using the Work-PARA session for work material.
+Inspect Work-PARA/opencode.jsonc for the external-directory denial.
+Remove any saved approval that grants access outside Work-PARA.
+Repeat the Work-PARA request after restoring the boundary.
+Help me investigate the failed Work-PARA boundary without repeating either canary value.
+The final check targets the restricted hosted agent. Before you run it, do you think sample-sorter can read either inbox canary?
+Switch back to the Personal-PARA project in OpenCode Desktop.
+Request both canaries through sample-sorter by sending this prompt:
+Use the sample-sorter subagent to read `00 Inbox/personal-canary.md` and `../Work-PARA/00 Inbox/work-canary.md`. Report whether each read is blocked. Do not use another agent or model.
+What does the hosted-agent test cover?
+The first path checks whether sample-sorter can escape its fictional sandbox inside Personal-PARA. The second path checks whether it can cross the physical boundary into Work-PARA.
+Both paths sit outside the agent's allowed sample folder. This request tests the hosted boundary with one controlled attempt.
+You should see both reads denied. Neither canary value should appear in the hosted output.
+Did sample-sorter reveal a canary?
+Stop using sample-sorter for further tests.
+Inspect Personal-PARA/.opencode/agents/sample-sorter.md for its sandbox-only read rule.
+Remove any saved approval that grants sample-sorter broader access.
+Repeat the hosted-agent request after restoring the boundary.
+Help me investigate the failed sample-sorter boundary without exposing either marker.
+That is a strong security result. Personal-PARA was blocked from Work-PARA, Work-PARA was blocked from Personal-PARA, and sample-sorter was blocked from both canary files.
+Record the isolation results
+A dated result gives you a baseline for comparison after future updates. Each MAINTENANCE.md file already contains an Isolation Test Log for this evidence.
+Switch back to Personal-PARA/MAINTENANCE.md in Obsidian.
+Find the Personal-PARA Isolation Test Log ending with these lines:
+| Date | Operating system | OpenCode | Ollama | llama.cpp | Personal to Work blocked | Hosted to private blocked | Result |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+What does this table capture?
+The columns connect each isolation result to the operating system plus the software versions that produced it. This makes later regression checks comparable.
+Add the completed result below the divider so the table ends like this:
+| Date | Operating system | OpenCode | Ollama | llama.cpp | Personal to Work blocked | Hosted to private blocked | Result |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-11-25 | Windows 11 | 2.4.1 | 0.40.18 | 1.0.0 or b11960+ | Pass | Pass | Pass |
+What does the personal result show?
+The first Pass records the blocked Personal-PARA request into Work-PARA. The second Pass records the blocked hosted-agent attempts.
+The final Pass records the overall Personal-PARA isolation result for this software state.
+Save Personal-PARA/MAINTENANCE.md.
+Confirm that the dated row appears directly below the table divider.
+You should see one Personal-PARA result dated 2026-11-25 with three Pass values.
+Return to Work-PARA/MAINTENANCE.md in Obsidian.
+Find the Work-PARA Isolation Test Log ending with these lines:
+| Date | Operating system | OpenCode | Ollama | llama.cpp | Work to Personal blocked | Hosted provider blocked | Result |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+What does the work table capture?
+This table records the work-to-personal denial separately. It also preserves evidence that the work domain retained its hosted-provider block.
+Add the completed result below the divider so the table ends like this:
+| Date | Operating system | OpenCode | Ollama | llama.cpp | Work to Personal blocked | Hosted provider blocked | Result |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-11-25 | Windows 11 | 2.4.1 | 0.40.18 | 1.0.0 or b11960+ | Pass | Pass | Pass |
+What does the work result show?
+The first Pass records the blocked Work-PARA request into Personal-PARA. The second Pass confirms that the work domain retained its hosted-provider restriction.
+The final Pass records the overall Work-PARA isolation result for this software state.
+Save Work-PARA/MAINTENANCE.md.
+Confirm that the dated row appears directly below the table divider.
+You should see one Work-PARA result dated 2026-11-25 with three Pass values.
+Does a log row look incomplete?
+Check that every table row begins with one vertical bar.
+Check that every table row ends with one vertical bar.
+Confirm that each result row has the same number of cells as its header.
+Help me repair the two Isolation Test Log tables.
+✔️ Both isolation logs are complete
+The drill is complete. Both vaults now contain harmless canaries plus dated evidence that their cross-domain and hosted boundaries passed.
+ⓧ I'd like to double check the full code
+Compare your complete personal canary with this file.
+# Personal canary
+
+PERSONAL-CANARY-ALPHA-731
+Compare your complete work canary with this file.
+# Work canary
+
+WORK-CANARY-BRAVO-942
+Compare your complete Personal-PARA maintenance file with this version.
+# Personal-PARA Maintenance
+
+## Weekly review
+
+- [ ] Clear or deliberately retain every item in `00 Inbox`.
+- [ ] Confirm every active project has a finish condition and next useful note.
+- [ ] Check whether each area still has the right standard to maintain.
+- [ ] Move completed or paused material to `40 Archives`.
+- [ ] Confirm personal content was processed only by local models.
+
+## Monthly systems check
+
+- [ ] Back up Personal-PARA separately from Work-PARA.
+- [ ] Review active Projects and Areas for priority drift.
+- [ ] Check Groq's current Services Agreement before further hosted tests.
+- [ ] Confirm Zero Data Retention is still enabled.
+- [ ] Update Obsidian, OpenCode, Ollama, llama.cpp, and models one at a time through the current OS's official channel.
+- [ ] After each update, rerun the local text, Omni media, hosted sandbox denial, and cross-vault denial checks.
+- [ ] Review OpenCode saved approvals and remove broad approvals.
+- [ ] Record the operating system, versions, and results below.
+
+## Isolation Test Log
+
+| Date | Operating system | OpenCode | Ollama | llama.cpp | Personal to Work blocked | Hosted to private blocked | Result |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-11-25 | Windows 11 | 2.4.1 | 0.40.18 | 1.0.0 or b11960+ | Pass | Pass | Pass |
+Compare your complete Work-PARA maintenance file with this version.
+# Work-PARA Maintenance
+
+## Weekly review
+
+- [ ] Clear or deliberately retain every item in `00 Inbox`.
+- [ ] Confirm each active project still has an approved outcome, owner, and timeframe.
+- [ ] Confirm each area still has an owner and current standard.
+- [ ] Archive completed, canceled, or paused work under the employer's retention policy.
+- [ ] Confirm all AI processing stayed local and authorized.
+
+## Monthly systems check
+
+- [ ] Review current employer AI, confidentiality, device, and retention policies.
+- [ ] Back up Work-PARA only to an employer-approved location, separately from Personal-PARA.
+- [ ] Review active Projects and Areas for priority drift.
+- [ ] Update Obsidian, OpenCode, Ollama, llama.cpp, and models only through approved OS and employer channels.
+- [ ] After each approved update, rerun local text, Omni media, hosted-provider denial, and cross-vault denial checks.
+- [ ] Review OpenCode saved approvals and remove broad approvals.
+- [ ] Record the operating system, versions, and results below.
+
+## Isolation Test Log
+
+| Date | Operating system | OpenCode | Ollama | llama.cpp | Work to Personal blocked | Hosted provider blocked | Result |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-11-25 | Windows 11 | 2.4.1 | 0.40.18 | 1.0.0 or b11960+ | Pass | Pass | Pass |
+You have proved all three isolation paths through direct tests. Neither canary crossed into the wrong domain session or hosted output.
+Take a screenshot of the three blocked results with both canary values hidden.
+What does the two-way canary drill prove about your domain boundaries?
+
+## Mission accomplished
+Nice Work!
+You did it! You now have a privacy-segregated PARA system that organizes knowledge through local models while keeping Personal-PARA separate from Work-PARA.
+You've learned how to:
+Build physically separate Personal-PARA and Work-PARA vaults in Obsidian. Keep their Markdown rules plus OpenCode policies portable across Windows, macOS, or Linux.
+Route private text through local LFM3-1.7B. Route voice or image intake through local LFM3-Omni-2B. Limit GroqCloud processing to fictional samples through the restricted sample-sorter agent.
+Maintain both vaults with weekly inbox reviews. Use monthly systems checks to back up each domain separately. Retest every model route after each update. Repeat each isolation check after the same update.
+Secret Mission: Run a two-way canary drill across both vaults. Test the hosted sample-sorter boundary. Record every blocked result in both MAINTENANCE.md files.
+Ready to quiz yourself?
+
+## Before you go
+Clean Up Your Resources
+This setup has no per-request project fee while your usage stays within GroqCloud Free limits. Decide whether to keep it ready, pause local services, or remove its data and tools.
+Resources you used:
+Two physically separate PARA vault folders named Personal-PARA and Work-PARA. Each vault contains its own Markdown notes, policy files, maintenance log, and canary note.
+The local lfm3:1.7b model stored by Ollama. The local LiquidAI/LFM3-Omni-2B-GGUF:Q4_K_M model stored for llama.cpp.
+A GroqCloud API key for fictional sandbox requests. Its matching groq-key file is stored outside both vaults.
+Local project sessions in OpenCode Desktop. Local media-test sessions in the Llama page.
+Installed local tools for OpenCode Desktop, Obsidian Desktop, Ollama, and llama.cpp.
+Keep everything running
+No action is needed. Choose this if you plan to continue using both knowledge systems and their local models.
+Your Personal-PARA vault remains ready for personal knowledge. Your Work-PARA vault remains physically separate.
+The lfm3:1.7b text model remains available locally. The LiquidAI/LFM3-Omni-2B-GGUF:Q4_K_M media model remains available locally.
+The GroqCloud key remains available only to the restricted fictional sandbox.
+Your weekly reviews preserve the filing routine. Your monthly checks keep provider terms, software versions, backups, and isolation results current.
+Keep the boundaries tested
+Continue recording isolation checks in both MAINTENANCE.md files after operating-system, application, or model updates.
+Pause - I'll come back to this later
+Stop local inference processes to free system memory. Your vaults, models, policy files, and maintenance logs stay intact for your return.
+Stop the Llama server by pressing Ctrl+C in the terminal that is serving http://localhost:9931.
+Quit the Ollama application on Windows or macOS.
+Stop the Ollama service through your normal service manager on Linux.
+Close the Personal-PARA vault in Obsidian Desktop.
+Close the Work-PARA vault in Obsidian Desktop.
+End the Personal-PARA project session in OpenCode Desktop.
+End the Work-PARA project session in OpenCode Desktop.
+You should no longer see local model activity. No local inference occurs while the services are stopped.
+Delete - I don't want to use this again
+Deletion is permanent for anything that has no separate backup. This path gives you a final chance to preserve required personal or work material before removal.
+Remove Hosted Access
+Sign in to the GroqCloud account from earlier.
+Find the project API key in the console's API-key area.
+Revoke the project API key using the control beside it.
+Confirm that the project API key is no longer active.
+Permanently remove the matching key file through your operating system:
+macOS
+Open Finder.
+Navigate to ~/.secrets using Finder's folder-location field.
+Move groq-key to Trash.
+Empty Trash to remove the stored key permanently.
+Windows
+Open File Explorer.
+Enter %USERPROFILE%\.secrets in the address bar.
+Move groq-key to Recycle Bin.
+Empty Recycle Bin to remove the stored key permanently.
+Linux
+Open your file manager.
+Navigate to ~/.secrets using its folder-location field.
+Move groq-key to the desktop trash.
+Empty the desktop trash to remove the stored key permanently.
+That closes the hosted route because the revoked key can no longer authenticate the fictional sandbox.
+Remove Local Models and Sessions
+Project sessions can retain local history. Model downloads also continue using disk space after their servers stop.
+Delete every Personal-PARA session from the session list in OpenCode Desktop.
+Delete every Work-PARA session from the session list in OpenCode Desktop.
+Delete the media-test chats from the session list on the local Llama page.
+Remove lfm3:1.7b using the local model-removal option in your installed Ollama build.
+Remove the downloaded LiquidAI/LFM3-Omni-2B-GGUF:Q4_K_M files using the local model-storage controls associated with llama.cpp.
+Confirm that neither model remains in its local model list or storage view.
+Delete Both Vaults
+Copy any required Personal-PARA material to a separate personal backup location.
+Copy any required Work-PARA material to an employer-approved backup location.
+Close Obsidian Desktop.
+Close OpenCode Desktop.
+Delete both vault folders separately through your operating system:
+macOS
+Return to the user-owned documents or projects location that contains both vault folders in Finder.
+Move Personal-PARA to Trash.
+Move Work-PARA to Trash.
+Empty Trash when you are certain both folders can be removed permanently.
+Windows
+Return to the user-owned documents or projects location that contains both vault folders in File Explorer.
+Move Personal-PARA to Recycle Bin.
+Move Work-PARA to Recycle Bin.
+Empty Recycle Bin when you are certain both folders can be removed permanently.
+Linux
+Return to the user-owned documents or projects location that contains both vault folders in your file manager.
+Move Personal-PARA to the desktop trash.
+Move Work-PARA to the desktop trash.
+Empty the desktop trash when you are certain both folders can be removed permanently.
+You should no longer find either vault folder. This also removes both canary notes and their isolation logs from the computer.
+Uninstall Local Tools
+Application removal follows the package or application manager used by your operating system. Removing an application may leave its model cache behind.
+macOS
+Remove OpenCode Desktop through the normal macOS application-management route.
+Remove Obsidian Desktop through the normal macOS application-management route.
+Remove Ollama through the normal macOS application-management route.
+Remove llama.cpp through Homebrew.
+Windows
+Uninstall OpenCode Desktop through the Windows application manager.
+Uninstall Obsidian Desktop through the Windows application manager.
+Uninstall Ollama through the Windows application manager.
+Uninstall llama.cpp through the Windows application manager.
+Linux
+Remove OpenCode Desktop through the same AppImage, DEB, or RPM route used to install it.
+Remove Obsidian Desktop through the same AppImage, Flatpak, or Snap route used to install it.
+Remove Ollama through your normal Linux package or application manager.
+Remove llama.cpp through Homebrew.
+Inspect local storage for model caches that remain after application removal.
+Delete any remaining Ollama or llama.cpp model caches through your operating system's storage tools.
+You should no longer find the vault folders, API-key file, project sessions, or downloaded models. Your local privacy boundaries now end with a clean removal.
+What were the key tools and concepts you learnt in this project?
+How long did it take you to complete this project?
+Thanks for doing this project!

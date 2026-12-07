@@ -1,0 +1,900 @@
+# Beyond Vibe Coding: Own Your App
+
+## Intro
+30 Second Summary
+An app can feel like yours while all of its files still live inside the service that made it. A changed plan or lost workspace can put that work out of reach.
+Diagram showing an AI-built app moving through a GitHub or ZIP source handoff to a local project folder and development server on the learner's computer.
+In this project, you will move an AI-built web app onto your Mac as source code you control. This is Part 1 of the four-part Beyond Vibe Coding series, with an optional GitHub synchronization extension.
+What You'll Build
+You'll open a local URL that serves the handoff app's familiar interface from a local development server on your own Mac.
+By the end of this project, you'll have:
+A version-controlled source copy in a GitHub repository or ZIP snapshot, with the app's run instructions in package.json.
+A verified local handoff that either renders the core interface or records an evidence-backed blocker without exposing a secret.
+A written source ownership record in HANDOFF.md, plus a reversible local source change that proves you control the working copy.
+Secret Mission: Audit the ownership record on a dedicated local-handoff branch so future collaborators can verify the cutover.
+Are there any prerequisites?
+You need a frontend web app whose package.json defines a dev or start script.
+This is Part 1 of the four-part Beyond Vibe Coding series and takes about 60 minutes for the core project, plus about 20 minutes for the optional synchronization exercise.
+The later projects cover evaluation, debugging, and refinement and release.
+
+## Step 1: Before We Start
+Before We Start
+This step locks in the handoff app you are moving before any hands-on work begins. Recording its original source path keeps every later export and local run focused on the same ownership handoff.
+What are we doing in this project?
+
+## Step 2: Set Up Your Mac for a Source Handoff
+Set Up Your Mac for a Source Handoff
+An exported app is only useful when your Mac can inspect its Git history. It also needs a way to install the app's JavaScript dependencies.
+This step prepares the tools that cover both jobs. A final version check proves your Mac is ready before you move the source.
+In this step, get ready to:
+Prepare Git with your commit identity.
+Install Visual Studio Code for source inspection.
+Install Node.js 26.14.0 LTS with npm.
+What are we doing in this step?
+Prepare Git and GitHub access
+Git records each source change with an author identity. GitHub gives the handoff repository a remote home you can access.
+Press Cmd+Space to open Spotlight Search.
+Type Terminal.
+Press Enter to open macOS Terminal.
+Check whether Git is installed by running this command:
+git --version
+What does this command do?
+The git --version command asks Git to print its installed version. A version value confirms that Terminal can find Git.
+✔️ I see a Git version
+Git is already available on your Mac. That gives your handoff workflow its first local ownership tool.
+ⓧ macOS asks for developer tools
+macOS uses its Command Line Tools package to provide Git. The system dialog completes that installation.
+Complete the Command Line Tools installation in the system dialog.
+Check Git again by running this command:
+git --version
+What does this command do?
+This repeats the Git version check after the system installation. It confirms that Terminal can now find Git.
+You should see a Git version value. This proves the Command Line Tools installation supplied Git.
+Still unable to run Git?
+Close Terminal after the installation finishes. Open a new Terminal window before repeating the version check.
+If Git remains unavailable, help me troubleshoot Git on my Mac.
+ⓧ Git is unavailable
+Your Mac needs the Command Line Tools package before Terminal can use Git. The next command requests the official macOS installer.
+Request the Command Line Tools installer by running this command:
+xcode-select --install
+What does this command do?
+The xcode-select --install command opens the macOS system dialog for installing Command Line Tools. That package provides Git.
+Complete the installation in the macOS system dialog.
+Check Git again by running this command:
+git --version
+What does this command do?
+This asks the new Git installation to print its version. A version value confirms the installation is available in Terminal.
+You should see a Git version value. This proves your Mac can inspect Git repositories.
+Installer not opening?
+Check for a macOS system dialog behind your Terminal window. Restart Terminal after the installation completes.
+If the installer still does not open, help me install Git through the macOS Command Line Tools.
+Every Git commit stores the name of its author. It also stores the author's email address.
+Configure your commit name by replacing Your Name with your real name before running this command:
+git config --global user.name "Your Name"
+What does this command do?
+The --global option applies this identity to your macOS user account. Git uses user.name as the author name on future commits.
+Configure your commit email by replacing your-email@example.com with your email address before running this command:
+git config --global user.email "your-email@example.com"
+What does this command do?
+Git stores this value as user.email in your global configuration. Future commits use it as the author's email address.
+Each configuration command should return to the prompt without an error. Your future commits now carry your chosen identity.
+Git rejecting your identity command?
+Keep the quotation marks around names that contain spaces. Check that each command contains one opening quote plus one closing quote.
+If Git still rejects the command, help me configure my global Git name and email.
+GitHub access lets you use an existing handoff repository. You can also create an account before the repository handoff begins.
+✔️ I can access GitHub
+Visit GitHub in your browser to confirm your existing access.
+Sign in if GitHub asks you to authenticate.
+You should see your signed-in GitHub home page. This confirms your account is ready for the handoff repository.
+ⓧ I need a GitHub account
+Visit the official GitHub account creation page.
+Create your account with the same email as your Git commit identity when practical.
+Complete GitHub's account verification process.
+You should reach your signed-in GitHub home page. This confirms you can create or access the handoff repository.
+Can't access GitHub?
+Use GitHub's account recovery flow if an existing account rejects your sign-in details. Complete any account verification request before continuing.
+If access remains blocked, help me regain GitHub access for a source-code handoff.
+How will Git use the name and email you configured?
+Install and open Visual Studio Code
+Visual Studio Code gives you one place to inspect the handoff app's folders. It also lets you read the project files that define how the app runs.
+Press Cmd+Space to open Spotlight Search.
+Type Visual Studio Code.
+Press Enter.
+✔️ Visual Studio Code opens
+Visual Studio Code is already installed. Your source editor is ready for the handoff workspace.
+ⓧ Visual Studio Code does not open
+The macOS installation uses a disk image. You move the app from that image into Applications so it remains available after the download is closed.
+Download the macOS disk image from the official Visual Studio Code setup page.
+Open the downloaded disk image from Downloads in Finder.
+You should see the disk image contents in Finder. This confirms the download opened correctly.
+Drag Visual Studio Code.app into Applications.
+Press Cmd+Space to open Spotlight Search.
+You should see the macOS search bar. Visual Studio Code is now available from Applications.
+Type Visual Studio Code.
+Press Enter to launch it.
+You should see a Visual Studio Code editor window. This proves the app is installed outside the downloaded disk image.
+Visual Studio Code still not opening?
+Check that Visual Studio Code.app appears in Applications. Move it there before ejecting the disk image.
+If the app still does not open, help me troubleshoot my Visual Studio Code installation on macOS.
+Your editor is now ready to inspect the handoff app's source. Keep Visual Studio Code open for the final setup check.
+Install Node.js and verify every tool
+Node.js provides the runtime used by the handoff app's development tools. Its installer also includes npm for installing the dependencies declared by the app.
+Return to the macOS Terminal window from earlier.
+Check the installed Node.js version by running this command:
+node --version
+What does this command do?
+The node --version command prints the installed Node.js version. This project uses v26.14.0 LTS.
+✔️ I see the required LTS version
+You should see v26.14.0 in Terminal. Node.js is ready for the handoff app.
+ⓧ I see an older version
+The existing installation does not match this project's Node.js version. Installing the pinned LTS release updates the runtime used by Terminal.
+Download Node.js v26.14.0 LTS for macOS from the official Node.js download page.
+Open the downloaded installer from Downloads in Finder.
+You should see the Node.js installer window. This confirms the macOS installer is ready.
+Complete the Node.js installation using the displayed defaults.
+You should see the installer's completion confirmation. The updated Node.js runtime now includes npm.
+Press Cmd+Space to open Spotlight Search.
+Type Terminal.
+You should see Terminal in the search results. A new Terminal session picks up the updated installation.
+Press Enter to open a new Terminal window.
+Verify the updated Node.js version by running this command:
+node --version
+What does this command do?
+This asks the updated Node.js installation to print its version. The new Terminal session ensures the shell can find the installed runtime.
+You should now see v26.14.0. This confirms the older installation no longer controls your handoff workflow.
+Still seeing the older version?
+Close every Terminal window after the installer finishes. Open a fresh Terminal session before checking again.
+If the older version remains, help me find which Node.js installation my Mac is using.
+ⓧ Command not found
+Node.js is not installed yet. The official macOS installer adds Node.js plus npm to your Mac.
+Download Node.js v26.14.0 LTS for macOS from the official Node.js download page.
+Open the downloaded installer from Downloads in Finder.
+You should see the Node.js installer window. This confirms the installer opened successfully.
+Complete the Node.js installation using the displayed defaults.
+You should see the installer's completion confirmation. Node.js plus npm are now installed.
+Press Cmd+Space to open Spotlight Search.
+Type Terminal.
+You should see Terminal in the search results. A new session can find the newly installed commands.
+Press Enter to open a new Terminal window.
+Verify the Node.js installation by running this command:
+node --version
+What does this command do?
+This asks the new Node.js installation to print its version. A version value confirms Terminal can find the runtime.
+You should see v26.14.0. This confirms Node.js is installed at the required version.
+Node.js still unavailable?
+Confirm that the installer reached its completion screen. Close every Terminal window before opening a fresh session.
+If the command remains unavailable, help me troubleshoot my Node.js installation on macOS.
+Before you run the final check, do you expect Terminal to find all three tools?
+Verify Git, Node.js, plus npm by running this command:
+git --version && node --version && npm --version
+What does this command do?
+Each version check runs after the previous one succeeds. The command confirms that Git, Node.js, plus npm are all available in the same Terminal session.
+Terminal should print three version values. The Node.js line should contain v26.14.0.
+Return to the Visual Studio Code window from earlier.
+You should see the editor open while Terminal shows all three version values. That closes the setup gap between exported source files and a Mac that can work with them.
+One version check failing?
+Read the command immediately before the failure to identify the missing tool. Repeat that tool's installation path before running the combined check again.
+If you cannot identify the failing tool, help me troubleshoot my source handoff setup.
+Take a screenshot of Terminal showing all three version values.
+Your Mac can now inspect Git history plus install JavaScript dependencies. Next, you'll move the handoff app's source into a location you control.
+
+## Step 3: Move the Source Out of the Builder
+Move the Source Out of the Builder
+Your Mac is ready for the handoff. The handoff app still depends on its original builder for access to the source.
+An account change can remove a builder preview. A plan or workspace change can do the same. This step places the complete source in a GitHub repository or an unchanged ZIP snapshot that you control.
+In this step, get ready to:
+Export the handoff app to a handoff repository or ZIP snapshot.
+Confirm that package.json contains a scripts object with dev or start.
+Record the ownership rule for future builder changes.
+What are we doing in this step?
+Export the source to a controlled destination
+A handoff repository supports ongoing version history. A ZIP snapshot creates a fixed copy from one moment in time. Prefer the GitHub route when your source supports it.
+GitHub route
+Choose the instructions for the current source of your handoff app.
+Figma Make has two GitHub workflows. Choose independent ownership when you want development to leave Make, or choose the repository-connected beta when you want Make and your local environment to keep working through the same repository.
+Independent ownership
+The original Push to GitHub workflow connects your existing Make file to a repository created from its current source. This path is one-way.
+Open Make settings in the existing Make file.
+Choose GitHub.
+Click Connect GitHub if your account is not connected.
+Complete the GitHub authorization.
+Click Create Repository.
+Click Create.
+Open the repository after the push completes.
+You'll see the Make source in the new repository. Treat the repository as authoritative and stop future Make pushes after the handoff.
+A later push can overwrite external work
+Changes made in GitHub or locally do not return to the existing Make file through this workflow. A later Push to GitHub can overwrite those external changes.
+Continue in Figma Make
+Figma documents Clone from GitHub as a new Make file created from an existing repository. It does not describe converting your developed Make file into the cloned-repository model.
+Keep the original available
+Keep your original Make file and its published website available while you test the replacement. Remove neither one until the local app and both synchronization directions have passed.
+Put the existing Make source in a GitHub repository with Push to GitHub.
+Create a separate new Figma Make file.
+Click Clone from GitHub below the new file's initial prompt box.
+Click Connect to GitHub when authorization is required.
+Click Authorize in GitHub.
+Click Next after returning to Figma.
+Select the repository containing the Make source.
+Select the default branch for the first clone.
+Click Clone.
+The first setup can take several minutes while Figma prepares the repository. You'll see the cloned app preview with the selected branch shown below the prompt box.
+What makes this workflow different?
+The cloned Make file can use branches, pull external changes, push changes, and create pull requests. Figma may add configuration files under .figma/make during setup, but those files are not pushed automatically.
+Beta fallback
+The repository-connected workflow is in beta, so it may not appear in every Make interface. A public repository cloned by URL also cannot push changes or create pull requests.
+Use the original Push to GitHub workflow when Clone from GitHub is unavailable.
+Use Download code when your Figma seat provides that option.
+Treat either fallback as an independent handoff.
+Stop future pushes from the original Make file after local or GitHub work begins.
+You now have either an independent Figma Make handoff or a new repository-connected Make file. The original one-way overwrite warning applies only to Push to GitHub, not to the Clone from GitHub workflow.
+For Bolt, the GitHub integration creates a private repository that can remain synced in both directions.
+Select the GitHub icon in the Bolt project.
+Select Log in to GitHub.
+Select Install the GitHub App.
+Select Install & Authorize.
+Select Create repository.
+You'll see the Bolt source in a new private repository. The repository can continue syncing with Bolt when you intentionally keep that relationship.
+For Lovable, connecting a project creates a private repository with two-way sync.
+Open Project settings in the Lovable project.
+Select Git.
+Select GitHub.
+Select Add connection if no workspace connection is listed.
+Select Add account if GitHub authorization is required.
+Select Install & Authorize during authorization.
+Return to Project settings after authorization.
+Select Connect for the workspace connection.
+You'll see a new private repository containing the Lovable source. Changes can continue syncing between Lovable and the active GitHub branch.
+For Replit, the Git tool can connect the project to a GitHub repository with two-way auto-sync.
+Create an empty handoff repository first when Replit does not already have one to connect.
+Select New repository on GitHub.
+Choose private repository visibility.
+Leave the README option unselected.
+Leave the .gitignore option unselected.
+Leave the license option unselected.
+Click Create repository.
+The empty repository is ready to receive the Replit source.
+Return to the Replit project.
+Link GitHub through connected services.
+Open the Git tool.
+Connect the handoff repository.
+Turn on auto-sync.
+You'll see the Replit source in the connected handoff repository. Auto-sync keeps intentional changes moving in both directions.
+For an existing GitHub source, the current repository already holds the handoff app.
+Return to the existing repository for the handoff app.
+Use that repository as the handoff repository.
+That's the first ownership milestone reached. The source now exists outside the original builder.
+ZIP snapshot
+Choose the instructions for the current source of your handoff app. Keep the downloaded archive unchanged so it remains a clean snapshot.
+For Figma Make, downloading code requires a Full or Dev seat.
+Open the Files tab.
+Open File actions.
+Choose Download code.
+You'll see a ZIP archive containing the files from the Figma Make project.
+For Bolt, the desktop project menu provides the download.
+Open the project title menu.
+Select Download.
+You'll see a ZIP archive containing the Bolt project files.
+For Lovable, downloading the codebase requires a paid plan.
+Open Project settings.
+Select Git.
+Select Download codebase.
+You'll see a ZIP archive containing the Lovable codebase.
+For Replit, the file tree menu provides the archive.
+Open the three-dot menu at the top of the file tree.
+Choose Download as zip.
+You'll see a ZIP archive containing the Replit project files. Secrets and database configuration are outside Replit's copied project boundary.
+For an existing ZIP source, the original archive already serves as the snapshot.
+Return to the original archive in Finder.
+Keep the original archive unchanged.
+Your unchanged archive now preserves the handoff app at a known point in time.
+Can't use your preferred handoff route?
+Figma Make code downloads require an eligible seat. The Clone from GitHub beta can also be absent from a learner's interface.
+Use Push to GitHub as the Figma fallback, or use Download code when it is available. Keep the original Make file and published website until the chosen fallback runs locally.
+Help me choose a supported source handoff route.
+Record the ownership rule
+A source of truth is the location whose version wins when two copies differ. This rule prevents a later builder sync from replacing local or GitHub work.
+Choose the rule that matches your route. Paste the complete statement into the source-of-truth checkpoint near the end of this step.
+Figma Make one-way push
+Record the independent ownership rule by pasting this statement:
+The handoff repository is now the source of truth. I will stop Push to GitHub from the original Figma Make file so external changes are not overwritten.
+What does this rule capture?
+GitHub and local edits do not sync back into the existing Make file through Push to GitHub. The rule ends one-way pushes after the ownership cutover.
+Figma Make repository clone
+Record the connected ownership rule by pasting this statement:
+The GitHub repository is the shared source of truth for my new repository-connected Figma Make file and local workspace. I will use branches, pull before editing, and review every push or pull request.
+What does this rule capture?
+The new Make file and local workspace exchange changes through GitHub. Branches and reviews protect the shared source while both environments remain active.
+Other handoff routes
+Use the matching statement for another connected builder, an independent repository, or a ZIP snapshot.
+Record an intentional connected workflow with this statement:
+The original builder and the handoff repository remain intentionally connected. I will review every synchronized change before continuing local work.
+Record an independent repository cutover with this statement:
+The handoff repository is now the source of truth. I will not push changes from the original builder after this handoff.
+Record a ZIP handoff with this statement:
+The unchanged ZIP snapshot is the handoff backup. The handoff workspace becomes the source of truth after I create it.
+Verify the package and security boundary
+The package manifest defines how an npm web app runs. This project requires package.json at the source root with a dev or start script.
+Before you inspect the export, do you expect its top level to contain the app's source files or another wrapper folder?
+GitHub route
+Return to the handoff repository on GitHub.
+Select package.json from the repository's top-level file list.
+Find the scripts object in package.json.
+Confirm that the object defines dev or start.
+Review the repository file list for .env files or database dumps.
+Review source files that configure APIs or authentication for private credentials.
+You'll see package.json beside the app's source folders. Its scripts object names the supported local run script.
+ZIP route
+Return to the unchanged ZIP snapshot in Finder.
+Double-click the archive to extract an inspectable copy.
+Keep the original ZIP archive unchanged.
+Open the extracted project folder in Finder.
+The extracted folder is the copy you inspect. The original archive remains the unchanged handoff snapshot.
+Confirm that package.json appears at the top level beside the app's source folders.
+Drag package.json into the open Visual Studio Code window.
+Find the scripts object in package.json.
+Confirm that the object defines dev or start.
+Review the extracted file tree for .env files or database dumps.
+Review source files that configure APIs or authentication for private credentials.
+You'll see package.json at the app's source root. Its scripts object identifies the local run contract you inspect in a later step.
+Found private material?
+Private credentials, database dumps, and .env files do not belong in a public handoff repository.
+Keep the handoff repository private while you clean the source.
+Remove private material from the builder source before exporting again.
+Revoke any credential that has already reached GitHub.
+Help me clean private material from my handoff source.
+🙋‍♀️ Missing a supported run script?
+This project supports npm web apps whose package.json defines dev or start.
+Return to the builder when package.json is missing from the exported source.
+Export the complete project instead of an individual source folder.
+Stop this project when neither supported script exists.
+Help me identify the correct source root.
+Take a screenshot showing package.json at the handoff app source root.
+What source-of-truth rule did you record?
+That is the source handoff secured. Next, you'll create the fixed handoff workspace on your Mac so the source becomes a local working copy.
+
+## Step 4: Create Your Local Ownership Copy
+Create Your Local Ownership Copy
+Your handoff app now exists outside its original builder. A remote GitHub repository or ZIP snapshot still needs a local working copy before you can inspect it on your Mac.
+In this step, you'll place that working copy at ~/Projects/handoff-workspace. You'll open the source root in Visual Studio Code to confirm the app carries its own run instructions.
+In this step, get ready to:
+Create the handoff workspace from the handoff repository or unchanged ZIP snapshot.
+Verify the run instructions in package.json.
+Establish or confirm version control for the ownership copy.
+What are we doing in this step?
+Create the handoff workspace
+The handoff workspace is the fixed local home for the app. If you chose Figma Make Clone from GitHub, use the same repository and default branch selected by the new repository-connected Make file.
+GitHub repository
+Press Cmd+Space to open Spotlight.
+Type Terminal.
+Press Enter to open Terminal.
+Copy the handoff repository's HTTPS URL from GitHub.
+Confirm that this is the repository selected by the repository-connected Make file when you chose Figma Make Clone from GitHub.
+Create the fixed handoff workspace from the repository by running the commands below.
+mkdir -p ~/Projects
+cd ~/Projects
+git clone https://github.com/YOUR-ACCOUNT/YOUR-REPOSITORY.git handoff-workspace
+What do these commands do?
+The mkdir -p ~/Projects command creates the parent folder for your local projects.
+The cd ~/Projects command moves Terminal into that parent folder.
+The git clone command copies the handoff repository into a new folder named handoff-workspace.
+Wait for the clone command to return to the Terminal prompt.
+You'll see download progress for the repository files. The command returning to the prompt confirms the local copy now exists at ~/Projects/handoff-workspace.
+Did the repository fail to clone?
+Confirm that the URL belongs to the handoff repository. Check that your GitHub account has access to that repository.
+If Terminal asks you to authenticate, complete the GitHub sign-in flow before retrying the clone.
+Help me troubleshoot my repository clone.
+ZIP snapshot
+Press Cmd+Space to open Spotlight.
+Type Terminal.
+Press Enter to open Terminal.
+Create the parent folder for the handoff workspace by running this command:
+mkdir -p ~/Projects
+What does this command do?
+The mkdir -p ~/Projects command creates the Projects folder inside your home folder. The -p option also lets the command finish safely when that folder already exists.
+Press Cmd+Space to open Spotlight.
+Type Finder.
+Press Enter to open Finder.
+Locate the original ZIP snapshot.
+Double-click the archive to extract a separate project folder.
+You'll see the extracted folder beside the original archive. The unchanged ZIP remains your fallback snapshot.
+Why keep the original archive?
+The original archive preserves the exact source you received from the builder. Future local changes stay in the handoff workspace without altering that snapshot.
+Open the extracted project folder in Finder.
+Locate the folder that directly contains package.json.
+Move that folder into ~/Projects.
+Rename the moved folder to handoff-workspace.
+You'll now see handoff-workspace inside Projects. Its top level contains package.json.
+Can't find package.json?
+The extracted archive may contain a wrapper folder. Open each inner folder until you find the one that directly contains package.json.
+Move that inner folder into ~/Projects. Rename it to handoff-workspace.
+Help me find the source root in my ZIP snapshot.
+Open the source root in Visual Studio Code
+Visual Studio Code treats the folder you open as its workspace. Opening the source root keeps the app files beside the package.json file that describes how the project runs.
+Press Cmd+Space to open Spotlight.
+Type Visual Studio Code.
+Press Enter to open Visual Studio Code.
+Select File from the top menu.
+Select Open Folder....
+Select handoff-workspace inside ~/Projects.
+Visual Studio Code may show a Workspace Trust prompt after the folder opens. Your earlier source review established that this is the handoff app you selected.
+Click Open.
+Select Yes, I trust the authors if Workspace Trust appears.
+You'll see handoff-workspace at the top of the Explorer. Its source folders appear underneath it.
+Is package.json missing from Explorer?
+The folder you opened is one level above the source root. The correct workspace is the inner folder that directly contains package.json.
+Select File from the top menu.
+Select Open Folder....
+Choose the inner folder that directly contains package.json.
+Click Open.
+Help me locate the correct Visual Studio Code workspace.
+Verify the package manifest and version control
+Before you inspect the file, which script do you expect the scripts object to expose: dev or start?
+Select package.json in the Explorer.
+Find the scripts object in the editor.
+Confirm that the object defines dev or start.
+You'll see the app's source folders in the Explorer. The editor shows a scripts object containing dev or start, which confirms you opened the runnable source root.
+The next check proves that the ownership copy has Git history. A cloned repository already has history, while a ZIP workspace needs a reviewed baseline commit.
+GitHub repository
+Confirm the cloned repository has history by running this command in the integrated terminal:
+git log -1 --oneline
+What does this command prove?
+The command shows the newest commit in compact form. Seeing an entry proves the cloned ownership copy is already under version control.
+You'll see a commit identifier followed by its message. That entry confirms the handoff workspace includes repository history.
+ZIP snapshot
+A baseline commit records the exact reviewed ZIP source before dependency installation. Check the files first so a live credential never enters Git history.
+Review the source tree for passwords, tokens, private keys, and filled environment files.
+Confirm that any local secret file is excluded by .gitignore.
+Create the baseline Git history by running these commands in the integrated terminal:
+git init -b main
+git add .
+git commit -m "Record source handoff baseline"
+git log -1 --oneline
+What do these commands prove?
+The git init -b main command creates the repository on its main branch.
+The git add . command stages the reviewed source.
+The commit records the baseline before local setup changes.
+The final command displays the new commit in compact form.
+You'll see one commit entry containing Record source handoff baseline. Your unchanged ZIP remains available outside the workspace as a fallback.
+Baseline commit missing?
+Confirm that the integrated terminal points to ~/Projects/handoff-workspace.
+Check that your Git name and email were configured during setup.
+Remove any live credential from the staging area before retrying the commit.
+Help me diagnose the missing baseline commit.
+Your source now has a version-controlled baseline. Later edits can be compared with this known starting point.
+That secures the local ownership copy. The complete source now lives in a version-controlled workspace on your Mac.
+Take a screenshot of the source root in Visual Studio Code.
+What run script does the handoff app define in package.json?
+Your handoff workspace is ready for local development. Next, you'll use the project's own package manifest to discover its exact run command without launching the app.
+
+## Step 5: Discover How the App Runs
+Discover How the App Runs
+Your handoff app now sits in a workspace you control. With the source open in Visual Studio Code, the next question is how this specific project expects to be started.
+Source files alone do not create a runnable app. In this step, you will use the project's package manifest to discover its run contract before installing anything.
+In this step, get ready to:
+Probe the handoff app's npm run contract from the integrated terminal.
+Identify the exact local run command from package.json.
+Document the run-readiness outcome in HANDOFF.md.
+What are we doing in this step?
+Probe the npm run contract
+The scripts object in package.json is the app's run contract. Each entry names an action that the project knows how to perform.
+Return to Visual Studio Code with the handoff-workspace folder from earlier.
+Use the top menu to create an integrated terminal for the open handoff workspace.
+Check that the terminal prompt shows handoff-workspace as the current folder.
+Before you run this command, do you think npm will start the handoff app or reveal something else?
+Probe the app's run contract by running this command:
+npm run
+What did this command reveal?
+The npm run command reads the scripts object in package.json.
+No script name was supplied, so npm lists the available entries.
+The returned prompt confirms that npm did not launch a development server.
+You will see a list that includes dev or start. The terminal then returns to its prompt.
+The handoff app remains stopped. That is the intended shortfall.
+You found the project's own launch options without guessing.
+Don't See the Script List?
+Confirm that the terminal prompt points to ~/Projects/handoff-workspace. A different folder can make npm inspect the wrong package manifest.
+If the output mentions a missing package file, return to the folder containing package.json.
+Help me find why npm cannot list the scripts in my handoff workspace.
+Take a screenshot of the integrated terminal listing the handoff app's available scripts.
+Choose the exact local run command
+The script name must agree across the terminal output and package.json. This cross-check protects you from guessing a familiar framework command.
+Return to package.json from earlier.
+Find the scripts object.
+Compare its keys with the script names listed in the integrated terminal.
+Choose npm run dev if dev appears in both places.
+Choose npm run start if dev is absent and start appears in both places.
+Record the exact local run command here: npm run dev or npm run start.
+Your recorded value now comes from both the package manifest and the terminal output. That agreement makes the command safe to use in the next step.
+Check prerequisites and document ownership
+Project prerequisites can be fiddly because they may be split across the README and sample environment files. This review defines whether the core interface fits this handoff.
+Review the repository's README for local setup requirements.
+Inspect any sample environment files for required environment variables.
+Identify any required private database, builder-only data, or managed service.
+Classify the app as ready for a local test or potentially blocked by a private dependency.
+Keep every live credential outside the project files and screenshots.
+What belongs in a later migration?
+This handoff covers source ownership and a local test of the core interface. Private databases, stored records, custom domains, and secret values need separate migration work.
+When one of those dependencies blocks the core interface, record the dependency and continue to the verified blocker path. Never copy a live secret into the repository to force the run.
+Classify the handoff before you write its ownership record. The final status is verified in the next step when you run the app.
+✔️ Ready for a local test
+Choose this path when the documented prerequisites allow the core interface to run without private infrastructure or a live secret.
+Set the local run status to ready for local run in the ownership record.
+Set the blocker field to none.
+ⓧ A private dependency may block the run
+Choose this path when the documentation identifies a required private service, database, secret, or builder-only dependency. The next step confirms whether it blocks the actual run.
+Set the local run status to potential blocker.
+Summarize the suspected dependency without copying a secret value.
+Create HANDOFF.md inside ~/Projects/handoff-workspace from the Visual Studio Code Explorer.
+Fill the ownership record with the route and run information you verified:
+# Source Handoff Record
+
+Original source: [[ORIGINAL_SOURCE="Figma Make, Bolt, Lovable, Replit, GitHub, or ZIP"]]
+Handoff method: [[HANDOFF_METHOD="Push to GitHub, Clone from GitHub, connected GitHub sync, or ZIP snapshot"]]
+Local run command: [[LOCAL_RUN_COMMAND="npm run dev or npm run start"]]
+Source of truth: [[SOURCE_OF_TRUTH="GitHub repository or local handoff workspace"]]
+Synchronization rule: [[SYNCHRONIZATION_RULE="stop builder pushes or use reviewed branches and pulls"]]
+Local run status: [[LOCAL_RUN_STATUS="ready for local run or verified blocker"]]
+Run blocker: [[RUN_BLOCKER="none or a non-secret blocker summary"]]
+What does this record capture?
+The source and handoff fields identify where the app came from.
+The run command preserves the exact script discovered from package.json.
+The source-of-truth and synchronization fields define which copy wins future changes.
+The final fields capture either run readiness or a non-secret blocker.
+Save HANDOFF.md.
+Confirm that every interactive value has been replaced with your handoff details.
+You'll see HANDOFF.md in the Explorer with the source, run command, source of truth, and current readiness status recorded.
+Ownership record incomplete?
+Check that HANDOFF.md sits directly inside ~/Projects/handoff-workspace.
+Replace every interactive value before saving the file.
+Remove any secret value and replace it with a description of the missing configuration.
+Help me review my core ownership record.
+What source-of-truth rule did you record in HANDOFF.md?
+Before the final check, what do you expect the integrated terminal to show after the earlier npm run command?
+Return to the integrated terminal output from earlier.
+Confirm that the available script list includes dev or start.
+Confirm that the terminal returned to its prompt without leaving a development server running.
+You will see dev or start in the available script list. The terminal prompt remains available because the handoff app did not start.
+Your run contract and ownership rule are now recorded. Next, you will attempt the local run and verify either the interface or an evidence-backed blocker.
+
+## Step 6: Install and Run the App Locally
+Install and Run the App Locally
+Your handoff app now has a known run contract. Its source is ready in the handoff workspace inside Visual Studio Code.
+The missing dependencies still separate source ownership from a runnable app. Installing them closes that gap so your Mac can serve the interface independently of the original builder.
+In this step, get ready to:
+Install the dependencies declared by the handoff app.
+Verify a successful local run or an evidence-backed blocker.
+Commit the verified handoff outcome to Git history.
+What are we doing in this step?
+Install the declared dependencies
+The package.json file declares the packages the handoff app needs. The project lock file records the resolved package versions when one is present.
+Confirm that the handoff app came from a source you trust.
+Install the declared packages in the integrated terminal by running:
+npm install
+What Does This Command Do?
+The command reads the dependencies declared in package.json.
+npm uses the project lock file when one is present.
+The installed packages go into the local node_modules folder.
+You'll see npm resolve the dependency tree before printing an installation summary. This output confirms that the handoff workspace now has the packages required by the app.
+Good progress. Your source now has its local runtime dependencies in place.
+Did the dependency installation stop?
+Confirm that the integrated terminal is still inside ~/Projects/handoff-workspace.
+Check that your Mac still has an internet connection.
+Restore package.json from the unchanged source copy if it was edited accidentally.
+Restore the project lock file from the unchanged source copy if it was edited accidentally.
+Tell me what npm printed during the failed installation.
+Start the exact project script
+A local development server runs the handoff app from your Mac. It keeps the integrated terminal busy until you stop the process with Control+C.
+Before you run the script, which part of the handoff app do you expect to recognize at the printed local URL?
+My Script Is dev
+Start the script listed as dev in package.json by running:
+npm run dev
+What Does This Command Do?
+npm finds the dev entry in the scripts object.
+The declared script starts the app's local development server.
+You'll see the terminal print a local URL. The server remains active in this terminal.
+Record the printed local URL here: your local URL.
+My Script Is start
+Start the script listed as start in package.json by running:
+npm run start
+What Does This Command Do?
+npm finds the start entry in the scripts object.
+The declared script starts the app's local development server.
+You'll see the terminal print a local URL. The server remains active in this terminal.
+Record the printed local URL here: your local URL.
+Did the local server fail to start?
+Confirm that you selected the tab matching the script discovered in package.json.
+Confirm that the dependency installation completed before starting the server.
+Check the integrated terminal for the first message that describes the failure.
+Help me diagnose why my local run script failed.
+The run attempt now gives you one of two valid handoff outcomes. Choose the result the terminal and browser actually show.
+✔️ The local server starts
+The terminal prints a local URL and keeps the development server running. Continue to the local ownership verification below.
+ⓧ A private dependency blocks the run
+Use this completion path only when the actual run exposes a required private service, database, secret, or builder-only configuration. An ordinary installation, path, or syntax error still needs troubleshooting.
+Record the exact run command you attempted in HANDOFF.md.
+Record the first non-secret error excerpt in the run blocker field.
+Name the missing managed service or configuration.
+Set the local run status to verified blocker.
+Save HANDOFF.md.
+Your blocker is verified when the record contains the real command, non-secret evidence, and the dependency that prevents the core interface from loading.
+Does the blocker qualify?
+Remove passwords, tokens, private keys, and secret values from the recorded error.
+Keep the original source and Git baseline unchanged.
+Help me verify this blocker safely.
+Skip the browser-only checks and optional synchronization exercise. Continue at the outcome validation, then commit the ownership record near the end of this step.
+Verify local ownership
+The printed local URL is the proof point for this handoff. It connects your browser to the development server running from the handoff workspace.
+Before you visit the URL, which visual element from the original builder preview do you expect to recognize first?
+Enter your local URL in your web browser's address bar.
+You'll see the handoff app's core interface load from the local development server. This proves the browser can render the app without the original builder preview.
+Compare the local page with the original builder preview.
+You should recognize the same core interface at the local URL. Builder-managed data or integrations can remain outside this source handoff.
+Show your successful local run or verified blocker evidence.
+What local run outcome did you verify?
+Core check and optional extension
+Complete the independent ownership check for the core project. It proves that a reversible edit in your local source controls the working copy.
+The repository-connected Figma Make tab is an optional 20-minute extension. Use it only when you want to keep working through a connected AI development platform.
+Independent ownership
+A reversible visible edit proves that the browser is rendering your local source. Restore the original text before you finish.
+Choose a short phrase that appears in the running app.
+Record the original phrase here: the original visible phrase.
+Open the source file containing that phrase in the Explorer.
+Replace the phrase with Local ownership verified..
+Save the file.
+You'll see Local ownership verified. in the local browser, which proves your local workspace controls the rendered interface.
+Replace Local ownership verified. with the original visible phrase.
+Save the file.
+You'll see the original phrase return in the local browser. The ownership check leaves the app unchanged.
+Repository-connected Figma Make
+This exercise is reversible
+This check changes a visible phrase on a dedicated branch, moves it in both directions, then restores the original phrase. Keep the original Make file and published website available throughout the exercise.
+Choose a short phrase that appears in both the local app and the new repository-connected Make preview.
+Record the original phrase here: the original visible phrase.
+Record the path of its source file here: path to the file you edited.
+Open that source file in the Explorer.
+Create a dedicated synchronization branch by running this command in the integrated terminal:
+git switch -c figma-sync-check
+What does this command do?
+The command creates figma-sync-check from your current branch.
+New commits stay on the check branch while the default branch remains unchanged.
+Send a local change to Figma Make.
+Replace the recorded phrase with Local sync verified..
+Save the file.
+You'll see Local sync verified. in the local browser, which confirms the temporary edit works before you share it.
+Commit and push the temporary local change by running these commands:
+git add [[SYNC_FILE_PATH="path to the file you edited"]]
+git commit -m "Verify local to Figma sync"
+git push --set-upstream origin figma-sync-check
+What do these commands do?
+The git add command stages only the source file path you recorded.
+The git commit command records the check on the dedicated branch.
+The git push --set-upstream command sends the branch to GitHub and configures later pulls and pushes.
+Return to the new repository-connected Make file.
+Click the current branch below the prompt box.
+Select figma-sync-check.
+Ask the Figma agent to pull the latest branch changes with this prompt:
+Pull the latest changes from figma-sync-check.
+You'll see Local sync verified. in the Make preview. This proves that a local commit can travel through GitHub and into Figma Make.
+Send a Figma Make change back locally.
+Ask the Figma agent to make the reverse change with this prompt:
+Replace "Local sync verified." with "Figma sync verified."
+Confirm that Figma sync verified. appears in the Make preview.
+Click the action beside Create branch above the prompt box.
+Click Push changes.
+Wait for the push to finish before returning to Visual Studio Code.
+The push can take a couple of minutes. The completed push means GitHub now contains the change made in Figma Make.
+Pull the Figma Make commit into the local branch by running:
+git pull --ff-only
+What does this command do?
+git pull --ff-only fetches the tracked branch and updates your local branch only when Git can fast-forward safely.
+You'll see Figma sync verified. in the local browser. This proves that a Figma Make push can return through GitHub to your local workspace.
+Restore the original phrase.
+Replace Figma sync verified. with the original visible phrase.
+Save the file.
+Commit and push the restoration by running these commands:
+git add [[SYNC_FILE_PATH="path to the file you edited"]]
+git commit -m "Restore sync check text"
+git push
+What do these commands do?
+The commit restores the original interface on the check branch. The push makes that restoration available to Figma Make.
+Return to the repository-connected Make file.
+Ask the Figma agent to pull the latest figma-sync-check changes.
+Confirm that the original phrase appears in the Make preview.
+Both previews now show the original interface. You have proved local-to-Figma and Figma-to-local synchronization without leaving a permanent demo change.
+Did a change fail to synchronize?
+Confirm that the connected Make file is on figma-sync-check before pulling.
+Pull before making another change when GitHub moved ahead.
+Keep the original Make file and published website while you resolve any conflict.
+Help me diagnose the repository-connected synchronization check.
+How did you verify local ownership or the blocker?
+Finish the ownership record with the outcome you verified. This commit makes the handoff decision part of the project's history.
+✔️ I verified the local interface
+Open HANDOFF.md.
+Set the local run status to verified local run.
+Set the run blocker to none.
+Keep the synchronization rule independent unless you completed the optional connected exercise.
+ⓧ I verified a private-dependency blocker
+Open HANDOFF.md.
+Confirm that the local run status says verified blocker.
+Confirm that the blocker field contains only non-secret evidence.
+Keep the synchronization rule independent because the connected exercise requires a working local interface.
+Save HANDOFF.md.
+Commit the verified ownership outcome by running these commands:
+git add HANDOFF.md
+git commit -m "Document verified handoff outcome"
+git log -1 --oneline
+What do these commands prove?
+The first command stages only the ownership record.
+The commit preserves the verified run or blocker outcome.
+The final command shows the newest commit in compact form.
+You'll see one commit entry containing Document verified handoff outcome. Your source ownership decision now has a verifiable place in Git history.
+Ownership commit missing?
+Confirm that HANDOFF.md is saved.
+Confirm that the integrated terminal points to ~/Projects/handoff-workspace.
+Check the command output for the point where staging or committing stopped.
+Help me diagnose the missing ownership commit.
+If the local server started, what do you expect to happen to its integrated terminal process when you stop it?
+Return to the integrated terminal if it is running the handoff app.
+Press Control+C to stop the local development server.
+If the server was running, you'll see the command prompt return in the integrated terminal. A verified blocker already leaves the terminal at its prompt.
+Is the server still running?
+Click inside the integrated terminal to give it keyboard focus.
+Press Control+C again.
+Help me stop my local development server.
+You did it. Your evidence now proves either a working local handoff or the exact private dependency that blocks one.
+
+## Secret mission
+Audit the Ownership Cutover
+Your core handoff already includes HANDOFF.md. Create the local-handoff audit branch, compare the record with your evidence, and commit any corrections for future collaborators.
+Your core handoff already has a written ownership rule in HANDOFF.md. A future collaborator still benefits from an audit branch that preserves the review separately.
+A dedicated Git branch protects the default branch while you audit the source of truth and synchronization rule.
+In this secret mission, get ready to:
+Create the local-handoff audit branch.
+Review the existing HANDOFF.md ownership record.
+Commit the audited record to Git history.
+Why audit the ownership model?
+A source of truth is the location everyone treats as authoritative. The audit confirms that the recorded handoff route and run outcome still match the evidence you collected.
+A route-specific rule prevents accidental overwrites in a one-way workflow and unreviewed synchronization in a connected workflow.
+Create the local-handoff branch
+The audit branch keeps the review separate from the core handoff history. Both routes create local-handoff from the version-controlled workspace established earlier.
+GitHub clone
+Return to the integrated terminal from earlier.
+Create local-handoff by running this command:
+git switch -c local-handoff
+What does this command do?
+The -c option creates the local-handoff branch.
+The command also selects the new branch as your active branch.
+Your builder-controlled default branch remains unchanged.
+The terminal confirms that local-handoff is now the active branch.
+Branch not created?
+Check that the terminal prompt points to ~/Projects/handoff-workspace.
+Use this path only when the handoff workspace came from a GitHub clone.
+Need another pair of eyes? Help me create the local-handoff branch in my existing GitHub clone.
+ZIP workspace
+Return to the integrated terminal from earlier.
+Create the local-handoff audit branch by running this command:
+git switch -c local-handoff
+What does this command do?
+The command creates local-handoff from the ZIP workspace's existing main baseline.
+The command also selects the new audit branch.
+The reviewed baseline commit remains unchanged on main.
+The terminal confirms that local-handoff is now the active branch.
+Audit branch not created?
+Check that the terminal prompt points to ~/Projects/handoff-workspace.
+Confirm that the ZIP baseline commit was created on main during the core project.
+Help me create the audit branch from my ZIP baseline.
+Audit the ownership record
+The core record answers the ownership questions before anyone changes the app. This audit checks those answers against the route and run evidence you verified.
+Select HANDOFF.md in the Visual Studio Code Explorer.
+Compare every field with the audit template below.
+Correct any field that does not match your verified route or local run outcome.
+You'll see the existing HANDOFF.md record open in the editor.
+Compare the existing record with this audit target:
+# Source Handoff Record
+
+Original source: [[ORIGINAL_SOURCE="Figma Make, Bolt, Lovable, Replit, GitHub, or ZIP"]]
+Handoff method: [[HANDOFF_METHOD="Push to GitHub, Clone from GitHub, connected GitHub sync, or ZIP snapshot"]]
+Local run command: [[LOCAL_RUN_COMMAND="npm run dev or npm run start"]]
+Source of truth: [[SOURCE_OF_TRUTH="GitHub repository or local handoff workspace"]]
+Synchronization rule: [[SYNCHRONIZATION_RULE="stop builder pushes or use reviewed branches and pulls"]]
+Local run status: [[LOCAL_RUN_STATUS="ready for local run or verified blocker"]]
+Run blocker: [[RUN_BLOCKER="none or a non-secret blocker summary"]]
+Audit status: reviewed
+What does this audit capture?
+The source and handoff fields identify where the app came from.
+The run command and status preserve the outcome verified in the core project.
+The source-of-truth and synchronization fields define how future changes are governed.
+The blocker field contains either none or a non-secret reason the local run could not proceed.
+The audit status proves that you reviewed the record on the dedicated branch.
+Correct any field that does not match the core evidence.
+Add Audit status: reviewed as the final line.
+Save HANDOFF.md.
+You'll see the verified ownership fields followed by Audit status: reviewed in HANDOFF.md.
+✔️ My ownership record is complete
+Your saved record contains all seven ownership fields plus the audit status. You are ready to commit it.
+ⓧ I'd like to double check the full record
+# Source Handoff Record
+
+Original source: [[ORIGINAL_SOURCE="Figma Make, Bolt, Lovable, Replit, GitHub, or ZIP"]]
+Handoff method: [[HANDOFF_METHOD="Push to GitHub, Clone from GitHub, connected GitHub sync, or ZIP snapshot"]]
+Local run command: [[LOCAL_RUN_COMMAND="npm run dev or npm run start"]]
+Source of truth: [[SOURCE_OF_TRUTH="GitHub repository or local handoff workspace"]]
+Synchronization rule: [[SYNCHRONIZATION_RULE="stop builder pushes or use reviewed branches and pulls"]]
+Local run status: [[LOCAL_RUN_STATUS="ready for local run or verified blocker"]]
+Run blocker: [[RUN_BLOCKER="none or a non-secret blocker summary"]]
+Audit status: reviewed
+Ownership record incomplete?
+Check that HANDOFF.md sits directly inside ~/Projects/handoff-workspace.
+Replace every interactive value before saving the record.
+Match the synchronization rule to the handoff route you actually verified.
+Help me review my audited HANDOFF.md record.
+Commit and verify the cutover
+A saved file records the decision in the workspace. A commit makes that decision visible in Git history.
+Return to the integrated terminal from earlier.
+Before you run these commands, which message do you expect to identify the newest commit?
+Create the ownership audit trail by running these commands in order:
+git add HANDOFF.md
+git commit -m "Document source handoff"
+git log -1 --oneline
+What do these commands prove?
+The git add HANDOFF.md command stages only the ownership record.
+The git commit -m "Document source handoff" command saves the record in branch history.
+The git log -1 --oneline command displays the newest commit in a compact format.
+You will see one compact commit entry containing Document source handoff.
+Strong finish. Your ownership cutover now has a verifiable home in Git history.
+Commit missing from the log?
+Confirm that HANDOFF.md is saved in ~/Projects/handoff-workspace.
+Confirm that the integrated terminal still points to the handoff workspace.
+Check the command output for the point where staging or committing stopped.
+Need help reading the output? Help me debug why the Document source handoff commit is missing.
+Take a screenshot of the terminal showing the newest Document source handoff commit.
+What source-of-truth rule did you record in HANDOFF.md?
+
+## Mission accomplished
+Nice Work!
+You did it! Your Part 1 handoff now has source ownership, version control, and either a verified local interface or an evidence-backed blocker.
+You've learned how to:
+Move the app's complete source outside its original builder and establish version control.
+Document the source of truth and verify the local run or its exact private-dependency blocker.
+Prove control with a reversible local change, with optional two-way Figma Make synchronization for connected workflows.
+Secret Mission: Audit the ownership record on a dedicated local-handoff branch.
+Ready to quiz yourself?
+
+## Before you go
+Clean Up Your Resources
+Your local development server is already stopped. The handoff workflow has no required ongoing charge, although your existing builder, database, hosting, or API services may have separate costs.
+Choose whether to keep your ownership copy ready, leave it paused, or remove resources that are no longer authoritative. If you completed the optional synchronization exercise, keep the original Figma Make file and published website until both directions pass.
+Resources you used:
+The handoff workspace at ~/Projects/handoff-workspace, including the app source and installed dependencies.
+The local Git history with the committed HANDOFF.md ownership record.
+The GitHub repository used for the handoff or optional repository-connected workflow.
+Keep everything running
+No action is needed. Choose this if you want the app ready for local development or plan to continue with an optional repository-connected builder.
+Keep ~/Projects/handoff-workspace as your editable local copy.
+Keep the GitHub repository when HANDOFF.md names it as the source of truth.
+Keep the original builder project until every required replacement check passes.
+Use reviewed branches and pulls if you continue with repository-connected Figma Make.
+Pause - I'll come back to this later
+Leave the local server stopped to free its terminal session. Your source files and repository connection remain available without a running local process.
+Leave ~/Projects/handoff-workspace on your Mac.
+Keep the local Git history and ownership record.
+Read HANDOFF.md before resuming work.
+Pull the connected branch before editing if you completed the optional Figma Make exercise.
+Delete - I don't want to use this again
+This option permanently removes the local handoff workspace. Do not delete a GitHub repository that still backs a repository-connected Make file.
+Keep the original builder project until the local run or blocker evidence is complete.
+Keep the original Figma Make website until both synchronization directions pass if you completed the optional exercise.
+Remove the handoff workspace by running this command in Terminal:
+rm -rf ~/Projects/handoff-workspace
+What does this command remove?
+This command deletes the complete handoff workspace at ~/Projects/handoff-workspace. It also removes the installed dependencies stored inside that folder.
+The deletion includes the local Git history, the ownership record, and any optional audit or synchronization branches.
+After the command finishes, the handoff-workspace folder should no longer be present under ~/Projects.
+Keep any repository that remains the source of truth.
+Keep any repository connected to an active Figma Make, Bolt, Lovable, or Replit project.
+Open Settings in a disposable GitHub repository created only for this project.
+Open the Danger Zone section.
+Select Delete this repository only when no builder or local workflow depends on it.
+Confirm that the disposable repository no longer appears in your GitHub repository list.
+What were the key tools and concepts you learnt in this project?
+How long did it take you to complete this project?
+Thanks for doing this project!

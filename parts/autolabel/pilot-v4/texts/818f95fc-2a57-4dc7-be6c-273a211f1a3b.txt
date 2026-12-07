@@ -1,0 +1,306 @@
+# Study Smarter with Gemini Notebook
+
+## Intro
+30 Second Summary
+Whatever you're studying, the hardest part is turning a mountain of lectures, slides, textbook chapters, PDFs and notes into something you can actually learn from. Gemini Notebook pulls all of it into one place and turns it into whatever suits you, whether that's a mind map, a quiz or a set of flashcards, at the length and in the tone you ask for.
+In this project, you will use your own course material, or a free Harvard lecture if you don't have any handy, and build a study pack you can reuse before every exam.
+What You'll Build
+You'll finish with one notebook that holds a whole lecture and a study pack built from it, ready to open five minutes before class.
+Completed Gemini Notebook workspace with lecture sources, a Mind Map, quiz results, and flashcards
+By the end of this project, you'll have:
+A Gemini Notebook that holds your lecture notes, slides and recording in one place, with every answer linking back to where it came from.
+A mind map of the lecture so you can see how the ideas connect.
+A quiz score and flashcards made only from the questions you missed.
+Secret Mission: Turn the lecture into a 60-second video recap and share the notebook with a study buddy so you can quiz each other.
+Are there any prerequisites?
+A personal Google account, 13 or older (or the minimum age where you live)
+A desktop browser
+Free access to Gemini Notebook (you'll open it in Step 1)
+Optional: one lecture's slides or notes. No course material? Step 1 uses the free CS50 AI Lecture 0 material
+
+## Step 1: Before We Start
+Before We Start
+Before We Start...
+You’re about to turn one long lecture into something you can use five minutes before class. First, name the result you want from it.
+What are we doing in this project?
+
+## Step 2: Set Up Your Cited Study Notebook
+Set Up Your Cited Study Notebook
+Set Up Your Course Notebook
+First, give Gemini Notebook one lecture from a course you are studying. Your own material keeps every activity tied to an exam or class you already care about.
+Slides or notes provide the core lesson. A recording adds the lecturer's explanations when you have one, but it is optional.
+In this step, get ready to:
+Open Gemini Notebook with your personal Google account.
+Create a notebook from one lecture's slides or notes.
+Add the lecture recording or a YouTube link when available.
+What are we doing in this step?
+Open Gemini Notebook
+Why Gemini Notebook?
+Gemini Notebook keeps chat answers linked to the sources you selected. The same material feeds the mind map, quiz, and flashcards you create later.
+Gemini Apps can also use web search and other tools. This notebook keeps the study activities grounded in your lecture.
+Go to notebook.google.com.
+Gemini Notebook home page with controls to create or open a notebook
+Complete Google's sign-in flow with your personal Google account if prompted.
+Confirm that you can see the controls for opening or creating a notebook.
+Add your lecture sources
+Start with one lecture's slides or notes. Add its recording as a second source when you have access to it.
+Use your own course
+Select Create new notebook on the Gemini Notebook home screen.
+Select Upload a source in the new notebook.
+Gemini Notebook source picker with options to upload lecture notes, slides, audio, or links
+Add the lecture's PDF, Google Slides, or Google Docs file.
+Select Upload a source again when you have a recording.
+Add the lecture's audio file or YouTube link.
+Name the notebook after the course and lecture, such as Biology - Cell Division.
+Protect your course material
+Only upload course material that you are allowed to use. Keep private student information out of the notebook.
+Use the CS50 fallback
+No lecture ready? Use the public CS50 AI Lecture 0 material for this project, then repeat the workflow with your own course later.
+Select Create new notebook on the Gemini Notebook home screen.
+Enter CS50 AI - Lecture 0 Search as the notebook title.
+New Gemini Notebook titled CS50 AI - Lecture 0 Search with the add source control
+Select add source in the new notebook.
+Select Websites in the source picker.
+Paste https://cs50.harvard.edu/ai/notes/0/ into the Paste any links field.
+Select Insert to add the Lecture 0 notes page.
+Website source dialog containing the CS50 AI Lecture 0 notes URL and the Insert button
+Open the Lecture 0 slides PDF in another browser tab.
+Download lecture0.pdf using your browser's download control.
+CS50 AI Lecture 0 Search slides open as a PDF in a browser
+Upload lecture0.pdf as a new source.
+Gemini Notebook Sources panel listing lecture0.pdf as an uploaded source
+Add the Search lecture video as a YouTube source.
+Gemini Notebook Sources panel listing the CS50 Search lecture video as a YouTube source
+All three sources are now in place: the Lecture 0 notes page, lecture0.pdf, and the Search lecture video. You should see each one listed in the Sources panel.
+About the CS50 material
+CS50's Introduction to Artificial Intelligence with Python is public OpenCourseWare by Brian Yu and David J. Malan at Harvard. Its materials use the CC BY-NC-SA 4.0 license.
+If you are enrolled in CS50, use this notebook for lecture review only. Follow CS50's academic honesty policy for coursework and assessments.
+Choose your topic and confirm the sources
+Choose one topic from the lecture that you want to understand better. For the CS50 fallback, examples include DFS versus BFS, A* search, or minimax.
+Wait for every source to finish processing in the Sources panel.
+Check that your slides or notes appear in the source list.
+Check that the recording appears when you added one.
+Sources panel listing the Lecture 0 notes, lecture0.pdf, and the Search lecture video
+Confirm that the Chat panel shows a generated lecture summary.
+Chat panel showing a generated summary of the CS50 AI Lecture 0 sources
+Record your focus here: your topic.
+You should see your lecture sources in the Sources panel and a summary in Chat.
+Take a screenshot showing your lecture sources and generated summary.
+Your lecture now has one home. Next, you'll map its big ideas and check one answer against the original source.
+
+## Step 3: Catch an Incomplete Answer with Citations
+Catch an Incomplete Answer with Citations
+Map Your Topic and Check One Citation
+Your lecture sources are together. Now you'll turn them into a visual route through the lesson, then make one answer prove where it came from.
+A Mind Map shows the big ideas and their branches. Gemini Notebook citations let you check one of those ideas against the original lecture.
+In this step, get ready to:
+Generate a Mind Map of the lecture.
+Ask one focused question about your topic.
+Check one citation and save the supported answer.
+What are we doing in this step?
+Create the Mind Map
+The Mind Map gives you a quick visual overview before you test the details. Its branches show which ideas belong together.
+Open the Studio panel on the right.
+Select Mind Map in the Studio panel.
+Studio panel with the Mind Map option highlighted beside the lecture summary
+Confirm that all of the sources are attached.
+Click Generate now.
+Wait for the Mind Map to finish generating in Studio.
+Studio panel listing the finished Artificial Intelligence Knowledge Graph Mind Map
+Open the generated Mind Map.
+Generated Mind Map linking the course to its main topic branches
+Expand the branch closest to your topic.
+Mind Map with its branches expanded to show detailed subtopics
+You should see the lecture at the centre with connected branches for its main ideas.
+Mind Map not appearing?
+Make sure at least one lecture source is selected. Return to the Studio panel and select Mind Map again if no map appears.
+Help me generate the Mind Map.
+Take a screenshot of your lecture Mind Map.
+Ask one question and check its citation
+Inline citations work like receipts. Each one opens the source passage behind a claim.
+Return to the Chat panel.
+Ask about your focus by pasting this prompt:
+Using only the selected lecture sources, explain [[YOUR_TOPIC="your topic"]] in three short paragraphs. Include one concrete example and add a citation after every claim.
+Why this question works
+The topic placeholder keeps the answer focused on the part of the lecture you chose.
+The source-only instruction keeps the response inside your course material.
+A citation after each claim makes the answer easier to audit.
+Submit the prompt in Chat.
+Select one inline citation beside a central claim.
+Inline citation popup showing the source passage behind a claim in Chat
+Compare the claim with the opened source passage.
+Read the surrounding context to confirm that the source supports the claim.
+For the CS50 fallback, you could check a claim about when breadth-first search finds an optimal solution. Your own topic determines the claim on the main path.
+Citation missing or mismatched?
+Keep your lecture sources selected and submit the prompt again when the answer has no citations. Ask for a corrected answer when the opened passage does not support the claim.
+Help me check this citation.
+Save the checked answer
+Return to the answer in Chat.
+Select Save to note.
+Save to note button highlighted beneath a generated answer in Chat
+Open the saved note.
+Select the citation you checked.
+That's one answer checked and saved. You'll see the note reopen with its inline citation still clickable.
+Saved note with its inline citation opening the source passage
+Your topic now has a map and a checked explanation. Next, the quiz finds the ideas that still disappear when the sources are closed.
+
+## Step 4: Turn Quiz Mistakes into Targeted Revision
+Turn Quiz Mistakes into Targeted Revision
+Turn Quiz Gaps into Flashcards
+Your map shows how the lecture fits together, and your checked answer has a source behind it. Now you'll find out which parts you can retrieve without reopening the lesson.
+The quiz gives you a score and exposes the gaps. Those missed concepts become the only material in your next flashcard deck.
+In this step, get ready to:
+Complete a quiz about your topic.
+Turn each wrong answer into a missed-concepts list.
+Create flashcards focused only on those gaps.
+What are we doing in this step?
+Test your recall
+Complete the quiz without opening the Sources panel. The result should reflect what you can retrieve from memory.
+Studio panel with the Quiz option highlighted beside the chat answer
+Open the Studio panel.
+Select Quiz.
+Select Standard (Default) under Number of Questions.
+Select Medium (Default) under Level of Difficulty.
+Select English under Choose language.
+Quiz setup screen with controls for question count, difficulty, language, sources, topic, and the Generate now button.
+Open Sources.
+Select each lecture source you want the quiz to use.
+Sources list with every lecture source and saved note selected for the quiz
+Click the What should the topic be? field.
+Focus the quiz by pasting this prompt:
+Create scenario-based questions about [[YOUR_TOPIC="your topic"]] that test comparisons and applications instead of memorization.
+For the CS50 fallback, a quiz on DFS versus BFS could ask you to choose the better search strategy for a scenario. Your quiz uses the topic you selected from your own lecture.
+Quiz setup screen with a topic prompt entered and Generate now highlighted
+Click Generate now.
+Before you begin, which part of your topic do you expect to be hardest to retrieve?
+Complete every question without reopening the lecture sources.
+Open the completed results screen.
+Quiz question comparing A* Search and Greedy Best-First Search on driving routes
+You'll see your score and the questions that need review.
+Quiz does not match the lecture?
+Keep your lecture sources selected and generate the quiz again when questions drift away from your topic.
+Help me focus the quiz.
+Record the missed concepts
+Each wrong answer points to one idea that needs another retrieval attempt. Naming that idea gives the flashcard generator a precise target.
+Quiz results showing a score of 7 out of 10 and missed questions
+Record your result here: your quiz score.
+Review each incorrect answer.
+Name the underlying concept for each mistake.
+Record the concepts here: your missed concepts.
+Scored full marks?
+A perfect score means this quiz did not expose a useful gap. Regenerate it at a harder difficulty so the flashcards can target something you genuinely missed.
+Create flashcards from the gaps
+Your missed-concepts list now controls the deck. This keeps revision focused on the ideas that cost you points.
+Studio panel with the Flashcards option highlighted above the saved quiz
+Return to the Studio panel.
+Select the pencil icon beside Flashcards.
+Flashcards customization screen with controls for card count, difficulty, images, language, sources, topic, and the Generate now button.
+Leave Standard (Default) selected under Number of Cards.
+Leave Medium (Default) selected under Level of Difficulty.
+Leave Include (Default) selected under Include Images.
+Select English under Choose language.
+Open Sources.
+Sources list with every lecture source and saved note selected for the flashcards
+Select each lecture source you want the flashcards to use.
+Click the What should the topic be? field.
+Focus the deck by pasting this prompt:
+Create flashcards focused only on these missed concepts: [[MISSED_CONCEPTS="your missed concepts"]]. Use the selected lecture sources and include one concrete example on each card.
+Click Generate now.
+Open the generated deck.
+Review the front and back of every card once.
+Flashcard showing a question about the total states in a 15-puzzle
+Select Check sign when you recall the concept.
+Select Missed it! when you need another attempt.
+Open one card based on a concept from your missed-concepts list.
+Review the visible browser area for private course or account information.
+Quiz results with the three missed questions highlighted under Missed it
+You'll see at least one missed quiz concept in the deck. The card gives that gap a focused explanation and example.
+Flashcards too broad?
+Check that the customization prompt contains your missed concepts. Narrow each entry to one idea before regenerating the deck.
+Help me focus the flashcards.
+Take a screenshot of a flashcard made from a missed concept.
+Your quiz result now drives the next round of revision. You can repeat the same loop with the next lecture instead of rebuilding the system before every exam.
+
+## Secret mission
+Create a Video Recap and Share It
+Turn your lecture into a roughly 60-second Short Video Overview, then share the notebook with a study buddy so you can quiz each other. Video generation can take more than 30 minutes, so this challenge stays optional.
+Want a version of the lecture you can watch with someone else? Turn it into a short video recap, then invite a study buddy to quiz each other from the same notebook.
+Gemini Notebook can make a roughly 60-second Short Video Overview from your sources. Viewer access then lets a partner use the study pack without editing your notebook.
+In this secret mission, get ready to:
+Generate a Short Video Overview focused on your topic.
+Invite one study buddy with Viewer access.
+Confirm that they can open the notebook and video without editing.
+Why pair the video with sharing?
+A video gives both learners the same starting point before they compare quiz answers. Viewer access keeps the original sources and study tools under your control.
+If you used your own course, get permission before sharing copyrighted slides, readings, or recordings. Viewer access still exposes the notebook's shared sources and notes.
+Create the short video recap
+Video generation can take more than 30 minutes. A long wait is normal, so start it before inviting your study buddy.
+Open the Studio panel.
+Select Video Overview.
+Studio panel with the Video Overview option highlighted
+Open the Video Overview customization options.
+Set the format to Short.
+Focus the recap by pasting this prompt into the customization field:
+Create a roughly 60-second recap of this lecture with extra focus on [[YOUR_TOPIC="your topic"]]. Explain the core idea, include one example from the selected sources, and finish with one question a study buddy can answer.
+Customize Video Overview screen with the Short format and custom topic highlighted
+Select Generate now.
+Leave the notebook available while the Short Video Overview generates.
+Video generation not starting?
+Check that the format is still set to Short and that the focusing prompt is present. Select Generate now again if the video does not enter the generation queue.
+Help me start the Short Video Overview.
+Invite your study buddy
+Select Share in your notebook.
+Enter your study buddy's Google account.
+Set their access to Viewer.
+Send the invitation.
+Share dialog listing a study buddy with access to the notebook
+You'll see your study buddy listed as a Viewer in the sharing panel.
+Study buddy not listed?
+Check the Google account address and confirm that its role is Viewer. Send the invitation again when the recipient is missing.
+Help me troubleshoot the Viewer invitation.
+Verify the shared study room
+Open the completed Short Video Overview when Gemini Notebook says it is ready.
+Completed Short Video Overview ready to play in the Studio panel
+Watch the recap from beginning to end.
+Ask your study buddy to open the shared notebook.
+Ask them to open the Short Video Overview.
+Ask them to answer the final question from the recap.
+Ask them to confirm that they cannot see edit controls.
+Your two-person study room is ready. Your partner can watch, answer, and revise without changing the notebook.
+How did you verify the video recap and Viewer invitation?
+
+## Mission accomplished
+Nice Work!
+You did it. Your Gemini Notebook turns one lecture into a Mind Map, a checked answer, a quiz score, and flashcards aimed at the ideas you missed.
+Here’s what you can do now:
+Build a course study notebook where answers point back to your lecture notes, slides, or recording.
+Use a Mind Map to see how the lecture's ideas connect, then check one claim against its citation.
+Turn quiz mistakes into flashcards aimed at the exact ideas that cost you points.
+Secret Mission: Create a roughly 60-second video recap and share the notebook with a study buddy as a Viewer.
+Treat the notebook like a five-minute warm-up before class. Add the new lecture each week, run one quiz, and turn the misses into your next deck.
+Ready to quiz yourself?
+
+## Before you go
+Clean Up Your Resources
+This project uses Gemini Notebook Standard at $0 within standard usage limits. Decide whether to keep your notebook for the next lecture, pause your browser session, or delete the notebook entirely.
+Resources you used:
+One Gemini Notebook containing your lecture sources, saved cited answer, Mind Map, quiz, flashcards, and optional Short Video Overview.
+Keep everything running
+No action is needed. Choose this option when you want to reuse the notebook for the next lecture.
+Leave the course notebook in your account.
+Add the next lecture as a new source when you are ready.
+Repeat the Mind Map, quiz, and flashcard loop before your next class.
+Pause - I'll come back to this later
+Close the browser session while keeping the notebook and study tools ready for next time.
+Close your browser to pause this study session.
+Return to notebook.google.com when you are ready to continue.
+Delete - I don't want to use this again
+Deleting the notebook removes its sources and generated study tools.
+Return to the Gemini Notebook home page.
+Open the options menu beside your course notebook.
+Choose the notebook deletion option.
+Confirm the deletion when prompted.
+You should no longer see the course notebook on the home page.
+What were the key tools and concepts you learnt in this project?
+How long did it take you to complete this project?
+Thanks for doing this project!

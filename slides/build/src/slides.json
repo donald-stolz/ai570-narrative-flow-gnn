@@ -1,0 +1,463 @@
+{
+ "S1": {
+  "title": "Title",
+  "time": "0:10",
+  "status": "",
+  "bullets": [
+   "Graph Neural Network Evaluator for Narrative Flow",
+   "Team 10: Donald Stolz, Storm Stokes",
+   "AI 570 Deep Learning, Fall 2026, Penn State",
+   "Instructor: Prof. Wenlei Bai"
+  ],
+  "figure": "none (template title layout)",
+  "section": "Title and the two-minute pitch (template slides 1 and 2)",
+  "notes": "Hello, I'm Don Stolz, and this is the Team 10 final project for AI 570, Deep Learning: a Graph Neural Network Evaluator for Narrative Flow."
+ },
+ "S2": {
+  "title": "Two minutes: why this project",
+  "time": "1:05",
+  "status": "",
+  "bullets": [
+   "Context: NextWork, hands-on technical projects, written by company writers and by community authors using an LLM project generator",
+   "Problem: too many projects to review by hand, and a correct project can still be hard to follow (narrative flow)",
+   "The idea: sections become nodes of a graph, and a graph neural network grades the project A to D",
+   "The question: does the graph help, or does a simpler model do as well?"
+  ],
+  "figure": "three panels, \"a project page\" → \"its section graph\" (`c11_1.png`) → \"A / B / C / D\".",
+  "section": "Title and the two-minute pitch (template slides 1 and 2)",
+  "notes": "NextWork is a learning platform where people build hands-on technical projects, step by step. I work there as a project writer. The projects come from the company's own writers, and from community authors who start from an LLM project generator. Together that is more projects than anyone can review by hand.\n\nSome of those projects are technically correct and still hard to follow. The intro promises one thing, the steps wander, and the ending does not pay it off. NextWork calls that quality narrative flow.\n\nSo here is the idea. A project is not a flat piece of text. Its sections refer to each other. I turn each project into a graph, with the sections as nodes, and I train a graph neural network to grade it from A to D.\n\nAnd I ask one question: does the graph actually help, or does a simpler model that reads the same content do just as well?"
+ },
+ "S3": {
+  "title": "Context and introduction",
+  "time": "0:25",
+  "status": "",
+  "bullets": [
+   "Narrative flow asks one question: does the main path build the one thing the project promises?",
+   "Each step should make or use that thing",
+   "The promise should be delivered by the last step",
+   "A project can be technically correct and still fail this"
+  ],
+  "figure": "the section list of one project (intro, step titles, conclusion), as built in the deck.",
+  "section": "Context, problem and challenges (template slides 3 and 4)",
+  "notes": "Narrative flow asks one question about a project. Does the main path build the one thing the project promises? Each step should make or use that thing, and the promise should be delivered by the last step. A project can be technically correct and still fail that test. That is the quality I wanted a model to grade."
+ },
+ "S4": {
+  "title": "Problem and challenges",
+  "time": "1:00",
+  "status": "",
+  "bullets": [
+   "Problem statement: input a project's content JSON, output a narrative-flow grade, A to D (graph classification, four ordered classes)",
+   "Proposal targets: 85% exact accuracy, 90% within one tier",
+   "Challenge 1, business: more projects than people can review",
+   "Challenge 2, data: no ready-made grades. The proposal planned about 400 hand labels",
+   "Challenge 3, modelling: a small dataset, and C and D matter most, so a pass (A/B) vs flag (C/D) task is reported too"
+  ],
+  "figure": "none.",
+  "section": "Context, problem and challenges (template slides 3 and 4)",
+  "notes": "The problem statement is this. The input is a project's content, stored as JSON. The output is a narrative-flow grade: A, B, C or D. That is graph classification with four ordered classes. The proposal set two targets: 85 percent exact accuracy, and 90 percent within one tier of the true grade.\n\nThere are three challenges. The business one: more projects than people can review. The data one: there are no ready-made grades. The proposal planned to label about 400 projects by hand, and the labels turned out to be the hardest part. And the modelling one: the dataset is small, and the grades that matter most are C and D, because those projects need an editor. So I also report a simpler task: pass, meaning A or B, against flag, meaning C or D."
+ },
+ "S5": {
+  "title": "Related work and state of the art",
+  "time": "0:55",
+  "status": "",
+  "bullets": [
+   "Nadeem et al. (2019): discourse-aware neural essay scoring; simpler models can win when labeled data is small",
+   "Farag et al. (2018): coherence model on neighbouring sentences, tested on text made incoherent on purpose",
+   "Liu et al. (2023): a GCN over document graphs for coherence assessment and essay scoring",
+   "What is different here: hands-on technical projects, not essays; sections as nodes",
+   "The dataset was collected for this project and is not used in any other published work"
+  ],
+  "figure": "three-row table (paper, idea, what this project takes from it). The full list of seven references is on S28.",
+  "section": "Related work and state of the art (template slide 5)",
+  "notes": "Three papers shaped the project.\n\nNadeem and colleagues, in 2019, studied essay scoring with networks that model discourse structure. One finding matters here: with little training data, simpler models can do better than complex ones. Keep that in mind for the results.\n\nFarag and colleagues, in 2018, modelled coherence by learning how neighbouring sentences relate, and tested on essays made incoherent on purpose.\n\nLiu and colleagues, in 2023, built graphs for documents and used a graph convolutional network to assess coherence. That is the closest work to mine.\n\nAll three study essays. Mine applies the idea to hands-on technical projects, where the unit is a section, not a sentence. And the dataset was collected for this project. It has not been used in any other published work."
+ },
+ "S5a": {
+  "title": "Overview of solution and contributions",
+  "time": "0:40",
+  "status": "",
+  "bullets": [
+   "The solution in one line: content JSON → section graph → GNN → A / B / C / D",
+   "Contribution 1: a pipeline that turns a project's JSON into a graph",
+   "Contribution 2: graph convolution and graph attention layers written in Keras from the papers",
+   "Contribution 3: three baselines that see the same content with less structure",
+   "Contribution 4: one evaluation protocol with grouped splits, and a saved model that grades a new project"
+  ],
+  "figure": "the one-line diagram.",
+  "section": "Overview of solution, contributions, importance (template slide 6)",
+  "notes": "Here is the solution in one line. A project's content JSON becomes a graph of its sections, and a graph neural network reads that graph and outputs a grade.\n\nThere are four contributions. First, the pipeline from JSON to graph. Second, graph convolution and graph attention layers that I wrote in Keras from the original papers. Third, three baselines that see the same content with less structure, so I can test whether the graph helps. Fourth, one evaluation protocol for all of them, and a saved model that grades a new project."
+ },
+ "S5b": {
+  "title": "Importance and impacts",
+  "time": "0:20",
+  "status": "",
+  "bullets": [
+   "For NextWork: a grade per project points editors at the weak projects first",
+   "For learners: fewer published projects that are hard to follow",
+   "For the research: an idea from essay grading, tested on step-by-step technical instructions with little labeled data"
+  ],
+  "figure": "none.",
+  "section": "Overview of solution, contributions, importance (template slide 6)",
+  "notes": "Why does this matter? For NextWork, a grade on every project points editors at the weak projects first. For learners, it means fewer published projects that are hard to follow. And for the research, this tests an idea from essay grading on step-by-step technical instructions, with little labeled data."
+ },
+ "S6": {
+  "title": "Dataset: source and collection",
+  "time": "0:25",
+  "status": "",
+  "bullets": [
+   "Source: NextWork (https://nextwork.ai/). I am a project writer there; use in this course was cleared; collected read-only",
+   "450 projects: 249 written by the NextWork team, 201 by community authors",
+   "188 are labeled, 262 are not"
+  ],
+  "figure": "one bar split 249 / 201, with the labeled share (161 and 27) marked.",
+  "section": "Data collecting (template slide 7)",
+  "notes": "The data is NextWork projects, and I cleared its use for this course. I collected it read-only.\n\nThe dataset has 450 projects. 249 were written by the NextWork team, and 201 by community authors. That is the mix the proposal asked for. What I could not get is a grade for every one of them, and that is the next slide."
+ },
+ "S7": {
+  "title": "One project as data",
+  "time": "0:40",
+  "status": "",
+  "bullets": [
+   "One JSON record per project: id, title, url, author type, content, label",
+   "Content: intro, steps (a list), secretMission, missionAccomplished, sometimes beforeYouGo",
+   "Each section is a list of typed blocks: paragraph, heading, list, code, image, callout, validation, quiz"
+  ],
+  "figure": "annotated tree of one project JSON, collapsed to two levels.",
+  "section": "Data collecting (template slide 7)",
+  "notes": "Here is what one project looks like as data. Each record has an id, a title, a URL, an author type, and the content itself.\n\nThe content has a fixed shape: an intro, a list of steps, a section called the secret mission, a section called mission accomplished, which is the conclusion, and sometimes a closing section called before you go.\n\nEach section is a list of typed blocks, such as paragraphs, code and images. The parser collects each section's text and a count of its block types."
+ },
+ "S8": {
+  "title": "Where the A to D grades come from",
+  "time": "1:15",
+  "status": "",
+  "bullets": [
+   "`don-review`, 51: Don's own grade against the rubric (A: promise kept, every main step builds toward it. D: promise not kept, or fewer than half the steps build toward it)",
+   "`human-blind-grade`, 11: an existing blind human score, 0 to 100. A ≥ 85, B 78-84, C 70-77, D < 70",
+   "`eval-full-nf-uncapped`, 26: share of narrative-flow rules passed in NextWork's automated evaluation, recent projects only. A ≥ 78%, B 72-77.9%, C 66-71.9%, D < 66%. Weaker than a human grade",
+   "`v1-nextwork-rule`, 100: every project the NextWork team wrote for version 1 of the platform is A (hand-written, reviewed before release)",
+   "Not used: grades from large language models (agreement with human grades under 45% in every one of ten rounds, 61% required)"
+  ],
+  "figure": "four-row table (source, how the grade was made, count).",
+  "section": "Data collecting (template slide 7)",
+  "notes": "The grades were the hardest part. Of the 450 projects, 188 have a grade, and they come from four sources.\n\nThe first is my own review. I graded 51 projects against a rubric. A means the promise is kept and every main step builds toward it. D means the promise is not kept, or fewer than half the steps build toward it.\n\nThe second is 11 blind human scores that NextWork's project review already had, mapped to the four grades.\n\nThe third is NextWork's automated evaluation, for 26 recent projects. I used the share of narrative-flow rules a project passes. These are weaker than a human grade.\n\nThe fourth is a rule. The 100 projects the NextWork team wrote for version 1 of the platform were hand-written and reviewed before release, so I graded all of them A.\n\nI also tested large language models as graders for the other 262 projects. Their agreement with human grades stayed under 45 percent in every round, and I required 61, so none of those grades are used."
+ },
+ "S9": {
+  "title": "The dataset as used",
+  "time": "0:45",
+  "status": "",
+  "bullets": [
+   "188 labeled projects: A 119, B 30, C 13, D 26",
+   "100 of the 188 labels are the version 1 rule, all A",
+   "Labeled NextWork projects: 161 (A 118, B 24, C 11, D 8). Labeled community projects: 27 (A 1, B 6, C 2, D 18)",
+   "Sections per project: min 7, median 10, max 17. Words per project: median 8,800"
+  ],
+  "figure": "stacked bar or table of grade by label source (don-review A 12, B 17, C 3, D 19; eval A 4, B 8, C 8, D 6; human-blind A 3, B 5, C 2, D 1; v1 rule A 100), plus the left panel of `c11_0.png` (sections per project).",
+  "section": "Data collecting (template slide 7)",
+  "notes": "Here is the labeled set the models saw: 188 projects. 119 are A, 30 are B, 13 are C and 26 are D. So it is small, and it is uneven.\n\n[Direction: Point at the stacked bar: grade by label source.]\n\nTwo things on this chart matter later. More than half of the labels, 100 of 188, are that one rule, and they are all A. And grade is tied to who wrote the project. Of the 161 labeled NextWork projects, 118 are A. Of the 27 labeled community projects, 18 are D.\n\nA project has between 7 and 17 sections, with a median of 10. That is the number of nodes in each graph."
+ },
+ "S10": {
+  "title": "Data preprocessing: from JSON to graph nodes",
+  "time": "1:00",
+  "status": "",
+  "bullets": [
+   "One node per section: intro, each step, secret mission, mission accomplished, before you go",
+   "Section text → frozen sentence encoder all-MiniLM-L6-v2 → 384-d vector",
+   "The encoder reads at most 256 word pieces, so sections are split into chunks of at most 250, embedded, averaged",
+   "398 features per node: 384 embedding + 1 position + 5 section type + 1 log word count + 7 block-type counts"
+  ],
+  "figure": "pipeline diagram, \"section text → chunks → encoder → mean → 384-d\" joined with the 14 structural features.",
+  "section": "Data preprocessing (template slide 8)",
+  "notes": "Now the preprocessing, where a project turns into a graph. Each section becomes a node: the intro, every step, the secret mission, mission accomplished, and before you go when it exists.\n\nThe main part of a node's features is a sentence embedding of its text, from a pretrained encoder called all-MiniLM-L6-v2, which maps text to 384 numbers. The encoder is frozen. I do not train it.\n\nThere is one catch. This encoder reads at most 256 word pieces and silently drops the rest. So I split each section into chunks of at most 250, embed each chunk, and average the vectors.\n\nTo that I add 14 structural features: the section's position, its type, the log of its word count, and log counts of seven block types, such as code and images. That gives 398 features per node."
+ },
+ "S11": {
+  "title": "Data preprocessing: edges",
+  "time": "0:50",
+  "status": "",
+  "bullets": [
+   "Sequence edges between consecutive sections",
+   "Intro ↔ mission accomplished",
+   "Similarity edges between non-adjacent sections with cosine similarity at or above a threshold (0.6, 0.7 or 0.8, chosen by cross-validation)",
+   "Non-adjacent pairs (15,400): median cosine 0.56, 90th percentile 0.75. At or above 0.6 / 0.7 / 0.8: 40.5% / 17.9% / 3.7%",
+   "Edges per project: 9.6 with sequence edges only; 23.4 / 15.6 / 10.6 with similarity at 0.6 / 0.7 / 0.8"
+  ],
+  "figure": "`c11_1.png` (one project's graph: sequence edges solid grey, other edges dashed orange) and the right panel of `c11_0.png` (cosine histogram with the three thresholds).",
+  "section": "Data preprocessing (template slide 8)",
+  "notes": "The edges turn a list of sections into a graph, and there are three kinds.\n\nFirst, sequence edges: every section is linked to the one before it and the one after it.\n\nSecond, one edge between the intro and mission accomplished, because a good conclusion answers the opening.\n\nThird, similarity edges. Two sections that are not neighbours get an edge when the cosine similarity of their embeddings passes a threshold. The threshold is 0.6, 0.7 or 0.8, chosen by cross-validation.\n\n[Direction: Point at the histogram, then the three dashed lines.]\n\nThe median similarity between non-neighbour sections is 0.56. About 40 percent of those pairs pass 0.6, about 18 percent pass 0.7, and under 4 percent pass 0.8. So the threshold decides how dense the graph is."
+ },
+ "S12": {
+  "title": "Methodology: five models, each seeing more structure",
+  "time": "1:10",
+  "status": "",
+  "bullets": [
+   "TF-IDF + logistic regression: vocabulary only, no structure",
+   "Mean-pooled MLP: the same node features, no order, no edges (51,588 parameters)",
+   "Bidirectional GRU: section order, no graph (178,692)",
+   "GCN: the graph (59,844)",
+   "GAT: the graph, with learned attention per edge (68,260)",
+   "Two more rows in the results tables: GCN with sequence edges only (ablation), and \"Author type only\" (a reference, not a model)"
+  ],
+  "figure": "ladder table, model × \"sees words / sees section features / sees order / sees graph\" × parameters.",
+  "section": "Methodology, model selection and parameters (template slides 9 and 10)",
+  "notes": "Now the methodology. There are five models, and I think of them as a ladder. Each rung sees more of the project's structure than the one below.\n\nThe bottom rung is TF-IDF with logistic regression. It is not deep learning. It sees which words appear and nothing about structure.\n\nNext is a mean-pooled MLP. It averages the node features and classifies the average. It sees the same features as the graph networks, but no order and no edges.\n\nThird is a bidirectional GRU. It reads the sections in order, so it sees sequence, but no graph.\n\nThen the two graph networks: a graph convolutional network, or GCN, and a graph attention network, or GAT.\n\nThe results tables have two more rows. One is the GCN without the similarity edges, an ablation. The other is a reference that is not a model. I'll explain it when it appears.\n\nThe deep models are small on purpose, because there are only 150 projects to train on."
+ },
+ "S13": {
+  "title": "Model selection and parameters",
+  "time": "0:45",
+  "status": "",
+  "bullets": [
+   "GCN layer: H' = σ(D^-1/2 Â D^-1/2 H W), a degree-normalised average over neighbours (Kipf & Welling, 2017)",
+   "GAT layer: each node learns a weight per neighbour, softmax over neighbours, four heads (Veličković et al., 2018)",
+   "Two graph layers → masked mean-and-max readout → softmax over A, B, C, D",
+   "Own implementations of the paper equations; the attention layer is checked against a loop-based NumPy version",
+   "Chosen by cross-validation: GCN 128-64 units, similarity ≥ 0.7. GAT 32 units × 4 heads, similarity ≥ 0.6",
+   "GCN uses ReLU, GAT uses ELU. Dropout and L2 weight decay on both"
+  ],
+  "figure": "architecture block diagram with the GCN equation.",
+  "section": "Methodology, model selection and parameters (template slides 9 and 10)",
+  "notes": "Keras has no built-in graph layers, so I wrote both from the original papers.\n\nThe GCN layer follows Kipf and Welling. Each node averages its neighbours and passes the result through a learned weight matrix. Two layers let information travel two hops.\n\nThe GAT layer follows Veličković and colleagues. It is the same idea, except that each node learns how much weight to give each neighbour, through attention with four heads.\n\nA readout then pools the nodes into one vector per project, and a softmax layer outputs the four grade probabilities. Both networks use dropout and L2 weight decay. Cross-validation tunes the similarity threshold and the layer sizes."
+ },
+ "S14": {
+  "title": "Network training, validation and testing",
+  "time": "1:05",
+  "status": "",
+  "bullets": [
+   "Test set held out once: 150 train / 38 test (A 95 / 24, B 24 / 6, C 10 / 3, D 21 / 5), stratified by grade and grouped",
+   "Groups: 370 before duplicate control, 356 after (14 merged at cosine ≥ 0.95). All projects by one community author share a group",
+   "5-fold stratified group cross-validation on the 150 (120 train / 30 validation per fold) selects by macro-F1",
+   "Adam, sparse categorical cross-entropy, balanced class weights, batch size 32, seed 42, early stopping (patience 15)",
+   "Final refit: 128 fit, 22 early-stopping, 38 test",
+   "Metrics: exact and within-one-tier accuracy (the targets), macro-F1 (selection), quadratic weighted kappa, C/D recall (detail on backup slide S16)"
+  ],
+  "figure": "split diagram (188 → 150 / 38, then 5 folds, then 128 / 22).",
+  "section": "Network training, validation and testing (template slide 11)",
+  "notes": "Every model goes through the same protocol.\n\nI hold out 20 percent of the labeled projects once as a test set. That is 150 projects to train on and 38 to test on. The split is stratified by grade and grouped, so a project and any near-copy of it land on the same side, and so do all the projects by one community author.\n\nOn the 150 I run five-fold cross-validation, which chooses the settings by macro-F1. The Keras models use Adam, cross-entropy loss, balanced class weights, and early stopping on a separate stopping set. Each model is then refit and scored once on the test set.\n\nThe metrics are exact accuracy and within-one-tier accuracy, which are the proposal's targets. Macro-F1, which weights every grade equally. Quadratic weighted kappa, which punishes a miss by two tiers more than a miss by one. And recall on C and D."
+ },
+ "S17": {
+  "title": "Cross-validation: model selection",
+  "time": "0:50",
+  "status": "",
+  "bullets": [
+   "Table, six rows, from RESULTS.md \"Model selection\": best config, CV macro-F1, accuracy, QWK, C/D recall, each as mean ± SD",
+   "CV macro-F1: TF-IDF + LR 0.47 ± 0.09; MLP 0.48 ± 0.06; BiGRU 0.44 ± 0.08; GCN 0.46 ± 0.11; GAT 0.47 ± 0.06; GCN (seq. edges) 0.44 ± 0.11",
+   "Means span 0.44 to 0.48, fold SDs 0.06 to 0.11: the differences are inside the spread",
+   "Chosen GNN: GAT (0.47 vs GCN 0.46). Best baseline: MLP (0.48)"
+  ],
+  "figure": "the table. No CV bar chart is in `figures/`.",
+  "section": "Evaluations and performance, comparing baseline models (template slide 12)",
+  "notes": "This table is the five-fold cross-validation, as a mean and a standard deviation over the folds. It has six rows: the five models, and the GCN without similarity edges.\n\n[Direction: Point at the macro-F1 column, then the error bars.]\n\nLook at macro-F1. The six means run from 0.44 to 0.48. The standard deviations across folds run from 0.06 to 0.11. So the differences between models are smaller than the spread within each one. Cross-validation does not separate them.\n\nIt still makes the choices. It picked a threshold of 0.7 for the GCN and 0.6 for the GAT. Between the two graph networks it picked the GAT, at 0.47 against 0.46, and that is the model I save. The best baseline is the mean-pooled MLP, at 0.48."
+ },
+ "S18": {
+  "title": "Test set: all models",
+  "time": "1:15",
+  "status": "",
+  "bullets": [
+   "Table, seven rows, from RESULTS.md \"Test set\": accuracy, within one, macro-F1, QWK, C/D recall. Last row: \"Author type only (reference, not a model)\": 0.711, 0.842, 0.374, 0.524, 0.375",
+   "GAT (saved model): 73.7% exact (target 85%, not met), 89.5% within one tier (target 90%, not met by one project in 38)",
+   "All six models: 71.1% to 76.3%, a spread of two projects. Highest: TF-IDF + LR, 76.3%",
+   "Author type only: predicts A for every NextWork project and D for every community project. 71.1% accuracy. QWK 0.52 vs 0.71 to 0.77 for the models",
+   "Recall per grade, GAT: A 0.958, B 0.333, C 0.000, D 0.600. C recall is 0.000 for every row"
+  ],
+  "figure": "`c24_0.png` (test bars) with the 85% and 90% targets marked, beside the table.",
+  "section": "Evaluations and performance, comparing baseline models (template slide 12)",
+  "notes": "These are the held-out test results, on 38 projects: six model rows, and one reference row at the bottom.\n\nThe graph attention network graded 73.7 percent of the test projects exactly right, and 89.5 percent within one tier. The targets were 85 and 90. Neither was met. The within-one target was missed by one project.\n\nIt is also no better than the simpler models. All six score between 71.1 and 76.3 percent, a range of two projects. The highest is TF-IDF with logistic regression, which sees no structure at all.\n\nNow the bottom row. It is not a model. I call it author type only. It predicts A for every project written by the NextWork team and D for every community project, without reading a word. It scores 71.1 percent, the same as two of the trained models. The models do beat it on kappa, 0.71 to 0.77 against 0.52. On plain accuracy they do not.\n\nBy grade, every model gets almost every A right, and no model gets a single C right."
+ },
+ "S19": {
+  "title": "Where the models go wrong",
+  "time": "0:55",
+  "status": "",
+  "bullets": [
+   "GAT: A 23 of 24 right. B: 2 right, 2 graded C, 2 graded D. C: all 3 graded B. D: 3 right, 2 graded B",
+   "Four misses are two tiers off",
+   "No C or D project was graded A by either model",
+   "GAT and MLP matrices differ by one B project"
+  ],
+  "figure": "`c26_0.png` (GAT) and `c26_1.png` (MLP) side by side.",
+  "section": "Evaluations and performance, comparing baseline models (template slide 12)",
+  "notes": "These are the confusion matrices for the attention network on the left and the mean-pooled MLP, the best baseline in cross-validation, on the right. Rows are the true grade, columns the predicted grade.\n\nFor the attention network: of 24 A projects, 23 are graded A. Of 6 B projects, 2 are right, 2 are graded C and 2 are graded D. All 3 C projects are graded B. Of 5 D projects, 3 are right and 2 are graded B.\n\nSo four misses are two tiers off, and C is the grade the model has not learned. One good sign: no C or D project was graded A.\n\nThe two matrices differ by one B project. The graph network and the model with no order and no edges make almost the same decisions."
+ },
+ "S20": {
+  "title": "Similarity edges and the pass / flag task",
+  "time": "1:00",
+  "status": "",
+  "bullets": [
+   "Ablation, GCN 128-64: CV macro-F1 0.440 (SD 0.108) with sequence edges only, 0.451 (SD 0.107) with similarity edges. Test accuracy 0.737 for both",
+   "No measurable gain from similarity edges",
+   "Pass vs flag: every model flags 3 of the 8 C/D test projects (recall 0.375). ROC AUC 0.85 to 0.89 for the models",
+   "Author type only (reference): flag precision 0.750, flag recall 0.375, ROC AUC 0.671",
+   "All 3 flagged projects are community D projects. NextWork authors: 5 C/D test projects, none flagged by any model"
+  ],
+  "figure": "ablation table on the left, `c28_0.png` (ROC curves) on the right.",
+  "section": "Evaluations and performance, comparing baseline models (template slide 12)",
+  "notes": "Two more results. First, the ablation: the GCN with and without the similarity edges.\n\nIn cross-validation, the similarity edges move macro-F1 from 0.440 to 0.451. That is about a tenth of the spread across folds. On the test set both versions score 73.7 percent. So the similarity edges give no measurable gain.\n\nSecond, pass against flag: which projects should an editor look at? The test set has 8 C or D projects. Every model flags 3 of them. ROC AUC is between 0.85 and 0.89 for the models, and 0.67 for the author-type reference.\n\nHere is the catch. The 3 projects the models catch are all community D projects, and the reference catches the same 3. Among NextWork-authored projects there are 5 C or D projects in the test set, and no model flags any of them."
+ },
+ "S21": {
+  "title": "Outcomes and findings: graph structure did not measurably help",
+  "time": "1:15",
+  "status": "",
+  "bullets": [
+   "CV gaps between models are inside the fold spread. On test, a baseline matches the graph networks, and the author-type reference matches them on accuracy",
+   "Targets not met: 73.7% exact against 85%, 89.5% within one tier against 90%",
+   "23 of the 38 test projects are rule-A version 1 projects. Every model gets all 23 right",
+   "On the other 15 test projects, the GAT gets 5 right (33%)",
+   "Only 9 of the 38 test projects carry a human grade (don-review 6, human-blind-grade 3). On those 9 the GAT gets 5 right; TF-IDF + LR 6, GCN 5, MLP 4, BiGRU 4, GCN (seq. edges) 5, author type only 4",
+   "All 6 test projects labeled by the automated evaluation are graded wrong by every model"
+  ],
+  "figure": "by-label-source table from RESULTS.md (rows: v1-nextwork-rule n 23, don-review n 6, human-blind-grade n 3, eval-full-nf-uncapped n 6; columns: the six models and \"Author type only\").",
+  "section": "Outcomes and findings (template slide 13)",
+  "notes": "So, the question I started with: does the graph structure help?\n\nOn this dataset, I cannot show that it does. In cross-validation the gaps between models are inside the spread across folds. On the test set, a simple baseline matches the graph networks, and so does a reference that only knows who wrote the project. That agrees with what Nadeem and colleagues found for small datasets. And the targets of 85 and 90 percent were not met.\n\n[Direction: Point at the by-source table.]\n\nThis table shows where the accuracy comes from. 23 of the 38 test projects are version 1 projects that are A by rule, and every model gets all 23 right. On the other 15, the attention network gets 5 right. That is 33 percent. Of the 6 test projects graded by the automated evaluation, every model gets all 6 wrong. Only 9 of the 38 carry a human grade, and on those the attention network gets 5 right.\n\nSo the headline accuracy mostly measures the rule and the author, and not narrative flow."
+ },
+ "S22": {
+  "title": "What the code does",
+  "time": "0:30",
+  "status": "",
+  "bullets": [
+   "One notebook in the course template's order, run top to bottom (12 min 16 s)",
+   "Parses projects, embeds sections, builds graphs, runs cross-validation, evaluates five models and the ablation, saves the chosen GNN",
+   "Saved model: `narrative_flow_gnn.keras`, GAT, 68,260 parameters, 0.87 MB, plus `narrative_flow_gnn_config.json`. The reloaded model reproduces the test predictions",
+   "Dataset zip: `data/projects.jsonl`, `data/embeddings.npz`, `data/LABELS.md`"
+  ],
+  "figure": "deliverables map.",
+  "section": "What the code does",
+  "notes": "Before the demonstration, a quick map of the code. Everything is in one Jupyter notebook that follows the course template and runs top to bottom in about 12 minutes.\n\nIt parses each project, embeds the sections, builds the graphs, runs the cross-validation, evaluates the five models and the ablation, and saves the chosen network. The saved model is the attention network, with 68,260 parameters, in a file under one megabyte."
+ },
+ "S23": {
+  "title": "Demonstration",
+  "time": "3:20",
+  "status": "",
+  "bullets": [
+   "Open the notebook and the saved model (GAT)",
+   "One test-set project: *AI Finance Agent with Amazon Bedrock*, true label A",
+   "Predicted A: P(A) 0.932, P(B) 0.050, P(C) 0.003, P(D) 0.015",
+   "Attention: highest on the intro, then steps 2 to 4 and mission accomplished; lowest on step 1. An indication, not an exact attribution"
+  ],
+  "figure": "holding slide with `c34_0.png`. The demonstration is live in the notebook; see DEMO.md.",
+  "section": "Demo (template slide 16, kept here; see \"Section order\")",
+  "notes": "*Switch to the notebook. The click-by-click steps and the words for each are in DEMO.md. Target 3:20. Short form:*\n\nNow the demonstration. I'm going to take one NextWork project from the test set, turn it into a graph, run the saved model on it, read the grade, and then look at which sections the model weighted most.\n\n*DEMO.md steps 1 to 7: the folder, the notebook, the project page, its JSON, the demo cell, run it, read the grade.*\n\nThe project is AI Finance Agent with Amazon Bedrock. Its true label is A, and the model predicts A, with a probability of 0.932.\n\n[Direction: DEMO.md step 8: the graph and the attention weights.]\n\nThe saved model is the attention network, so I can show where it looked. The intro received the most attention, then steps 2 to 4 and mission accomplished. Step 1, Before We Start, received the least. Attention shows which sections the model weighted most. It is not a full explanation of the grade.\n\n[Direction: DEMO.md step 9: back to the slides.]"
+ },
+ "S24": {
+  "title": "Limitations",
+  "time": "1:20",
+  "status": "",
+  "bullets": [
+   "The test set is not pure human ground truth: 23 of 38 test labels are the v1 rule, 6 are the automated evaluation, 9 are human grades",
+   "Grade and author type are confounded: the reference row matches every model on accuracy",
+   "100 of 188 labels (53%) are one rule, all A",
+   "C is not learned: 13 C projects in total, 0 of 3 recalled on test",
+   "Overfitting: GAT training accuracy about 93%, stopping-set accuracy near 64%, stopping-set loss lowest near epoch 16 (128 training graphs)",
+   "Test set of 38: one project is 2.6 points of accuracy",
+   "Large language models could not label the 262 unlabeled projects to the required agreement"
+  ],
+  "figure": "`c22_1.png` (GAT training history).",
+  "section": "Lessons learned and perspectives (template slide 14)",
+  "notes": "Back to the slides, for what is wrong with this project. The results showed six issues.\n\nOne. The test set is not pure human ground truth. 23 of its 38 labels come from the version 1 rule and 6 from the automated evaluation. Only 9 are human grades. So the headline accuracy is mostly the rule.\n\nTwo. Grade and author type are tied together. A rule that only knows who wrote a project matches every model on accuracy.\n\nThree. C is not learned. There are 13 C projects in total, and none of the 3 in the test set was recalled.\n\nFour. The models overfit quickly.\n\n[Direction: Point at the training history figure.]\n\nThe attention network's training accuracy climbs to about 93 percent, while accuracy on the stopping set stays near 64. The stopping-set loss is lowest around epoch 16 and rises after that. That is high variance.\n\nFive. The test set is 38 projects. One project moves accuracy by 2.6 points, so the ranking of the models on it is not reliable.\n\nSix. I could not grow the labeled set with language models, so 262 projects stayed unlabeled."
+ },
+ "S25": {
+  "title": "Perspectives: what I would do next",
+  "time": "0:35",
+  "status": "",
+  "bullets": [
+   "More human grades, chosen to break the grade and author tie: NextWork projects that are C or D, community projects that are A or B",
+   "Evaluate inside each author type",
+   "Fine-tune the encoder, or block-level graphs (one node per paragraph or code block)"
+  ],
+  "figure": "none.",
+  "section": "Lessons learned and perspectives (template slide 14)",
+  "notes": "If I continued this, the first step would not be a bigger model. It would be better labels.\n\nI would get more human grades, chosen to break the tie between grade and author: NextWork projects that are C and D, and community projects that are A and B. Then I would evaluate inside each author type.\n\nAfter that, the model. I would fine-tune the encoder, or build finer graphs with one node per paragraph or code block, so the model can see flow inside a step."
+ },
+ "S26": {
+  "title": "Lessons learned",
+  "time": "0:50",
+  "status": "",
+  "bullets": [
+   "The labels were harder than the model",
+   "Check the measurement before trusting it (language-model graders: under 45% agreement, 61% required)",
+   "Add a reference that needs no learning (the author-type row)",
+   "Leakage hides in the data: 14 near-duplicate groups merged; splits are grouped",
+   "`TODO-Don: your own words on difficulties and collaboration. A suggested draft is in SCRIPT.md, marked as a suggestion.`"
+  ],
+  "figure": "none.",
+  "section": "Lessons learned and perspectives (template slide 14)",
+  "notes": "Four things I learned.\n\nThe labels were harder than the model.\n\nCheck the measurement before trusting it. Language models looked like a quick way to grade the rest of the dataset, until I measured their agreement with human grades.\n\nAdd a reference that needs no learning. The author-type row needs no training, and it changed how I read every other number in the table.\n\nAnd leakage hides in the data. The duplicate check merged 14 groups of near-copies. Without grouped splits, those copies would have sat on both sides of the split.\n\n*[TODO-Don: add one or two sentences in your own words on difficulties and on collaboration. SUGGESTED DRAFT, not yours until you edit it:* *\"The hardest part was not the network. It was getting grades I could trust, and that took most of the time. [One sentence, in your words, on how you and Storm worked together.]\"]*"
+ },
+ "S26a": {
+  "title": "My feedback on the project",
+  "time": "0:20",
+  "status": "",
+  "bullets": [
+   "`TODO-Don: your feedback on the final project. A suggested draft is in SCRIPT.md, marked as a suggestion.`"
+  ],
+  "figure": "none.",
+  "section": "Lessons learned and perspectives (template slide 14)",
+  "notes": "*[TODO-Don: your own feedback on the final project. Allow about 20 seconds. SUGGESTED DRAFT, not yours until you edit it:* *\"Choosing our own problem let me work on real data from my job, and that made the project more useful to me than a set exercise. My one suggestion is an earlier checkpoint on the dataset and the labels, because that is where most of my time went.\"]*"
+ },
+ "S27": {
+  "title": "Conclusion",
+  "time": "0:40",
+  "status": "",
+  "bullets": [
+   "Built: a project-to-graph pipeline, two graph layers in Keras, three baselines, one evaluation protocol",
+   "GAT on 38 held-out projects: 73.7% exact, 89.5% within one tier. Short of the 85% / 90% targets",
+   "No better than the simpler models. Graph structure did not measurably help on this dataset",
+   "3 of 8 C/D test projects caught, none of the 3 C projects",
+   "A grader is only as good as its grades, and these were tied to who wrote the project"
+  ],
+  "figure": "none.",
+  "section": "Conclusion and references (template slide 15)",
+  "notes": "To sum up. On 38 held-out projects, the graph attention network graded 73.7 percent exactly right and 89.5 percent within one tier. That is short of the targets, and no better than the simpler models. Graph structure did not measurably help on this dataset. The models caught 3 of the 8 C and D test projects, and none of the 3 C projects.\n\nThe result I would act on first is the one about labels. A grader is only as good as the grades it learns from, and these grades were tied to who wrote the project."
+ },
+ "S28": {
+  "title": "References and credits",
+  "time": "0:15",
+  "status": "",
+  "bullets": [
+   "Farag et al. (2018); Kipf & Welling (2017); Liu et al. (2023); Nadeem et al. (2019); Reimers & Gurevych (2019); Veličković et al. (2018); Wang et al. (2020)",
+   "NextWork projects, https://nextwork.ai/; all-MiniLM-L6-v2 model card (Apache 2.0)",
+   "Graph layers are own implementations of the papers; no GNN library code copied",
+   "Thank you; questions go in the discussion thread"
+  ],
+  "figure": "none.",
+  "section": "Conclusion and references (template slide 15)",
+  "notes": "These are the references. The graph layers are my own implementations of the papers, and the sentence encoder is used as published, frozen.\n\nThank you for watching. I'm happy to answer questions in the discussion thread.\n\n---"
+ },
+ "S11a": {
+  "title": "Backup: data preprocessing, cleaning, scaling, imbalance",
+  "time": "not narrated",
+  "status": "",
+  "bullets": [
+   "Missing data: a section with no text is dropped; a project must keep at least 3 sections",
+   "Scaling: the 8 count features are log-transformed, then standardised with the mean and standard deviation of the fitting graphs only. Each section embedding is L2-normalised after its chunk vectors are averaged",
+   "Duplicates: projects that share a URL, a normalised title, or a mean-embedding cosine of 0.95 or more are put in one group (14 groups merged)",
+   "Imbalance: balanced class weights and stratified splits. No data augmentation"
+  ],
+  "figure": "four-row table.",
+  "section": "Backup slides (template slide 17)",
+  "notes": "[Direction: Backup slide, not narrated. The text below is what to say if a question asks for it.]\n\nFour more preprocessing steps. A section with no text is dropped, and a project must keep at least three sections. The eight count features are log-transformed and then standardised, using the mean and standard deviation of the training graphs only, so nothing leaks from validation or test. Projects that share a URL, a title, or a nearly identical embedding are put in one group, so copies stay on one side of every split. That check merged 14 groups. And I did not augment the data. The uneven grade counts are handled with class weights and stratified splits."
+ },
+ "S15": {
+  "title": "Backup: can the models learn order at all?",
+  "time": "not narrated",
+  "status": "",
+  "bullets": [
+   "Before the real labels: original projects vs copies with their steps shuffled",
+   "Mean-pooled MLP: 0.50 on every seed, by construction",
+   "GCN: 0.921 / 0.868 / 0.763 over three seeds. BiGRU: 0.974 / 0.921 / 0.842",
+   "Limit: built from three projects. Shuffled copies were not used as C or D labels"
+  ],
+  "figure": "three-row table.",
+  "section": "Backup slides (template slide 17)",
+  "notes": "[Direction: Backup slide, not narrated. The text below is what to say if a question asks for it.]\n\nBefore any real grades existed, I ran one check, borrowed from Farag: I shuffled the steps of some projects and trained the MLP, the GRU and the GCN to tell originals from shuffled copies.\n\nThe mean-pooled MLP scored exactly 50 percent on every seed. It has to, because shuffling does not change an average. The GCN scored between 76 and 92 percent across three seeds, and the GRU between 84 and 97.\n\nThis used only three projects, so it shows the pipeline can carry an order signal, not that the signal transfers. Shuffled copies were not used as C or D labels: damage does not look like a real flow problem."
+ },
+ "S16": {
+  "title": "Backup: metrics",
+  "time": "not narrated",
+  "status": "",
+  "bullets": [
+   "Exact accuracy and within-one-tier accuracy (the proposal targets)",
+   "Macro-F1 (model selection) and quadratic weighted kappa",
+   "Per-grade recall, with C/D recall called out",
+   "Pass vs flag: precision, recall, ROC AUC"
+  ],
+  "figure": "none.",
+  "section": "Backup slides (template slide 17)",
+  "notes": "[Direction: Backup slide, not narrated. The metrics are named in S14. The text below is the longer version.]\n\nI report four kinds of metric. Exact accuracy and within-one-tier accuracy, because those are the proposal's targets. Macro-F1, which weights every grade equally and is what I select models on. Quadratic weighted kappa, which punishes a miss by two tiers more than a miss by one. And recall per grade, with C and D recall called out, plus precision, recall and ROC for the pass and flag task.\n\n---\n\nSupporting files: [OUTLINE.md](OUTLINE.md) · [DEMO.md](DEMO.md) · [notes/NOTES.md](notes/NOTES.md)"
+ }
+}

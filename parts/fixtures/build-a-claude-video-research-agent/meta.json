@@ -1,0 +1,47 @@
+{
+  "id": "bbf42282-43a2-4bf9-a10c-44d9fc6c48ad",
+  "currentVersionId": "bbf42282-43a2-4bf9-a10c-44d9fc6c48ad_v5",
+  "archived": false,
+  "category": "AI Agents with Claude Code",
+  "costMaxCents": 2000,
+  "costMinCents": 2000,
+  "createdAt": "2026-09-22T15:01:14.021805Z",
+  "description": "Use Claude Code to turn public videos into local transcripts and insights.",
+  "difficulty": "medium",
+  "imageUrl": "/uploads/img_1790043823182_f7b1fbf5.png",
+  "imageUrls": [
+    "/uploads/img_1790047470638_ee2649e3.png",
+    "/uploads/img_1790047180180_70d93c3c.png",
+    "/uploads/img_1790046056714_2e13900b.png"
+  ],
+  "kind": "nextwork",
+  "owner": {
+    "name": "Maximus Soares",
+    "nickname": "maximussoares",
+    "photoUrl": "/happy_maroon_jolly_red_currant/uploads/profile_picture_dce427bf-24c9-44c8-b22a-7755972eaea8"
+  },
+  "ownerId": "L69DddIMf3ZOD5ydcEDh",
+  "publishedAt": "2026-09-22T22:40:20.091843Z",
+  "shareTemplates": {
+    "facebook": "I built a local video research workflow with @NextWork and Claude Code.\n\n• Processed public videos across multiple platforms without social logins\n• Created screenshots, audio files, and local transcripts\n• Turned each video into an evidence-backed content card\n• Found repeated topics, possible cross-posts, content gaps, and new video ideas\n\n#ClaudeCode #AIAgents #ContentResearch #NextWork",
+    "instagram": "Built a cross-platform video research agent with @itsnextwork. Swipe through the report assets to see the workflow results.\n\n• Collected public video sources across multiple platforms\n• Created local screenshots and whisper.cpp transcripts\n• Generated source-backed content cards for every available video\n• Compared content themes and produced three new video ideas\n\n#ClaudeCode #AIAgents #ContentIntelligence #NextWork",
+    "linkedin": "I built a cross-platform video research agent with Claude Code through NextWork.\n\nWhat I accomplished:\n• Coordinated yt-dlp, FFmpeg, whisper.cpp, and Claude Code in one local workflow\n• Scanned public video links across five platform slots without using social logins\n• Created local screenshots, WAV files, transcripts, and source-backed content cards\n• Compared cross-platform content to identify repeated topics, cross-posts, gaps, and new video ideas\n\n#ClaudeCode #AIAgents #ContentStrategy #NextWork",
+    "twitter": "Built a cross-platform video research agent with Claude Code through @itsnextwork:\n• Scanned public video links across five platforms\n• Generated local screenshots and whisper.cpp transcripts\n• Produced content cards, cross-post findings, and video ideas\n\n#ClaudeCode #AIAgents #NextWork"
+  },
+  "tags": [],
+  "timeMinutes": 58,
+  "title": "Build a Claude Video Research Agent",
+  "updatedAt": "2026-10-05T15:55:43.282328Z",
+  "visibility": "public",
+  "pulledAt": "2026-10-27T03:18:19.288Z",
+  "baseUrl": "https://nextwork.ai",
+  "provenance": {
+    "route": "api-pull",
+    "projectId": "bbf42282-43a2-4bf9-a10c-44d9fc6c48ad",
+    "versionId": "bbf42282-43a2-4bf9-a10c-44d9fc6c48ad_v5",
+    "pulledAt": "2026-10-27T03:18:19.288Z",
+    "baseUrl": "https://nextwork.ai",
+    "sourceUrl": "https://nextwork.ai/projects/bbf42282-43a2-4bf9-a10c-44d9fc6c48ad",
+    "contentHash": "sha256:5c6c4396e9028079df26bdcfb9539e98ae388090a0ddaf3a3a706e79c2d7c045"
+  }
+}

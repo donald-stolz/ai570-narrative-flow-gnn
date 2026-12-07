@@ -1,0 +1,3 @@
+The ablation tests the similarity edges only: both variants have the sequence and intro ↔ mission-accomplished edges. In the CV column both arms use the same layer sizes and the similarity arm is averaged over its three thresholds, so neither arm is a best-of-several pick.
+
+**Interpretation.** Adding similarity edges changes the GCN's CV macro-F1 from 0.440 to 0.451, about a tenth of the fold SD (0.11). On the test set accuracy is the same (0.737) and macro-F1 is slightly lower with the similarity edges (0.452 against 0.478). There is no measurable gain from linking sections that talk about the same thing.

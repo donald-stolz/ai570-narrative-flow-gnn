@@ -1,0 +1,1 @@
+**Interpretation.** The test set has 38 projects (24 A, 6 B, 3 C, 5 D) and the training split has 150 (95 A, 24 B, 10 C, 21 D). Each CV fold trains on 120 projects and validates on 30. With 3 C and 5 D projects in the test set, one project moves C/D recall by 12.5 points and accuracy by 2.6 points, so small differences between models on the test set are not reliable.

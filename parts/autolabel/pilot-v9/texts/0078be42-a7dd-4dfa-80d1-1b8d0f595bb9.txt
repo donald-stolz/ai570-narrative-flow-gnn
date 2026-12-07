@@ -1,0 +1,1235 @@
+# Part 1: Build and Commit to Azure Repos
+
+## Intro
+30 Second Summary
+Remote development gets risky when a cloud computer is reachable by anyone who can find its address. Daily work also becomes dangerous when every sign-in has permission to change everything.
+In this project, you will set up a secure Microsoft Azure workbench, build a Java WAR on vm-devbox, and commit the application to Azure Repos behind a pull request policy. Part 1 builds the foundation in the Azure portal before the next series rebuilds it as code with Terraform.
+What You'll Build
+From Windows, you will connect to vm-devbox over SSH, package target/nextwork-web-project.war, and watch Azure Repos reject a direct push before accepting the change through a pull request.
+By the end of this project, you'll have:
+A secure Azure workbench managed through a scoped Microsoft Entra ID user and an IP-restricted SSH path.
+A repeatable Java 17 build that packages your custom JSP as target/nextwork-web-project.war.
+A protected Azure Repos history where feature branches, pull requests, squash merges, and the part-1-complete tag preserve the app.
+Secret Mission: Add .azuredevops/pull_request_template.md and open a second pull request to see its checklist appear automatically.
+Project Roadmap
+Check your Azure account readiness.
+Set up Azure access with a resource-group-scoped identity.
+Launch vm-devbox with its network boundary closed.
+Open a Source-Restricted SSH Path.
+Install Java and Maven before generating the web application.
+Build the WAR and prepare Azure DevOps.
+Commit the application to Azure Repos through a pull request.
+What should I know before starting?
+You need a Windows device and an active Azure subscription. Budget $0 to $0.10 for the running VM, managed disk, and Standard public IP used during the project.
+
+## Step 1: Before We Start
+Before We Start
+Before the hands-on work begins, commit to building a secure Azure workbench and placing its Java application under reviewed source control. Every later pipeline starts from the versioned code you create here.
+What are we doing in this project?
+
+## Step 2: Check Your Account Readiness
+Check Your Account Readiness
+A few account limits can block the series before the build begins. This check confirms that your subscription, directory, regional quota, and source-control accounts can support the later parts.
+You will verify each dependency now so the hands-on work stays focused. The checks take about five minutes when every requirement is already available.
+In this step, get ready to:
+Confirm that the subscription administrator can assign Azure roles.
+Verify application-registration access and Central US B-series quota.
+Confirm that your GitHub account is ready for Part 3.
+What are we doing in this step?
+Confirm role-assignment access
+Creating the scoped project identity requires permission to assign an Azure role. Use the subscription administrator account for this readiness check.
+Sign in to the Azure portal with the subscription administrator account.
+Enter Subscriptions in the Search resources, services, and docs bar.
+Select Subscriptions under Services.
+Select the subscription used for this series.
+Select Access control (IAM) in the subscription menu.
+Select View my access in the command bar.
+Confirm that the administrator has Owner or User Access Administrator at the subscription scope.
+Why check this permission?
+The Contributor role can create and manage resources, but it cannot assign Azure roles. Owner and User Access Administrator include the access-management permission needed for the scoped identity.
+Check app registration and VM quota
+Part 5 uses an OpenID Connect application registration. The two planned B-series VMs also need at least four available vCPUs in Central US.
+Open the Microsoft Entra admin center.
+Select Entra ID in the left menu.
+Select Users.
+Select User settings.
+Confirm that Users can register applications is set to Yes.
+What if application registration is disabled?
+A setting of No does not block this series when an administrator can create the Part 5 application registration for you. The administrator can also grant a selected user the Application Developer role.
+Return to the Azure portal.
+Select the Cloud Shell icon in the portal header.
+Select Bash if Cloud Shell asks which environment to use.
+Choose No storage account required if the ephemeral-session option appears.
+Check the Central US VM quotas by running this command:
+az vm list-usage -l centralus -o table
+What does this command show?
+Azure enforces both a regional vCPU quota and a VM-family quota. Find Total Regional vCPUs and Standard B Family vCPUs in the table.
+Subtract CurrentValue from Limit for both rows. Each result must be at least 4 for vm-devbox and vm-web.
+🙋‍♀️ Less than four vCPUs available?
+Open the subscription's Usage + quotas page and request increases for the limiting quota. Sufficient quota does not guarantee regional capacity, but it removes the subscription limit.
+Ask for help with reading the Central US quota table.
+Confirm your GitHub account
+Part 3 moves the source-control workflow to GitHub. Confirming the account now prevents an account-creation detour later.
+Open GitHub in a new browser tab.
+Sign in to your existing account.
+Create a free account if you do not have one.
+Confirm that your profile avatar appears in the GitHub header.
+You should now have role-assignment access, an application-registration path, at least four available B-series vCPUs, and a working GitHub account. These checks clear the account-level blockers for the series.
+Take a screenshot of the two Central US vCPU quota rows.
+Your accounts are ready. Next, you will create the scoped identity that performs the Azure work without gaining subscription-wide control.
+
+## Step 3: Set Up Azure Access and a Scoped Identity
+Set Up Azure Access and a Scoped Identity
+Your account checks confirmed that Azure can support the series. The workbench now needs an identity that can manage its resources without gaining subscription-wide control.
+Microsoft Azure groups related resources inside a resource group. You will create NextWork-DevOps as that boundary.
+A dedicated account in Microsoft Entra ID keeps daily project work separate from the subscription owner. Its Contributor role stops at this resource group.
+In this step, get ready to:
+Prepare Azure subscription access around the NextWork-DevOps resource group.
+Create a dedicated Microsoft Entra member account.
+Limit that account to Contributor access within NextWork-DevOps.
+What are we doing in this step?
+Create the Azure resource boundary
+An Azure subscription provides the account boundary that holds your project resources. The NextWork-DevOps resource group keeps this series' cloud resources together in Central US.
+Subscription activation can require identity or payment verification. A verification pause is part of Azure's account checks.
+Open the Azure portal in your browser.
+Sign in with the subscription owner account.
+Enter Subscriptions in the Search resources, services, and docs bar at the top of the portal.
+Select Subscriptions under Services in the search results.
+Select the subscription you will administer from the subscriptions table.
+Complete any identity or payment verification requested by Azure.
+You should see an active subscription available in the Azure portal.
+Enter Resource groups in the Search resources, services, and docs bar at the top of the portal.
+Select Resource groups under Services in the search results.
+Select Create in the command bar on the Resource groups page.
+The resource group creation form should now be visible.
+Select your active subscription in the Subscription field on the Basics tab.
+Enter NextWork-DevOps in the Resource group field.
+Select Central US in the Region field.
+The form now identifies the subscription boundary plus the resource group that belongs inside it.
+Select Review + create at the bottom of the Basics tab.
+Wait for Azure to finish checking the three project details.
+Confirm the review page reports that validation passed.
+The review page should show NextWork-DevOps with Central US as its region.
+Select Create at the bottom of the review page.
+Wait for the portal to return to the Resource groups table.
+Enter NextWork-DevOps in the table's filter field if the new row is not immediately visible.
+Select NextWork-DevOps from the table.
+Confirm the resource group's Overview page shows Central US as its location.
+Good progress. Your Azure resources now have a named boundary in Central US.
+Can't Create the Resource Group?
+Confirm that your Azure subscription shows as active.
+Check that the signed-in account has permission to create resources within the selected subscription.
+Repeat the review after selecting Central US in the Region field.
+Help me resolve an Azure resource group creation problem.
+Create the dedicated member account
+A dedicated member account separates routine project access from subscription administration. Least privilege limits each identity to the authority required for its work.
+This screen can show one-time sign-in details that need careful handling. You only use those details to complete the dedicated account's first sign-in.
+Open the Microsoft Entra admin center in a new browser tab.
+Sign in with the subscription owner account.
+Select Entra ID in the left navigation menu.
+Select Users under Manage.
+Select New user in the command bar.
+Select Create new user from the menu.
+You should see the form for creating a Microsoft Entra user.
+Enter a unique account name in the User principal name field.
+Enter a name that identifies this as your dedicated NextWork account in the Display name field.
+The form should now show the account identity that Microsoft Entra will create.
+Keep Member selected for the account type.
+Keep the automatically generated password option selected.
+Review the completed user principal name before continuing.
+Select Create at the bottom of the form.
+Microsoft Entra should confirm the new account through its user details or one-time sign-in information.
+Copy the displayed user principal name into <dedicated-user-UPN>.
+Save the one-time password in a secure password manager.
+Check the Users list for <dedicated-user-UPN>.
+That dedicated member account now exists. Its saved sign-in details give you a separate identity for daily project work.
+Can't Create the Member Account?
+Confirm that the signed-in account has at least User Administrator permission.
+Choose another username if Microsoft Entra rejects the current username.
+Check that Member remains selected as the account type.
+Help me troubleshoot Microsoft Entra user creation.
+Assign scoped Contributor access
+Azure role-based access control combines a role with a scope. The Contributor role can manage resources inside NextWork-DevOps.
+Contributor cannot assign Azure roles. Resource-group scope also prevents this assignment from granting access to other resource groups.
+Switch back to the Azure portal tab.
+Enter Resource groups in the portal search bar.
+Select Resource groups under Services.
+Select NextWork-DevOps from the resource-group table.
+Select Access control (IAM) in the resource group's left navigation menu.
+Select the Role assignments tab.
+The access control page should identify NextWork-DevOps as the current role-assignment scope.
+Select Add in the command bar.
+Select Add role assignment from the menu.
+Select Privileged administrator roles on the Role tab.
+Enter Contributor in the role search field.
+Select the Contributor role row.
+Select Next at the bottom of the wizard.
+The member picker should now be ready for the dedicated account.
+Select User, group, or service principal under Assign access to on the Members tab.
+Select Select members.
+Enter <dedicated-user-UPN> in the Select search field.
+Select the result with the exact matching user principal name.
+Select Select at the bottom of the member pane.
+Select Next after the account appears in the Members list.
+The selected member should match the exact user principal name you saved.
+Select Active if an Assignment type tab appears.
+Select Permanent if an Assignment duration field appears and your organization permits permanent assignments.
+Select Next if the optional assignment tab is present.
+Confirm the review page shows Contributor, <dedicated-user-UPN>, and the NextWork-DevOps resource-group scope.
+Select Review + assign to create the scoped role assignment.
+Azure can take a few moments to add the assignment to the table. Wait for the confirmation notification, then refresh the Role assignments tab if the new row is not visible yet.
+Signing out briefly changes only the active browser session. Your subscription owner account remains available for later administration.
+Sign out of the subscription owner account.
+Sign in to the Azure portal as <dedicated-user-UPN>.
+Enter the saved one-time password.
+Complete the required first-sign-in password change.
+Store the new password in your secure password manager.
+The Azure portal should now show the dedicated Microsoft Entra account as the active identity.
+Before you check this account's access, do you expect its Contributor role to stop at resource management or extend into role assignment?
+Enter Resource groups in the portal search bar.
+Select Resource groups under Services.
+Select NextWork-DevOps from the table.
+Select Access control (IAM) in the left navigation menu.
+Select the Role assignments tab.
+Enter <dedicated-user-UPN> in the role-assignment filter.
+Confirm the matching row shows the Contributor role at this resource-group scope.
+Inspect the Add menu without changing the assignment.
+You should see NextWork-DevOps open successfully. The Role assignments view should list <dedicated-user-UPN> with the Contributor role.
+The Add role assignment action should be unavailable to this account. This confirms that Contributor access does not include role-assignment permissions.
+What Did You Prove?
+The NextWork-DevOps resource group exists in Central US.
+The dedicated member account can manage resources inside NextWork-DevOps.
+The dedicated member account cannot assign Azure roles.
+🙋‍♀️ Can't Open the Resource Group?
+Sign back in with the subscription owner account to confirm that the role assignment exists.
+Check that the assignment uses the exact user principal name stored in <dedicated-user-UPN>.
+Confirm that the role assignment scope is NextWork-DevOps.
+Help me diagnose the scoped Azure access problem.
+Take a screenshot of the NextWork-DevOps Role assignments view.
+How does this role assignment limit the dedicated user?
+Your scoped identity is ready. Next, you will generate a protected SSH key on Windows and launch vm-devbox inside its resource-group boundary.
+
+## Step 4: Launch vm-devbox and Meet the Network Boundary
+Launch vm-devbox and Meet the Network Boundary
+Your scoped Microsoft Entra ID identity can now manage resources inside NextWork-DevOps. The project now needs a cloud workstation for the Java development work ahead.
+An Azure Virtual Machine has separate compute health and network reachability checks. In this step, you will create its SSH key separately before launching the VM and testing both sides of that boundary.
+In this step, get ready to:
+Generate vm-devbox-key inside your Windows .ssh folder.
+Restrict the private key to your Windows account.
+Create vm-devbox with the matching public key and no inbound ports.
+What are we doing in this step?
+Create the SSH key pair
+An SSH key pair gives Azure a public key while the private key stays under your Windows profile. Generating it in $HOME\.ssh avoids portal download errors and keeps the private key away from a Desktop folder that OneDrive might sync.
+Press the Windows key to open search.
+Type Windows PowerShell.
+Press Enter to open PowerShell.
+Create the user SSH folder and generate the key pair by running these commands:
+The command asks for a passphrase twice. Enter a new passphrase at the first prompt, then repeat the same passphrase at the confirmation prompt.
+New-Item -ItemType Directory -Force -Path "$HOME\.ssh"
+ssh-keygen -t rsa -b 4096 -f "$HOME\.ssh\vm-devbox-key"
+Enter a passphrase when ssh-keygen asks for one.
+Store the passphrase in your password manager.
+Restrict the private key to your Windows account by running these commands:
+icacls "$HOME\.ssh\vm-devbox-key" /inheritance:r
+icacls "$HOME\.ssh\vm-devbox-key" /remove "BUILTIN\Users" "NT AUTHORITY\Authenticated Users" "Everyone"
+icacls "$HOME\.ssh\vm-devbox-key" /grant:r "$($env:USERNAME):(R)"
+icacls "$HOME\.ssh\vm-devbox-key"
+Why generate the key locally?
+The private key remains at $HOME\.ssh\vm-devbox-key and never enters the Azure portal. The public half at $HOME\.ssh\vm-devbox-key.pub is safe to paste into the VM form.
+The ACL commands remove inherited and broad-group access before granting your current Windows account read permission.
+You should see your Windows username with read access. Broad groups such as Users and Everyone should be absent.
+Print the public key by running this command:
+Get-Content "$HOME\.ssh\vm-devbox-key.pub"
+You should see one public-key line. Copy the complete line for the VM form, including the key type at the beginning and the account label at the end.
+Create the Ubuntu development VM
+A Linux virtual machine gives you an isolated cloud computer for installing Java and Maven. Azure creates its disk plus its network resources during the same deployment.
+Switch back to the Azure portal tab from the previous step.
+Enter Virtual machines in the Search resources, services, and docs bar.
+Select Virtual machines under Services.
+Select Create in the command bar.
+Select Azure virtual machine from the Create menu.
+You should now see the VM creation wizard on its Basics tab.
+Select your active subscription in the Subscription field under Project details.
+Select NextWork-DevOps in the Resource group field.
+Enter vm-devbox in the Virtual machine name field under Instance details.
+Select Central US in the Region field.
+Select No infrastructure redundancy required in the Availability options field.
+Select Standard in the Security type field.
+Confirm the Security type field shows Standard before continuing.
+The project details now place vm-devbox inside the same region as NextWork-DevOps.
+Select Ubuntu Server 22.04 LTS - Gen2 in the Image field.
+Select the current value in the Size field to open the size picker.
+Enter Standard_B2s in the size search field.
+Select the Standard_B2s row.
+Select Select at the bottom of the size picker.
+Confirm the Size field shows Standard_B2s before continuing.
+Select SSH public key in the Authentication type field under Administrator account.
+Enter azureuser in the Username field.
+The preview wizard may preselect Trusted launch with the Standard_D2s_v3 size, but this project uses Standard to stay focused on SSH, network boundaries, and the application workflow. Trusted launch adds Secure Boot and vTPM protections that this project does not configure.
+Select Use existing public key in the SSH public key source field.
+Paste the complete public-key line from PowerShell into the SSH public key field.
+Select None in the Public inbound ports field under Inbound port rules.
+The inbound port section should now show None. Keep that value in place for the network test later in this step.
+Select the Disks tab at the top of the VM wizard.
+Select Standard SSD in the OS disk type field.
+Confirm the OS disk type field shows Standard SSD.
+Select the Networking tab at the top of the VM wizard.
+Find the Public IP field under Network interface.
+Select Create new beneath the public IP field.
+Select Standard in the SKU field in the public IP pane.
+Select OK at the bottom of the public IP pane.
+You should return to the Networking tab with the new public IP selected. Its summary should show Standard as the SKU.
+What does Azure create with the VM?
+Azure attaches a managed OS disk to store Ubuntu. This lab does not need Premium SSD speed, so a Standard SSD provides suitable development performance at about half the price of a comparable small Premium SSD disk, although exact pricing varies by disk size and region.
+Azure also creates a virtual network plus a network interface for moving traffic. A network security group filters traffic reaching that network interface.
+Creating vm-devbox starts pay-as-you-go billing for its compute while it runs. Its managed disk plus its retained Standard public IP can also incur charges.
+You will get keep, pause, and delete instructions before the project ends. That gives you a clear way to control ongoing costs.
+Select Review + create at the bottom of the wizard.
+Wait for the review page to report that validation passed.
+Select Create at the bottom of the review page.
+Seeing an error downloading the private key?
+The VM form can fail when it tries to generate or download a portal-managed key. A resource-group-scoped Contributor can also be blocked when that flow attempts a subscription-level provider registration.
+Return to PowerShell and copy the line from $HOME\.ssh\vm-devbox-key.pub. Select Use existing public key in the VM form and paste that line without granting subscription-level permissions.
+Ask for help with switching to the locally generated public key.
+The deployment page can remain active for several minutes while Azure creates the VM, disk, network interface, network security group, and public IP. Keep this page open until the status says the deployment is complete.
+Prepare your Windows tools and test the network boundary
+The VM provides the remote computer. Visual Studio Code provides the editor you will use from Windows in later steps.
+Start by checking whether a current stable version is already available from Windows PowerShell. Visual Studio Code ships frequent updates, so this project does not require one exact release.
+Press the Windows key to open Windows search.
+Type Windows PowerShell into Windows search.
+Press Enter to open Windows PowerShell.
+Check the installed Visual Studio Code version by running:
+code --version
+What Does This Command Do?
+The code command starts the Visual Studio Code command-line interface. The --version option prints the installed release plus its build details.
+✔️ I see a version number
+Your Visual Studio Code installation is ready. Any current stable version works for this project.
+ⓧ Command not found
+Visual Studio Code is missing or its command-line interface is unavailable in the current PowerShell session. The Windows User Installer adds the editor for your account and supports automatic updates.
+Open the Visual Studio Code download page in your browser.
+Download the current stable Windows User Installer.
+Run the downloaded installer.
+Keep the default installer options.
+Close the current PowerShell window after installation completes.
+Reopen Windows PowerShell through Windows search.
+Confirm the installation by running:
+code --version
+What does this command do?
+The installer adds the code command to the Windows path. A fresh PowerShell session should now print the installed stable version.
+Version check still failing?
+Close every open PowerShell window before checking the version again.
+Run the current Visual Studio Code User Installer again if the command remains unavailable.
+Confirm the installer includes Visual Studio Code in the Windows path.
+Ask for help with fixing the Visual Studio Code version check.
+The Remote - SSH extension lets Visual Studio Code display files from a remote Ubuntu host. Install its stable release from the editor's extension marketplace.
+Press the Windows key to open Windows search.
+Type Visual Studio Code into Windows search.
+Press Enter to open Visual Studio Code.
+Select the Extensions view in the left Activity Bar.
+Enter Remote - SSH in the extensions search field.
+Select the Remote - SSH extension published by Microsoft.
+Select Install on the extension page.
+The extension page should now show that Remote - SSH is installed. Visual Studio Code is ready to add a Linux host in the next step.
+Select the Welcome tab in Visual Studio Code.
+Take a screenshot of the Visual Studio Code welcome page.
+Windows uses its OpenSSH Client to send terminal connections to Linux hosts. Confirm that the client is available before testing the VM.
+Switch back to Windows PowerShell.
+Check the OpenSSH Client by running:
+ssh -V
+What Does This Command Do?
+The ssh command starts the Windows SSH client. The -V option prints its version without starting a remote connection.
+✔️ I see an OpenSSH version
+Your Windows OpenSSH Client is ready. The output identifies the installed client version.
+ⓧ Command not found
+The OpenSSH Client is available as a Windows feature. Installing it requires an administrator PowerShell session.
+Press the Windows key to open Windows search.
+Type Windows PowerShell into Windows search.
+Select Run as administrator for Windows PowerShell.
+Approve the Windows permission prompt after confirming that it names your account.
+The feature installation can take a minute while Windows retrieves the required component. A short pause in the terminal is expected.
+Install the Windows OpenSSH Client by running:
+Add-WindowsCapability -Online -Name OpenSSH.Client~~~~0.0.1.0
+What Does This Command Do?
+The command adds the OpenSSH Client capability to the active Windows installation. Its result reports whether the feature was added online plus whether Windows needs a restart.
+Confirm the OpenSSH Client is available by running:
+ssh -V
+What Does This Command Do?
+This checks the newly installed client. You should now see a line identifying the OpenSSH version.
+🙋‍♀️ OpenSSH Installation Failing?
+Confirm that the PowerShell window is running with administrator access.
+Check that Windows can reach its update service.
+Retry the installation after pending Windows updates finish.
+Ask for help with installing the Windows OpenSSH Client.
+The deployment has had time to finish while you prepared the Windows tools. You can now compare the VM's health with its external reachability.
+Switch back to the Azure deployment page.
+Wait until the deployment status reports that the deployment is complete.
+Select Go to resource.
+Confirm the page heading shows vm-devbox and the Overview menu item is selected.
+You should see the vm-devbox Overview page. Its status should show Running.
+Find the Essentials section on the Overview page.
+Record the value beside Public IP address as <vm-devbox-public-IP>.
+Select the linked value beside Public IP address.
+Find SKU in the public IP resource's Overview section.
+Confirm the SKU shows Standard.
+Use the portal breadcrumb to return to vm-devbox.
+Take a screenshot of the vm-devbox Overview page showing its running state and public IP.
+Switch back to Windows PowerShell.
+Confirm that the prompt is ready for a new command.
+Before you run the command, do you think a running VM with a public IP can accept the SSH connection in its current network configuration?
+Attempt the key-authenticated SSH connection by running this command:
+ssh -i "$HOME\.ssh\vm-devbox-key" azureuser@[[VM_DEVBOX_PUBLIC_IP="<vm-devbox-public-IP>"]]
+The Timeout Is the Proof
+The timeout is the intended result. Azure reports that the VM is healthy because its compute is running.
+Its network security group still applies the default inbound deny because no custom allow rule exists. The public IP supplies an address while the network boundary controls access to it.
+Switch back to vm-devbox in the Azure portal.
+Select Overview in the left navigation menu.
+Select Refresh in the command bar.
+Confirm the VM status still shows Running.
+Select Networking in the left navigation menu.
+Select Network settings if the Networking menu expands.
+Confirm the inbound port rules table contains no custom rule that allows TCP port 22.
+The VM remains healthy after the timed-out connection. Its default inbound deny is working as the network boundary.
+Why did the SSH connection time out while vm-devbox remained healthy?
+Your Ubuntu development VM is running with its private key stored locally. Next up, you will open one narrow inbound path so only your current public IP can reach SSH.
+
+## Step 5: Open Only the Access You Need
+Open Only the Access You Need
+The timeout from the last step proved that your Azure Virtual Machine is healthy. Its public management path is still closed.
+A Network Security Group will create one narrow exception for SSH traffic from your current IP.
+You will use SSH from Windows PowerShell. You will also open the VM through Visual Studio Code.
+In this step, get ready to:
+Allow SSH traffic only from your current public IP.
+Restrict access to the private key before connecting from Windows PowerShell.
+Connect through Remote - SSH and open the remote home folder.
+What are we doing in this step?
+Add a source-IP-restricted inbound rule
+An inbound rule creates an exception to the default deny boundary. This exception admits SSH traffic from one public IP.
+Enter Virtual machines in the Azure portal search bar.
+Select Virtual machines under Services.
+Select vm-devbox from the virtual-machines table.
+Select Networking in the VM's left navigation menu.
+Select Network settings if the Networking menu expands.
+Select the linked network security group name in the network-interface summary.
+Select Inbound security rules under Settings on the network security group page.
+Select Add in the command bar above the rules table.
+Why restrict the source?
+A source value of My IP address limits the rule to the internet connection you are using now. A CIDR suffix of /32 represents one IPv4 address.
+The VM remains closed to connection attempts from every other public IP. This preserves the default deny boundary around your development workstation.
+💡 Interview Angle
+What does least privilege look like here? A resource-group-scoped Contributor can manage resources in NextWork-DevOps, but cannot assign Azure RBAC roles or manage other resource groups.
+Why restrict SSH to one IP even with key authentication? Key authentication checks who can sign in, while the source restriction blocks every other public IP before it reaches SSH.
+The SSH service preset uses source port ranges *, destination Any, destination port 22, and protocol TCP. Your public IP provides the narrow source boundary.
+Select My IP address in the Source field.
+Confirm Source IP addresses/CIDR ranges shows <current-public-IP>/32.
+Select SSH in the Service field.
+Select Allow in the Action field.
+Enter 100 in the Priority field.
+Enter Allow-SSH-MyIP in the Name field.
+Select Add at the bottom of the pane.
+The pane closes after Azure accepts the rule. You should see Allow-SSH-MyIP in the inbound rules table with source <current-public-IP>/32 and destination port 22.
+Nothing listens on port 80 on vm-devbox, so HTTP stays closed. Part 2 opens HTTP on vm-web when a web server needs it.
+Select Refresh above the Inbound security rules table if the new row is not visible immediately.
+Confirm Allow-SSH-MyIP is the only custom inbound allow rule.
+Confirm its destination port shows 22.
+Confirm its source shows <current-public-IP>/32.
+Confirm no custom inbound rule opens destination port 80.
+Confirm DenyAllInBound remains in the default rules section at priority 65500.
+Confirm the SSH rule does not use Any in the Source column.
+The table now shows one source-restricted rule for port 22. The default inbound deny keeps port 80 and every other unneeded path closed.
+Take a screenshot of the source-IP-restricted SSH rule.
+Protect the private key and connect
+A private SSH key grants access to the VM. These commands preserve the existing key while limiting who can read it.
+Press the Windows key to open Windows search.
+Type Windows PowerShell into the search field.
+Press Enter to open Windows PowerShell.
+Verify the existing private-key ACL by running this command:
+icacls "$HOME\.ssh\vm-devbox-key"
+What does this command do?
+The command prints the access control list already configured in Step 3. It verifies the key permissions without changing them.
+Inspect the printed access control list.
+Confirm your Windows username has read permission.
+Confirm the broad Windows user groups no longer appear.
+Your private key now has the narrow Windows permissions expected by the SSH client.
+Key permissions still look broad?
+Confirm that the command targets $HOME\.ssh\vm-devbox-key. If a broad group remains, rerun the removal command for that group.
+Ask for help with checking the private-key ACL.
+The first connection should verify that the host answering at the public IP is your VM. Azure can print the VM's host fingerprint before you accept the connection.
+Enter Virtual machines in the Azure portal search bar.
+Select Virtual machines under Services.
+Select vm-devbox from the table.
+Select Run command under Operations in the VM's left navigation menu.
+Select RunShellScript from the available commands.
+Retrieve every public host-key fingerprint by entering this command in the Linux shell script field:
+for f in /etc/ssh/ssh_host_*_key.pub; do ssh-keygen -lf "$f"; done
+What does this command do?
+The loop reads every SSH host public key on the VM. ssh-keygen prints each fingerprint with its key type, such as ED25519, ECDSA, or RSA.
+PowerShell identifies the key type offered during the first connection. Comparing that prompt with the same key type from Run Command verifies the server before Windows saves it as a known host.
+Select Run beneath the script editor.
+Allow at least 20 seconds for Run Command to start and return its result.
+Confirm the output lists fingerprints for the VM's public SSH host keys.
+Keep the output pane visible for the first-connection comparison.
+Switch back to the PowerShell window from earlier.
+Before you connect, do you expect the default deny to block you again or the new SSH rule to admit your current IP?
+Start the key-authenticated SSH connection by running:
+ssh -i "$HOME\.ssh\vm-devbox-key" azureuser@[[VM_DEVBOX_PUBLIC_IP="<vm-devbox-public-IP>"]]
+What does this command do?
+The -i option tells the SSH client to authenticate with $HOME\.ssh\vm-devbox-key. The connection targets the azureuser account at the VM's public IP.
+The NSG admits the request only because it comes from the public IP recorded in Allow-SSH-MyIP.
+Read the key type in the PowerShell first-connection prompt.
+Find the Run Command fingerprint with that same key type.
+Compare the two fingerprint values.
+Accept the prompt only when the matching key type has the same fingerprint.
+Wait for the remote shell prompt.
+You should see an azureuser@vm-devbox shell prompt. Your commands now run on the Ubuntu VM.
+✔️ I see the remote prompt
+That is the sensitive part handled. Your private key is protected and the source-restricted SSH path is working.
+ⓧ I see Permission denied (publickey)
+Confirm the SSH command uses the username azureuser.
+Confirm $HOME\.ssh\vm-devbox-key still exists.
+Return to the earlier PowerShell window.
+Review the icacls listing for your username and read permission.
+Retry the SSH connection.
+Still seeing public-key rejection?
+The private key must match the public key installed for azureuser on vm-devbox. Help me troubleshoot my rejected Azure VM SSH key.
+ⓧ The connection times out
+A changed home or office network can give you a new public IP. The SSH rule must follow that change.
+Return to vm-devbox in the Azure portal.
+Select Networking in the left navigation menu.
+Select Network settings if the Networking menu expands.
+Open the linked network security group.
+Select Inbound security rules under Settings.
+Select Allow-SSH-MyIP from the custom rules table.
+Set Source to My IP address.
+Select Save.
+Keep the SSH rule narrow
+Never change the rule's source to Any as a timeout fix. Help me update my Azure NSG rule after my public IP changed.
+Open the VM in Visual Studio Code
+Remote - SSH uses the same authenticated path to place your editor on the VM. Files opened in the remote window live on vm-devbox.
+Press the Windows key to open Windows search.
+Type Visual Studio Code into the search field.
+Press Enter to open Visual Studio Code.
+Select the Open a Remote Window icon in the lower-left Status bar.
+Visual Studio Code with the Open a Remote Window button highlighted in the lower-left Status bar.
+Select Connect to Host... from the Remote Window menu.
+Visual Studio Code Remote Window menu with the Connect to Host option highlighted.
+Enter the VM connection in the host field by using this command:
+ssh -i ~/.ssh/vm-devbox-key azureuser@[[VM_DEVBOX_PUBLIC_IP="<vm-devbox-public-IP>"]]
+What does this connection command do?
+The -i option tells Remote-SSH to authenticate with the private key in your Windows .ssh folder. The connection targets azureuser at your VM's public IP.
+This reuses the same key, username, and network path that worked in PowerShell.
+Visual Studio Code connection field containing an SSH command that uses $HOME\.ssh\vm-devbox-key, azureuser, and the VM public IP.
+Select the entered SSH connection when it appears below the host field.
+Select the first SSH configuration file if Visual Studio Code asks where to save the host.
+Select Linux if Visual Studio Code asks for the remote platform.
+Compare the first-connection fingerprint with the matching key type from Azure Run Command.
+Accept the host prompt only when the fingerprints match.
+Wait for the remote window to finish setting itself up.
+The first connection installs Visual Studio Code Server on the VM. Expect a short pause while the remote environment starts.
+Select File from the top menu.
+Select Open....
+Enter /home/azureuser as the remote folder path.
+Confirm the folder selection.
+You should see /home/azureuser in the Explorer. The Status bar should identify the remote SSH host.
+✔️ The remote window connected
+Your editor is now operating inside vm-devbox through the source-restricted SSH path.
+ⓧ Remote - SSH is stuck on connecting
+Press Ctrl+Shift+P to open the Command Palette.
+Select Remote-SSH: Kill VS Code Server on Host.
+Retry Remote-SSH: Connect to Host....
+Open Visual Studio Code settings if the connection still hangs.
+Search for remote.SSH.showLoginTerminal.
+Enable the matching setting.
+Retry the remote connection.
+Still stuck on connecting?
+The login terminal reveals authentication prompts that a progress notification can hide. Help me troubleshoot a Remote - SSH connection that stays on connecting.
+Take a screenshot of the Remote - SSH window showing the remote host and home folder.
+Why should the SSH rule use your current public IP instead of Any?
+Your secure remote workstation is ready. Next up, you will install Java and Maven on vm-devbox before generating the web application.
+
+## Step 6: Install Java and Maven and Generate the App
+Install Java and Maven and Generate the App
+Your source-IP-restricted SSH path now gives you a secure command line on vm-devbox. The Ubuntu machine is ready for its development toolchain.
+The VM cannot create or package the Java web project yet. Microsoft Build of OpenJDK provides the compiler that turns Java source code into buildable software.
+Apache Maven manages the project structure plus the build process. A Maven archetype then generates the starter web application from a repeatable template.
+In this step, get ready to:
+Confirm a Java 17 or newer runtime is active.
+Confirm Apache Maven 3.9 or newer is active.
+Generate the nextwork-web-project Maven web application scaffold.
+What are we doing in this step?
+Install Microsoft Build of OpenJDK 17
+Maven needs an active Java Development Kit before it can generate a project. A version check reveals whether the required Microsoft JDK is already selected.
+An SSH terminal connected to vm-devbox downloading Microsoft packages for the Java installation.
+Check the active Java runtime in the PowerShell SSH session from earlier by running this command:
+java -version
+What does this command do?
+The command asks the active Java runtime to report its release.
+The output also identifies the company that produced the installed distribution.
+Choose the tab that matches the result in your terminal.
+✔️ I see Java 17 or newer
+The active Java runtime meets this project's minimum requirement. The first number in the reported Java version is 17 or higher.
+ⓧ I see Java 16 or older
+The active Java runtime is below this project's minimum. Ubuntu can hold several JDK installations, so the Java alternatives mechanism selects Microsoft Build of OpenJDK 17 after installation.
+Approve the package installation if APT asks for confirmation.
+Add the Microsoft package repository and install Microsoft Build of OpenJDK 17 by running these commands:
+ubuntu_release=`lsb_release -rs`
+wget https://packages.microsoft.com/config/ubuntu/${ubuntu_release}/packages-microsoft-prod.deb -O packages-microsoft-prod.deb
+sudo dpkg -i packages-microsoft-prod.deb
+sudo apt-get install apt-transport-https
+sudo apt-get update
+sudo apt-get install msopenjdk-17
+sudo update-java-alternatives --set msopenjdk-17-amd64
+java -version
+What does this installation do?
+The first three commands register Microsoft's package repository for the installed Ubuntu release.
+APT refreshes its package information before installing msopenjdk-17.
+The alternatives command selects Microsoft Build of OpenJDK 17 as the system default.
+The final version check confirms which Java runtime is active.
+You should see Java version 17 in the final output. The maintenance version can be newer than the example used when this project was written.
+Still seeing an older Java version?
+Confirm that the package installation completed before the alternatives command ran.
+Run the alternatives command again if the installation stopped before Java was selected.
+Ask for targeted help here: Help me select Microsoft Build of OpenJDK 17 on Ubuntu.
+ⓧ Java command not found
+The fresh VM does not have a Java runtime available on its command path. Microsoft's Ubuntu repository provides the required JDK package.
+Approve the package installation if APT asks for confirmation.
+Add the Microsoft package repository and install Microsoft Build of OpenJDK 17 by running these commands:
+ubuntu_release=`lsb_release -rs`
+wget https://packages.microsoft.com/config/ubuntu/${ubuntu_release}/packages-microsoft-prod.deb -O packages-microsoft-prod.deb
+sudo dpkg -i packages-microsoft-prod.deb
+sudo apt-get install apt-transport-https
+sudo apt-get update
+sudo apt-get install msopenjdk-17
+sudo update-java-alternatives --set msopenjdk-17-amd64
+java -version
+What does this installation do?
+The first three commands register Microsoft's package repository for the installed Ubuntu release.
+APT refreshes its package information before installing msopenjdk-17.
+The alternatives command selects Microsoft Build of OpenJDK 17 as the system default.
+The final version check confirms which Java runtime is active.
+You should see Java version 17 in the final output. Any Java 17 maintenance release meets the requirement.
+Java installation not completing?
+Confirm that vm-devbox can reach the internet before retrying the repository download.
+Check that the repository setup detected Ubuntu 22.04.
+Ask for targeted help here: Help me diagnose the Microsoft JDK installation.
+That is the first tool ready. Your remote VM now has the Java 17 compiler that Maven needs.
+Install Apache Maven 3.10.2
+Ubuntu Jammy offers Maven below this project's supported baseline. The official Apache binary distribution installs the current 3.10.2 release when the existing version is below 3.9.
+Check the active Maven release in the same PowerShell SSH session by running this command:
+mvn -v
+What does this command do?
+The command reports the Maven release found first on the shell path.
+The output also shows the Java runtime that Maven uses.
+Choose the tab that matches the result in your terminal.
+✔️ I see Maven 3.9 or newer
+The active Maven release meets this project's minimum requirement. Its output should also identify a Java 17 or newer runtime.
+ⓧ I see Maven 3.8 or older
+The official archive can live beside the older installation. Prepending its binary directory to the shell path makes Maven 3.10.2 take priority.
+The first download can pause briefly while the VM contacts Apache. Transfer progress confirms that the command is still running.
+Download Apache Maven 3.10.2 and add its binary directory to the shell path by running these commands:
+wget https://dlcdn.apache.org/maven/maven-3/3.10.2/binaries/apache-maven-3.10.2-bin.tar.gz
+tar xzvf apache-maven-3.10.2-bin.tar.gz
+echo 'export PATH=$HOME/apache-maven-3.10.2/bin:$PATH' >> ~/.bashrc
+source ~/.bashrc
+mvn -v
+What does this installation do?
+The first command downloads the official Maven binary archive.
+The extraction creates apache-maven-3.10.2 inside the current home directory.
+The shell configuration places Maven's binary directory before older Maven installations on the path.
+The final version check proves that the new shell path works.
+You should see Apache Maven 3.10.2 near the top of the final output. The Java details should identify a Java 17 or newer runtime.
+Still seeing the older Maven version?
+Confirm that the archive extracted into your home directory.
+Confirm that the Maven binary directory appears before the older installation on the shell path.
+Reload .bashrc before checking the version again.
+Ask for targeted help here: Help me make Apache Maven 3.10.2 active.
+ⓧ Maven command not found
+Maven is absent from this fresh VM. The official Apache archive provides a supported release without using Ubuntu's older Maven package.
+The first download can pause briefly while the VM contacts Apache. Transfer progress confirms that the command is still running.
+Download Apache Maven 3.10.2 and add its binary directory to the shell path by running these commands:
+wget https://dlcdn.apache.org/maven/maven-3/3.10.2/binaries/apache-maven-3.10.2-bin.tar.gz
+tar xzvf apache-maven-3.10.2-bin.tar.gz
+echo 'export PATH=$HOME/apache-maven-3.10.2/bin:$PATH' >> ~/.bashrc
+source ~/.bashrc
+mvn -v
+What does this installation do?
+The first command downloads the official Maven binary archive.
+The extraction creates apache-maven-3.10.2 inside the current home directory.
+The shell configuration adds Maven's binary directory to the path for current and future Bash sessions.
+The final version check proves that Maven can start with the active JDK.
+You should see Apache Maven 3.10.2 near the top of the final output. The Java details should identify a Java 17 or newer runtime.
+Maven installation not completing?
+Confirm that the archive download completed before extraction started.
+Confirm that the Java version check reports 17 or newer before retrying Maven.
+Reload .bashrc if the shell cannot find Maven after extraction.
+Ask for targeted help here: Help me diagnose the Maven installation.
+Your supported toolchain is now active. Java supplies the compiler while Maven supplies the repeatable project workflow.
+Confirm the complete toolchain from one shell by running these commands:
+java -version
+mvn -v
+What should the final check show?
+The first command should report Java 17 or newer. The second should report Maven 3.9 or newer and identify the same Java runtime.
+📣 Keep Maven under azureuser
+Run the generator as azureuser. Do not add sudo to the Maven command.
+Using sudo mvn can create the project under /root or leave its files owned by root. That blocks normal editing and later Git work.
+Generate the web application
+An archetype is a reusable project template. The selected webapp archetype creates a Maven project plus a starter JSP application under a standard directory structure.
+The first generation often takes a few minutes because Maven downloads plugins plus template files. A stream of download progress means the process is still working.
+Before you run the generator, do you expect it to ask setup questions or use the supplied values automatically?
+Generate the application inside /home/azureuser by running this command:
+cd /home/azureuser
+mvn archetype:generate \
+  -DinteractiveMode=false \
+  -DarchetypeGroupId=org.apache.maven.archetypes \
+  -DarchetypeArtifactId=maven-archetype-webapp \
+  -DarchetypeVersion=1.5 \
+  -DgroupId=com.nextwork.app \
+  -DartifactId=nextwork-web-project
+What does this generation command do?
+The archetype coordinates select org.apache.maven.archetypes:maven-archetype-webapp:1.5.
+The project group identifier becomes com.nextwork.app.
+The artifact identifier becomes nextwork-web-project.
+Non-interactive mode uses the supplied values without opening a questionnaire.
+You should see BUILD SUCCESS near the bottom of the terminal output. The generator creates /home/azureuser/nextwork-web-project.
+Switch back to the connected Visual Studio Code window from earlier.
+Expand nextwork-web-project in the remote file tree.
+You should see the generated Maven project structure. It includes pom.xml plus the starter web application under src/main/webapp.
+Generation failed or files are root-owned?
+Confirm that java -version reports Java 17 or newer.
+Confirm that mvn -v reports Maven 3.9 or newer.
+Confirm that you ran the archetype command as azureuser without sudo.
+Using sudo mvn runs Maven as root. That creates the project under /root or leaves files owned by root, which prevents normal editing and later Git work.
+Recover a project created as root by running:
+sudo mv /root/nextwork-web-project /home/azureuser/
+sudo chown -R azureuser:azureuser /home/azureuser/nextwork-web-project
+Ask for help with recovering the root-owned Maven project.
+Take a screenshot of the successful archetype generation.
+Which identifiers did you give the Maven project?
+That completes the build foundation. Your VM now has a supported Java toolchain plus a generated web application ready for Java 17 configuration and WAR packaging.
+
+## Step 7: Build the WAR and Prepare Azure DevOps
+Build the WAR and Prepare Azure DevOps
+Your Maven scaffold now exists on vm-devbox. A generated folder still needs a verified package before it can become the deliverable for later CI/CD work.
+In this step, you will turn the scaffold into a Java 17 WAR with your own Azure message. You will also prepare Azure DevOps for the pipeline work that follows.
+In this step, get ready to:
+Configure Maven to target Java 17 and package the application as a WAR.
+Customize the JSP page and rebuild the deployable artifact.
+Create a private Git project in Azure DevOps and check its Microsoft-hosted capacity.
+What are we doing in this step?
+Configure Maven for Java 17
+The generated pom.xml can carry legacy compiler settings. A release target keeps the project aligned with the Microsoft JDK already selected on vm-devbox.
+Switch back to the Visual Studio Code Remote - SSH window from the previous step.
+Click File in the top menu.
+Select Open Folder.
+Enter /home/azureuser/nextwork-web-project in the folder field.
+Confirm the folder selection.
+Select pom.xml in the Explorer sidebar.
+Replace the current contents with this Java 17 project configuration:
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.nextwork.app</groupId>
+  <artifactId>nextwork-web-project</artifactId>
+  <version>1.0-SNAPSHOT</version>
+  <packaging>war</packaging>
+
+  <name>NextWork Azure Web App</name>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <maven.compiler.release>17</maven.compiler.release>
+  </properties>
+</project>
+What does this configuration do?
+The project coordinates identify the application as com.nextwork.app:nextwork-web-project:1.0-SNAPSHOT.
+The war packaging value tells Maven to create a web application archive.
+The maven.compiler.release property targets Java 17 language features and bytecode.
+Save pom.xml.
+Click Terminal in the top menu.
+Select New Terminal.
+Run the Java 17 build from the folder that contains pom.xml by running these commands:
+cd ~/nextwork-web-project
+mvn package
+What do these commands do?
+The cd command moves your shell into ~/nextwork-web-project, where pom.xml is stored.
+The package phase runs the Maven build lifecycle through artifact creation.
+You should see BUILD SUCCESS near the end of the terminal output.
+Does Maven report that no POM exists?
+A terminal prompt ending in :~$ means your shell is in /home/azureuser. That folder has no pom.xml, so Maven has no project to build.
+Return to the project folder and rerun the build by running these commands:
+cd ~/nextwork-web-project
+mvn package
+Help me diagnose why Maven cannot find my project POM.
+That first package run confirms that your Java 17 settings are valid. Pinning the build plugins now makes later local and pipeline builds use the same versions.
+Return to pom.xml in the Explorer sidebar.
+Find the closing </project> line.
+Insert this build configuration immediately above that line:
+<build>
+    <finalName>nextwork-web-project</finalName>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.16.0</version>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-war-plugin</artifactId>
+        <version>3.5.1</version>
+        <configuration>
+          <failOnMissingWebXml>false</failOnMissingWebXml>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+Why pin these build plugins?
+The Maven Compiler Plugin version 3.16.0 compiles the project with the release value from the properties section.
+The Maven WAR Plugin version 3.5.1 packages the web application.
+The finalName value produces target/nextwork-web-project.war.
+The failOnMissingWebXml setting permits a WAR build without requiring a deployment descriptor.
+Save pom.xml.
+Before you rebuild, do you expect the artifact name to include the project version or use the fixed final name?
+Rebuild the project with the pinned plugins by running:
+mvn package
+What happens during this build?
+Maven compiles the Java classes against Java 17. The WAR plugin then packages those classes and the web resources at target/nextwork-web-project.war.
+The mvn package build does not compile or validate JSP pages. Tomcat compiles index.jsp when the page is first requested, so JSP errors appear at runtime.
+You should see BUILD SUCCESS in the terminal. The build now creates target/nextwork-web-project.war.
+Expand the target folder in the Explorer sidebar.
+You should see nextwork-web-project.war inside the folder.
+Seeing the source option error?
+The message Source option 7 is no longer supported means a legacy Java target remains in the active POM.
+Remove any stale maven.compiler.source property.
+Remove any stale maven.compiler.target property.
+Keep maven.compiler.release set to 17.
+Save pom.xml before rebuilding.
+Help me remove the legacy compiler settings from my Maven POM.
+✔️ Awesome, I've got everything!
+Your pom.xml now targets Java 17 and produces the correctly named WAR.
+ⓧ I'd like to double check the full code
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.nextwork.app</groupId>
+  <artifactId>nextwork-web-project</artifactId>
+  <version>1.0-SNAPSHOT</version>
+  <packaging>war</packaging>
+
+  <name>NextWork Azure Web App</name>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <maven.compiler.release>17</maven.compiler.release>
+  </properties>
+
+  <build>
+    <finalName>nextwork-web-project</finalName>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.16.0</version>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-war-plugin</artifactId>
+        <version>3.5.1</version>
+        <configuration>
+          <failOnMissingWebXml>false</failOnMissingWebXml>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>
+What should match?
+Compare the project coordinates and Java release property with your file. Check that both pinned plugins sit inside the single build element.
+Customize the JSP and rebuild the WAR
+The WAR currently contains the page generated by the archetype. Replacing that page gives the artifact a visible identity tied to your Azure development environment.
+Expand the src folder in the Explorer sidebar.
+Expand the main folder.
+Expand the webapp folder.
+Select index.jsp.
+Replace the current contents with this Azure message:
+<html>
+<body>
+  <h2>Hello from Azure!</h2>
+  <p>This is my NextWork web application, built on vm-devbox.</p>
+</body>
+</html>
+What does this page show?
+The heading gives the application a visible Azure greeting. The paragraph identifies vm-devbox as the machine used to build the application.
+Save src/main/webapp/index.jsp.
+Before you rebuild, do you expect the existing WAR to keep its old contents or receive the saved JSP update?
+Rebuild the customized application and show the refreshed WAR timestamp by running:
+mvn package
+ls -l target/nextwork-web-project.war
+What do these commands prove?
+The first command repackages the saved web files into the WAR.
+The second command lists the finished artifact with its size and modification time.
+You should see BUILD SUCCESS followed by target/nextwork-web-project.war and its file size. Packaging creates the artifact that a later pipeline deploys. It does not start or host the website.
+Is the WAR missing or unchanged?
+Confirm that the terminal prompt is inside /home/azureuser/nextwork-web-project.
+Check that the customized file is saved at src/main/webapp/index.jsp.
+Read the first Maven error above the final failure summary.
+Help me find why Maven did not refresh target/nextwork-web-project.war after my JSP edit.
+✔️ Awesome, I've got everything!
+Your saved JSP now contains the Azure message included in the rebuilt WAR.
+ⓧ I'd like to double check the full code
+<html>
+<body>
+  <h2>Hello from Azure!</h2>
+  <p>This is my NextWork web application, built on vm-devbox.</p>
+</body>
+</html>
+What should match?
+Compare both text elements with your saved file. The heading mentions Azure while the paragraph names vm-devbox.
+Take a screenshot of the customized JSP and refreshed WAR timestamp.
+That is the core deliverable complete. Your VM now turns the customized web page into a repeatable Java 17 WAR.
+Create Azure DevOps and check capacity
+The WAR is ready for automation. Azure DevOps now needs an organization and a private project before later pipelines have somewhere to run.
+Before you check hosted capacity
+New Azure DevOps organizations can show 0 Microsoft-hosted parallel jobs. Linking an Azure subscription does not guarantee that hosted capacity is immediately available.
+Check the value now. If it is 0, submit the free request before Part 2 because the grant may not arrive before you need to run a pipeline.
+Open Azure DevOps Services in a new browser tab.
+Select New organization.
+Enter your Azure DevOps organization name in the organization name field.
+Choose the hosting geography closest to you.
+Select your active Azure subscription.
+Select Continue.
+Your new organization page should load. The organization is ready for a private project, but its Microsoft-hosted capacity still needs a separate check.
+How is Azure DevOps organized?
+The organization is the top-level home for projects and shared pipeline capacity. The private project you create next keeps this series work within that organization.
+Select New project.
+Enter nextwork-devops as the project name.
+Set Visibility to Private.
+Choose Git for source control.
+Select Create.
+You should see the private nextwork-devops project open inside your organization.
+Azure DevOps New pipeline page asking where the code is stored.
+Seeing “Where is your code?”
+This screen means you opened the New pipeline wizard before checking your organization's hosted capacity. Leave the wizard without choosing a code source.
+Select Organization settings at the bottom of the Azure DevOps sidebar.
+Select Pipelines in the organization settings sidebar.
+Select Parallel jobs to continue the capacity check.
+Before you check the organization settings, do you expect this new organization to show hosted capacity immediately or require a free parallelism request?
+Select Organization settings.
+Select Pipelines in the settings sidebar.
+Select Parallel jobs.
+✔️ I see Microsoft-hosted capacity
+A Microsoft-hosted parallel-job value above 0 means the hosted path is available. A free private-project job can run for up to 60 minutes per run and 1,800 minutes per month.
+ⓧ Capacity shows 0
+A capacity value of 0 means the organization cannot start a Microsoft-hosted job yet. Submit the free parallelism request now rather than waiting until the pipeline step.
+Open the free parallelism request form.
+Submit the requested organization details.
+Capture the submission confirmation.
+Monitor Organization settings for the hosted-capacity value to change.
+The request is now queued, but Microsoft does not promise a fixed approval time. Part 2 includes a self-hosted agent fallback if Microsoft-hosted capacity has not arrived.
+Cannot create the project or check capacity?
+Confirm that you are viewing the organization that contains nextwork-devops.
+Check that the project visibility is set to Private.
+Return to the organization-level settings when Parallel jobs is missing from the project settings.
+Help me troubleshoot my Azure DevOps organization, private project, or hosted-capacity check.
+Take a screenshot of your hosted capacity status or request confirmation.
+Your WAR and Azure DevOps project are ready. Next, you will commit the application to Azure Repos and protect main with a pull request policy.
+
+## Step 8: Commit the App to Azure Repos
+Commit the App to Azure Repos
+Your customized Maven project now produces a deployable WAR. The first stage of a CI/CD pipeline is source control, where every deployable change gains history and review.
+In this step, you will publish the app to Azure Repos. You will protect main with a pull request policy, watch that policy reject a direct push, and deliver the change through the approved path.
+In this step, get ready to:
+Commit the Maven project and push it to Azure Repos.
+Protect main with review and squash-merge policies.
+Deliver a rejected change through a feature branch and pull request.
+What are we doing in this step?
+Create the repository and first commit
+The remote repository gives your local project a shared source of truth. Keep it empty before the first push so its history starts with the app already on vm-devbox.
+Open the nextwork-devops project in Azure DevOps.
+Select Repos in the project sidebar.
+Open the repository selector above the file list.
+Select New repository if you want a dedicated repository.
+Enter nextwork-web-project in the Repository name field.
+Leave the README and .gitignore initialization options clear.
+Select Create.
+You can use the project's default repository instead when it is still empty. The remaining instructions refer to the selected repository as nextwork-web-project.
+Select Clone on the repository page.
+Copy the HTTPS clone URL.
+Record it as your Azure Repos HTTPS clone URL.
+Return to the terminal on vm-devbox.
+Confirm Git is available by running this command:
+git --version
+What does this command do?
+The command prints the installed Git version. Any maintained Git 2.x release supplied by Ubuntu works for this project.
+🙋‍♀️ Git command not found?
+Install Git from Ubuntu's package repository, then rerun the version check:
+sudo apt update
+sudo apt install -y git
+git --version
+Ask for help with installing Git on vm-devbox.
+Move into the app folder by running this command:
+cd ~/nextwork-web-project
+What does this command do?
+This places the shell beside pom.xml. Git will track the project from this folder downward.
+Create the repository metadata and ignore generated files by running these commands:
+git init
+cat > .gitignore <<'EOF'
+# Maven build output
+target/
+
+# IDE settings
+.vscode/
+.idea/
+*.iml
+
+# Local logs
+*.log
+EOF
+What do these commands do?
+The git init command starts local version history. The ignore rules keep generated WAR files, editor settings, and logs out of source control.
+Set the author identity for this repository by running these commands:
+git config user.name "[[GIT_USER_NAME="your name"]]"
+git config user.email "[[GIT_USER_EMAIL="your email address"]]"
+What do these commands do?
+Git stores this name and email in each commit. Repository-level settings avoid changing the identity used by unrelated projects on the VM.
+Create the first local commit and name its branch main by running these commands:
+git add .
+git commit -m "Add the NextWork web app"
+git branch -M main
+What does this commit contain?
+The commit records the Maven source, pom.xml, custom JSP, and ignore rules. The generated target/ folder stays local.
+Create a short-lived Git credential
+An HTTPS push needs a credential that Azure DevOps can verify. A personal access token limits that credential to one organization, one capability, and a short lifetime.
+Open User settings in the Azure DevOps header.
+Select Personal access tokens.
+Select + New Token.
+Enter Part 1 Git push in the Name field.
+Select your Azure DevOps organization in the Organization field.
+Set the expiration to 7 days.
+Select only Code (Read & write) under Scopes.
+Select Create.
+Azure DevOps shows the token once. Copy it into a password manager before closing the page, and never include it in a screenshot.
+Why do scope and expiry matter?
+The Code scope prevents the token from administering unrelated Azure DevOps services. The seven-day expiry limits how long a copied token can be abused.
+Treat the token like a password. Revoke it from Personal access tokens after the Git setup is complete or immediately if it is exposed.
+Connect the local repository to Azure Repos by running this command:
+git remote add origin [[AZURE_REPOS_CLONE_URL="your Azure Repos HTTPS clone URL"]]
+What does this remote store?
+The command stores the HTTPS clone URL under the name origin. The URL contains the repository address only.
+Never place the PAT in this URL. Credentials embedded in .git/config can leak through logs, backups, or copied folders.
+Before you push, do you expect Azure Repos to ask the new repository for an identity?
+Push the first commit and set the upstream branch by running this command:
+git push -u origin main
+What happens during the first push?
+Enter your Azure DevOps email address if Git asks for a username. Paste the PAT when Git asks for a password.
+A successful push creates remote main and links it to the local branch. Future pushes can use the shorter git push command.
+🙋‍♀️ Git push asks for a password?
+Use the seven-day PAT at the password prompt, not your Microsoft account password. Azure DevOps treats the PAT as the HTTPS Git credential.
+Confirm that the token has Code (Read & write) scope and belongs to the same organization as the repository. Help me diagnose the Git authentication prompt.
+Open Repos in the Azure DevOps project.
+Select Files.
+Confirm that pom.xml, src/, and .gitignore appear on main.
+Your application source is now stored in Azure Repos. The generated target/ folder is absent, which proves the ignore rule is working.
+Protect main and test the policy
+A shared main branch should accept reviewed changes instead of direct pushes. The policy you configure next deliberately turns a normal push into the designed obstacle for this step.
+Select Branches under Repos.
+Open the More options menu beside main.
+Select Branch policies.
+Set Require a minimum number of reviewers to 1.
+Enable Allow requestors to approve their own changes.
+Leave Prohibit the most recent pusher from approving their own changes disabled.
+Set Limit merge types to allow only Squash merge.
+Why use these policies?
+The one-reviewer policy requires a pull request while still supporting a solo learning environment. Self-approval is a training exception, not the recommended setting for a production team.
+Squash merge condenses the feature branch into one commit on main. That keeps the shared history short while the pull request preserves the discussion and source commits.
+Return to the Remote-SSH editor.
+Open src/main/webapp/index.jsp from the Explorer sidebar.
+Replace Hello from Azure! with Hello from Azure Repos!.
+Save src/main/webapp/index.jsp.
+Commit the greeting directly on local main by running these commands:
+git add src/main/webapp/index.jsp
+git commit -m "Update the Azure Repos greeting"
+Where is this commit?
+This commit exists only on local main until a push succeeds. The branch policy now decides whether the remote branch accepts it.
+Before you push, do you think the protected branch accepts the commit or requires a pull request?
+Attempt the direct push by running this command:
+git push
+The rejection is the result
+You should see TF402455: Pushes to this branch are not permitted; you must use a pull request to update this branch. The failure is expected.
+That rejection proves the policy is working. Azure Repos preserved remote main and requires the review path you configured.
+🙋‍♀️ Seeing TF402455 when pushing to main?
+Use a feature branch and pull request. Do not disable the policy or grant Bypass policies when pushing.
+Ask for help with moving the rejected commit into a feature branch.
+Preserve the rejected commit on a feature branch by running these commands:
+git switch -c feature/azure-repos-greeting
+git push -u origin feature/azure-repos-greeting
+What do these commands do?
+The new branch points to the rejected commit and can accept direct pushes. The upstream link lets Azure DevOps offer that branch as a pull request source.
+Restore local main to the protected remote state by running these commands:
+git switch main
+git fetch origin
+git reset --hard origin/main
+Why reset local main?
+The feature branch safely retains the greeting commit. The hard reset removes that rejected commit from local main so the branch can fast-forward after the pull request merges.
+Complete the pull request and tag the result
+Return to Repos in Azure DevOps.
+Select Pull requests.
+Select New pull request.
+Select feature/azure-repos-greeting as the source branch.
+Select main as the target branch.
+Enter Update the Azure Repos greeting as the title.
+Select Create.
+The pull request should show one policy waiting for an approval. Its file diff should replace Hello from Azure! with Hello from Azure Repos!.
+Select Approve in the pull request.
+Confirm that the reviewer policy reports success.
+Select Complete.
+Confirm that Squash commit is the selected merge type.
+Select Complete merge.
+The pull request should now show Completed. Remote main contains one squash commit for the greeting change.
+Pull the completed squash commit onto vm-devbox by running this command:
+git pull --ff-only origin main
+What does this pull do?
+The fast-forward updates local main without creating another merge commit. Your VM and Azure Repos now point to the same protected history.
+Mark the completed Part 1 state by running these commands:
+git tag part-1-complete
+git push origin part-1-complete
+Why add a tag?
+The tag gives this exact commit a permanent name. Later parts can return to part-1-complete without relying on a moving branch name.
+Open Repos in Azure DevOps.
+Select Tags.
+Confirm that part-1-complete points to the squash commit on main.
+That is source control working end to end. Your first direct push succeeded before protection, the next direct push failed after protection, and the pull request delivered the same change through review.
+Take a screenshot of the completed pull request and part-1-complete tag.
+How did the rejected push prove that the main branch policy was active?
+
+## Secret mission
+Add a Pull Request Template
+Add a default Azure Repos pull request template with a review checklist. Open a second pull request and watch its description fill automatically.
+Pull requests work best when every author remembers the same review questions. A repository template places those questions directly in each new pull request.
+In this challenge, you will add a short checklist under .azuredevops. You will merge it into main and open another pull request to watch Azure Repos fill the description automatically.
+In this secret mission, get ready to:
+Create a default pull request template.
+Merge the template through the protected branch workflow.
+Open a second pull request and inspect the automatic checklist.
+How does the template work?
+Azure Repos reads pull_request_template.md from the repository's default branch. A file under .azuredevops becomes the default description for new pull requests.
+Templates guide authors, while branch policies enforce the review path. The two controls solve different parts of change quality.
+Create and merge the template
+Return to the terminal on vm-devbox.
+Update local main and create a template branch by running these commands:
+cd ~/nextwork-web-project
+git switch main
+git pull --ff-only origin main
+git switch -c feature/pull-request-template
+What do these commands do?
+These commands start the challenge from the completed Part 1 history. The feature branch keeps the protected main branch unchanged.
+Create the default template by running these commands:
+mkdir -p .azuredevops
+cat > .azuredevops/pull_request_template.md <<'EOF'
+## Review checklist
+
+- [ ] The change has one clear purpose.
+- [ ] I tested the change locally.
+- [ ] No secrets or generated files are included.
+EOF
+What does this template add?
+The Markdown checkboxes prompt the author to check purpose, testing, and secret handling. Azure Repos copies this text into new pull request descriptions after the file reaches the default branch.
+Commit and push the template branch by running these commands:
+git add .azuredevops/pull_request_template.md
+git commit -m "Add a pull request template"
+git push -u origin feature/pull-request-template
+Where is the template active?
+The template is now available on the feature branch. It becomes the default after the pull request merges it into main.
+Open a pull request from feature/pull-request-template into main.
+Approve the pull request.
+Complete it with Squash commit.
+Pull the merged commit by running these commands:
+git switch main
+git pull --ff-only origin main
+Open a second pull request
+Create a second feature branch and add a harmless HTML comment by running these commands:
+git switch -c feature/template-check
+printf '\n<!-- Pull request template check -->\n' >> src/main/webapp/index.jsp
+git add src/main/webapp/index.jsp
+git commit -m "Check the pull request template"
+git push -u origin feature/template-check
+What does this change do?
+The comment does not change the rendered page. It creates a small source difference that can open a second pull request.
+Open a pull request from feature/template-check into main.
+Confirm that the description already contains the three-item review checklist.
+Select Abandon after capturing the result.
+The automatic checklist proves that Azure Repos loaded .azuredevops/pull_request_template.md from main.
+Checklist missing from the second PR?
+Confirm that the template file is present on remote main. Azure Repos ignores a template that exists only on the feature branch.
+Ask for help with checking the pull request template path.
+Take a screenshot of the automatically populated pull request checklist.
+How does the template improve the pull request workflow?
+
+## Mission accomplished
+Nice Work!
+You did it! You built a secure Azure development workbench, packaged a Java WAR, and delivered the source through a protected Azure Repos pull request.
+What you learned:
+Applied least privilege with a dedicated Entra ID user holding Contributor only on NextWork-DevOps.
+Built a secured Azure workbench with vm-devbox, a protected Windows SSH key, an IP-restricted NSG rule, and VS Code Remote-SSH.
+Packaged and versioned a Java 17 web application as target/nextwork-web-project.war, then delivered it through a protected Azure Repos pull request and tagged part-1-complete.
+Secret Mission: Added .azuredevops/pull_request_template.md and proved that its checklist appears automatically in a new pull request.
+Interview Angle
+Use these prompts to explain the engineering decisions behind your build.
+WAR packaging: What does a WAR contain, and why does a deployment pipeline need the packaged artifact instead of only the source files?
+PAT safety: How did narrow Code scope and a seven-day expiry reduce the risk of the Git credential?
+Branch protection: What did the TF402455 rejection prove, and what value did the pull request policy add before the squash merge?
+Ready to quiz yourself?
+
+## Before you go
+Clean Up Your Resources
+This series deletes billing Azure resources between parts instead of leaving them paused. Part 2 starts with a restore script that recreates vm-devbox in about five minutes.
+Cost warning
+A running vm-devbox incurs compute charges. A VM with the Stopped status still incurs compute charges.
+The Stopped (deallocated) status ends compute billing, but the managed disk and Standard public IP continue to incur charges while they exist.
+Delete NextWork-DevOps before moving to Part 2. This is why the series deletes the Azure environment instead of pausing it.
+Resources you used:
+The NextWork-DevOps resource group in Central US.
+The vm-devbox development VM and its Standard SSD managed OS disk.
+The network interface, virtual network, Network Security Group, and Standard public IP used by vm-devbox.
+The Contributor role assignment at the NextWork-DevOps scope.
+What survives at no cost?
+Your Azure DevOps project, Azure Repos repository, branch policy, and part-1-complete tag remain available at no charge while the organization stays within its free tier.
+The Microsoft Entra ID user also remains under the free identity features used here. The SSH key at $HOME\.ssh\vm-devbox-key stays on Windows without creating an Azure charge.
+Keep the personal access token if you start Part 2 within its seven-day lifetime. Create a new token in Part 2 if the existing token has expired.
+Keep everything running
+No action is needed if you are continuing immediately, but this is not the recommended path between series parts. The VM, disk, and Standard public IP continue to generate charges.
+Keep vm-devbox running only while you are actively using it.
+Return to this cleanup section before ending your session.
+Pause - I'll come back to this later
+Deallocation stops VM compute billing, but it does not make this environment free. The Standard SSD disk and Standard public IP continue to incur charges, so the series does not recommend pausing between parts.
+Open an authenticated Azure Cloud Shell session.
+Deallocate vm-devbox by running this command:
+az vm deallocate --resource-group NextWork-DevOps --name vm-devbox
+What does this command do?
+The command releases the VM's compute allocation while preserving its disk and network resources. Those retained resources are why Delete is the recommended option.
+Confirm the VM status shows Stopped (deallocated) in the portal.
+Delete - I don't want to use this again
+This is the recommended option between series parts. Deleting NextWork-DevOps removes the VM, disk, Standard public IP, network resources, and scoped role assignment that can generate Azure charges.
+Azure CLI
+Open an authenticated Azure Cloud Shell session.
+Delete NextWork-DevOps and every resource inside it by running this command:
+az group delete --name NextWork-DevOps --yes
+What does this command do?
+Azure Resource Manager removes the resource group and resolves the dependencies between its contained resources. The command skips the confirmation prompt and waits for the deletion to finish.
+Confirm the resource group is gone by running this command:
+az group exists --name NextWork-DevOps
+You should see false. This confirms the billing resources from Part 1 are gone.
+Azure portal
+Select Resource groups from the Azure portal menu.
+Select NextWork-DevOps.
+Select Delete resource group on the resource group page.
+Enter NextWork-DevOps in the confirmation field.
+Select Delete.
+Confirm the final deletion prompt.
+Azure can take several minutes to remove the dependent resources. Refresh Resource groups until NextWork-DevOps no longer appears.
+Your Azure DevOps project, repository, branch policy, part-1-complete tag, Entra ID user, and Windows SSH key remain ready for Part 2. The restore script recreates vm-devbox in about five minutes.
+Keep the current personal access token when Part 2 starts within seven days. Create a new token during Part 2 if more than seven days have passed.
+What were the key tools and concepts you learnt in this project?
+How long did it take you to complete this project?
+Thanks for doing this project!

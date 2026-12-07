@@ -1,0 +1,197 @@
+{
+ "471a4e8b-17f3-4917-a64a-731588fd6561": {
+  "grade": "B",
+  "source": "don-review",
+  "title": "Build a business idea agent with Grok"
+ },
+ "fbd360ae-3944-42e5-8cc2-2a8a8d6a55b8": {
+  "grade": "A",
+  "source": "human-blind-grade",
+  "title": "Build a Custom Agent Harness"
+ },
+ "51f3ac74-2bfc-4668-bf6f-c80b0afaa150": {
+  "grade": "D",
+  "source": "human-blind-grade",
+  "title": "Build a PARA Project Command Center"
+ },
+ "0ceabd7e-f1f0-450d-88d7-9de669cd2f04": {
+  "grade": "C",
+  "source": "human-blind-grade",
+  "title": "Build an ICC Difficulty Reviewer"
+ },
+ "31843a09-0c8f-4859-ae85-7163087378ef": {
+  "grade": "A",
+  "source": "human-blind-grade",
+  "title": "Build an Instagram Carousel with Claude"
+ },
+ "2809a136-d624-46c6-b147-51938941751a": {
+  "grade": "C",
+  "source": "don-review",
+  "title": "Find Real Deals with ChatGPT and Keepa"
+ },
+ "23834f87-a4d1-4585-b76e-53e9ae6912ed": {
+  "grade": "C",
+  "source": "human-blind-grade",
+  "title": "Fine-Tune a Fantasy Football Analyst"
+ },
+ "292ae7a1-55bb-4ab4-911c-ab1f55b31b90": {
+  "grade": "B",
+  "source": "human-blind-grade",
+  "title": "Observe Agent Workflows with Langfuse"
+ },
+ "7fbf7294-6243-48f1-af0f-1ecee1172930": {
+  "grade": "A",
+  "source": "don-review",
+  "title": "Personalize Your ChatGPT"
+ },
+ "02a35a5b-1d8b-43ee-9982-6ceef44145e5": {
+  "grade": "A",
+  "source": "don-review",
+  "title": "URL Shortener System Design"
+ },
+ "ab3080c0-5a5d-481f-8aea-5a0adc60897f": {
+  "grade": "B",
+  "source": "human-blind-grade",
+  "title": "Learn Fundamental Cloud Skills"
+ },
+ "99102f24-d8e5-4201-add1-8b6e97e75030": {
+  "grade": "A",
+  "source": "human-blind-grade",
+  "title": "Triage Incidents with LangGraph"
+ },
+ "354625dc-f56c-4fd5-a225-b577c8b19422": {
+  "grade": "B",
+  "source": "don-review",
+  "title": "First Steps in AI Solutions Engineering"
+ },
+ "cbaf6dfa-47e0-4c46-9e9f-2bd53103eaee": {
+  "grade": "A",
+  "source": "don-review",
+  "title": "Route AI Requests with LiteLLM"
+ },
+ "500af6ec-a904-4057-9002-1b1351d973de": {
+  "grade": "A",
+  "source": "don-review",
+  "title": "Edit Videos with Claude Code"
+ },
+ "0e371b77-1f06-485c-a1cf-2fa4e7411443": {
+  "grade": "B",
+  "source": "don-review",
+  "title": "Build a CLI Bookmark Manager"
+ },
+ "bbf42282-43a2-4bf9-a10c-44d9fc6c48ad": {
+  "grade": "B",
+  "source": "human-blind-grade",
+  "title": "Build a Claude Video Research Agent"
+ },
+ "c966d269-7dad-46fa-ab2b-68c770da4de1": {
+  "grade": "B",
+  "source": "don-review",
+  "title": "Expose n8n Workflows as an MCP Server"
+ },
+ "6841e6ce-90fd-416a-9231-5bc7b6e2aa11": {
+  "grade": "B",
+  "source": "don-review",
+  "title": "Build a 3D Bookshelf with Three.js"
+ },
+ "8f4a304d-7fdb-433a-83ca-da2e349c1478": {
+  "grade": "A",
+  "source": "don-review",
+  "title": "Claude Guardrail: NVIDIA SkillSpector"
+ },
+ "8f437714-0223-4f44-8b12-5b717b58a3d8": {
+  "grade": "B",
+  "source": "human-blind-grade",
+  "title": "Engineer Reliable AI Solutions"
+ },
+ "0660a79f-6254-41d5-84d8-5ab4eb9e17d1": {
+  "grade": "B",
+  "source": "don-review",
+  "title": "Build an AI Content Agency with Grok Bot"
+ },
+ "f27c129d-947a-48d0-a4c6-8f2f461bc433": {
+  "grade": "A",
+  "source": "don-review",
+  "title": "Get Started with Claude Code"
+ },
+ "818f95fc-2a57-4dc7-be6c-273a211f1a3b": {
+  "grade": "A",
+  "source": "don-review",
+  "title": "Study Smarter with Gemini Notebook"
+ },
+ "e933f851-f343-4108-adbb-e62482dede58": {
+  "grade": "B",
+  "source": "human-blind-grade",
+  "title": "Do this before downloading any MCP or Skill"
+ },
+ "5af15a1f-39bc-4e78-a881-bd5576183eeb": {
+  "grade": "A",
+  "source": "don-review",
+  "title": "ChatGPT Prompting Hack"
+ },
+ "1af43cb8-9ab7-469a-9fbd-cd4700c2ec20": {
+  "grade": "D",
+  "source": "don-review",
+  "title": "Ship an Appointment AI Copilot"
+ },
+ "1cc05384-bbc2-4114-a1f1-09d0451837a3": {
+  "grade": "D",
+  "source": "don-review",
+  "title": "Build a Real-Time Analytics Pipeline"
+ },
+ "ba6b51d8-0dff-4fbe-bf0a-ff6a67b7d4d9": {
+  "grade": "D",
+  "source": "don-review",
+  "title": "Private PARA System with OpenCode"
+ },
+ "4449cd97-20f2-4765-9bc1-cc513039b388": {
+  "grade": "D",
+  "source": "don-review",
+  "title": "Build a Trustworthy Backtest"
+ },
+ "ed250505-b302-485b-8a91-1c5033028bbb": {
+  "grade": "D",
+  "source": "don-review",
+  "title": "Beyond Vibe Coding: Own Your App"
+ },
+ "b43499ad-db8d-4590-954e-38be555c6f48": {
+  "grade": "D",
+  "source": "don-review",
+  "title": "Python Basics for DevOps Project 4"
+ },
+ "3b7e8174-536c-4b85-b19e-5f05f4a0cef9": {
+  "grade": "D",
+  "source": "don-review",
+  "title": "Microservices Foundation with Spring Boot"
+ },
+ "54ddf5a3-7692-48c6-9ba6-b80aebc95ded": {
+  "grade": "D",
+  "source": "don-review",
+  "title": "Provision a Three-Server Linux Lab"
+ },
+ "1a0e3e39-39fa-438f-9779-74c3269e95ba": {
+  "grade": "D",
+  "source": "don-review",
+  "title": "Part 6: One Sign-In, No Consent Pop-up"
+ },
+ "9dc8053e-07e2-4a55-ac13-b90e9520d20b": {
+  "grade": "D",
+  "source": "don-review",
+  "title": "Linux Level 4: Network, Services & Health"
+ },
+ "32d49c96-6e27-4d44-b337-c40e59c0b214": {
+  "grade": "D",
+  "source": "don-review",
+  "title": "LLM Inference Optimization with vLLM"
+ },
+ "d75664cc-224e-4f51-b7e5-17f46f30261a": {
+  "grade": "D",
+  "source": "don-review",
+  "title": "Part 4: Azure DevOps CI Pipeline"
+ },
+ "2679f81c-5571-453a-8c13-e708ce6b1799": {
+  "grade": "B",
+  "source": "don-review",
+  "title": "Part-3: Crash-Proof Server Log Reader"
+ }
+}

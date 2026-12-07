@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 570 narrative-flow labeling desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<style>
+/* VOICE work: a marking desk, terse labels, no decoration
+   IDEA an examiner's desk: the stack of scripts on the left, the script being read in the middle, the mark sheet on the right
+   PICTURE the project itself, typeset for reading; the grade strip is the one loud thing
+   COLOUR stone ground, ink, brick for the active grade / Don's marks, slate for source labels
+   TYPE Schibsted Grotesk (UI) + Source Serif 4 (project text) + JetBrains Mono (code)
+   LAYOUT laptop: 3 columns (list 320 | reader | mark sheet 300); phone: list, then reader with mark sheet stacked on top */
+:root{color-scheme:light dark;
+ --bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fbfaf8,#211e1b);--ink:light-dark(#1b1916,#ece8e2);
+ --mute:light-dark(#6b655d,#a39b90);--rule:light-dark(#d2cdc5,#3a3530);--brick:light-dark(#c8371e,#ff7a5c);
+ --brick-soft:light-dark(#f6ddd6,#3d221b);--slate:light-dark(#3d5a80,#8fb0d9);--slate-soft:light-dark(#e1e8f1,#1f2a38);
+ --code:light-dark(#f1eee9,#2a2622);--ok:light-dark(#2f6b3a,#7fcf8c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--brick);outline-offset:2px}
+.app{display:grid;grid-template-columns:330px 1fr 300px;height:100vh}
+aside,main,.sheet{overflow-y:auto;height:100vh}
+aside{border-right:1px solid var(--rule);display:flex;flex-direction:column}
+.sheet{border-left:1px solid var(--rule);padding:16px;background:var(--panel)}
+header.top{padding:14px 16px 10px;border-bottom:1px solid var(--rule)}
+h1{font-size:17px;margin:0 0 2px;font-weight:700;letter-spacing:-.01em}
+.sub{color:var(--mute);font-size:13px}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;padding:10px 16px;border-bottom:1px solid var(--rule)}
+.filters label{display:flex;flex-direction:column;font-size:12px;color:var(--mute);gap:2px}
+.filters select,.filters input{font-size:16px;padding:5px 6px;border:1px solid var(--rule);border-radius:4px;background:var(--panel)}
+.filters .wide{grid-column:1/-1}
+.tools{display:flex;gap:6px;flex-wrap:wrap;padding:8px 16px;border-bottom:1px solid var(--rule);align-items:center}
+.btn{border:1px solid var(--rule);background:var(--panel);border-radius:4px;padding:6px 10px;font-size:13px;min-height:34px}
+.btn:hover{border-color:var(--ink)}
+.btn[disabled]{opacity:.45;cursor:default}
+.list{flex:1;overflow-y:auto}
+.row{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:9px 16px;border-bottom:1px solid var(--rule);cursor:pointer}
+.row:hover{background:var(--panel)}
+.row.on{background:var(--panel);box-shadow:inset 3px 0 0 var(--brick)}
+.row .t{font-weight:600;font-size:14px;line-height:1.3}
+.row .m{color:var(--mute);font-size:12px;grid-column:1}
+.chip{display:inline-block;font-size:11px;padding:1px 6px;border-radius:9px;border:1px solid var(--rule);color:var(--mute);margin-right:3px;white-space:nowrap}
+.g{font-weight:700;font-size:13px;width:26px;height:26px;display:grid;place-items:center;border-radius:4px;grid-row:1/3;grid-column:2;align-self:center}
+.g.src{background:var(--slate-soft);color:var(--slate)}
+.g.don{background:var(--brick);color:#fff}
+.g.none{color:var(--mute);border:1px dashed var(--rule)}
+main{padding:0 clamp(16px,3vw,40px) 80px;container-type:inline-size}
+.doc{max-width:760px;margin:0 auto}
+.doc h2.title{font-size:28px;line-height:1.15;margin:24px 0 6px;letter-spacing:-.02em}
+.trackbar{position:sticky;top:0;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--rule);display:flex;gap:6px;align-items:center;flex-wrap:wrap;z-index:2}
+.trackbar .btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.toc{font-size:13px;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:4px 12px}
+.toc a{color:var(--slate)}
+.toc .tt{display:none}
+section.part{margin-top:34px;scroll-margin-top:64px}
+/* wide reader: the step outline becomes a sticky rail beside the text */
+@container (min-width:640px){
+ .doc{max-width:960px}
+ .read{display:grid;grid-template-columns:170px minmax(0,760px);column-gap:28px}
+ .read>*{grid-column:2}
+ .read>.toc{grid-column:1;align-self:start;position:sticky;top:64px;max-height:calc(100vh - 80px);overflow-y:auto;margin:24px 0 0;
+  flex-direction:column;flex-wrap:nowrap;gap:0;border-left:1px solid var(--rule)}
+ .toc a{display:block;padding:5px 10px;margin-left:-1px;border-left:2px solid transparent;color:var(--ink);text-decoration:none;line-height:1.3}
+ .toc a:hover{background:var(--panel)}
+ .toc a[aria-current]{border-left-color:var(--brick);background:var(--panel);font-weight:600}
+ .toc .n{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);font-weight:400}
+ .toc .tt{display:block}
+}
+.part>h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--brick);margin:0 0 4px;border-top:2px solid var(--ink);padding-top:8px}
+.part>h4.steptitle{font-size:22px;margin:0 0 10px;line-height:1.2}
+.prose{font-family:"Source Serif 4",Georgia,serif;font-size:17px;line-height:1.6}
+.prose p{margin:.55em 0}
+.prose h1,.prose h2,.prose h3,.prose h4,.prose h5{font-family:"Schibsted Grotesk",sans-serif;line-height:1.25;margin:1.1em 0 .3em}
+.prose ul,.prose ol{padding-left:1.4em;margin:.4em 0}
+.prose li{margin:.2em 0}
+.prose code,.prose pre{font-family:"JetBrains Mono",monospace;font-size:13.5px}
+.prose :not(pre)>code{background:var(--code);padding:1px 4px;border-radius:3px}
+.prose pre{background:var(--code);padding:12px;border-radius:4px;overflow-x:auto;line-height:1.45;position:relative}
+.prose pre[data-lang]::before{content:attr(data-lang);position:absolute;right:8px;top:4px;font-size:11px;color:var(--mute);font-family:"Schibsted Grotesk",sans-serif}
+.concept{border-bottom:1px dotted var(--slate)}
+.ask{background:var(--slate-soft)}
+.lnk{text-decoration:underline;color:var(--slate)}
+.box{border:1px solid var(--rule);border-left:4px solid var(--slate);border-radius:4px;padding:6px 14px;margin:12px 0;background:var(--panel)}
+.box>.bt{font-family:"Schibsted Grotesk",sans-serif;font-weight:600;font-size:14px;margin:6px 0 2px}
+.box.val{border-left-color:var(--ok)}
+.box.sm{border-left-color:var(--brick)}
+.box.sub{border-left-color:var(--ink)}
+.val .ph{color:var(--mute);font-style:italic;font-size:15px}
+.fig{border:1px dashed var(--rule);border-radius:4px;padding:10px 12px;margin:12px 0;color:var(--mute);font-family:"Schibsted Grotesk",sans-serif;font-size:13px}
+.img{display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:140px;margin:14px 0;padding:14px 18px;border:1px solid var(--rule);border-radius:4px;
+ background:repeating-linear-gradient(135deg,var(--panel) 0 10px,var(--bg) 10px 20px);color:var(--ink);text-decoration:none;font-family:"Schibsted Grotesk",sans-serif;font-size:14px}
+a.img:hover{border-color:var(--slate)}
+.img .ik{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--slate)}
+div.img .ik{color:var(--mute)}
+.tabs{margin:12px 0}
+.tabs details{border:1px solid var(--rule);border-radius:4px;margin:4px 0;background:var(--panel)}
+.tabs summary{padding:6px 12px;font-family:"Schibsted Grotesk",sans-serif;font-weight:600;font-size:14px;cursor:pointer}
+.tabs details>div{padding:0 14px 6px}
+.tr{font-family:"Schibsted Grotesk",sans-serif;font-size:10px;color:var(--mute);border:1px solid var(--rule);border-radius:8px;padding:0 5px;margin-left:6px;vertical-align:middle}
+.hidden-track{display:none}
+.sheet h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin:18px 0 6px;color:var(--mute)}
+.sheet h3:first-child{margin-top:0}
+.grades{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.grades button{min-height:52px;font-size:22px;font-weight:700;border:2px solid var(--rule);border-radius:6px;background:var(--bg)}
+.grades button:hover{border-color:var(--brick)}
+.grades button.on{background:var(--brick);border-color:var(--brick);color:#fff}
+.grades button[disabled]{opacity:.4;cursor:default}
+textarea{width:100%;min-height:110px;font-size:16px;padding:8px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);resize:vertical}
+.kv{font-size:13px;display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:3px 10px}
+.kv dt{color:var(--mute);overflow-wrap:anywhere}.kv dd{margin:0;overflow-wrap:anywhere}
+.evidence{font-size:13px;color:var(--ink);background:var(--bg);border-radius:4px;padding:8px;overflow-wrap:anywhere;max-height:220px;overflow-y:auto}
+.status{font-size:12px;color:var(--mute);min-height:18px;margin-top:6px}
+.status.err{color:var(--brick)}
+.banner{background:var(--brick-soft);color:var(--ink);font-size:13px;padding:8px 16px;border-bottom:1px solid var(--rule)}
+.empty{color:var(--mute);padding:40px 0;text-align:center}
+.report{font-size:14px}
+.report table{border-collapse:collapse;font-size:13px;display:block;overflow-x:auto}
+.report th,.report td{border:1px solid var(--rule);padding:3px 6px;text-align:left}
+.kbd{font-size:11px;color:var(--mute)}
+dialog{border:1px solid var(--rule);border-radius:6px;background:var(--panel);color:var(--ink);width:min(680px,92vw)}
+dialog textarea{min-height:300px;font-family:"JetBrains Mono",monospace;font-size:12px}
+.back{display:none}
+.rightcol{display:contents}
+main{grid-column:2;grid-row:1}.sheet{grid-column:3;grid-row:1}
+@media(max-width:1100px){.app{grid-template-columns:300px 1fr}.rightcol{display:block;grid-column:2;grid-row:1;overflow-y:auto;height:100vh}
+ main,.sheet{height:auto;overflow:visible}.sheet{border-left:0;border-bottom:1px solid var(--rule)}}
+@media(max-width:700px){.app{display:block;height:auto}aside{height:auto;border-right:0}.rightcol{height:auto}
+ .app.reading aside{display:none}.app:not(.reading) .rightcol{display:none}.back{display:inline-block}
+ .doc h2.title{font-size:23px}.prose{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+ <aside>
+  <header class="top">
+   <h1>Narrative-flow labeling</h1>
+   <div class="sub" id="counts">Loading records…</div>
+  </header>
+  <div class="banner" id="dbBanner" hidden></div>
+  <div class="filters">
+   <label>Batch<select id="fBatch"></select></label>
+   <label>Era<select id="fEra"></select></label>
+   <label>Author type<select id="fAuthor"></select></label>
+   <label>Grade (current)<select id="fGrade"></select></label>
+   <label>Label source<select id="fSource"></select></label>
+   <label>Don's review<select id="fDon"><option value="">any</option><option value="yes">reviewed</option><option value="no">not reviewed</option></select></label>
+   <label class="wide">Title search<input id="fText" type="search" placeholder="words in title"></label>
+  </div>
+  <div class="tools">
+   <button class="btn" id="exportBtn">Export Don's labels (JSON)</button>
+   <button class="btn" id="reportBtn">Batch report</button>
+  </div>
+  <div class="list" id="list" role="listbox" aria-label="Projects"></div>
+ </aside>
+ <div class="rightcol">
+  <div class="sheet" id="sheet"><div class="empty">Pick a project.</div></div>
+  <main id="main"><div class="doc"><div class="empty">Pick a project on the left to read it. Keys: <b>j</b>/<b>k</b> next/previous, <b>1–4</b> grade A–D.</div></div></main>
+ </div>
+</div>
+<dialog id="dlg"><h3 id="dlgTitle" style="margin-top:0"></h3><div id="dlgBody"></div><p><button class="btn" id="dlgClose">Close</button></p></dialog>
+<script>
+"use strict";
+const GRADES = ["A","B","C","D"];
+const $ = s => document.querySelector(s);
+function h(tag, attrs, ...kids){
+  const e = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs||{})){
+    if (v == null || v === false) continue;
+    if (k === "class") e.className = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
+  }
+  for (const k of kids.flat(Infinity)) if (k != null && k !== false) e.append(k instanceof Node ? k : String(k));
+  return e;
+}
+const st = {records:[], batches:[], byId:new Map(), files:new Map(), don:new Map(), sel:null, track:"all", view:[], db:null, dbOk:false};
+
+/* ---------- labels: Don's review overrides the record's label ---------- */
+function current(r){
+  const d = st.don.get(r.id);
+  if (d && d.grade) return {grade:d.grade, source:"don-review", don:true};
+  if (r.label && r.label.grade) return {grade:r.label.grade, source:r.label.source||"?", don:false};
+  return {grade:"", source:"", don:false};
+}
+
+/* ---------- filters ---------- */
+function fillSelect(sel, vals, label){
+  sel.replaceChildren(h("option",{value:""},"any"), ...vals.map(v=>h("option",{value:v}, label?label(v):v)));
+}
+function buildFilters(){
+  const uniq = f => [...new Set(st.records.map(f))].sort();
+  fillSelect($("#fBatch"), st.batches.map(b=>b.name), v=>`${v} (${st.batches.find(b=>b.name===v).n})`);
+  fillSelect($("#fEra"), uniq(r=>r.era||"(none)"));
+  fillSelect($("#fAuthor"), uniq(r=>r.author_type||"(none)"));
+  fillSelect($("#fGrade"), [...GRADES,"none"]);
+  refreshSources();
+}
+function refreshSources(){
+  const s = $("#fSource"), keep = s.value;
+  const vals = [...new Set(st.records.map(r=>current(r).source||"none"))].sort();
+  fillSelect(s, vals); if (vals.includes(keep)) s.value = keep;
+}
+function filtered(){
+  const b=$("#fBatch").value, e=$("#fEra").value, a=$("#fAuthor").value, g=$("#fGrade").value,
+        s=$("#fSource").value, d=$("#fDon").value, t=$("#fText").value.trim().toLowerCase();
+  return st.records.filter(r=>{
+    const c = current(r);
+    if (b && r.batch!==b) return false;
+    if (e && (r.era||"(none)")!==e) return false;
+    if (a && (r.author_type||"(none)")!==a) return false;
+    if (g && (c.grade||"none")!==g) return false;
+    if (s && (c.source||"none")!==s) return false;
+    if (d && (st.don.has(r.id) ? "yes":"no")!==d) return false;
+    if (t && !(r.title||"").toLowerCase().includes(t)) return false;
+    return true;
+  });
+}
+function renderList(){
+  st.view = filtered();
+  const list = $("#list");
+  const nDon = st.don.size;
+  $("#counts").textContent = `${st.view.length} of ${st.records.length} projects shown · ${nDon} reviewed by Don`;
+  list.replaceChildren(...st.view.map(r=>{
+    const c = current(r);
+    return h("div",{class:"row"+(r.id===st.sel?" on":""), role:"option", tabindex:"0", "aria-selected":String(r.id===st.sel), "data-id":r.id,
+        onclick:()=>select(r.id), onkeydown:ev=>{if(ev.key==="Enter")select(r.id)}},
+      h("div",{class:"t"}, r.title||"(untitled)"),
+      h("div",{class:"g "+(c.don?"don":c.grade?"src":"none"), title:c.grade?`${c.grade} · ${c.source}`:"unlabeled"}, c.grade||"–"),
+      h("div",{class:"m"}, h("span",{class:"chip"},r.batch), h("span",{class:"chip"},r.era||"?"), h("span",{class:"chip"},r.author_type||"?"),
+        `${r.steps} steps · ${r.words.toLocaleString()} words`));
+  }));
+  if (!st.view.length) list.append(h("div",{class:"empty"},"No projects match."));
+}
+
+/* ---------- project rendering (all text via text nodes) ---------- */
+function inline(c){
+  return (c||[]).map(([text, marks])=>{
+    let n = document.createTextNode(text);
+    for (const m of marks||[]){
+      const tag = {bold:"strong", italic:"em", code:"code", variable:"code"}[m];
+      const w = tag ? h(tag) : h("span",{class:{concept:"concept", ask:"ask", link:"lnk"}[m]||""});
+      w.append(n); n = w;
+    }
+    return n;
+  });
+}
+/* NextWork image paths are site-relative; uploads live under the owner's nickname */
+function imageUrl(src, r){
+  if (!src) return null;
+  if (/^https:\/\//.test(src)) return src;
+  if (!src.startsWith("/") || !r) return null;
+  const origin = (/^https:\/\/[^/]+/.exec(r.url||"")||["https://nextwork.ai"])[0];
+  if (src.startsWith("/uploads/")) return r.owner ? `${origin}/${encodeURIComponent(r.owner.nickname)}${src}` : null;
+  return origin + src;
+}
+function author(r){
+  if (r.owner) return r.owner.name && r.owner.name !== r.owner.nickname ? `${r.owner.name} (@${r.owner.nickname})` : `@${r.owner.nickname}`;
+  return r.source_kind === "generator-run" ? "none (Project Generator test run)" : "unknown";
+}
+function trackTag(b){ return b.tr ? h("span",{class:"tr"}, b.tr.join("+")) : null; }
+function renderBlocks(bs){ return (bs||[]).map(renderBlock).filter(Boolean); }
+function renderItems(items, ordered){
+  return h(ordered?"ol":"ul",{}, (items||[]).map(it=>h("li",{}, inline(it.c), renderBlocks(it.b), it.i?renderItems(it.i, ordered):null)));
+}
+function renderBlock(b){
+  let e;
+  switch(b.t){
+    case "paragraph": e = h("p",{}, inline(b.c), trackTag(b)); break;
+    case "heading": e = h("h"+Math.min(6,(b.level||3)+1),{}, inline(b.c), trackTag(b)); break;
+    case "list": e = renderItems(b.i, /order|number/i.test(b.listType||"")); break;
+    case "code": e = h("pre",{"data-lang":b.language||null}, h("code",{}, b.code||"")); break;
+    case "image": { const u = imageUrl(b.src, st.reading);   // artifacts can't load remote images: link out instead
+      e = h(u?"a":"div",{class:"img", href:u, target:u?"_blank":null, rel:u?"noopener":null},
+        h("span",{class:"ik"}, u ? "▧ Image · open on NextWork ↗" : "▧ Image (no link)"), h("span",{}, b.alt||"(no alt text)"), trackTag(b)); break; }
+    case "videoEmbed": e = h("div",{class:"fig"}, "▶ video: ", /^https:\/\//.test(b.src||"") ? h("a",{href:b.src, target:"_blank", rel:"noopener"}, b.src) : (b.src||"")); break;
+    case "callout": e = h("div",{class:"box"}, b.title?h("div",{class:"bt"}, b.title, trackTag(b)):null, renderBlocks(b.b)); break;
+    case "validationBox": e = h("div",{class:"box val"}, h("div",{class:"bt"},"Documentation prompt", trackTag(b)), renderBlocks(b.b)); break;
+    case "validation": e = h("div",{}, h("div",{class:"bt"}, `✍ ${b.title||"(prompt)"}`, b.validationType==="upload"?" [screenshot upload]":"", b.optional?" (optional)":""), b.placeholder?h("div",{class:"ph"}, b.placeholder):null); break;
+    case "secretMission": e = h("div",{class:"box sm"}, h("div",{class:"bt"}, "Secret mission: ", b.title||"", trackTag(b)), renderBlocks(b.b)); break;
+    case "step": e = h("div",{class:"box sub"}, h("div",{class:"bt"}, b.title||"(sub-step)", trackTag(b)), renderBlocks(b.b)); break;
+    case "tabGroup": e = h("div",{class:"tabs"}, (b.tabs||[]).map((t,i)=>h("details",{open:i===0?"":null}, h("summary",{}, t.title||`Tab ${i+1}`), h("div",{}, renderBlocks(t.b))))); break;
+    case "quiz": e = h("div",{class:"fig"}, "? quiz ", b.quizId||""); break;
+    case "diagramCarousel": e = h("div",{class:"fig"}, "▧ diagram carousel"); break;
+    case "divider": e = h("hr"); break;
+    default: e = h("div",{class:"fig"}, `[${b.t}]`, b.b?renderBlocks(b.b):null);
+  }
+  if (b.tr) e.dataset.tr = b.tr.join(" ");
+  return e;
+}
+function applyTrack(){
+  document.querySelectorAll("#main [data-tr]").forEach(e=>{
+    e.classList.toggle("hidden-track", st.track!=="all" && !e.dataset.tr.split(" ").includes(st.track));
+  });
+  document.querySelectorAll(".trackbar .btn").forEach(b=>b.classList.toggle("on", b.dataset.t===st.track));
+}
+async function loadFile(f){
+  if (!st.files.has(f)) st.files.set(f, fetch("data/"+f).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }));
+  return st.files.get(f);
+}
+async function select(id){
+  st.sel = id; const r = st.byId.get(id);
+  document.querySelectorAll(".row").forEach(e=>{const on=e.dataset.id===id; e.classList.toggle("on",on); e.setAttribute("aria-selected",on);});
+  $("#app").classList.add("reading");
+  renderSheet();
+  const main = $("#main");
+  main.replaceChildren(h("div",{class:"doc"}, h("div",{class:"empty"},"Loading project…")));
+  let p;
+  try { p = (await loadFile(r.file))[id]; } catch(e){ main.replaceChildren(h("div",{class:"doc"}, h("div",{class:"empty"},`Could not load ${r.file} (${e.message}).`))); return; }
+  if (st.sel !== id) return;
+  st.reading = r;
+  const parts = [];
+  const sec = (key, label, s, title) => s && s.b && s.b.length ? parts.push({key, label, title, s}) : null;
+  sec("intro","Introduction", p.intro);
+  (p.steps||[]).forEach((s,i)=>sec("step"+i, `Step ${i+1}`, s, s.title));
+  sec("sm","Secret mission", p.secretMission);
+  sec("ma","Mission accomplished", p.missionAccomplished);
+  sec("byg","Before you go", p.beforeYouGo);
+  const tracks = ["all","high","low","no"];
+  const nav = h("nav",{class:"toc", "aria-label":"Step outline", style:`grid-row:1 / span ${parts.length+2}`},
+    parts.map(x=>h("a",{href:"#"+x.key, "data-k":x.key, onclick:ev=>{ev.preventDefault(); document.getElementById(x.key).scrollIntoView();}},
+      x.title ? [h("span",{class:"n"}, x.label), h("span",{class:"tt"}, x.title)] : x.label)));
+  main.replaceChildren(h("div",{class:"doc"},
+    h("div",{class:"trackbar"}, h("button",{class:"btn back", onclick:()=>$("#app").classList.remove("reading")},"← List"),
+      h("span",{class:"sub"},"Track:"), tracks.map(t=>h("button",{class:"btn", "data-t":t, onclick:()=>{st.track=t; applyTrack();}}, t))),
+    h("div",{class:"read"},
+      h("h2",{class:"title"}, r.title||"(untitled)"),
+      h("div",{class:"sub"}, `${r.batch} · ${r.era} · ${r.author_type} · ${r.version||""}`),
+      nav,
+      parts.map(x=>h("section",{class:"part", id:x.key}, h("h3",{},x.label), x.title?h("h4",{class:"steptitle"},x.title):null, h("div",{class:"prose"}, renderBlocks(x.s.b)))))
+  ));
+  main.scrollTop = 0; $(".rightcol").scrollTop = 0; window.scrollTo(0,0);
+  applyTrack();
+  spyOutline(nav, parts.map(x=>x.key));
+}
+/* highlight the outline entry for the section being read */
+function spyOutline(nav, keys){
+  if (st.spy) st.spy.disconnect();
+  const links = new Map([...nav.querySelectorAll("a")].map(a=>[a.dataset.k, a]));
+  const seen = new Set();
+  st.spy = new IntersectionObserver(es=>{
+    es.forEach(en=>en.isIntersecting ? seen.add(en.target.id) : seen.delete(en.target.id));
+    const k = keys.find(x=>seen.has(x)); if (!k) return;
+    links.forEach((a,key)=>{
+      if (key !== k){ a.removeAttribute("aria-current"); return; }
+      a.setAttribute("aria-current","location");
+      if (nav.scrollHeight > nav.clientHeight && (a.offsetTop < nav.scrollTop || a.offsetTop + a.offsetHeight > nav.scrollTop + nav.clientHeight))
+        nav.scrollTop = a.offsetTop - nav.clientHeight/2;
+    });
+  }, {rootMargin:"-70px 0px -55% 0px"});
+  keys.forEach(k=>st.spy.observe(document.getElementById(k)));
+}
+
+/* ---------- mark sheet ---------- */
+function renderSheet(){
+  const r = st.byId.get(st.sel); if (!r) return;
+  const d = st.don.get(r.id), lab = r.label;
+  const note = h("textarea",{id:"note", placeholder:"Why this grade? (saved with the grade)", "aria-label":"Note"});
+  note.value = d ? d.note||"" : (st.drafts.get(r.id)||"");
+  const old = $("#note"), typing = old && old.dataset.id === r.id && document.activeElement === old;
+  note.dataset.id = r.id;
+  if (typing) note.value = old.value;
+  note.addEventListener("input",()=>st.drafts.set(r.id, note.value));
+  note.addEventListener("blur",()=>{ const cur = st.don.get(r.id); if (cur && cur.note !== note.value) save(r.id, cur.grade, note.value); });
+  const keys = ["group","version_choice","human_nf","eval_full_nf_uncapped","checks_only_nf_uncapped","checks_only_nf_fails","parts_present","has_beforeYouGo","total_blocks","text_chars","visibility","meta_kind"];
+  $("#sheet").replaceChildren(
+    h("h3",{},"Your grade (narrative flow)"),
+    h("div",{class:"grades", role:"group", "aria-label":"Grade"}, GRADES.map((g,i)=>h("button",{class:d&&d.grade===g?"on":"", disabled:st.dbOk?null:"", title:`${g} (key ${i+1})`, "aria-pressed":String(!!(d&&d.grade===g)), onclick:()=>save(r.id, g, $("#note").value)}, g))),
+    h("h3",{},"Note"), note,
+    h("div",{style:"display:flex;gap:6px;margin-top:6px"},
+      h("button",{class:"btn", disabled:d&&st.dbOk?null:"", onclick:()=>save(r.id, d.grade, $("#note").value)},"Save note"),
+      h("button",{class:"btn", disabled:d&&st.dbOk?null:"", onclick:()=>clearLabel(r.id)},"Clear my grade")),
+    h("div",{class:"status", id:"saveStatus"}, d ? `Saved ${new Date(d.labeled_at).toLocaleString()}` : (st.dbOk ? "Not reviewed yet." : "")),
+    h("h3",{},"Record label"),
+    lab ? h("div",{}, h("div",{style:"display:flex;gap:8px;align-items:center;margin-bottom:6px"}, h("div",{class:"g src",style:"grid-row:auto"}, lab.grade||"–"), h("span",{class:"chip"}, lab.source||"?")),
+            h("div",{class:"evidence"}, lab.evidence||"(no evidence)"))
+        : h("div",{class:"sub"},"No label in the record."),
+    h("h3",{},"Record"),
+    h("dl",{class:"kv"}, h("dt",{},"author"), h("dd",{}, author(r)), h("dt",{},"id"), h("dd",{}, r.id),
+      r.url && /^https:\/\//.test(r.url) ? [h("dt",{},"url"), h("dd",{}, h("a",{href:r.url, target:"_blank", rel:"noopener"},"open on NextWork"))] : null,
+      keys.filter(k=>r.manifest[k]).map(k=>[h("dt",{},k), h("dd",{}, r.manifest[k])])),
+    h("p",{class:"kbd"},"Keys: j / k next / previous · 1–4 grade A–D")
+  );
+  if (typing){ note.focus(); note.setSelectionRange(note.value.length, note.value.length); }
+}
+function status(msg, err){ const s=$("#saveStatus"); if(s){ s.textContent=msg; s.classList.toggle("err",!!err);} }
+
+/* ---------- persistence: artifact db, one doc per project at labels/<id> ---------- */
+st.drafts = new Map();
+const chains = new Map();   // one write at a time per document
+function queue(id, fn){ const p=(chains.get(id)||Promise.resolve()).then(fn,fn); chains.set(id,p.catch(()=>{})); return p; }
+function save(id, grade, note){
+  if (!st.dbOk) return;
+  const r = st.byId.get(id);
+  const doc = {id, grade, note:note||"", labeled_at:new Date().toISOString(), batch:r.batch, title:r.title,
+               prev_label: r.label ? {grade:r.label.grade||null, source:r.label.source||null} : null};
+  st.don.set(id, doc); st.drafts.delete(id); afterChange(); status("Saving…");
+  return queue(id, ()=>st.db.collection("labels").doc(id).set(doc))
+    .then(()=>{ if(st.sel===id) status(`Saved ${new Date(doc.labeled_at).toLocaleString()}`); })
+    .catch(e=>{ if(st.sel===id) status(`Not saved: ${e.code||e.message}`, true); });
+}
+function clearLabel(id){
+  st.don.delete(id); afterChange(); status("Clearing…");
+  return queue(id, ()=>st.db.collection("labels").doc(id).delete())
+    .then(()=>status("Cleared."))
+    .catch(e=>status(`Not cleared: ${e.code||e.message}`, true));
+}
+function afterChange(){ refreshSources(); renderList(); if (st.sel) renderSheet(); }
+function useCap(name){   // window.claude may be injected after this script runs
+  return new Promise(res=>{ const t0=Date.now();
+    (function poll(){ if (window.claude && claude.use) res(claude.use(name)); else if (Date.now()-t0>10000) res(null); else setTimeout(poll,100); })(); });
+}
+async function connectDb(){
+  const banner = $("#dbBanner");
+  const db = await useCap("db");
+  if (!db){ banner.hidden=false; banner.textContent="Labels can't be saved in this view (no database). Open the artifact on claude.ai while signed in."; renderSheet(); return; }
+  st.db = db;
+  const timer = setTimeout(()=>{ banner.hidden=false; banner.textContent="Saved labels can't be reached yet; showing what loaded so far."; }, 10000);
+  db.collection("labels").onSnapshot(snap=>{
+    if (!snap.metadata.fromCache){ clearTimeout(timer); banner.hidden=true; }
+    st.dbOk = true;
+    const m = new Map();
+    snap.docs.forEach(d=>{ const v=d.data(); if (v && GRADES.includes(v.grade)) m.set(d.id, v); });
+    st.don = m;
+    afterChange();
+  }, e=>{ clearTimeout(timer); banner.hidden=false; banner.textContent=`Saved labels unavailable (${e.code}). Grading is off for this visit.`; st.dbOk=false; renderSheet(); });
+}
+
+/* ---------- export ---------- */
+async function exportLabels(){
+  const out = [...st.don.values()].sort((a,b)=>a.labeled_at.localeCompare(b.labeled_at))
+    .map(d=>({id:d.id, grade:d.grade, note:d.note||"", labeled_at:d.labeled_at}));
+  const json = JSON.stringify(out, null, 2);
+  const name = `don-labels-${new Date().toISOString().slice(0,10)}.json`;
+  const dl = await useCap("downloads");
+  if (dl){ try { await dl.save({filename:name, data:json}); return; } catch(e){ /* fall through to copy box */ } }
+  const ta = h("textarea",{readonly:""}); ta.value = json;
+  openDlg(`${out.length} labels: copy this into ${name}`, ta);
+  ta.select();
+}
+function openDlg(title, body){ $("#dlgTitle").textContent=title; $("#dlgBody").replaceChildren(body); $("#dlg").showModal(); }
+$("#dlgClose").onclick = ()=>$("#dlg").close();
+$("#exportBtn").onclick = exportLabels;
+$("#reportBtn").onclick = ()=>{
+  const name = $("#fBatch").value || (st.byId.get(st.sel)||{}).batch || (st.batches[0]||{}).name;
+  const b = st.batches.find(x=>x.name===name); if (!b) return;
+  const div = h("div",{class:"report prose", style:"font-size:14px;max-height:70vh;overflow:auto"});
+  if (window.marked && window.DOMPurify) div.innerHTML = DOMPurify.sanitize(marked.parse(b.report||""));
+  else div.textContent = b.report;
+  openDlg(`${b.name} REPORT.md`, div);
+};
+
+/* ---------- keys ---------- */
+document.addEventListener("keydown", ev=>{
+  if (ev.target.closest("textarea,input,select") || ev.metaKey || ev.ctrlKey || ev.altKey || $("#dlg").open) return;
+  const i = st.view.findIndex(r=>r.id===st.sel);
+  if (ev.key==="j" || ev.key==="k"){
+    const n = st.view[Math.max(0, Math.min(st.view.length-1, i + (ev.key==="j"?1:-1)))];
+    if (n){ select(n.id); document.querySelector(`.row[data-id="${n.id}"]`)?.scrollIntoView({block:"nearest"}); }
+  } else if (/^[1-4]$/.test(ev.key) && st.sel && st.dbOk){
+    save(st.sel, GRADES[+ev.key-1], ($("#note")||{}).value||"");
+  }
+});
+["#fBatch","#fEra","#fAuthor","#fGrade","#fSource","#fDon"].forEach(s=>$(s).addEventListener("change", renderList));
+$("#fText").addEventListener("input", renderList);
+
+/* ---------- boot ---------- */
+fetch("data/index.json").then(r=>r.json()).then(ix=>{
+  st.batches = ix.batches; st.records = ix.records;
+  st.records.forEach(r=>st.byId.set(r.id, r));
+  buildFilters(); renderList();
+}).catch(e=>{ $("#counts").textContent = `Could not load data/index.json (${e.message}).`; });
+connectDb();
+</script>
+</body>
+</html>

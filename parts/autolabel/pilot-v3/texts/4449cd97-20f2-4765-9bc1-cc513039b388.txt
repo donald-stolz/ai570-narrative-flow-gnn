@@ -1,0 +1,1970 @@
+# Build a Trustworthy Backtest
+
+## Intro
+30 Second Summary
+Historical results can look convincing when inconvenient details stay hidden. A sound decision needs evidence that still holds after those gaps come into view.
+In this project, you will build the first working slice of QuantLab AI as a local, modular Python application. Each run turns market history into a reproducible comparison backed by saved evidence.
+What You'll Build
+You'll run QuantLab from the terminal to produce an evidence-backed strategy comparison that opens as an interactive report.
+By the end of this project, you'll have:
+A master project tracker that makes your current project visible while keeping the next project locked until its evidence exists.
+A tested data workflow that turns downloaded or imported OHLCV history into chronological rows ready for research.
+A reproducible backtest report where you can compare zero-cost and cost-aware results against buy-and-hold while preserving the experiment settings and trade history.
+Secret Mission: Change the moving-average windows to test whether the apparent advantage survives a nearby parameter choice.
+Are there any prerequisites?
+No prior quantitative research experience is required. Step 1 guides you through the full macOS setup.
+
+## Step 1: Before We Start
+Before We Start
+Before any setup begins, commit to the instrument you want to test first. This project puts trustworthy evidence and reproducibility ahead of a flattering return.
+What are we doing in this project?
+
+## Step 2: Set Up the QuantLab Workspace
+Set Up the QuantLab Workspace
+A trustworthy backtest starts with a workspace that behaves the same each time. Global package changes can quietly alter a result before you touch the strategy.
+You'll use Python 3.15.2 through an isolated virtual environment. Pinned packages make every later experiment start from the same software versions.
+Visual Studio Code gives you one place for the project files and terminal. By the end of this step, your QuantLab workspace is ready for the master project tracker.
+In this step, get ready to:
+Install Python 3.15.2 and Visual Studio Code on your Mac.
+Create the quantlab-ai workspace with an activated .venv environment.
+Install the pinned QuantLab dependencies from requirements.txt.
+What are we doing in this step?
+Install and verify the Mac tools
+QuantLab depends on a specific Python release. Checking the interpreter first keeps an older system installation from becoming the foundation of your project.
+Check your installed Python release by running this command in Terminal:
+python3.15 --version
+What does this command do?
+The python3.15 executable targets Python 3.15 directly. The --version flag prints the interpreter release.
+✔️ I see the required version
+Your terminal should report Python 3.15.2. That interpreter is ready for the QuantLab environment.
+ⓧ I see an older version
+An older interpreter can produce different dependency results. Install the project release before creating the workspace.
+Visit the official Python downloads page.
+Download the signed macOS installer for Python 3.15.2.
+Open the downloaded .pkg installer.
+Complete the macOS Installer prompts.
+Run Install Certificates.command from the installed Python folder.
+Return to the version check above.
+Complete the certificate step
+The certificate step is easy to miss because the main installation has already finished. Running it prepares Python to make secure network connections later in the project.
+ⓧ Command not found
+Your shell cannot find the required interpreter yet. The signed Python.org installer adds the project release to your Mac.
+Visit the official Python downloads page.
+Download the signed macOS installer for Python 3.15.2.
+Open the downloaded .pkg installer.
+Complete the macOS Installer prompts.
+Run Install Certificates.command from the installed Python folder.
+Return to the version check above.
+Complete the certificate step
+The certificate step sits outside the main installer flow. Running it prepares Python to download packages over secure connections.
+Visual Studio Code keeps the files and terminal together. Check whether the app is already available before downloading another copy.
+Press Cmd+Space to open macOS search.
+Type Visual Studio Code.
+Press Enter.
+✔️ Visual Studio Code opens
+Visual Studio Code is installed and ready. You can move straight to adding its shell command.
+ⓧ Search cannot find it
+Install the macOS app from the official Visual Studio Code guide.
+Visit the official Visual Studio Code macOS setup page.
+Download the macOS .dmg file.
+Open the downloaded .dmg file.
+Drag Visual Studio Code.app to Applications.
+Select Applications in Finder.
+Double-click Visual Studio Code.app.
+The PATH setting gives Terminal access to the code command. This menu is tucked inside the Command Palette, so it can take a moment to find.
+Press Cmd+Shift+P on macOS or Ctrl+Shift+P on Windows to open the Command Palette.
+Type Shell Command: Install 'code' and optionally 'copilot' commands in PATH.
+Select the option that adds only code.
+Quit Terminal if it is open.
+Press Cmd+Space to open macOS search.
+Type Terminal.
+Press Enter to reopen Terminal.
+The new terminal session loads the updated PATH. You will prove the shell command works after opening the workspace.
+Create the workspace and virtual environment
+The quantlab-ai folder keeps this project separate from unrelated files. Placing it on your Desktop makes it easy to find throughout the master track.
+Press Cmd+Space to open macOS search.
+Type Finder.
+Press Enter.
+Select Desktop in the Finder sidebar.
+Create a new folder named quantlab-ai.
+You should now see the empty quantlab-ai folder on your Desktop.
+Click File in Visual Studio Code.
+Click Open Folder....
+Select the quantlab-ai folder from your Desktop.
+Confirm the folder selection.
+Click Terminal in the top menu.
+Click New Terminal.
+You should see quantlab-ai in the Visual Studio Code title area. The integrated terminal should start inside that folder.
+Verify the shell command by opening the current folder with this command:
+code .
+What does this command do?
+The code command starts Visual Studio Code from a shell. The dot represents the terminal's current folder.
+You should see a Visual Studio Code window focused on quantlab-ai. This confirms that the shell command can open your workspace.
+Shell command missing?
+Return to the Command Palette if the shell cannot find code. Run Shell Command: Install 'code' and optionally 'copilot' commands in PATH again.
+Restart the terminal session after selecting the option that adds only code.
+Still stuck? Help me make the code shell command available on macOS.
+The .venv directory holds a private Python environment for QuantLab. Packages installed there stay isolated from the rest of your Mac.
+Create the isolated environment by running this command in the integrated terminal:
+python3.15 -m venv .venv
+What does this command do?
+Python's venv module creates an isolated environment. The final .venv value names its directory.
+You should see .venv appear in the Visual Studio Code file sidebar. That folder contains the environment's private interpreter and package area.
+Virtual environment not created?
+Confirm that the integrated terminal is inside quantlab-ai. The folder name appears in the terminal prompt.
+Run the earlier Python version check if the command mentions a missing interpreter.
+Still stuck? Help me create the QuantLab virtual environment.
+Activate the environment by running this command:
+source .venv/bin/activate
+What does this command do?
+The activation script points python and pip at the environment inside .venv.
+Your terminal prompt should now begin with (.venv). That prefix confirms the isolated environment is active.
+Activation prefix missing?
+Check that the .venv folder exists in the Visual Studio Code file sidebar. Create the environment again if the folder is missing.
+Confirm that the integrated terminal is using a macOS shell before running the activation command again.
+Still stuck? Help me activate my QuantLab virtual environment.
+Pin and install the dependencies
+A requirements file records the exact package versions behind an experiment. This turns the environment into a reproducible input instead of an untracked machine setting.
+Create requirements.txt inside quantlab-ai using the Visual Studio Code file sidebar.
+Add the pinned package list by pasting this into requirements.txt:
+pandas==3.1.1
+numpy==2.5.5
+backtesting==0.6.6
+yfinance==1.8.0
+pytest==9.2.0
+What do these pins provide?
+Pandas 3.1.1 provides tabular market-data operations.
+NumPy 2.5.5 provides numeric validation operations.
+Backtesting.py 0.6.6 runs the strategy simulation.
+Yfinance 1.8.0 retrieves historical market data.
+Pytest 9.2.0 runs the automated tests.
+Save requirements.txt.
+Confirm that the file contains five nonblank lines.
+✔️ Awesome, I've got everything!
+Your package pins are ready. Keep requirements.txt saved before installing them.
+ⓧ I'd like to double check the full code
+Compare your file with this complete version:
+pandas==3.1.1
+numpy==2.5.5
+backtesting==0.6.6
+yfinance==1.8.0
+pytest==9.2.0
+What should match?
+Every package name should use lowercase letters. Every version should follow two equals signs.
+Pins look different?
+Check for spaces around the equals signs. Each line should match the full-file reference exactly.
+Confirm that the file is named requirements.txt inside quantlab-ai.
+Still stuck? Help me check my pinned requirements file.
+The first installation can take a few minutes while Python downloads the packages. A stream of download and installation messages is expected.
+Install every pinned dependency into the active environment by running:
+python -m pip install -r requirements.txt
+What does this command do?
+Python runs the pip installer from the active environment. The requirements.txt file supplies the exact package versions.
+Installation failed?
+Confirm that (.venv) appears at the start of the terminal prompt. Activate the environment again if the prefix is missing.
+Check that your Mac has an internet connection if the output mentions a download problem.
+Still stuck? Help me install the pinned QuantLab dependencies.
+Before you run the final check, which five package names do you expect to find in the environment?
+List the packages installed in the active environment by running:
+python -m pip list
+What should I see?
+The command lists packages for the active Python interpreter. Find these five pinned entries in the output.
+backtesting 0.6.6.
+numpy 2.5.5.
+pandas 3.1.1.
+pytest 9.2.0.
+yfinance 1.8.0.
+Package missing or version different?
+Confirm that the terminal prompt begins with (.venv). A missing prefix means the package list may belong to another Python installation.
+Run the installation command again after checking that requirements.txt is saved.
+Still stuck? Help me verify my QuantLab package versions.
+Take a screenshot of the installed package versions.
+Your workspace is now isolated and version-pinned. Next, you'll build the tracker that keeps later QuantLab projects locked until their evidence exists.
+
+## Step 3: Build the Master Project Tracker
+Build the Master Project Tracker
+Your isolated QuantLab workspace is ready. The wider master track now needs a progression system that treats saved evidence as the price of moving forward.
+A plain checklist can be skipped without warning. In this step, you will create a durable plan before building a Python tracker that keeps later projects locked until the current project has produced its evidence.
+In this step, get ready to:
+Document the four-project QuantLab progression policy.
+Build the terminal task bar with evidence-based completion checks.
+Experience the locked state before Project 1 evidence exists.
+What are we doing in this step?
+Create the durable master plan
+The Markdown plan records the project sequence outside the tracker code. This gives you a readable progression policy that stays with the QuantLab workspace.
+Use the Explorer sidebar in Visual Studio Code to add MASTER_PLAN.md inside the quantlab-ai folder.
+Populate MASTER_PLAN.md by pasting the following content:
+# QuantLab AI Master Track
+
+The tracker is the source of truth for progression. Run:
+
+- `python project_tracker.py` to view the task bar.
+- `python project_tracker.py complete 1` only after Project 1 tests pass and its evidence bundle exists.
+
+## Project sequence
+
+- [ ] Project 1: Trustworthy Single-Asset Backtest
+  - Status at first launch: Active
+  - Completion evidence: cleaned data, metrics comparison, trade history, experiment settings, and interactive report
+- [ ] Project 2: Confidence Lab
+  - Status at first launch: Locked
+  - Focus: immutable predictions, outcomes, calibration, uncertainty, and evidence-aware confidence
+- [ ] Project 3: Model Arena
+  - Status at first launch: Locked
+  - Focus: chronological validation, machine-learning strategies, regimes, ensembles, and competition
+- [ ] Project 4: Portfolio Workbench
+  - Status at first launch: Locked
+  - Focus: portfolio risk, imported holdings, paper trading, experiment memory, and dashboard delivery
+
+## Progress policy
+
+A project becomes Active only when every earlier project is Complete. The local file `.quantlab_progress.json` stores completion state and is created by `project_tracker.py`. Do not edit it by hand.
+What Does This Plan Establish?
+The command summary shows how to view progression or request completion.
+The project sequence defines one active project followed by three locked projects.
+The progress policy makes saved completion evidence the condition for unlocking later work.
+Save MASTER_PLAN.md.
+Confirm the Explorer sidebar lists MASTER_PLAN.md beside requirements.txt.
+Plan File Missing from the Explorer?
+Check that you created MASTER_PLAN.md directly inside quantlab-ai. A file created outside that folder does not appear in this workspace.
+Still stuck? Help me create MASTER_PLAN.md in my open QuantLab workspace.
+✔️ Awesome, I've got everything!
+Your master plan now gives every QuantLab project a clear place in the progression.
+ⓧ I'd like to double check the full code
+# QuantLab AI Master Track
+
+The tracker is the source of truth for progression. Run:
+
+- `python project_tracker.py` to view the task bar.
+- `python project_tracker.py complete 1` only after Project 1 tests pass and its evidence bundle exists.
+
+## Project sequence
+
+- [ ] Project 1: Trustworthy Single-Asset Backtest
+  - Status at first launch: Active
+  - Completion evidence: cleaned data, metrics comparison, trade history, experiment settings, and interactive report
+- [ ] Project 2: Confidence Lab
+  - Status at first launch: Locked
+  - Focus: immutable predictions, outcomes, calibration, uncertainty, and evidence-aware confidence
+- [ ] Project 3: Model Arena
+  - Status at first launch: Locked
+  - Focus: chronological validation, machine-learning strategies, regimes, ensembles, and competition
+- [ ] Project 4: Portfolio Workbench
+  - Status at first launch: Locked
+  - Focus: portfolio risk, imported holdings, paper trading, experiment memory, and dashboard delivery
+
+## Progress policy
+
+A project becomes Active only when every earlier project is Complete. The local file `.quantlab_progress.json` stores completion state and is created by `project_tracker.py`. Do not edit it by hand.
+Build the terminal task bar
+The tracker separates the readable plan from the rules that enforce it. Its local JSON progress file only appears after a project passes its completion gate.
+Use the Explorer sidebar to add project_tracker.py inside the quantlab-ai folder.
+Add the imports and tracker constants by pasting this first chunk:
+import argparse
+import json
+from pathlib import Path
+
+PROJECTS = (
+    "Trustworthy Single-Asset Backtest",
+    "Confidence Lab",
+    "Model Arena",
+    "Portfolio Workbench",
+)
+
+PROGRESS_FILE = Path(".quantlab_progress.json")
+PROJECT_ONE_EVIDENCE = (
+    Path("artifacts/cleaned_ohlcv.csv"),
+    Path("artifacts/metrics_comparison.csv"),
+    Path("artifacts/trades.csv"),
+    Path("artifacts/experiment.json"),
+    Path("artifacts/cost_aware_backtest.html"),
+)
+What Does This Code Define?
+PROJECTS fixes the order of the four master-track projects.
+PROGRESS_FILE points to the local record that stores completed project numbers.
+PROJECT_ONE_EVIDENCE lists the five files that Project 1 must produce before completion.
+Save project_tracker.py.
+Confirm the editor shows four project names followed by five evidence paths.
+Seeing a Syntax Warning in the Constants?
+Check that each tuple opens with a parenthesis. Check that each tuple closes with a parenthesis.
+Need another pair of eyes? Help me check the imports and constants in project_tracker.py.
+Add the progress-loading and progress-saving helpers below the constants by pasting this chunk:
+def load_completed() -> list[int]:
+    if not PROGRESS_FILE.exists():
+        return []
+
+    payload = json.loads(PROGRESS_FILE.read_text(encoding="utf-8"))
+    completed = payload.get("completed_projects", [])
+    return sorted({int(project) for project in completed})
+
+
+def save_completed(completed: list[int]) -> None:
+    payload = {"completed_projects": sorted(completed)}
+    PROGRESS_FILE.write_text(
+        json.dumps(payload, indent=2) + "\n",
+        encoding="utf-8",
+    )
+How Is Progress Stored?
+load_completed() returns an empty list when no progress file exists.
+The same function normalizes saved project numbers into a sorted set.
+save_completed() writes the completed project numbers as formatted JSON.
+Save project_tracker.py.
+Confirm load_completed() appears above save_completed() in the editor.
+Progress Helpers Indented Incorrectly?
+Keep each function definition at the left edge of the file. Indent only the statements that belong to that function.
+Still seeing a warning? Help me fix the indentation in the tracker persistence helpers.
+Add the task-bar renderer below save_completed() by pasting this function:
+def print_board(completed: list[int]) -> None:
+    completed_count = len(completed)
+    width = 20
+    filled = width * completed_count // len(PROJECTS)
+    bar = "#" * filled + "." * (width - filled)
+
+    print(f"QuantLab AI [{bar}] {completed_count}/{len(PROJECTS)} complete")
+    print()
+
+    active_project = completed_count + 1
+    for number, title in enumerate(PROJECTS, start=1):
+        if number in completed:
+            status = "Complete"
+        elif number == active_project:
+            status = "Active"
+        else:
+            status = "Locked"
+        print(f"{number}. {title}: {status}")
+How Does the Task Bar Work?
+completed_count controls the filled portion of the 20-character progress bar.
+active_project selects the first project after the completed sequence.
+The loop assigns Complete, Active, or Locked to every project.
+Save project_tracker.py.
+Confirm the task-bar function contains the 20-character width and all three status values.
+Task-Bar Function Looks Misaligned?
+Check that the three status branches line up inside the for loop. Keep the final print() inside that loop.
+Need help checking the structure? Help me review the print_board function.
+Completion has two safeguards. A project must be the current active project before its project-specific evidence can be checked.
+Add the first half of complete_project() below print_board() by pasting this chunk:
+def complete_project(project_number: int) -> None:
+    completed = load_completed()
+
+    if project_number in completed:
+        print(f"Project {project_number} is already complete.")
+        print_board(completed)
+        return
+
+    active_project = len(completed) + 1
+    if project_number != active_project:
+        raise SystemExit(
+            f"Project {project_number} is locked. Complete Project {active_project} first."
+        )
+What Does the First Safeguard Check?
+The first branch handles a project that has already been recorded as complete.
+The second branch rejects any project that comes after the active one.
+active_project is always the next number after the completed sequence.
+Save project_tracker.py.
+Confirm the locked-project message appears inside the second condition.
+Completion Function Ending Too Early?
+Keep the closing parenthesis for SystemExit() aligned with the raise statement. The evidence logic belongs inside the same function.
+Need help with the nesting? Help me check the first half of complete_project.
+Continue complete_project() immediately after the locked-project check by pasting this indented chunk:
+if project_number == 1:
+        missing = [path for path in PROJECT_ONE_EVIDENCE if not path.exists()]
+        if missing:
+            print("Project 1 is missing required evidence:")
+            for path in missing:
+                print(f"- {path}")
+            raise SystemExit(1)
+
+    completed.append(project_number)
+    save_completed(completed)
+    print(f"Project {project_number} marked Complete.")
+
+    next_project = project_number + 1
+    if next_project <= len(PROJECTS):
+        print(f"Unlocked: Project {next_project}, {PROJECTS[next_project - 1]}")
+    else:
+        print("All QuantLab AI master projects are complete.")
+
+    print()
+    print_board(completed)
+How Does the Evidence Gate Work?
+The list comprehension collects every required Project 1 path that does not exist.
+A non-empty missing list stops completion before progress is saved.
+A successful completion writes the progress file before announcing the newly active project.
+Save project_tracker.py.
+Confirm the evidence check remains indented inside complete_project().
+Evidence Logic Outside the Function?
+Every line in this chunk starts with four spaces because it continues complete_project(). Preserve the deeper indentation inside each condition.
+Still seeing indentation problems? Help me place the evidence logic inside complete_project.
+Add the command-line parser below complete_project() by pasting this function:
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description="Track QuantLab AI master projects.")
+    parser.add_argument(
+        "command",
+        nargs="?",
+        default="status",
+        choices=("status", "complete"),
+    )
+    parser.add_argument("project", nargs="?", type=int)
+    return parser
+What Does the Parser Accept?
+The optional command defaults to status.
+The command choices allow status display or project completion.
+The optional project argument converts a supplied project number into an integer.
+Save project_tracker.py.
+Confirm the parser lists status before complete in its command choices.
+Parser Brackets Not Matching?
+Check each add_argument() call for matching parentheses. Keep the command choices inside a tuple.
+Need help locating the mismatch? Help me debug the build_parser function.
+Finish the tracker below build_parser() by pasting the command handler and entry point:
+def main() -> None:
+    args = build_parser().parse_args()
+
+    if args.command == "status":
+        print_board(load_completed())
+        return
+
+    if args.project is None:
+        raise SystemExit("Provide a project number, for example: complete 1")
+
+    if args.project not in range(1, len(PROJECTS) + 1):
+        raise SystemExit(f"Project number must be between 1 and {len(PROJECTS)}.")
+
+    complete_project(args.project)
+
+
+if __name__ == "__main__":
+    main()
+How Does the Tracker Start?
+main() parses the command supplied in the terminal.
+The status path loads saved progress before rendering the board.
+The completion path validates the project number before calling complete_project().
+The final condition runs main() when the file is used as a script.
+Save project_tracker.py.
+Confirm the last line of the file calls main().
+Tracker Not Reaching Main?
+Check that the final condition uses two underscores on both sides of name and main. Keep main() indented beneath that condition.
+Still stuck? Help me review the main function and script entry point.
+✔️ Awesome, I've got everything!
+That is the tracker assembled. Your script now has progression state, board rendering, evidence checks, and command handling.
+ⓧ I'd like to double check the full code
+import argparse
+import json
+from pathlib import Path
+
+PROJECTS = (
+    "Trustworthy Single-Asset Backtest",
+    "Confidence Lab",
+    "Model Arena",
+    "Portfolio Workbench",
+)
+
+PROGRESS_FILE = Path(".quantlab_progress.json")
+PROJECT_ONE_EVIDENCE = (
+    Path("artifacts/cleaned_ohlcv.csv"),
+    Path("artifacts/metrics_comparison.csv"),
+    Path("artifacts/trades.csv"),
+    Path("artifacts/experiment.json"),
+    Path("artifacts/cost_aware_backtest.html"),
+)
+
+
+def load_completed() -> list[int]:
+    if not PROGRESS_FILE.exists():
+        return []
+
+    payload = json.loads(PROGRESS_FILE.read_text(encoding="utf-8"))
+    completed = payload.get("completed_projects", [])
+    return sorted({int(project) for project in completed})
+
+
+def save_completed(completed: list[int]) -> None:
+    payload = {"completed_projects": sorted(completed)}
+    PROGRESS_FILE.write_text(
+        json.dumps(payload, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+
+def print_board(completed: list[int]) -> None:
+    completed_count = len(completed)
+    width = 20
+    filled = width * completed_count // len(PROJECTS)
+    bar = "#" * filled + "." * (width - filled)
+
+    print(f"QuantLab AI [{bar}] {completed_count}/{len(PROJECTS)} complete")
+    print()
+
+    active_project = completed_count + 1
+    for number, title in enumerate(PROJECTS, start=1):
+        if number in completed:
+            status = "Complete"
+        elif number == active_project:
+            status = "Active"
+        else:
+            status = "Locked"
+        print(f"{number}. {title}: {status}")
+
+
+def complete_project(project_number: int) -> None:
+    completed = load_completed()
+
+    if project_number in completed:
+        print(f"Project {project_number} is already complete.")
+        print_board(completed)
+        return
+
+    active_project = len(completed) + 1
+    if project_number != active_project:
+        raise SystemExit(
+            f"Project {project_number} is locked. Complete Project {active_project} first."
+        )
+
+    if project_number == 1:
+        missing = [path for path in PROJECT_ONE_EVIDENCE if not path.exists()]
+        if missing:
+            print("Project 1 is missing required evidence:")
+            for path in missing:
+                print(f"- {path}")
+            raise SystemExit(1)
+
+    completed.append(project_number)
+    save_completed(completed)
+    print(f"Project {project_number} marked Complete.")
+
+    next_project = project_number + 1
+    if next_project <= len(PROJECTS):
+        print(f"Unlocked: Project {next_project}, {PROJECTS[next_project - 1]}")
+    else:
+        print("All QuantLab AI master projects are complete.")
+
+    print()
+    print_board(completed)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description="Track QuantLab AI master projects.")
+    parser.add_argument(
+        "command",
+        nargs="?",
+        default="status",
+        choices=("status", "complete"),
+    )
+    parser.add_argument("project", nargs="?", type=int)
+    return parser
+
+
+def main() -> None:
+    args = build_parser().parse_args()
+
+    if args.command == "status":
+        print_board(load_completed())
+        return
+
+    if args.project is None:
+        raise SystemExit("Provide a project number, for example: complete 1")
+
+    if args.project not in range(1, len(PROJECTS) + 1):
+        raise SystemExit(f"Project number must be between 1 and {len(PROJECTS)}.")
+
+    complete_project(args.project)
+
+
+if __name__ == "__main__":
+    main()
+Experience the locked state deliberately
+The first run reveals how the tracker interprets an empty progress history. Before you run it, which project do you think receives the single active slot?
+Display the current QuantLab task bar by running this command in the activated integrated terminal:
+python project_tracker.py
+What Does This Command Do?
+The command uses the active virtual environment to run the tracker. No command argument is supplied, so the parser uses its default status path.
+You will see 0/4 complete above the four-project board. Project 1 is Active. Projects 2 through 4 are Locked.
+Tracker Command Failing?
+Check that the integrated terminal is still inside quantlab-ai. Confirm project_tracker.py is saved before rerunning the command.
+Need help with the error? Help me debug the first project_tracker.py run.
+Now the gate faces its real test. Before you run the completion command, do you think an active project can finish without its evidence files?
+Request Project 1 completion by running this command:
+python project_tracker.py complete 1
+What Does This Command Test?
+The completion path first confirms that Project 1 is active. It checks every path in PROJECT_ONE_EVIDENCE before saving any progress.
+What Should I See?
+You will see Project 1 is missing required evidence: followed by these five missing paths.
+artifacts/cleaned_ohlcv.csv.
+artifacts/metrics_comparison.csv.
+artifacts/trades.csv.
+artifacts/experiment.json.
+artifacts/cost_aware_backtest.html.
+This refusal is the intended result. The tracker has proved that an active label alone cannot unlock Project 2.
+Confirm the Explorer sidebar does not contain .quantlab_progress.json.
+Completion Succeeded Unexpectedly?
+Check whether an artifacts folder from an earlier attempt already contains all five evidence files. Remove those stale project artifacts before repeating this deliberate gate test.
+If the command fails for another reason, help me diagnose the Project 1 completion gate.
+Take a screenshot of the task bar and missing-evidence refusal.
+That is the gate working exactly as designed. Next, you will build the market-data engine that starts producing trustworthy Project 1 evidence.
+
+## Step 4: Build and Test the Market-Data Engine
+Build and Test the Market-Data Engine
+Your tracker now keeps Project 2 locked until the required evidence exists. The missing data evidence gives you the first concrete gap to close.
+In this step, you will build an OHLCV engine that cleans downloaded or imported market history. Offline tests will prove its rules before any strategy relies on the result.
+In this step, get ready to:
+Create the QuantLab data package with download and CSV import paths.
+Reject market rows that violate the OHLCV data contract.
+Prove the cleaning rules with two offline synthetic-data tests.
+What are we doing in this step?
+Implement data acquisition and import
+The data module gives every later experiment one entrance for market history. yfinance supplies adjusted daily data while the CSV path supports historical data you already have.
+Why keep two input paths?
+A separate CSV path keeps your research usable when a network source is unavailable. Both paths feed the same cleaning function, so every dataset must satisfy one contract.
+Return to the Explorer sidebar in the VS Code workspace from earlier.
+Click the New Folder icon beside the quantlab-ai workspace name.
+Enter quantlab as the folder name.
+Click the New File icon beside the new quantlab folder.
+Enter __init__.py as the file name.
+Mark the folder as the QuantLab package by pasting this line into quantlab/__init__.py:
+"""QuantLab AI research package."""
+What does this code do?
+The __init__.py file makes quantlab a regular Python package. That package structure lets later files import the data engine with a dotted module path.
+Save quantlab/__init__.py.
+Confirm the Explorer sidebar lists __init__.py inside the quantlab folder.
+Package file missing?
+Check that the file is inside quantlab. Confirm its name contains two underscores on each side of init.
+Still stuck? Help me create the quantlab package in VS Code.
+Click the New File icon beside the quantlab folder.
+Enter data.py as the file name.
+Add the module imports and OHLCV column definitions by pasting this code into quantlab/data.py:
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import yfinance as yf
+
+REQUIRED_COLUMNS = ("Open", "High", "Low", "Close", "Volume")
+PRICE_COLUMNS = ("Open", "High", "Low", "Close")
+What does this code do?
+Path handles the file location supplied to the CSV loader.
+NumPy checks whether numeric rows contain finite values.
+pandas stores the market history as a labeled table.
+The two tuples define the complete OHLCV schema and its price-only subset.
+Save quantlab/data.py.
+Confirm VS Code shows no Python syntax diagnostic for the imports or column definitions.
+Seeing an import diagnostic?
+Confirm the integrated terminal still shows the activated .venv environment. Check that every import matches the code exactly.
+Still stuck? Help me diagnose the imports in quantlab/data.py.
+The cleaner turns raw market history into chronological rows that the backtest can trust. Its first half validates the schema before any row-level quality checks begin.
+Place the cursor below the PRICE_COLUMNS definition in quantlab/data.py.
+Start the cleaning function by pasting this first section:
+def clean_ohlcv(frame: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, int]]:
+    if frame is None or frame.empty:
+        raise ValueError("The market-data source returned no rows.")
+
+    missing = [column for column in REQUIRED_COLUMNS if column not in frame.columns]
+    if missing:
+        raise ValueError(f"Missing required OHLCV columns: {', '.join(missing)}")
+
+    input_rows = len(frame)
+    data = frame.loc[:, list(REQUIRED_COLUMNS)].copy()
+    data.index = pd.to_datetime(data.index, errors="raise")
+
+    for column in REQUIRED_COLUMNS:
+        data[column] = pd.to_numeric(data[column], errors="coerce")
+
+    duplicate_mask = data.index.duplicated(keep="last")
+    duplicate_rows_removed = int(duplicate_mask.sum())
+    data = data.loc[~duplicate_mask].sort_index()
+What happens first?
+The empty-input check stops the pipeline when the source provides no observations.
+The required-column check identifies any missing OHLCV fields.
+Strict timestamp conversion rejects invalid dates instead of guessing.
+Duplicate handling preserves the final observation for each timestamp before chronological sorting.
+Keep the cursor directly below the chronological sorting line.
+Complete clean_ohlcv() by pasting this continuation before saving the file:
+rows_before_quality_checks = len(data)
+    data = data.dropna(subset=list(REQUIRED_COLUMNS))
+
+    finite_mask = np.isfinite(data.to_numpy(dtype=float)).all(axis=1)
+    positive_prices = (data.loc[:, list(PRICE_COLUMNS)] > 0).all(axis=1)
+    valid_volume = data["Volume"] >= 0
+    high_is_valid = data["High"] >= data.loc[:, list(PRICE_COLUMNS)].max(axis=1)
+    low_is_valid = data["Low"] <= data.loc[:, list(PRICE_COLUMNS)].min(axis=1)
+
+    valid_rows = finite_mask & positive_prices & valid_volume & high_is_valid & low_is_valid
+    data = data.loc[valid_rows].rename_axis("Date")
+
+    if data.empty:
+        raise ValueError("No valid OHLCV rows remain after cleaning.")
+
+    invalid_rows_removed = rows_before_quality_checks - len(data)
+    report = {
+        "input_rows": input_rows,
+        "duplicate_rows_removed": duplicate_rows_removed,
+        "invalid_rows_removed": invalid_rows_removed,
+        "final_rows": len(data),
+        "total_rows_removed": input_rows - len(data),
+    }
+    return data, report
+How does the quality filter work?
+Missing values and non-finite numeric values cannot enter the cleaned dataset.
+Every price must be positive. Volume may be zero but cannot be negative.
+Each high must cover every price in its row. Each low must sit beneath every price in its row.
+The report records how many duplicate and invalid rows the engine removed.
+Save quantlab/data.py.
+Confirm VS Code shows no Python syntax diagnostic inside clean_ohlcv().
+Cleaner showing a syntax diagnostic?
+Check that every continuation line remains indented by four spaces. Confirm the second chunk sits inside clean_ohlcv() before the next function.
+Still stuck? Help me fix the structure of clean_ohlcv().
+Place the cursor below the final return data, report line.
+Add adjusted daily market-data acquisition by pasting this function:
+def download_ohlcv(
+    ticker: str,
+    period: str = "5y",
+) -> tuple[pd.DataFrame, dict[str, int]]:
+    raw = yf.download(
+        ticker,
+        period=period,
+        interval="1d",
+        auto_adjust=True,
+        progress=False,
+        multi_level_index=False,
+    )
+    return clean_ohlcv(raw)
+What does the downloader request?
+The function requests daily adjusted history with flat columns. It sends the downloaded table through clean_ohlcv() before returning anything to the caller.
+Save quantlab/data.py.
+Confirm download_ohlcv() appears below the cleaner with no Python syntax diagnostic.
+Downloader showing a diagnostic?
+Confirm download_ohlcv() begins at the left edge of the file. Check that its yf.download() arguments remain indented inside the function.
+Still stuck? Help me fix download_ohlcv().
+Place the cursor below download_ohlcv().
+Add the separate CSV import path by pasting this function:
+def load_ohlcv_csv(path: Path) -> tuple[pd.DataFrame, dict[str, int]]:
+    raw = pd.read_csv(path, index_col="Date")
+    return clean_ohlcv(raw)
+What does the CSV loader do?
+The loader uses the CSV's Date field as the table index. The same cleaner then applies every schema and row-quality rule used for downloaded data.
+Save quantlab/data.py.
+Confirm the file now contains clean_ohlcv(), download_ohlcv(), and load_ohlcv_csv().
+CSV loader showing a diagnostic?
+Check that Path is imported at the top of the file. Confirm the loader begins outside the downloader at the left edge.
+Still stuck? Help me fix load_ohlcv_csv().
+✔️ Awesome, I've got everything!
+Your QuantLab package and complete data engine are saved.
+ⓧ I'd like to double check the full code
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import yfinance as yf
+
+REQUIRED_COLUMNS = ("Open", "High", "Low", "Close", "Volume")
+PRICE_COLUMNS = ("Open", "High", "Low", "Close")
+
+
+def clean_ohlcv(frame: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, int]]:
+    if frame is None or frame.empty:
+        raise ValueError("The market-data source returned no rows.")
+
+    missing = [column for column in REQUIRED_COLUMNS if column not in frame.columns]
+    if missing:
+        raise ValueError(f"Missing required OHLCV columns: {', '.join(missing)}")
+
+    input_rows = len(frame)
+    data = frame.loc[:, list(REQUIRED_COLUMNS)].copy()
+    data.index = pd.to_datetime(data.index, errors="raise")
+
+    for column in REQUIRED_COLUMNS:
+        data[column] = pd.to_numeric(data[column], errors="coerce")
+
+    duplicate_mask = data.index.duplicated(keep="last")
+    duplicate_rows_removed = int(duplicate_mask.sum())
+    data = data.loc[~duplicate_mask].sort_index()
+
+    rows_before_quality_checks = len(data)
+    data = data.dropna(subset=list(REQUIRED_COLUMNS))
+
+    finite_mask = np.isfinite(data.to_numpy(dtype=float)).all(axis=1)
+    positive_prices = (data.loc[:, list(PRICE_COLUMNS)] > 0).all(axis=1)
+    valid_volume = data["Volume"] >= 0
+    high_is_valid = data["High"] >= data.loc[:, list(PRICE_COLUMNS)].max(axis=1)
+    low_is_valid = data["Low"] <= data.loc[:, list(PRICE_COLUMNS)].min(axis=1)
+
+    valid_rows = finite_mask & positive_prices & valid_volume & high_is_valid & low_is_valid
+    data = data.loc[valid_rows].rename_axis("Date")
+
+    if data.empty:
+        raise ValueError("No valid OHLCV rows remain after cleaning.")
+
+    invalid_rows_removed = rows_before_quality_checks - len(data)
+    report = {
+        "input_rows": input_rows,
+        "duplicate_rows_removed": duplicate_rows_removed,
+        "invalid_rows_removed": invalid_rows_removed,
+        "final_rows": len(data),
+        "total_rows_removed": input_rows - len(data),
+    }
+    return data, report
+
+
+def download_ohlcv(
+    ticker: str,
+    period: str = "5y",
+) -> tuple[pd.DataFrame, dict[str, int]]:
+    raw = yf.download(
+        ticker,
+        period=period,
+        interval="1d",
+        auto_adjust=True,
+        progress=False,
+        multi_level_index=False,
+    )
+    return clean_ohlcv(raw)
+
+
+def load_ohlcv_csv(path: Path) -> tuple[pd.DataFrame, dict[str, int]]:
+    raw = pd.read_csv(path, index_col="Date")
+    return clean_ohlcv(raw)
+Enforce the data contract
+A cleaning rule becomes dependable when a test can challenge it with known bad data. This first synthetic table includes unsorted dates, a duplicate timestamp, and a negative-volume row.
+Return to the Explorer sidebar.
+Click the New Folder icon beside the quantlab-ai workspace name.
+Enter tests as the folder name.
+Click the New File icon beside the new tests folder.
+Enter test_data.py as the file name.
+Build the synthetic fixture by pasting this first section into tests/test_data.py:
+import pandas as pd
+
+from quantlab.data import clean_ohlcv
+
+
+def test_clean_ohlcv_sorts_deduplicates_and_removes_invalid_rows() -> None:
+    raw = pd.DataFrame(
+        {
+            "Open": [103.0, 100.0, 101.0, 102.0],
+            "High": [104.0, 101.0, 102.0, 103.0],
+            "Low": [102.0, 99.0, 100.0, 101.0],
+            "Close": [103.0, 100.0, 101.0, 102.0],
+            "Volume": [-1, 1_000, 1_000, 1_100],
+        },
+        index=pd.to_datetime(
+            ["2024-01-03", "2024-01-01", "2024-01-02", "2024-01-02"]
+        ),
+    )
+What does this fixture contain?
+The dates arrive out of order to challenge chronological sorting.
+The final two rows share a date to challenge last-value duplicate handling.
+The negative volume makes the latest date invalid.
+Keep the cursor directly below the synthetic DataFrame.
+Complete the first test by pasting these assertions:
+cleaned, report = clean_ohlcv(raw)
+
+    assert list(cleaned.index) == list(
+        pd.to_datetime(["2024-01-01", "2024-01-02"])
+    )
+    assert cleaned.loc[pd.Timestamp("2024-01-02"), "Close"] == 102.0
+    assert report == {
+        "input_rows": 4,
+        "duplicate_rows_removed": 1,
+        "invalid_rows_removed": 1,
+        "final_rows": 2,
+        "total_rows_removed": 2,
+    }
+What do these assertions prove?
+The test checks the final date order and the retained duplicate value. It also checks every count in the cleaning report.
+Save tests/test_data.py.
+Before you run the test, do you expect the cleaner to retain two rows or three rows?
+Run the first offline test from the integrated terminal with this command:
+python -m pytest
+What does this command do?
+The command invokes pytest through the Python interpreter in your activated environment. Pytest discovers test functions in the tests folder automatically.
+You should see one passing test. That result proves the cleaner retained the final duplicate row before removing the separate negative-volume row.
+First test not passing?
+Confirm the duplicate mask uses the final timestamp occurrence. Check that the negative-volume condition requires volume to be zero or greater.
+Still stuck? Help me diagnose the first OHLCV cleaning test.
+Test with synthetic data
+The first test proves row cleaning. The second test protects the schema boundary by omitting the required Volume field.
+Place the cursor below the first test in tests/test_data.py.
+Add the missing-column test by pasting this function:
+def test_clean_ohlcv_rejects_missing_required_column() -> None:
+    raw = pd.DataFrame(
+        {
+            "Open": [100.0],
+            "High": [101.0],
+            "Low": [99.0],
+            "Close": [100.0],
+        },
+        index=pd.to_datetime(["2024-01-01"]),
+    )
+
+    try:
+        clean_ohlcv(raw)
+    except ValueError as error:
+        assert "Volume" in str(error)
+    else:
+        raise AssertionError("Expected clean_ohlcv() to reject missing Volume.")
+What does this test prove?
+The table deliberately omits Volume. The test only passes when clean_ohlcv() raises a clear error that names the missing field.
+Save tests/test_data.py.
+Before the final run, do you expect either test to contact the market-data source?
+Verify the complete data engine by running the offline test suite again:
+python -m pytest
+What does the final test run prove?
+You should see two passing tests without a market-data download. The synthetic inputs prove chronological sorting, duplicate removal, invalid-row removal, and required-column validation.
+That is a solid checkpoint. Your data engine now rejects known quality problems before they can distort a backtest.
+Two tests not passing?
+Confirm tests/test_data.py imports clean_ohlcv from quantlab.data. Check that both test function names begin with test_.
+Still stuck? Help me diagnose the complete market-data test suite.
+✔️ Awesome, I've got everything!
+Both offline tests pass, so your data contract is protected.
+ⓧ I'd like to double check the full code
+import pandas as pd
+
+from quantlab.data import clean_ohlcv
+
+
+def test_clean_ohlcv_sorts_deduplicates_and_removes_invalid_rows() -> None:
+    raw = pd.DataFrame(
+        {
+            "Open": [103.0, 100.0, 101.0, 102.0],
+            "High": [104.0, 101.0, 102.0, 103.0],
+            "Low": [102.0, 99.0, 100.0, 101.0],
+            "Close": [103.0, 100.0, 101.0, 102.0],
+            "Volume": [-1, 1_000, 1_000, 1_100],
+        },
+        index=pd.to_datetime(
+            ["2024-01-03", "2024-01-01", "2024-01-02", "2024-01-02"]
+        ),
+    )
+
+    cleaned, report = clean_ohlcv(raw)
+
+    assert list(cleaned.index) == list(
+        pd.to_datetime(["2024-01-01", "2024-01-02"])
+    )
+    assert cleaned.loc[pd.Timestamp("2024-01-02"), "Close"] == 102.0
+    assert report == {
+        "input_rows": 4,
+        "duplicate_rows_removed": 1,
+        "invalid_rows_removed": 1,
+        "final_rows": 2,
+        "total_rows_removed": 2,
+    }
+
+
+def test_clean_ohlcv_rejects_missing_required_column() -> None:
+    raw = pd.DataFrame(
+        {
+            "Open": [100.0],
+            "High": [101.0],
+            "Low": [99.0],
+            "Close": [100.0],
+        },
+        index=pd.to_datetime(["2024-01-01"]),
+    )
+
+    try:
+        clean_ohlcv(raw)
+    except ValueError as error:
+        assert "Volume" in str(error)
+    else:
+        raise AssertionError("Expected clean_ohlcv() to reject missing Volume.")
+Take a screenshot of the two passing market-data tests.
+What does the offline test result prove about the data engine?
+Your tracker remains locked, but its first required component is now tested. Next, you will connect this trusted data to a moving-average strategy and see the first backtest result.
+
+## Step 5: Run the Zero-Cost Strategy
+Run the Zero-Cost Strategy
+Your tested data engine can now turn raw market history into clean chronological rows. Those rows still need a strategy before they can answer a research question.
+This step connects the data engine to Backtesting.py through a long-only moving-average crossover. You will run an intentionally incomplete zero-cost baseline so you can see how promising results can depend on execution assumptions.
+In this step, get ready to:
+Create a long-only moving-average crossover strategy.
+Build a research command that uses cleaned market data.
+Assess the limitations of a zero-cost baseline.
+What are we doing in this step?
+Build the moving-average strategy
+A moving average smooths recent prices into a rolling value. Comparing a fast average with a slow average gives the strategy a consistent entry rule and exit rule.
+In the file sidebar from earlier, select the quantlab folder.
+Use the new-file control to create strategy.py inside the quantlab folder.
+Add the imports and rear-looking average helper by pasting this code into quantlab/strategy.py:
+import pandas as pd
+from backtesting import Strategy
+from backtesting.lib import crossover
+
+def simple_moving_average(values, window: int):
+    return pd.Series(values).rolling(
+        window=window,
+        min_periods=window,
+    ).sum() / window
+What does this code do?
+The Pandas series gives the helper access to a rolling window of closing prices.
+The window value controls how many observations contribute to each average.
+The min_periods=window setting waits for a complete window before returning an average.
+Dividing the rolling sum by window produces a rear-looking simple moving average.
+Save quantlab/strategy.py.
+Check the helper's syntax by running this command:
+python -m py_compile quantlab/strategy.py
+What does this command do?
+The Python compiler checks whether quantlab/strategy.py contains valid syntax. It returns control to the terminal when the file compiles successfully.
+You should return to the terminal prompt without a traceback. That confirms the helper is valid Python code.
+Seeing a syntax problem?
+Check that every opening parenthesis in simple_moving_average() has a matching closing parenthesis.
+Check that the return expression remains indented inside the function.
+Use this if the compiler still reports a problem: Help me find the syntax problem in my moving-average helper.
+The helper calculates one average at a time. The strategy class keeps both averages available as each new bar becomes visible.
+Place the strategy class below simple_moving_average() by pasting this code:
+class MovingAverageCrossover(Strategy):
+    fast_window = 20
+    slow_window = 50
+
+    def init(self) -> None:
+        self.fast_average = self.I(
+            simple_moving_average,
+            self.data.Close,
+            self.fast_window,
+            name=f"SMA-{self.fast_window}",
+        )
+        self.slow_average = self.I(
+            simple_moving_average,
+            self.data.Close,
+            self.slow_window,
+            name=f"SMA-{self.slow_window}",
+        )
+
+    def next(self) -> None:
+        if crossover(self.fast_average, self.slow_average) and not self.position:
+            self.buy()
+        elif crossover(self.slow_average, self.fast_average) and self.position:
+            self.position.close()
+How does the crossover work?
+The 20-observation average reacts faster to recent prices.
+The 50-observation average represents the slower trend.
+The init() method registers both rolling indicators with the backtest engine.
+The next() method buys when the fast average crosses above the slow average while the strategy is flat.
+A downward crossover closes the existing long position. The strategy never opens a short position.
+Save quantlab/strategy.py.
+Check the completed strategy's syntax by running this command:
+python -m py_compile quantlab/strategy.py
+What does this command confirm?
+This syntax check now covers the helper plus the complete MovingAverageCrossover class. A clean return to the prompt confirms that Python can compile the whole strategy module.
+You should return to the terminal prompt without a traceback. Your strategy module is ready for the research command.
+Strategy module not compiling?
+Check that MovingAverageCrossover starts at the left edge of the file.
+Check that the bodies of init() and next() use consistent indentation.
+Use this if the class still fails to compile: Help me debug my MovingAverageCrossover class.
+How does the strategy decide when to enter and exit a position?
+✔️ Awesome, I've got everything!
+Your strategy file now contains the rolling-average helper plus the complete long-only crossover class.
+ⓧ I'd like to double check the full code
+import pandas as pd
+from backtesting import Strategy
+from backtesting.lib import crossover
+
+
+def simple_moving_average(values, window: int):
+    return pd.Series(values).rolling(
+        window=window,
+        min_periods=window,
+    ).sum() / window
+
+
+class MovingAverageCrossover(Strategy):
+    fast_window = 20
+    slow_window = 50
+
+    def init(self) -> None:
+        self.fast_average = self.I(
+            simple_moving_average,
+            self.data.Close,
+            self.fast_window,
+            name=f"SMA-{self.fast_window}",
+        )
+        self.slow_average = self.I(
+            simple_moving_average,
+            self.data.Close,
+            self.slow_window,
+            name=f"SMA-{self.slow_window}",
+        )
+
+    def next(self) -> None:
+        if crossover(self.fast_average, self.slow_average) and not self.position:
+            self.buy()
+        elif crossover(self.slow_average, self.fast_average) and self.position:
+            self.position.close()
+What should match?
+Compare your file with this reference from the first import through self.position.close(). The function names plus the class attributes must match exactly.
+Build the research command
+The command connects your strategy to either downloaded history or a local CSV. Backtesting.py keeps trade_on_close=False by default, so a market order generated from a completed bar fills at the next bar's open.
+Select the quantlab folder in the file sidebar.
+Use the new-file control to create run.py inside the quantlab folder.
+Add the imports plus the command-line parser by pasting this code into quantlab/run.py:
+import argparse
+from pathlib import Path
+
+import pandas as pd
+from backtesting import Backtest
+
+from quantlab.data import download_ohlcv, load_ohlcv_csv
+from quantlab.strategy import MovingAverageCrossover
+
+METRICS = (
+    "Return [%]",
+    "Buy & Hold Return [%]",
+    "Max. Drawdown [%]",
+    "# Trades",
+)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="Run the QuantLab moving-average research experiment."
+    )
+    parser.add_argument("--ticker", default="MSFT")
+    parser.add_argument("--period", default="5y")
+    parser.add_argument("--csv", type=Path)
+    parser.add_argument("--cash", type=float, default=10_000.0)
+    parser.add_argument("--fast", type=int, default=20)
+    parser.add_argument("--slow", type=int, default=50)
+    return parser
+What does this code do?
+The imports connect the command to your existing data engine plus the new strategy module.
+The METRICS tuple limits the first comparison to return, buy-and-hold, drawdown, and trade count.
+The parser accepts a ticker or CSV source. It also accepts capital plus configurable moving-average windows.
+The defaults run MSFT over 5y with starting cash of 10000.0.
+Save quantlab/run.py.
+Check the parser's syntax by running this command:
+python -m py_compile quantlab/run.py
+What does this command confirm?
+The compiler checks the imports, metric names, and parser syntax in quantlab/run.py. A clean return confirms the first part of the command is valid.
+You should return to the terminal prompt without a traceback. The parser is ready for the validation and backtest functions.
+Parser not compiling?
+Check that every metric remains inside the METRICS tuple.
+Check that every parser argument remains indented inside build_parser().
+Use this if the parser still fails to compile: Help me debug the parser in quantlab/run.py.
+A research command needs to reject impossible settings before downloading data. It also needs one reusable function that creates the backtest with explicit cost inputs.
+Place the argument checks plus the backtest function below build_parser() by pasting this code:
+def validate_arguments(args: argparse.Namespace) -> None:
+    if args.cash <= 0:
+        raise SystemExit("--cash must be greater than zero.")
+    if args.fast <= 0 or args.slow <= 0:
+        raise SystemExit("Moving-average windows must be greater than zero.")
+    if args.fast >= args.slow:
+        raise SystemExit("--fast must be smaller than --slow.")
+
+
+def run_backtest(
+    data: pd.DataFrame,
+    cash: float,
+    fast_window: int,
+    slow_window: int,
+    commission: float,
+    spread: float,
+) -> tuple[Backtest, pd.Series]:
+    backtest = Backtest(
+        data,
+        MovingAverageCrossover,
+        cash=cash,
+        commission=commission,
+        spread=spread,
+        exclusive_orders=True,
+        finalize_trades=True,
+    )
+    stats = backtest.run(
+        fast_window=fast_window,
+        slow_window=slow_window,
+    )
+    return backtest, stats
+How is the experiment configured?
+The validation function rejects non-positive capital.
+It also requires positive moving-average windows. The fast window must remain smaller than the slow window.
+The run_backtest() function passes cleaned OHLCV data into Backtesting.py.
+The exclusive_orders=True setting keeps the strategy to one active position.
+The finalize_trades=True setting includes any open trade when the data ends.
+Save quantlab/run.py.
+Check both functions by running this command:
+python -m py_compile quantlab/run.py
+What does this command check now?
+The compiler now checks the argument validation plus the reusable backtest function. Returning to the prompt confirms that both function definitions are valid.
+You should return to the terminal prompt without a traceback. The module now has all of the reusable pieces needed by its entry point.
+Backtest function not compiling?
+Check that all six run_backtest() parameters remain inside the function signature.
+Check that the Backtest constructor closes before backtest.run() begins.
+Use this if either function still fails to compile: Help me debug the validation and run_backtest functions.
+The final entry point chooses the data source and runs the strategy with zero commission plus zero spread. It prints only the four baseline metrics needed for this first comparison.
+Place the command entry point below run_backtest() by pasting this code:
+def main() -> None:
+    args = build_parser().parse_args()
+    validate_arguments(args)
+
+    if args.csv:
+        data, quality_report = load_ohlcv_csv(args.csv)
+    else:
+        data, quality_report = download_ohlcv(args.ticker, args.period)
+
+    no_cost_backtest, no_cost_stats = run_backtest(
+        data=data,
+        cash=args.cash,
+        fast_window=args.fast,
+        slow_window=args.slow,
+        commission=0.0,
+        spread=0.0,
+    )
+
+    comparison = pd.DataFrame(
+        {
+            "No costs": [no_cost_stats[metric] for metric in METRICS],
+        },
+        index=METRICS,
+    )
+    comparison.index.name = "Metric"
+
+    print()
+    print("Backtest comparison")
+    print(comparison.round(4).to_string())
+
+
+if __name__ == "__main__":
+    main()
+How does the command run?
+The main() function parses the learner's settings before validating them.
+A supplied CSV uses load_ohlcv_csv(). The default path downloads adjusted history through download_ohlcv().
+The first run passes commission=0.0 plus spread=0.0 into the backtest.
+The final DataFrame places the four selected metrics under the No costs column.
+Save quantlab/run.py.
+Check the completed command's syntax by running this command:
+python -m py_compile quantlab/run.py
+What does this final syntax check prove?
+This check covers the complete module from its imports through the main() call. A clean return confirms that the zero-cost research command is ready to run.
+You should return to the terminal prompt without a traceback. The complete command can now request market data and execute the strategy.
+Entry point not compiling?
+Check that main() starts at the left edge of the file.
+Check that the data-source branches remain indented inside main().
+Use this if the completed module still fails to compile: Help me debug the main function in quantlab/run.py.
+✔️ Awesome, I've got everything!
+Your research command now loads cleaned data, validates its settings, runs the strategy with zero costs, and prints the baseline comparison.
+ⓧ I'd like to double check the full code
+import argparse
+from pathlib import Path
+
+import pandas as pd
+from backtesting import Backtest
+
+from quantlab.data import download_ohlcv, load_ohlcv_csv
+from quantlab.strategy import MovingAverageCrossover
+
+METRICS = (
+    "Return [%]",
+    "Buy & Hold Return [%]",
+    "Max. Drawdown [%]",
+    "# Trades",
+)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="Run the QuantLab moving-average research experiment."
+    )
+    parser.add_argument("--ticker", default="MSFT")
+    parser.add_argument("--period", default="5y")
+    parser.add_argument("--csv", type=Path)
+    parser.add_argument("--cash", type=float, default=10_000.0)
+    parser.add_argument("--fast", type=int, default=20)
+    parser.add_argument("--slow", type=int, default=50)
+    return parser
+
+
+def validate_arguments(args: argparse.Namespace) -> None:
+    if args.cash <= 0:
+        raise SystemExit("--cash must be greater than zero.")
+    if args.fast <= 0 or args.slow <= 0:
+        raise SystemExit("Moving-average windows must be greater than zero.")
+    if args.fast >= args.slow:
+        raise SystemExit("--fast must be smaller than --slow.")
+
+
+def run_backtest(
+    data: pd.DataFrame,
+    cash: float,
+    fast_window: int,
+    slow_window: int,
+    commission: float,
+    spread: float,
+) -> tuple[Backtest, pd.Series]:
+    backtest = Backtest(
+        data,
+        MovingAverageCrossover,
+        cash=cash,
+        commission=commission,
+        spread=spread,
+        exclusive_orders=True,
+        finalize_trades=True,
+    )
+    stats = backtest.run(
+        fast_window=fast_window,
+        slow_window=slow_window,
+    )
+    return backtest, stats
+
+
+def main() -> None:
+    args = build_parser().parse_args()
+    validate_arguments(args)
+
+    if args.csv:
+        data, quality_report = load_ohlcv_csv(args.csv)
+    else:
+        data, quality_report = download_ohlcv(args.ticker, args.period)
+
+    no_cost_backtest, no_cost_stats = run_backtest(
+        data=data,
+        cash=args.cash,
+        fast_window=args.fast,
+        slow_window=args.slow,
+        commission=0.0,
+        spread=0.0,
+    )
+
+    comparison = pd.DataFrame(
+        {
+            "No costs": [no_cost_stats[metric] for metric in METRICS],
+        },
+        index=METRICS,
+    )
+    comparison.index.name = "Metric"
+
+    print()
+    print("Backtest comparison")
+    print(comparison.round(4).to_string())
+
+
+if __name__ == "__main__":
+    main()
+What should match?
+Compare your file from the imports through the final main() call. The metric names, argument defaults, cost values, and strategy parameter names must match this reference.
+Run and question the baseline
+The first download can take a few moments while yfinance fetches the daily history. A stable internet connection lets the data engine complete this request.
+Before you run this, ask yourself whether a strong zero-cost return can support a trustworthy conclusion.
+Run the initial MSFT experiment with this command:
+python -m quantlab.run --ticker MSFT
+What does this command do?
+The module requests adjusted daily history for MSFT through your tested data engine.
+It runs the MovingAverageCrossover strategy with the default 20 and 50 observation windows.
+It applies zero commission plus zero spread to create the baseline.
+Market orders generated from each completed bar fill at the next bar's open.
+You will see a No costs table containing Return [%], Buy & Hold Return [%], Max. Drawdown [%], and # Trades. The numerical values depend on the market history available when you run the command.
+This is the intended shortfall: the simulation excludes commission plus spread. Its result is an optimistic baseline instead of Project 1 completion evidence.
+That is a useful milestone. QuantLab can now turn validated history into a repeatable strategy run while the tracker correctly keeps Project 2 locked.
+Baseline not running?
+Confirm that the terminal prompt still shows the activated .venv environment.
+Check your internet connection if the market-data request does not complete.
+Compare both new files with the full-code tabs if Python reports an import or indentation problem.
+Use this if the experiment still fails: Help me troubleshoot my zero-cost QuantLab run.
+Show your zero-cost metrics table
+Your first strategy run works, but its execution assumptions remain incomplete. Next, you will add explicit costs and save the evidence bundle required to unlock Project 2.
+
+## Step 6: Add Costs and Save Evidence
+Add Costs and Save Evidence
+Your zero-cost baseline now runs on cleaned market data. This step turns that optimistic result into a reproducible comparison that accounts for execution friction.
+Backtesting.py applies commission when trades enter or exit. Spread models the gap between the buying price and the selling price.
+In this step, get ready to:
+Configure a cost-aware backtest.
+Compare no-cost results with cost-aware results.
+Save the evidence bundle required by the completion gate.
+What are we doing in this step?
+Add execution costs and comparison metrics
+A comparison needs one shared list of metrics. The artifact directory also needs a single path that every export uses.
+In the open quantlab/run.py file, replace the import section at the top.
+Add the artifact path and metric definitions by using this code:
+import argparse
+import json
+from pathlib import Path
+
+import pandas as pd
+from backtesting import Backtest
+
+from quantlab.data import download_ohlcv, load_ohlcv_csv
+from quantlab.strategy import MovingAverageCrossover
+
+ARTIFACT_DIR = Path("artifacts")
+METRICS = (
+    "Equity Final [$]",
+    "Return [%]",
+    "Buy & Hold Return [%]",
+    "Sharpe Ratio",
+    "Sortino Ratio",
+    "Max. Drawdown [%]",
+    "# Trades",
+    "Win Rate [%]",
+    "Profit Factor",
+)
+What does this code do?
+The json import supports the quality report and experiment settings document.
+The ARTIFACT_DIR path keeps every evidence file under artifacts/.
+The METRICS tuple defines the nine measurements shown in both comparison columns.
+Save quantlab/run.py.
+Confirm the new configuration loads by running this command in the integrated terminal:
+python -m quantlab.run --ticker MSFT
+What does this command do?
+The selected Python interpreter runs the QuantLab module for MSFT. Reaching the baseline output confirms that the new imports and metric definitions load successfully.
+You should still see the zero-cost baseline complete without a Python syntax error.
+Seeing an import or syntax error?
+Confirm that import json sits directly below import argparse.
+Check that every metric remains inside the parentheses assigned to METRICS.
+Ask for help with the configuration block.
+The runner also needs command-line defaults for execution costs. These rates are transparent demonstration assumptions. They make no claim about a broker's fee schedule.
+In quantlab/run.py, replace the existing build_parser() function with this version:
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="Run the QuantLab moving-average research experiment."
+    )
+    parser.add_argument("--ticker", default="MSFT")
+    parser.add_argument("--period", default="5y")
+    parser.add_argument("--csv", type=Path)
+    parser.add_argument("--cash", type=float, default=10_000.0)
+    parser.add_argument("--fast", type=int, default=20)
+    parser.add_argument("--slow", type=int, default=50)
+    parser.add_argument("--commission", type=float, default=0.001)
+    parser.add_argument("--spread", type=float, default=0.0005)
+    return parser
+How do the cost options work?
+The --commission option defaults to 0.001. This represents a demonstration rate of 0.1%.
+The --spread option defaults to 0.0005. This represents a demonstration rate of 0.05%.
+Both options remain configurable for later experiments.
+Replace the existing validate_arguments() function with this version:
+def validate_arguments(args: argparse.Namespace) -> None:
+    if args.cash <= 0:
+        raise SystemExit("--cash must be greater than zero.")
+    if args.fast <= 0 or args.slow <= 0:
+        raise SystemExit("Moving-average windows must be greater than zero.")
+    if args.fast >= args.slow:
+        raise SystemExit("--fast must be smaller than --slow.")
+    if args.commission < 0 or args.spread < 0:
+        raise SystemExit("--commission and --spread cannot be negative.")
+Why validate the rates?
+Negative commission or spread assumptions would distort the experiment. The final condition stops the run before those invalid values reach the backtest engine.
+Save quantlab/run.py.
+Confirm the new defaults pass validation by running this command:
+python -m quantlab.run --ticker MSFT
+What does this check prove?
+The runner parses the new cost defaults before it loads the data. Reaching the metrics table proves those defaults pass the expanded validation rules.
+You should see the baseline metrics table again. This confirms the new command-line contract is valid.
+Does the runner reject its defaults?
+Check that the commission default is 0.001.
+Check that the spread default is 0.0005.
+Ask for help with the parser or validation logic.
+Run both scenarios and compare the results
+A fair comparison reuses the same data and strategy parameters. Only commission and spread change between the two runs.
+Add this run_backtest() helper between validate_arguments() and main() in quantlab/run.py:
+def run_backtest(
+    data: pd.DataFrame,
+    cash: float,
+    fast_window: int,
+    slow_window: int,
+    commission: float,
+    spread: float,
+) -> tuple[Backtest, pd.Series]:
+    backtest = Backtest(
+        data,
+        MovingAverageCrossover,
+        cash=cash,
+        commission=commission,
+        spread=spread,
+        exclusive_orders=True,
+        finalize_trades=True,
+    )
+    stats = backtest.run(
+        fast_window=fast_window,
+        slow_window=slow_window,
+    )
+    return backtest, stats
+What does this helper control?
+The helper receives one cleaned dataset and one set of strategy windows.
+The commission and spread arguments define the execution assumptions for that run.
+The returned backtest object supports plotting. The returned statistics contain the comparison metrics and trade history.
+Save quantlab/run.py.
+Confirm the helper loads without breaking the existing runner by running this command:
+python -m quantlab.run --ticker MSFT
+What does this run confirm?
+The command imports the new helper before executing main(). Seeing the baseline output confirms that the helper is syntactically valid.
+Seeing a Backtest argument error?
+Confirm that commission and spread are passed directly into Backtest.
+Check that backtest.run() receives fast_window and slow_window.
+Ask for help with the reusable backtest helper.
+The next replacement has two code sections. Paste both sections before saving the file.
+In main(), keep the existing argument parsing and data-loading section.
+Replace the current zero-cost backtest section with these two runs:
+no_cost_backtest, no_cost_stats = run_backtest(
+        data=data,
+        cash=args.cash,
+        fast_window=args.fast,
+        slow_window=args.slow,
+        commission=0.0,
+        spread=0.0,
+    )
+    cost_backtest, cost_stats = run_backtest(
+        data=data,
+        cash=args.cash,
+        fast_window=args.fast,
+        slow_window=args.slow,
+        commission=args.commission,
+        spread=args.spread,
+    )
+Why run the strategy twice?
+The first call preserves the frictionless baseline. The second call applies the configurable commission and spread to the same cleaned data.
+Replace the current metrics output with this comparison section:
+comparison = pd.DataFrame(
+        {
+            "No costs": [no_cost_stats[metric] for metric in METRICS],
+            "Cost aware": [cost_stats[metric] for metric in METRICS],
+        },
+        index=METRICS,
+    )
+    comparison.index.name = "Metric"
+
+    print("Data-quality report")
+    print(json.dumps(quality_report, indent=2))
+    print()
+    print("Backtest comparison")
+    print(comparison.round(4).to_string())
+How is the comparison assembled?
+Each row comes from the shared METRICS tuple.
+The No costs column uses the frictionless statistics.
+The Cost aware column uses the configured execution assumptions.
+Rounding affects the terminal display only. The underlying statistics retain their original precision.
+Save quantlab/run.py.
+Before you run the comparison, do you expect every value to remain identical after execution costs are applied?
+Run the two-scenario experiment with this command:
+python -m quantlab.run --ticker MSFT
+What should this reveal?
+The runner downloads or loads one cleaned dataset. It prints the no-cost and cost-aware statistics beside each other for direct comparison.
+You should see nine metric rows under Backtest comparison. Each row should have a No costs value and a Cost aware value.
+Missing a comparison column?
+Confirm that the comparison dictionary contains both No costs and Cost aware.
+Check that no_cost_stats and cost_stats come from separate calls to run_backtest().
+Ask for help with the comparison table.
+How did execution friction change the backtest?
+Save the evidence and unlock Project 2
+A terminal result can disappear as soon as the window closes. The evidence bundle preserves the input data, assumptions, metrics, trades, and interactive report.
+In main(), confirm that ARTIFACT_DIR.mkdir(parents=True, exist_ok=True) appears immediately after argument validation.
+Add the evidence export section below the comparison output:
+data.to_csv(ARTIFACT_DIR / "cleaned_ohlcv.csv")
+    comparison.to_csv(ARTIFACT_DIR / "metrics_comparison.csv")
+    cost_stats["_trades"].to_csv(ARTIFACT_DIR / "trades.csv", index=False)
+
+    experiment = {
+        "source": source,
+        "period": args.period,
+        "strategy": "MovingAverageCrossover-v1",
+        "fast_window": args.fast,
+        "slow_window": args.slow,
+        "starting_cash": args.cash,
+        "commission_rate": args.commission,
+        "spread_rate": args.spread,
+        "execution": "next-bar market order",
+        "positioning": "long-only",
+        "quality_report": quality_report,
+        "artifacts": [
+            "cleaned_ohlcv.csv",
+            "metrics_comparison.csv",
+            "trades.csv",
+            "experiment.json",
+            "cost_aware_backtest.html",
+        ],
+    }
+    (ARTIFACT_DIR / "experiment.json").write_text(
+        json.dumps(experiment, indent=2) + "\n",
+        encoding="utf-8",
+    )
+What evidence does this preserve?
+The cleaned CSV preserves the exact chronological OHLCV dataset used by both runs.
+The comparison CSV preserves all nine metrics for both execution assumptions.
+The trades CSV preserves the cost-aware trade history.
+The experiment document records the source, parameters, assumptions, quality report, and expected artifact names.
+Save quantlab/run.py.
+Create the first four evidence files by running this command:
+python -m quantlab.run --ticker MSFT
+What does this run save?
+The command reruns both scenarios with the default windows. It writes the cleaned data, metrics, cost-aware trades, and experiment settings under artifacts/.
+Expand the artifacts folder in the VS Code Explorer.
+Open experiment.json from the Explorer.
+You should see cleaned_ohlcv.csv, metrics_comparison.csv, trades.csv, and experiment.json in the folder.
+The experiment settings should record windows of 20 and 50. They should also record commission 0.001 and spread 0.0005.
+Missing an evidence file?
+Confirm that the three CSV export calls remain inside main().
+Check that experiment.json is written through ARTIFACT_DIR.
+Ask for help with the evidence exports.
+The fifth artifact turns the cost-aware run into an interactive report. Its drawdown view makes the downside path visible in the browser.
+Add the plotting section below the experiment.json export:
+cost_backtest.plot(
+        results=cost_stats,
+        filename=str(ARTIFACT_DIR / "cost_aware_backtest.html"),
+        plot_drawdown=True,
+        open_browser=True,
+    )
+
+    print()
+    print("Saved the QuantLab evidence bundle under artifacts/.")
+What does the plot export do?
+The plot uses the cost-aware statistics from the second backtest.
+The filename places the interactive report at artifacts/cost_aware_backtest.html.
+The drawdown option adds the decline from prior equity peaks.
+The browser option opens the saved report after the run completes.
+The final quantlab/run.py file should now contain the complete cost-aware experiment runner.
+✔️ Awesome, I've got everything!
+Save quantlab/run.py.
+Continue to the final verification below.
+ⓧ I'd like to double check the full code
+import argparse
+import json
+from pathlib import Path
+
+import pandas as pd
+from backtesting import Backtest
+
+from quantlab.data import download_ohlcv, load_ohlcv_csv
+from quantlab.strategy import MovingAverageCrossover
+
+ARTIFACT_DIR = Path("artifacts")
+METRICS = (
+    "Equity Final [$]",
+    "Return [%]",
+    "Buy & Hold Return [%]",
+    "Sharpe Ratio",
+    "Sortino Ratio",
+    "Max. Drawdown [%]",
+    "# Trades",
+    "Win Rate [%]",
+    "Profit Factor",
+)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="Run the QuantLab moving-average research experiment."
+    )
+    parser.add_argument("--ticker", default="MSFT")
+    parser.add_argument("--period", default="5y")
+    parser.add_argument("--csv", type=Path)
+    parser.add_argument("--cash", type=float, default=10_000.0)
+    parser.add_argument("--fast", type=int, default=20)
+    parser.add_argument("--slow", type=int, default=50)
+    parser.add_argument("--commission", type=float, default=0.001)
+    parser.add_argument("--spread", type=float, default=0.0005)
+    return parser
+
+
+def validate_arguments(args: argparse.Namespace) -> None:
+    if args.cash <= 0:
+        raise SystemExit("--cash must be greater than zero.")
+    if args.fast <= 0 or args.slow <= 0:
+        raise SystemExit("Moving-average windows must be greater than zero.")
+    if args.fast >= args.slow:
+        raise SystemExit("--fast must be smaller than --slow.")
+    if args.commission < 0 or args.spread < 0:
+        raise SystemExit("--commission and --spread cannot be negative.")
+
+
+def run_backtest(
+    data: pd.DataFrame,
+    cash: float,
+    fast_window: int,
+    slow_window: int,
+    commission: float,
+    spread: float,
+) -> tuple[Backtest, pd.Series]:
+    backtest = Backtest(
+        data,
+        MovingAverageCrossover,
+        cash=cash,
+        commission=commission,
+        spread=spread,
+        exclusive_orders=True,
+        finalize_trades=True,
+    )
+    stats = backtest.run(
+        fast_window=fast_window,
+        slow_window=slow_window,
+    )
+    return backtest, stats
+
+
+def main() -> None:
+    args = build_parser().parse_args()
+    validate_arguments(args)
+    ARTIFACT_DIR.mkdir(parents=True, exist_ok=True)
+
+    if args.csv:
+        data, quality_report = load_ohlcv_csv(args.csv)
+        source = {"kind": "csv", "value": str(args.csv)}
+    else:
+        data, quality_report = download_ohlcv(args.ticker, args.period)
+        source = {"kind": "yfinance", "value": args.ticker}
+
+    no_cost_backtest, no_cost_stats = run_backtest(
+        data=data,
+        cash=args.cash,
+        fast_window=args.fast,
+        slow_window=args.slow,
+        commission=0.0,
+        spread=0.0,
+    )
+    cost_backtest, cost_stats = run_backtest(
+        data=data,
+        cash=args.cash,
+        fast_window=args.fast,
+        slow_window=args.slow,
+        commission=args.commission,
+        spread=args.spread,
+    )
+
+    comparison = pd.DataFrame(
+        {
+            "No costs": [no_cost_stats[metric] for metric in METRICS],
+            "Cost aware": [cost_stats[metric] for metric in METRICS],
+        },
+        index=METRICS,
+    )
+    comparison.index.name = "Metric"
+
+    print("Data-quality report")
+    print(json.dumps(quality_report, indent=2))
+    print()
+    print("Backtest comparison")
+    print(comparison.round(4).to_string())
+
+    data.to_csv(ARTIFACT_DIR / "cleaned_ohlcv.csv")
+    comparison.to_csv(ARTIFACT_DIR / "metrics_comparison.csv")
+    cost_stats["_trades"].to_csv(ARTIFACT_DIR / "trades.csv", index=False)
+
+    experiment = {
+        "source": source,
+        "period": args.period,
+        "strategy": "MovingAverageCrossover-v1",
+        "fast_window": args.fast,
+        "slow_window": args.slow,
+        "starting_cash": args.cash,
+        "commission_rate": args.commission,
+        "spread_rate": args.spread,
+        "execution": "next-bar market order",
+        "positioning": "long-only",
+        "quality_report": quality_report,
+        "artifacts": [
+            "cleaned_ohlcv.csv",
+            "metrics_comparison.csv",
+            "trades.csv",
+            "experiment.json",
+            "cost_aware_backtest.html",
+        ],
+    }
+    (ARTIFACT_DIR / "experiment.json").write_text(
+        json.dumps(experiment, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+    cost_backtest.plot(
+        results=cost_stats,
+        filename=str(ARTIFACT_DIR / "cost_aware_backtest.html"),
+        plot_drawdown=True,
+        open_browser=True,
+    )
+
+    print()
+    print("Saved the QuantLab evidence bundle under artifacts/.")
+
+
+if __name__ == "__main__":
+    main()
+How to use this reference
+Compare the functions and constants in your file with this complete version. Pay close attention to indentation inside main().
+Before you test the full experiment, do you expect the existing data-engine tests to remain green after these runner changes?
+Run the offline test suite with this command:
+python -m pytest
+What does this test protect?
+The selected Python interpreter runs the existing synthetic-data tests. This checks that the cost-aware runner changes did not break OHLCV sorting, duplicate removal, invalid-row removal, or required-column validation.
+You should see pytest discover tests/test_data.py and report two passing tests.
+Do the offline tests fail?
+Confirm that quantlab/data.py and tests/test_data.py remain unchanged.
+Check that the integrated terminal still shows the activated .venv.
+Ask for help with the failing test output.
+Before you run the completed experiment, do you expect the browser report and all five evidence files to be created?
+Run the completed MSFT experiment with this command:
+python -m quantlab.run --ticker MSFT
+What does the completed experiment do?
+The command runs both cost scenarios before saving the evidence bundle. It then creates the cost-aware HTML report and opens it in your default browser.
+The first network-backed run can take a little longer while the market history downloads. A brief wait during this command is expected.
+You should see the interactive report open from artifacts/cost_aware_backtest.html with the drawdown view included. The terminal should confirm that the evidence bundle was saved.
+Report missing or browser staying closed?
+Confirm that the terminal reached the final evidence-bundle message.
+Open artifacts/cost_aware_backtest.html from the VS Code Explorer if the browser did not open automatically.
+Ask for help with the plot export.
+Take a screenshot of the cost-aware backtest report.
+The evidence bundle now gives the tracker everything it requires. Before you run the completion command, do you think Project 2 remains locked or becomes Active?
+Pass the Project 1 completion gate by running this command:
+python project_tracker.py complete 1
+What does the completion command verify?
+The tracker checks for every required path under artifacts/ before it updates local progress. A successful check writes Project 1 to .quantlab_progress.json.
+You should see 1/4 complete on the progress board. Project 1 should show Complete. Project 2 should show Active.
+Does the tracker still refuse completion?
+Read the missing-file list printed by the tracker.
+Confirm that all five named files exist directly inside artifacts/.
+Rerun the completed MSFT experiment after fixing any missing export.
+Ask for help with the evidence gate.
+That's the evidence gate cleared. Your reproducible backtest is saved, and Project 2 is now ready for the confidence-engine work.
+
+## Secret mission
+Test Parameter Sensitivity
+A strong result from one moving-average pair can depend on that exact choice. In this secret mission, you will compare the original 20/50 baseline with a nearby 10/30 configuration and document whether the conclusion survives.
+How much of your backtest result depends on the two moving-average windows you selected?
+This parameter sensitivity check preserves your original baseline before testing a nearby configuration. You will finish with a written verdict that separates observed evidence from parameter-selection claims.
+In this secret mission, get ready to:
+Preserve the original 20/50 cost-aware metrics before the experiment artifacts change.
+Run a nearby 10/30 moving-average configuration.
+Compare the cost-aware return, maximum drawdown, trade count, and profit factor.
+Write an evidence verdict with a chronological-validation boundary.
+Why test nearby parameters?
+An in-sample comparison tests multiple settings against the same historical sample. It reveals whether one result depends heavily on one parameter choice.
+This comparison can expose fragility. It cannot establish which windows will perform best on unseen data.
+Preserve the 20/50 baseline
+The experiment runner rewrites the evidence bundle after every successful run. Your original 20/50 metrics need a separate home before you launch the 10/30 experiment.
+In the Explorer sidebar in Visual Studio Code, select artifacts/metrics_comparison.csv.
+Use the Cost aware column for every baseline value.
+Record the value beside Return [%]: your baseline cost-aware return.
+Record the value beside Max. Drawdown [%]: your baseline maximum drawdown.
+Record the value beside # Trades: your baseline trade count.
+Record the value beside Profit Factor: your baseline profit factor.
+Create an experiments folder inside quantlab-ai using the Explorer sidebar.
+You will see the new experiments folder beside artifacts.
+Create ma_sensitivity.md inside the experiments folder using the Explorer sidebar.
+You will see experiments/ma_sensitivity.md open as an empty file.
+Add the populated baseline table to experiments/ma_sensitivity.md by pasting this content:
+# Moving-Average Sensitivity Check
+
+## Baseline: 20/50
+
+| Metric | Cost-aware result |
+| --- | ---: |
+| Return [%] | [[BASELINE_RETURN="your baseline cost-aware return"]] |
+| Maximum drawdown [%] | [[BASELINE_DRAWDOWN="your baseline maximum drawdown"]] |
+| Trade count | [[BASELINE_TRADES="your baseline trade count"]] |
+| Profit factor | [[BASELINE_PROFIT_FACTOR="your baseline profit factor"]] |
+What does this baseline record do?
+The table freezes the four cost-aware measurements needed for the sensitivity comparison. This protects the original 20/50 result when the next run rewrites the files under artifacts/.
+Save experiments/ma_sensitivity.md.
+Confirm the baseline table shows a recorded value in all four result cells.
+Good work. Your original 20/50 evidence now survives the upcoming artifact overwrite.
+Missing a baseline value?
+Confirm that you used the Cost aware column. Check that each value comes from the row with the matching metric name.
+Help me preserve the correct baseline metrics.
+Run the 10/30 configuration
+Shorter windows respond to recent price changes sooner. That can change the number of trades as well as the effect of transaction costs.
+Before you run this, do you expect the 10/30 result to preserve the broad 20/50 conclusion? Your first instinct is enough.
+Run the nearby window pair with the existing runner by entering this command in the integrated terminal:
+python -m quantlab.run --ticker MSFT --fast 10 --slow 30
+What does this command change?
+The --fast option sets the fast moving average to 10 observations. The --slow option sets the slow moving average to 30 observations.
+The runner keeps the same cost assumptions. It rewrites the five experiment artifacts with the new window pair.
+You will see a fresh data-quality report followed by the no-cost and cost-aware comparison.
+Your browser opens the new interactive Backtesting.py report. The files under artifacts/ now reflect the 10/30 experiment.
+Sensitivity run did not finish?
+A failed market-data download can stop the experiment before the artifacts are rewritten. Confirm that your internet connection is available before rerunning the same command.
+Help me debug the 10/30 sensitivity run.
+Switch back to Visual Studio Code.
+Select artifacts/experiment.json in the Explorer sidebar.
+Confirm fast_window is 10.
+Confirm slow_window is 30.
+Those two values prove that the current evidence bundle belongs to the sensitivity run.
+Select artifacts/metrics_comparison.csv in the Explorer sidebar.
+Record the new Cost aware value beside Return [%]: your 10/30 cost-aware return.
+Record the new Cost aware value beside Max. Drawdown [%]: your 10/30 maximum drawdown.
+Record the new Cost aware value beside # Trades: your 10/30 trade count.
+Record the new Cost aware value beside Profit Factor: your 10/30 profit factor.
+Return to experiments/ma_sensitivity.md.
+Place your cursor below the baseline table.
+Add the sensitivity results by pasting this content:
+## Sensitivity Run: 10/30
+
+| Metric | Cost-aware result |
+| --- | ---: |
+| Return [%] | [[SENSITIVITY_RETURN="your 10/30 cost-aware return"]] |
+| Maximum drawdown [%] | [[SENSITIVITY_DRAWDOWN="your 10/30 maximum drawdown"]] |
+| Trade count | [[SENSITIVITY_TRADES="your 10/30 trade count"]] |
+| Profit factor | [[SENSITIVITY_PROFIT_FACTOR="your 10/30 profit factor"]] |
+What does this comparison capture?
+The second table uses the same four cost-aware measurements as the baseline. Matching rows make changes in return, risk, trading activity, and trade quality easier to identify.
+Save experiments/ma_sensitivity.md.
+Confirm the file now shows separate 20/50 and 10/30 result tables.
+The sensitivity run is complete. Both configurations now have a durable comparison record.
+Do the two tables look inconsistent?
+Check that both tables use values from the Cost aware column. Confirm that each metric appears once under each configuration.
+Help me check my sensitivity tables.
+Write the evidence verdict
+A useful sensitivity check ends with an interpretation. Your verdict should describe what these two runs show without turning one in-sample comparison into a prediction claim.
+How should you classify the result?
+Use directionally similar when both configurations support the same broad conclusion about performance and risk.
+Use materially different when the return or risk story changes enough to alter your conclusion.
+Use insufficient to judge when the evidence is mixed or too limited for a clear classification.
+Proper parameter selection requires chronological validation on later data. That boundary prevents an attractive in-sample setting from becoming unsupported proof of predictive value.
+Choose the permitted verdict that best matches your comparison: directionally similar, materially different, or insufficient to judge.
+Write one sentence that cites the most important metric changes: your one-sentence evidence note.
+Place your cursor below the 10/30 table in experiments/ma_sensitivity.md.
+Finish the experiment note by pasting this content:
+## Verdict
+
+**Outcome:** [[SENSITIVITY_VERDICT="directionally similar, materially different, or insufficient to judge"]]
+
+**Evidence note:** [[SENSITIVITY_REASON="your one-sentence evidence note"]]
+
+**Validation boundary:** Parameter selection requires future chronological validation. This in-sample comparison cannot prove predictive value.
+Why include the validation boundary?
+The verdict records what changed in this experiment. The validation boundary records what this experiment cannot establish.
+Together, those statements turn the comparison into a reproducible research note instead of a search for the most flattering settings.
+Save experiments/ma_sensitivity.md.
+Confirm the baseline section lists all four required metrics.
+Confirm the sensitivity section lists all four required metrics.
+Confirm the verdict uses one permitted classification.
+Confirm the validation boundary calls for future chronological validation.
+That is a stronger research record. Your 10/30 experiment now shows what changed while Project 2 remains Active.
+Finding the verdict difficult?
+Compare the direction and size of each metric change. Choose insufficient to judge when those changes point toward conflicting conclusions.
+Help me interpret my sensitivity evidence.
+Take a screenshot of your completed sensitivity note with both result tables and the verdict.
+Why does this sensitivity comparison still require future chronological validation?
+
+## Mission accomplished
+Nice Work!
+Excellent work! Your first QuantLab research workflow is complete.
+You've learned how to:
+Build an evidence-based master tracker that keeps later projects locked until the required artifacts exist.
+Create a tested OHLCV data engine for chronological market history. Use synthetic tests to prove its cleaning rules.
+Run a long-only moving-average crossover with next-bar execution. Measure the effect of transaction costs against the zero-cost result. Save a reusable evidence bundle containing cleaned data, metrics, trades, settings, and an interactive report.
+Complete the optional Secret Mission by comparing the 20/50 baseline with a 10/30 sensitivity run. Document why future parameter selection requires chronological validation.
+Ready to quiz yourself?
+
+## Before you go
+Clean Up Your Resources
+All QuantLab resources stay on your Mac without ongoing service costs. Choose whether to keep the workspace, pause your work, or delete it.
+Resources you used:
+The quantlab-ai workspace containing MASTER_PLAN.md, project_tracker.py, quantlab/, and tests/.
+The .venv/ virtual environment containing the pinned Python dependencies.
+The .quantlab_progress.json tracker record showing Project 1 as complete.
+The artifacts/ evidence bundle from the 10/30 sensitivity run.
+The preserved baseline comparison in experiments/ma_sensitivity.md.
+Keep everything running
+No action is needed. Choose this if you want Project 2 to build directly on your current research workspace.
+Keep the quantlab-ai folder on your Mac.
+Preserve .quantlab_progress.json so the tracker continues to show Project 2 as Active.
+Preserve artifacts/ so the latest sensitivity evidence remains available.
+Preserve experiments/ma_sensitivity.md so the original 20/50 baseline remains available for comparison.
+Pause - I'll come back to this later
+Close your local workspace to pause the project. Every file remains available for your next research session.
+Close the Visual Studio Code window.
+Leave the quantlab-ai folder on your Mac.
+Return to the saved workspace when you are ready to continue with Project 2.
+Your 10/30 sensitivity report remains saved. Your Project 2 unlock state also remains saved.
+Delete - I don't want to use this again
+Removing the local workspace becomes permanent after you empty the Trash. Choose this option only when you no longer need the code, evidence, or Project 2 unlock record.
+Close the Visual Studio Code window.
+In Finder, locate the quantlab-ai folder.
+Move quantlab-ai to Trash.
+Empty your Mac's Trash to remove the folder permanently.
+Search Finder for quantlab-ai to verify the workspace is gone.
+You should find no remaining QuantLab workspace. No remote resource remains to clean up.
+What were the key tools and concepts you learnt in this project?
+How long did it take you to complete this project?
+Thanks for doing this project!

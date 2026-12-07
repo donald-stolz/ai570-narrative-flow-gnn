@@ -1,0 +1,1336 @@
+# Build an Ubuntu Sovereign Dock
+
+## Intro
+30 Second Summary
+A local workspace loses its convenience when every tool needs a separate startup routine before its page works. The first click should take care of that routine.
+In this project, you will build the Sovereign Dock on your Ubuntu desktop. Four service-aware icons recover the required local workloads before opening their interfaces.
+What You'll Build
+A click on any finished icon recovers its service before the matching interface opens in your browser.
+By the end of this project, you'll have:
+Four named application icons in Ubuntu search. They open Docker Control, Penpot, Local AI, or DeepSeek Harness.
+Reliable service recovery starts Portainer, Penpot, Ollama, or Open WebUI when needed. Persistent Sovereign Dock logs capture launcher failures.
+Explicit model choice inside DeepSeek Harness lets you run local qwen3:8b chats. You can deliberately switch to deepseek-flash for a cloud-backed session.
+Secret Mission: Add one Open Sovereign Dock icon that launches all four interfaces.
+Are there any prerequisites?
+Start with an Ubuntu machine where Docker, Portainer, Penpot, Ollama, Open WebUI, Node.js, and DeepSeek Harness already work. Step 1 verifies curl plus xdg-open, with installation help included if either command is missing.
+
+## Step 1: Before We Start
+Before We Start
+Before the hands-on work begins, commit to building the Sovereign Dock with four Ubuntu application icons for Portainer, Penpot, Open WebUI, and DeepSeek Harness. Its local-first startup keeps services on this machine easy to recover while cloud AI remains a deliberate choice.
+What are we doing in this project?
+
+## Step 2: Prepare the Sovereign Dock
+Prepare the Sovereign Dock
+A one-click launcher needs predictable commands. It also needs predictable file locations.
+This step verifies the browser-opening dependencies on your Ubuntu machine. You will also build the shared Bash helper that every Sovereign Dock icon uses.
+In this step, get ready to:
+Verify the tools required by the launchers.
+Create every user-owned Sovereign Dock directory.
+Build the executable launcher library.
+What are we doing in this step?
+Verify the required tools
+The Sovereign Dock relies on Docker Engine, Docker Compose, Ollama, Node.js, curl, and xdg-open. These checks confirm that Ubuntu can find each command before an icon depends on it.
+Check the command paths and installed versions by running:
+command -v docker curl xdg-open ollama
+docker compose version
+node --version
+ollama -v
+What do these checks prove?
+The command -v docker curl xdg-open ollama check prints the path Ubuntu uses for each command.
+The docker compose version check confirms that the Compose plugin is available.
+The node --version check prints the active Node.js version.
+The ollama -v check prints the installed Ollama version.
+You should see filesystem paths for all four commands. You should also see version output from Docker Compose, Node.js, and Ollama.
+Choose the tab that matches the output for curl and xdg-open.
+✔️ Both commands have paths
+Good. Ubuntu can now hand URLs to your preferred browser, so the later icons have the browser-opening tool they need.
+ⓧ One or both commands are missing
+Ubuntu supplies curl through the curl package. It supplies xdg-open through the xdg-utils package.
+Refresh Ubuntu's package information by running:
+sudo apt update
+What does this command do?
+The sudo apt update command refreshes the signed package information available to Ubuntu. This prepares the package manager to locate the required packages.
+Accept the installation if Ubuntu asks for confirmation.
+Install the missing browser-opening dependencies by running:
+sudo apt install curl xdg-utils
+What does this command install?
+The curl package provides the HTTP checks used by the launcher library. The xdg-utils package provides xdg-open for opening each ready interface.
+Repeat the tool checks after the installation by running:
+command -v docker curl xdg-open ollama
+docker compose version
+node --version
+ollama -v
+What should I see now?
+You should now see paths for curl and xdg-open. The version checks should still complete beneath those paths.
+Still missing a command?
+Check that both package commands completed without a failure message.
+Confirm that your Ubuntu account can use administrator privileges for package installation.
+Still stuck? Help me troubleshoot the missing Sovereign Dock dependencies.
+Create the Sovereign Dock directories
+The XDG Base Directory convention keeps user-owned application data under your home directory. The logs use XDG_STATE_HOME when it has a value.
+Create the launcher, application, icon, and log directories by running:
+mkdir -p "$HOME/.local/bin" "$HOME/.local/share/applications" "$HOME/.local/share/sovereign-dock/icons" "${XDG_STATE_HOME:-$HOME/.local/state}/sovereign-dock"
+What does this command create?
+The /home/tonle/.local/bin directory holds the launcher scripts created later.
+The /home/tonle/.local/share/applications directory holds the Ubuntu application entries.
+The /home/tonle/.local/share/sovereign-dock/icons directory holds the SVG icons.
+The /home/tonle/.local/state/sovereign-dock directory holds persistent launcher logs when XDG_STATE_HOME is unset.
+The terminal should return to its prompt without an error. Those user-owned locations are now ready for the Sovereign Dock files.
+Could not create a directory?
+Check that the command uses $HOME for every user-owned path.
+Confirm that your account can write inside /home/tonle/.local.
+Still stuck? Help me troubleshoot the Sovereign Dock directories.
+Create the launcher library
+Every later icon needs the same logging, readiness, and browser-opening behavior. The launcher library centralizes those jobs so each wrapper script can focus on one service.
+Create /home/tonle/.local/share/sovereign-dock/launcher-lib.sh in your Ubuntu text editor with this first section:
+#!/usr/bin/env bash
+set -u
+
+STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
+LOG_DIR="$STATE_HOME/sovereign-dock"
+mkdir -p "$LOG_DIR"
+
+use_log() {
+  local name="$1"
+  exec >>"$LOG_DIR/$name.log" 2>&1
+}
+
+url_ready() {
+  local url="$1"
+  local insecure="${2:-false}"
+
+  if [[ "$insecure" == "true" ]]; then
+    curl --insecure --silent --fail --output /dev/null "$url"
+  else
+    curl --silent --fail --output /dev/null "$url"
+  fi
+}
+What does this section do?
+The STATE_HOME value respects XDG_STATE_HOME when it is configured.
+The LOG_DIR value points every launcher at the Sovereign Dock logs.
+The use_log() function sends standard output and error output into a launcher-specific log file.
+The url_ready() function asks curl whether a local interface returns a successful HTTP response.
+Add the remaining functions one blank line below the first section:
+wait_for_url() {
+  local url="$1"
+  local insecure="${2:-false}"
+  local attempts="${3:-60}"
+  local attempt
+
+  for ((attempt = 1; attempt <= attempts; attempt++)); do
+    if url_ready "$url" "$insecure"; then
+      return 0
+    fi
+    sleep 1
+  done
+
+  return 1
+}
+
+open_url() {
+  local url="$1"
+  xdg-open "$url" >/dev/null 2>&1 &
+}
+How do the remaining functions help?
+The wait_for_url() function retries the readiness check once per second.
+The attempts value sets the maximum number of checks.
+The attempt value tracks the current check inside the loop.
+The open_url() function hands a ready URL to the preferred browser without blocking the launcher.
+✔️ Awesome, I've got everything!
+The logging, readiness, retry, and browser-opening helpers are all in place.
+ⓧ I'd like to double check the full code
+Compare /home/tonle/.local/share/sovereign-dock/launcher-lib.sh with this complete reference:
+#!/usr/bin/env bash
+set -u
+
+STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
+LOG_DIR="$STATE_HOME/sovereign-dock"
+mkdir -p "$LOG_DIR"
+
+use_log() {
+  local name="$1"
+  exec >>"$LOG_DIR/$name.log" 2>&1
+}
+
+url_ready() {
+  local url="$1"
+  local insecure="${2:-false}"
+
+  if [[ "$insecure" == "true" ]]; then
+    curl --insecure --silent --fail --output /dev/null "$url"
+  else
+    curl --silent --fail --output /dev/null "$url"
+  fi
+}
+
+wait_for_url() {
+  local url="$1"
+  local insecure="${2:-false}"
+  local attempts="${3:-60}"
+  local attempt
+
+  for ((attempt = 1; attempt <= attempts; attempt++)); do
+    if url_ready "$url" "$insecure"; then
+      return 0
+    fi
+    sleep 1
+  done
+
+  return 1
+}
+
+open_url() {
+  local url="$1"
+  xdg-open "$url" >/dev/null 2>&1 &
+}
+Save /home/tonle/.local/share/sovereign-dock/launcher-lib.sh.
+Make the launcher library executable by running:
+chmod +x "$HOME/.local/share/sovereign-dock/launcher-lib.sh"
+What does this command do?
+The chmod +x command adds executable permission to the launcher library. Later wrapper scripts can load its functions from a stable path.
+The terminal should return to its prompt without an error. Your shared launcher library is now executable.
+Could not save or make the library executable?
+Confirm that the file is saved at /home/tonle/.local/share/sovereign-dock/launcher-lib.sh.
+Check that the filename ends with launcher-lib.sh.
+Still stuck? Help me troubleshoot the launcher library.
+Before you test the browser handoff, do you expect the URL to stay in the terminal or open in your preferred browser?
+Verify the browser handoff with the working Penpot interface by running:
+xdg-open http://127.0.0.1:9001
+What does this command do?
+The xdg-open command asks your Ubuntu desktop session to open the URL with its preferred browser. The launcher library uses the same handoff after a service passes its readiness check.
+Your default browser should open the working Penpot interface at http://127.0.0.1:9001. That confirms the Sovereign Dock can hand a ready local service to your browser.
+Penpot did not open?
+Check that the earlier tool output included a path for xdg-open.
+Confirm that the existing Penpot interface still responds at http://127.0.0.1:9001.
+Still stuck? Help me troubleshoot the Penpot browser handoff.
+Take a screenshot of Penpot opened by xdg-open.
+How does the launcher library prepare the later icons?
+The Sovereign Dock foundation is ready. Next up, you will build the Docker Control icon and reveal why a URL-only launcher falls short.
+
+## Step 3: Build the First Icon and Expose Its Limitation
+Build the First Icon and Expose Its Limitation
+The Sovereign Dock foundation is ready from the previous step. It can already open a loopback URL in your browser.
+A URL-only icon looks convincing while Portainer Community Edition is already running. In this step, you'll build that simple version before stopping the container to test whether the icon can recover the service.
+In this step, get ready to:
+Create the Docker Control icon files.
+Open the working Portainer interface from Ubuntu's application search.
+Stop Portainer to test whether the URL-only icon can recover it.
+What are we doing in this step?
+Create the Docker Control files
+Each Ubuntu application icon needs artwork plus a Desktop Entry file. The artwork makes the result recognisable in application search.
+The icon uses an SVG image that stays sharp at different display sizes. Its container-inspired shapes make Docker Control easy to spot.
+Create /home/tonle/.local/share/sovereign-dock/icons/portainer.svg inside the existing Sovereign Dock icons directory using your text editor.
+Paste this SVG into the new file:
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="24" fill="#0b6fb8"/>
+  <g fill="#ffffff">
+    <rect x="24" y="35" width="24" height="18" rx="3"/>
+    <rect x="52" y="35" width="24" height="18" rx="3"/>
+    <rect x="80" y="35" width="24" height="18" rx="3"/>
+    <rect x="38" y="57" width="24" height="18" rx="3"/>
+    <rect x="66" y="57" width="24" height="18" rx="3"/>
+    <path d="M22 82h84c-7 17-22 26-42 26S29 99 22 82z"/>
+  </g>
+</svg>
+How does this icon work?
+The outer rect creates the rounded blue background.
+The white rectangles suggest container tiles.
+The curved path gives the icon a recognisable base.
+The viewBox="0 0 128 128" keeps every shape positioned within the same square canvas.
+Save /home/tonle/.local/share/sovereign-dock/icons/portainer.svg.
+Confirm your editor shows the saved portainer.svg file at the full path above.
+You should see portainer.svg in your editor at the Sovereign Dock icons path, which proves the artwork is saved in the directory Ubuntu will use.
+Icon file not saving?
+Check that the destination ends with /home/tonle/.local/share/sovereign-dock/icons/portainer.svg.
+Switch back to the Sovereign Dock icons directory from the previous step if your editor opened a different location.
+Still stuck? Help me save the Portainer SVG in the correct Sovereign Dock directory.
+The Desktop Entry file connects a searchable application name to an executable command. This first version uses xdg-open to send Portainer's loopback address directly to your default browser.
+Create /home/tonle/.local/share/applications/tonle-sovereign-portainer.desktop inside the existing per-user applications directory using your text editor.
+Paste this Desktop Entry into the new file:
+[Desktop Entry]
+Version=1.5
+Type=Application
+Name=Docker Control
+Exec=xdg-open https://127.0.0.1:9443
+Icon=/home/tonle/.local/share/sovereign-dock/icons/portainer.svg
+Terminal=false
+What does this entry control?
+The Version=1.5 line declares the Desktop Entry specification version.
+The Type=Application line makes the entry launch an application command.
+The Name=Docker Control line supplies the name shown in Ubuntu's application search.
+The Exec=xdg-open https://127.0.0.1:9443 line sends Portainer's address to your preferred browser.
+The Icon=/home/tonle/.local/share/sovereign-dock/icons/portainer.svg line connects the application entry to your new artwork.
+The Terminal=false line prevents a terminal window from appearing when you activate the icon.
+Save /home/tonle/.local/share/applications/tonle-sovereign-portainer.desktop.
+Confirm your editor shows the saved tonle-sovereign-portainer.desktop file at the full path above.
+You should see the Desktop Entry file under /home/tonle/.local/share/applications, which proves the per-user launcher definition is in place.
+Desktop Entry not saving?
+Check that the filename ends with .desktop.
+Confirm the file is inside /home/tonle/.local/share/applications.
+Still stuck? Help me check my Docker Control Desktop Entry.
+✔️ Awesome, I've got everything!
+Your two new Docker Control files are saved. The launcher library from the previous step remains unchanged.
+ⓧ I'd like to double check the full code
+Compare your two new files plus the existing launcher library with these complete versions:
+[Desktop Entry]
+Version=1.5
+Type=Application
+Name=Docker Control
+Exec=xdg-open https://127.0.0.1:9443
+Icon=/home/tonle/.local/share/sovereign-dock/icons/portainer.svg
+Terminal=false
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="24" fill="#0b6fb8"/>
+  <g fill="#ffffff">
+    <rect x="24" y="35" width="24" height="18" rx="3"/>
+    <rect x="52" y="35" width="24" height="18" rx="3"/>
+    <rect x="80" y="35" width="24" height="18" rx="3"/>
+    <rect x="38" y="57" width="24" height="18" rx="3"/>
+    <rect x="66" y="57" width="24" height="18" rx="3"/>
+    <path d="M22 82h84c-7 17-22 26-42 26S29 99 22 82z"/>
+  </g>
+</svg>
+#!/usr/bin/env bash
+set -u
+
+STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
+LOG_DIR="$STATE_HOME/sovereign-dock"
+mkdir -p "$LOG_DIR"
+
+use_log() {
+  local name="$1"
+  exec >>"$LOG_DIR/$name.log" 2>&1
+}
+
+url_ready() {
+  local url="$1"
+  local insecure="${2:-false}"
+
+  if [[ "$insecure" == "true" ]]; then
+    curl --insecure --silent --fail --output /dev/null "$url"
+  else
+    curl --silent --fail --output /dev/null "$url"
+  fi
+}
+
+wait_for_url() {
+  local url="$1"
+  local insecure="${2:-false}"
+  local attempts="${3:-60}"
+  local attempt
+
+  for ((attempt = 1; attempt <= attempts; attempt++)); do
+    if url_ready "$url" "$insecure"; then
+      return 0
+    fi
+    sleep 1
+  done
+
+  return 1
+}
+
+open_url() {
+  local url="$1"
+  xdg-open "$url" >/dev/null 2>&1 &
+}
+The Desktop Entry should use the direct Portainer URL at this stage. The launcher library should still match the file you completed earlier.
+Refresh and activate the icon
+Ubuntu stores per-user application entries under your local data directory. The desktop database utility refreshes its cache when that utility is available.
+Refresh the per-user desktop database by running this command when update-desktop-database is available:
+update-desktop-database "$HOME/.local/share/applications"
+What does this command do?
+The command updates the cache of MIME types handled by desktop files. It points the utility at your per-user applications directory.
+Desktop database utility unavailable?
+Continue to Ubuntu's application search if the utility is unavailable.
+Still stuck? Help me check why my per-user Desktop Entry is not appearing.
+Bring up Ubuntu's application search from the desktop.
+Search for Docker Control.
+Activate the result named Docker Control.
+Follow your browser's on-screen route to continue to https://127.0.0.1:9443 if a certificate warning appears.
+Confirm the Portainer interface loads in the browser.
+Your first Sovereign Dock icon works while Portainer is running. The browser reaches the live control panel through the address stored in the Desktop Entry.
+Why might the browser warn you?
+Portainer generates a self-signed certificate for its local HTTPS interface by default. The warning can appear because your browser cannot verify that local certificate through a public certificate authority.
+Stop Portainer and expose the gap
+Stopping a service can feel risky. Docker keeps this existing container available for the next step.
+Stop the Portainer container by running this command:
+docker stop portainer
+What does this command do?
+The docker stop command stops the existing container named portainer. The stopped container remains available for a later docker start command.
+The command should finish without a Docker error. Portainer is now stopped.
+Portainer did not stop?
+Check that the container name in the command is exactly portainer.
+Review any Docker permission message shown in your terminal before retrying the command.
+Still stuck? Help me stop the existing Portainer container.
+Before you activate the icon again, do you expect the URL shortcut to restart Portainer or only send its address to the browser?
+Return to Ubuntu's application search.
+Search for Docker Control.
+Activate the result named Docker Control.
+Refresh the browser tab opened or focused by the icon.
+You'll see that the browser cannot reach https://127.0.0.1:9443. That planned failure is the evidence this step was designed to reveal.
+Why did the icon fail?
+The Desktop Entry successfully ran xdg-open. Its command contains no container inspection or startup logic.
+Portainer has stopped listening at the saved address. A service-aware launcher must start the container before opening the browser.
+Take a screenshot showing that Docker Control cannot reach the stopped Portainer service.
+You now have direct proof that a URL-only icon cannot recover a stopped service. Next up, you'll replace that fragile shortcut with a launcher that starts Portainer before opening it.
+
+## Step 4: Make Portainer and Penpot Self-Starting
+Make Portainer and Penpot Self-Starting
+The URL-only Docker Control icon has exposed its weakness. Portainer Community Edition remains unreachable because a desktop shortcut cannot recover a stopped Docker container.
+A Bash wrapper gives Docker Control a service-aware startup path. You will connect the icon to that wrapper first.
+You will then apply the same pattern to Penpot. Each icon will recover its workload before opening the browser.
+In this step, get ready to:
+Replace the URL-only Docker Control entry with a self-starting launcher.
+Create a Penpot launcher for the existing Compose project.
+Confirm repeated icon clicks reuse the running workloads.
+What are we doing in this step?
+Make Docker Control service-aware
+The launcher library already contains the shared readiness check. The new Portainer script adds container inspection before calling wait_for_url and open_url.
+Why wrapper scripts instead of direct URLs?
+A direct URL entry only asks the browser to open an address. It has no service lifecycle logic.
+A wrapper script can inspect the container. It can start the container before waiting for the HTTPS interface.
+The wrapper also sends diagnostic output to Sovereign Dock logs. That gives each icon a persistent troubleshooting trail.
+Create /home/tonle/.local/bin/sovereign-portainer in your text editor with this code:
+#!/usr/bin/env bash
+set -u
+
+. "$HOME/.local/share/sovereign-dock/launcher-lib.sh"
+use_log portainer
+
+if ! docker inspect --type=container portainer >/dev/null 2>&1; then
+  echo "The Portainer container named portainer does not exist."
+  exit 1
+fi
+
+if [[ "$(docker inspect --type=container --format='{{.State.Running}}' portainer)" != "true" ]]; then
+  docker start portainer
+fi
+
+if wait_for_url "https://127.0.0.1:9443" true 60; then
+  open_url "https://127.0.0.1:9443"
+else
+  echo "Portainer did not become ready at https://127.0.0.1:9443."
+  exit 1
+fi
+What does this launcher do?
+The first dotted command loads the launcher library into the current Bash process.
+The use_log call sends launcher output to portainer.log.
+The first container inspection stops with a clear message when the expected portainer container does not exist.
+The running-state inspection starts the existing container only when its state is not true.
+The readiness check waits for Portainer before the browser opens its local HTTPS address.
+Save /home/tonle/.local/bin/sovereign-portainer.
+Make the Portainer launcher executable by running this command:
+chmod +x "$HOME/.local/bin/sovereign-portainer"
+What does this command do?
+The chmod +x command adds executable permissions to the launcher. Ubuntu can then run the file as an application command.
+Before you run it, predict whether the stopped Portainer container can recover this time.
+Test the new launcher directly by running this command:
+/home/tonle/.local/bin/sovereign-portainer
+What does this command prove?
+This runs the same project-owned script that the finished icon will use. It tests the recovery logic before the desktop entry depends on it.
+You should see the existing portainer container start. Your browser should then open https://127.0.0.1:9443 after the service responds.
+Portainer still not opening?
+Confirm the existing container is named portainer.
+Check /home/tonle/.local/state/sovereign-dock/portainer.log for the launcher's recorded failure.
+Use the browser option that continues to the local site if a certificate warning appears. Portainer uses a self-signed certificate for its default local HTTPS interface.
+Still stuck? Help me troubleshoot the Portainer launcher.
+Replace the contents of /home/tonle/.local/share/applications/tonle-sovereign-portainer.desktop with this updated desktop entry:
+[Desktop Entry]
+Version=1.5
+Type=Application
+Name=Docker Control
+Comment=Start Portainer and open the local Docker control panel
+Exec=/home/tonle/.local/bin/sovereign-portainer
+Icon=/home/tonle/.local/share/sovereign-dock/icons/portainer.svg
+Terminal=false
+What changed in the desktop entry?
+The Exec value now points to the executable Portainer wrapper.
+The Comment value describes the service-aware behavior in Ubuntu.
+The existing Portainer icon path remains unchanged.
+Save /home/tonle/.local/share/applications/tonle-sovereign-portainer.desktop.
+Refresh the per-user desktop database when the utility is available by running this command:
+update-desktop-database "$HOME/.local/share/applications"
+What does this command do?
+The utility updates cache data for desktop files in your per-user applications directory. Ubuntu can also discover the updated entry through desktop file monitoring when this utility is unavailable.
+Return to Ubuntu's application search.
+Type Docker Control.
+Activate the matching application icon.
+You should reach Portainer at https://127.0.0.1:9443. This proves Docker Control now uses the self-starting wrapper.
+Build the Penpot launcher
+The Penpot launcher targets the existing Docker Compose project named penpot. It uses the confirmed Compose file at /home/tonle/penpot/docker-compose.yaml.
+Create /home/tonle/.local/bin/sovereign-penpot in your text editor with this code:
+#!/usr/bin/env bash
+set -u
+
+. "$HOME/.local/share/sovereign-dock/launcher-lib.sh"
+use_log penpot
+
+COMPOSE_FILE="$HOME/penpot/docker-compose.yaml"
+
+if [[ ! -f "$COMPOSE_FILE" ]]; then
+  echo "Penpot Compose file not found: $COMPOSE_FILE"
+  exit 1
+fi
+
+docker compose -p penpot -f "$COMPOSE_FILE" up -d
+
+if wait_for_url "http://127.0.0.1:9001" false 90; then
+  open_url "http://127.0.0.1:9001"
+else
+  echo "Penpot did not become ready at http://127.0.0.1:9001."
+  exit 1
+fi
+What does this launcher do?
+The COMPOSE_FILE variable identifies the learner's existing Penpot configuration.
+The file check prevents Docker Compose from running against a missing configuration.
+The Compose command starts the existing project named penpot in detached mode.
+The readiness check allows up to 90 attempts for the interface at http://127.0.0.1:9001.
+The use_log call records launcher output in penpot.log.
+Save /home/tonle/.local/bin/sovereign-penpot.
+Make the Penpot launcher executable by running this command:
+chmod +x "$HOME/.local/bin/sovereign-penpot"
+What does this command do?
+This grants executable permissions to the Penpot wrapper. The desktop entry can then use the script as its application command.
+Penpot can need several moments to bring its project containers online. The launcher keeps checking the interface during that startup window.
+Before you run it, predict whether the existing Compose project will be reused.
+Test the Penpot launcher directly by running this command:
+/home/tonle/.local/bin/sovereign-penpot
+What does this command prove?
+The script starts the confirmed Compose project from its existing file. It waits for the local Penpot interface before handing the address to the browser.
+You should see the Penpot interface open at http://127.0.0.1:9001. The existing project data remains in place.
+Penpot not becoming ready?
+Confirm /home/tonle/penpot/docker-compose.yaml still exists.
+Check /home/tonle/.local/state/sovereign-dock/penpot.log for output from the Compose startup.
+Still stuck? Help me troubleshoot the Penpot launcher.
+Create /home/tonle/.local/share/sovereign-dock/icons/penpot.svg in your text editor with this SVG:
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="24" fill="#6b46c1"/>
+  <circle cx="47" cy="42" r="22" fill="#ffcf4a"/>
+  <circle cx="81" cy="42" r="22" fill="#ff6b6b" fill-opacity="0.9"/>
+  <circle cx="47" cy="78" r="22" fill="#4fd1c5" fill-opacity="0.9"/>
+  <circle cx="81" cy="78" r="22" fill="#ffffff" fill-opacity="0.86"/>
+</svg>
+What does this SVG create?
+The SVG draws the Penpot application tile from four overlapping circles. Its absolute path lets Ubuntu display the same icon every time.
+Save /home/tonle/.local/share/sovereign-dock/icons/penpot.svg.
+Create /home/tonle/.local/share/applications/tonle-sovereign-penpot.desktop in your text editor with this desktop entry:
+[Desktop Entry]
+Version=1.5
+Type=Application
+Name=Penpot
+Comment=Start the local Penpot stack and open the design canvas
+Exec=/home/tonle/.local/bin/sovereign-penpot
+Icon=/home/tonle/.local/share/sovereign-dock/icons/penpot.svg
+Terminal=false
+How does the Penpot entry work?
+The Name value gives the Ubuntu application its searchable Penpot name.
+The Exec value runs the self-starting Penpot wrapper.
+The Icon value points to the SVG you just saved.
+The Terminal value keeps the launcher graphical.
+Save /home/tonle/.local/share/applications/tonle-sovereign-penpot.desktop.
+Refresh the per-user desktop database when the utility is available by running this command:
+update-desktop-database "$HOME/.local/share/applications"
+What does this command do?
+This refreshes cache data for desktop files in the per-user applications directory. It helps Ubuntu notice the new Penpot entry.
+Return to Ubuntu's application search.
+Type Penpot.
+Activate the matching application icon.
+You should see the existing Penpot interface open at http://127.0.0.1:9001. The Penpot icon now owns the complete startup path.
+Penpot icon missing or blank?
+Confirm the desktop entry is saved at /home/tonle/.local/share/applications/tonle-sovereign-penpot.desktop.
+Confirm the SVG is saved at /home/tonle/.local/share/sovereign-dock/icons/penpot.svg.
+Still stuck? Help me troubleshoot the Penpot application icon.
+✔️ Awesome, I've got everything!
+Great work. Save each launcher file before testing the two icons again.
+ⓧ I'd like to double check the full code
+Compare your final Sovereign Dock files with these references.
+#!/usr/bin/env bash
+set -u
+
+. "$HOME/.local/share/sovereign-dock/launcher-lib.sh"
+use_log portainer
+
+if ! docker inspect --type=container portainer >/dev/null 2>&1; then
+  echo "The Portainer container named portainer does not exist."
+  exit 1
+fi
+
+if [[ "$(docker inspect --type=container --format='{{.State.Running}}' portainer)" != "true" ]]; then
+  docker start portainer
+fi
+
+if wait_for_url "https://127.0.0.1:9443" true 60; then
+  open_url "https://127.0.0.1:9443"
+else
+  echo "Portainer did not become ready at https://127.0.0.1:9443."
+  exit 1
+fi
+#!/usr/bin/env bash
+set -u
+
+. "$HOME/.local/share/sovereign-dock/launcher-lib.sh"
+use_log penpot
+
+COMPOSE_FILE="$HOME/penpot/docker-compose.yaml"
+
+if [[ ! -f "$COMPOSE_FILE" ]]; then
+  echo "Penpot Compose file not found: $COMPOSE_FILE"
+  exit 1
+fi
+
+docker compose -p penpot -f "$COMPOSE_FILE" up -d
+
+if wait_for_url "http://127.0.0.1:9001" false 90; then
+  open_url "http://127.0.0.1:9001"
+else
+  echo "Penpot did not become ready at http://127.0.0.1:9001."
+  exit 1
+fi
+[Desktop Entry]
+Version=1.5
+Type=Application
+Name=Docker Control
+Comment=Start Portainer and open the local Docker control panel
+Exec=/home/tonle/.local/bin/sovereign-portainer
+Icon=/home/tonle/.local/share/sovereign-dock/icons/portainer.svg
+Terminal=false
+[Desktop Entry]
+Version=1.5
+Type=Application
+Name=Penpot
+Comment=Start the local Penpot stack and open the design canvas
+Exec=/home/tonle/.local/bin/sovereign-penpot
+Icon=/home/tonle/.local/share/sovereign-dock/icons/penpot.svg
+Terminal=false
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="24" fill="#0b6fb8"/>
+  <g fill="#ffffff">
+    <rect x="24" y="35" width="24" height="18" rx="3"/>
+    <rect x="52" y="35" width="24" height="18" rx="3"/>
+    <rect x="80" y="35" width="24" height="18" rx="3"/>
+    <rect x="38" y="57" width="24" height="18" rx="3"/>
+    <rect x="66" y="57" width="24" height="18" rx="3"/>
+    <path d="M22 82h84c-7 17-22 26-42 26S29 99 22 82z"/>
+  </g>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="24" fill="#6b46c1"/>
+  <circle cx="47" cy="42" r="22" fill="#ffcf4a"/>
+  <circle cx="81" cy="42" r="22" fill="#ff6b6b" fill-opacity="0.9"/>
+  <circle cx="47" cy="78" r="22" fill="#4fd1c5" fill-opacity="0.9"/>
+  <circle cx="81" cy="78" r="22" fill="#ffffff" fill-opacity="0.86"/>
+</svg>
+#!/usr/bin/env bash
+set -u
+
+STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
+LOG_DIR="$STATE_HOME/sovereign-dock"
+mkdir -p "$LOG_DIR"
+
+use_log() {
+  local name="$1"
+  exec >>"$LOG_DIR/$name.log" 2>&1
+}
+
+url_ready() {
+  local url="$1"
+  local insecure="${2:-false}"
+
+  if [[ "$insecure" == "true" ]]; then
+    curl --insecure --silent --fail --output /dev/null "$url"
+  else
+    curl --silent --fail --output /dev/null "$url"
+  fi
+}
+
+wait_for_url() {
+  local url="$1"
+  local insecure="${2:-false}"
+  local attempts="${3:-60}"
+  local attempt
+
+  for ((attempt = 1; attempt <= attempts; attempt++)); do
+    if url_ready "$url" "$insecure"; then
+      return 0
+    fi
+    sleep 1
+  done
+
+  return 1
+}
+
+open_url() {
+  local url="$1"
+  xdg-open "$url" >/dev/null 2>&1 &
+}
+Prove repeated clicks reuse workloads
+An idempotent launcher reaches the same working state on every click. Repeated activation should reuse the running container or Compose project.
+Activate Docker Control from Ubuntu's application search.
+Activate Docker Control a second time after Portainer opens.
+Activate Penpot from Ubuntu's application search.
+Activate Penpot a second time after the canvas opens.
+Before you check, predict whether the second clicks create new workloads or reuse the running ones.
+Inspect the running workloads by running this command:
+docker ps
+What does this command show?
+The command lists the containers that are currently running. It lets you confirm the two launchers recovered their existing workloads.
+You should see the portainer container running. You should also see the containers from the Penpot project running.
+That confirms the repeated clicks reused the existing workloads. The launchers did not create a second stack.
+The successful launches have also created portainer.log and penpot.log under /home/tonle/.local/state/sovereign-dock.
+Take a screenshot showing Portainer and Penpot open from their Sovereign Dock icons.
+That is the recovery layer working. Docker Control now revives Portainer while Penpot brings its existing Compose project online.
+Next, you will extend the Sovereign Dock with a Local AI icon that recovers its own dependent services.
+
+## Step 5: Add the Local AI Icon
+Add the Local AI Icon
+The Docker Control icon now recovers Portainer. The Penpot icon reuses its existing Penpot stack.
+Local AI has an extra dependency chain. Open WebUI needs a reachable Ollama server. Your latest Docker container listing did not include Open WebUI. This launcher checks the live interfaces before choosing a safe recovery path.
+In this step, get ready to:
+Confirm the qwen3:8b model is available.
+Build the service-aware Local AI launcher.
+Create a working Ubuntu application icon for local chat.
+What are we doing in this step?
+Confirm the local model
+The final check uses qwen3:8b to prove that inference stays on your machine. First, confirm that Ollama already has this model.
+List the models installed in Ollama by running:
+ollama list
+What does this command do?
+The ollama list command shows the local models available to your Ollama server. Finding qwen3:8b here means the final chat test can run without downloading a model first.
+✔️ qwen3:8b is listed
+Ollama already has the model required for the local response test.
+ⓧ qwen3:8b is absent
+Expect the model download to take several minutes. Keep the terminal open until the download completes.
+Download the required local model by running:
+ollama pull qwen3:8b
+What does this command do?
+The ollama pull qwen3:8b command downloads the specified model into Ollama's local model store. The Local AI icon can then use it without a cloud model request.
+Confirm the downloaded model appears by running:
+ollama list
+What does this command do?
+This second model listing confirms that the download completed. You should now find qwen3:8b in the output.
+That local model is ready for the final chat test. Your launcher now has a known inference target to recover.
+Model missing after the download?
+Check that the model download reached completion before you ran the second listing.
+Confirm that both commands use the same Ubuntu account because Ollama stores models for the local installation.
+Still stuck? Help me troubleshoot the Ollama model download.
+What does ollama list confirm about your local model?
+Build the Local AI launcher
+The shared launcher library already provides readiness checks plus persistent logs. This new Bash wrapper uses those helpers to recover Ollama before it checks Open WebUI.
+Create /home/tonle/.local/bin/sovereign-local-ai with your text editor's new-file action.
+Paste the initial Ollama recovery section into the new file:
+#!/usr/bin/env bash
+set -u
+
+. "$HOME/.local/share/sovereign-dock/launcher-lib.sh"
+use_log local-ai
+
+if ! url_ready "http://127.0.0.1:11434/api/tags"; then
+  nohup ollama serve >>"$LOG_DIR/ollama.log" 2>&1 &
+  if ! wait_for_url "http://127.0.0.1:11434/api/tags" false 90; then
+    echo "Ollama did not become ready at http://127.0.0.1:11434."
+    exit 1
+  fi
+fi
+How does Ollama recovery work?
+The launcher loads launcher-lib.sh so it can use url_ready, wait_for_url, and LOG_DIR.
+The url_ready check probes Ollama's local tags endpoint before starting another process.
+The background server writes to ollama.log. The readiness loop gives Ollama up to 90 attempts to respond.
+Save /home/tonle/.local/bin/sovereign-local-ai.
+Make the launcher executable by running:
+chmod +x "$HOME/.local/bin/sovereign-local-ai"
+What does this command do?
+The chmod +x command adds executable permission to the launcher. Ubuntu can then run the file directly from the future application entry.
+Start the current Ollama recovery logic by running:
+/home/tonle/.local/bin/sovereign-local-ai
+What happens during this test?
+The launcher writes its output to local-ai.log through use_log. It starts Ollama only when the local tags endpoint is unavailable.
+Confirm the Ollama API responds by running:
+curl --silent --fail http://127.0.0.1:11434/api/tags
+What does this command check?
+The request reaches Ollama's local model-tags endpoint. A successful response proves the launcher found an existing Ollama server or recovered it.
+You should see a response containing local model information. The response should include qwen3:8b from the previous substep.
+Ollama still unavailable?
+Read /home/tonle/.local/state/sovereign-dock/local-ai.log for the launcher's recorded failure.
+Read /home/tonle/.local/state/sovereign-dock/ollama.log when the launcher attempted to start the Ollama server.
+Need another pair of eyes? Help me diagnose the Local AI launcher.
+Open WebUI may already be responding on port 3000. The next section preserves that running service. It starts an existing open-webui container when available. A native installation becomes the fallback.
+Append this Open WebUI recovery section below the current closing fi line:
+if ! url_ready "http://127.0.0.1:3000"; then
+  if docker inspect --type=container open-webui >/dev/null 2>&1; then
+    if [[ "$(docker inspect --type=container --format='{{.State.Running}}' open-webui)" != "true" ]]; then
+      docker start open-webui
+    fi
+  elif command -v open-webui >/dev/null 2>&1; then
+    nohup open-webui serve --host 127.0.0.1 --port 3000 >>"$LOG_DIR/open-webui.log" 2>&1 &
+  else
+    echo "Open WebUI is not responding, and neither an open-webui container nor native open-webui command was found."
+    exit 1
+  fi
+fi
+How does Open WebUI recovery work?
+The first readiness check preserves an Open WebUI interface that is already responding.
+The container branch starts the existing open-webui container only when Docker can inspect it.
+The native branch starts the installed Open WebUI command on loopback. It records native server output in open-webui.log.
+The final branch records a clear failure instead of creating a replacement deployment with different data settings.
+Open WebUI startup can take up to two minutes on this path. A short delay means the existing deployment is recovering.
+Save /home/tonle/.local/bin/sovereign-local-ai.
+Run the expanded recovery logic with:
+/home/tonle/.local/bin/sovereign-local-ai
+What happens during this test?
+The launcher now checks both local services in sequence. It leaves an existing Open WebUI process untouched. It uses the known container or native installation only when recovery is necessary.
+Allow the Open WebUI recovery up to two minutes to finish.
+Enter http://127.0.0.1:3000 in your browser address bar.
+You should see your existing Open WebUI interface. Your previous data should remain available because the launcher reused the existing deployment.
+Open WebUI did not load?
+Read /home/tonle/.local/state/sovereign-dock/local-ai.log to identify which recovery branch ran.
+Read /home/tonle/.local/state/sovereign-dock/open-webui.log when the native Open WebUI branch started.
+Need help interpreting the recovery path? Help me troubleshoot Open WebUI recovery.
+The final section waits for Open WebUI after recovery. It opens the browser only after the interface responds.
+Append this readiness section below the current closing fi line:
+if wait_for_url "http://127.0.0.1:3000" false 120; then
+  open_url "http://127.0.0.1:3000"
+else
+  echo "Open WebUI did not become ready at http://127.0.0.1:3000."
+  exit 1
+fi
+Why wait before opening the browser?
+A running process can need time before its web interface accepts requests. The wait_for_url helper checks readiness before open_url sends the interface to your browser.
+Save /home/tonle/.local/bin/sovereign-local-ai.
+Run the completed launcher with:
+/home/tonle/.local/bin/sovereign-local-ai
+What does the completed launcher do?
+The completed launcher recovers Ollama first. It then recovers the existing Open WebUI deployment. The browser opens after both required interfaces respond.
+You should see Open WebUI open at http://127.0.0.1:3000. This proves the wrapper completed its full readiness path.
+Browser did not open?
+Confirm that Open WebUI loads when you enter http://127.0.0.1:3000 directly in the browser.
+Check /home/tonle/.local/state/sovereign-dock/local-ai.log for the final readiness failure.
+Still stuck? Help me inspect the completed launcher.
+✔️ Awesome, I've got everything!
+Your executable Local AI launcher now recovers both services before opening Open WebUI.
+ⓧ I'd like to double check the full code
+Compare /home/tonle/.local/bin/sovereign-local-ai with this complete file:
+#!/usr/bin/env bash
+set -u
+
+. "$HOME/.local/share/sovereign-dock/launcher-lib.sh"
+use_log local-ai
+
+if ! url_ready "http://127.0.0.1:11434/api/tags"; then
+  nohup ollama serve >>"$LOG_DIR/ollama.log" 2>&1 &
+  if ! wait_for_url "http://127.0.0.1:11434/api/tags" false 90; then
+    echo "Ollama did not become ready at http://127.0.0.1:11434."
+    exit 1
+  fi
+fi
+
+if ! url_ready "http://127.0.0.1:3000"; then
+  if docker inspect --type=container open-webui >/dev/null 2>&1; then
+    if [[ "$(docker inspect --type=container --format='{{.State.Running}}' open-webui)" != "true" ]]; then
+      docker start open-webui
+    fi
+  elif command -v open-webui >/dev/null 2>&1; then
+    nohup open-webui serve --host 127.0.0.1 --port 3000 >>"$LOG_DIR/open-webui.log" 2>&1 &
+  else
+    echo "Open WebUI is not responding, and neither an open-webui container nor native open-webui command was found."
+    exit 1
+  fi
+fi
+
+if wait_for_url "http://127.0.0.1:3000" false 120; then
+  open_url "http://127.0.0.1:3000"
+else
+  echo "Open WebUI did not become ready at http://127.0.0.1:3000."
+  exit 1
+fi
+Create the application icon
+A Desktop Entry connects Ubuntu's application search to the launcher. Its SVG gives Local AI a distinct visual identity beside the two existing icons.
+Create /home/tonle/.local/share/sovereign-dock/icons/local-ai.svg with your text editor's new-file action.
+Paste this SVG into the new file:
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="24" fill="#167d5a"/>
+  <rect x="30" y="30" width="68" height="68" rx="14" fill="#ffffff"/>
+  <circle cx="51" cy="58" r="7" fill="#167d5a"/>
+  <circle cx="77" cy="58" r="7" fill="#167d5a"/>
+  <path d="M45 78c10 8 28 8 38 0" fill="none" stroke="#167d5a" stroke-width="7" stroke-linecap="round"/>
+  <g stroke="#ffffff" stroke-width="6" stroke-linecap="round">
+    <path d="M45 19v9M64 19v9M83 19v9M45 100v9M64 100v9M83 100v9M19 45h9M19 64h9M19 83h9M100 45h9M100 64h9M100 83h9"/>
+  </g>
+</svg>
+What does this SVG create?
+The green rounded square distinguishes Local AI from the blue Portainer icon. The white face plus edge pins represent a local computing assistant.
+Save /home/tonle/.local/share/sovereign-dock/icons/local-ai.svg.
+Use your editor's SVG preview to display local-ai.svg.
+You should see a green rounded icon with a white face. This confirms the SVG is valid enough for the desktop entry to display.
+SVG preview is blank?
+Compare the opening <svg> element with the closing </svg> element.
+Check every colour value for its leading # character.
+Need help finding the malformed SVG? Help me check the Local AI icon.
+✔️ Awesome, I've got everything!
+Your Local AI SVG is saved in the Sovereign Dock icon directory.
+ⓧ I'd like to double check the full code
+Compare /home/tonle/.local/share/sovereign-dock/icons/local-ai.svg with this complete file:
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="24" fill="#167d5a"/>
+  <rect x="30" y="30" width="68" height="68" rx="14" fill="#ffffff"/>
+  <circle cx="51" cy="58" r="7" fill="#167d5a"/>
+  <circle cx="77" cy="58" r="7" fill="#167d5a"/>
+  <path d="M45 78c10 8 28 8 38 0" fill="none" stroke="#167d5a" stroke-width="7" stroke-linecap="round"/>
+  <g stroke="#ffffff" stroke-width="6" stroke-linecap="round">
+    <path d="M45 19v9M64 19v9M83 19v9M45 100v9M64 100v9M83 100v9M19 45h9M19 64h9M19 83h9M100 45h9M100 64h9M100 83h9"/>
+  </g>
+</svg>
+Create /home/tonle/.local/share/applications/tonle-sovereign-local-ai.desktop with your text editor's new-file action.
+Paste this application entry into the new file:
+[Desktop Entry]
+Version=1.5
+Type=Application
+Name=Local AI
+Comment=Start Ollama and Open WebUI for local-first chat
+Exec=/home/tonle/.local/bin/sovereign-local-ai
+Icon=/home/tonle/.local/share/sovereign-dock/icons/local-ai.svg
+Terminal=false
+How does the application entry connect everything?
+The Name value controls the application-search result shown as Local AI.
+The Exec value points to the executable launcher you tested.
+The Icon value points to the SVG you just saved.
+The Terminal=false setting keeps the one-click experience graphical.
+Save /home/tonle/.local/share/applications/tonle-sovereign-local-ai.desktop.
+✔️ Awesome, I've got everything!
+Your Local AI application entry points to the tested launcher plus its SVG icon.
+ⓧ I'd like to double check the full code
+Compare /home/tonle/.local/share/applications/tonle-sovereign-local-ai.desktop with this complete file:
+[Desktop Entry]
+Version=1.5
+Type=Application
+Name=Local AI
+Comment=Start Ollama and Open WebUI for local-first chat
+Exec=/home/tonle/.local/bin/sovereign-local-ai
+Icon=/home/tonle/.local/share/sovereign-dock/icons/local-ai.svg
+Terminal=false
+Refresh the per-user desktop database with the same utility from earlier when it is available:
+update-desktop-database "$HOME/.local/share/applications"
+What does this command do?
+The command refreshes the desktop database for your per-user application directory. Ubuntu can also detect new entries through desktop file monitoring when this utility is unavailable.
+Before you activate the icon, which two local services do you expect it to check before the browser opens?
+Use Ubuntu's application search to find Local AI.
+Activate the result named Local AI.
+You should see Open WebUI open at http://127.0.0.1:3000. This proves the application entry ran the service-aware launcher.
+Confirm the recovered Ollama endpoint still responds by running:
+curl --silent --fail http://127.0.0.1:11434/api/tags
+What does this final API check prove?
+The successful request proves Ollama remains reachable after the icon launches Open WebUI. The Local AI workflow now has both sides of its local dependency chain.
+Use Open WebUI's model selector to choose qwen3:8b.
+Paste this exact prompt into the chat box:
+Reply with exactly: LOCAL READY
+Why use an exact-response prompt?
+The fixed response creates a visible check that is easy to compare. A matching answer proves the selected local model completed the request.
+Submit the prompt using the control beside the chat box.
+You should see LOCAL READY in the reply. That's the full Local AI path working from one Ubuntu icon to a response from qwen3:8b.
+Local response did not arrive?
+Confirm that the selected model is qwen3:8b before submitting the prompt again.
+Confirm that the Ollama API check succeeds from the same Ubuntu session.
+Need help tracing the local request? Help me troubleshoot the Local AI response.
+Take a screenshot of Open WebUI showing the LOCAL READY response.
+Your Sovereign Dock now opens Docker control, design, and local AI from self-starting icons. Next, you'll add DeepSeek Harness with an explicit choice between local inference and cloud-backed requests.
+
+## Step 6: Add DeepSeek Harness with Local and Cloud Modes
+Add DeepSeek Harness with Local and Cloud Modes
+Your Local AI icon now recovers Ollama. It also opens Open WebUI with qwen3:8b ready for local chat.
+DeepSeek Harness adds an agent workspace with an explicit model choice. Local inference keeps work on your machine. The deepseek-flash route uses your existing cloud account only when you select it.
+In this step, get ready to:
+Configure DeepSeek Harness for local and cloud model selection.
+Create the DeepSeek Harness launcher and application icon.
+Verify one response through each model route.
+What are we doing in this step?
+Configure the local and cloud routes
+The Harness configuration records which local model should be available through Ollama. You will then add your existing DeepSeek credential so cloud use remains a deliberate model selection.
+Choose qwen3:8b when the configuration flow asks you to select the installed local model.
+Configure the Ollama integration by running this command in the Ubuntu Terminal from earlier:
+ollama launch dsh --config
+What does this command do?
+The --config option configures the DeepSeek Harness integration without starting it. Your selection connects the Harness to the installed qwen3:8b model.
+You should return to the terminal after selecting qwen3:8b. This confirms the local route is configured.
+Start DeepSeek Harness by running this command:
+ollama launch dsh
+What happens when Harness starts?
+Ollama starts the Harness integration. DeepSeek Harness opens your default browser through a tokenized startup URL after its web interface is ready.
+The running interface listens at http://127.0.0.1:3080. The launcher you build next checks this address before deciding whether another startup is needed.
+You should see DeepSeek Harness in your browser. The successful handoff proves the local integration can start the agent workspace.
+Adding the cloud credential can consume paid API credit when you select a cloud model. The key remains write-only in the Harness credential store after you save it.
+Open Settings in DeepSeek Harness.
+Select Models.
+Find the DeepSeek card.
+Replace the placeholder below with your existing DeepSeek API key locally. Paste the resulting value into the key field:
+your-api-key-here
+How is the credential stored?
+The placeholder represents your existing DeepSeek API key. Harness stores the saved key as a write-only credential while its settings retain the credential reference.
+Keep the real value out of screenshots and project files. The saved credential makes deepseek-flash available as an explicit cloud route.
+Use the save control in the DeepSeek card.
+Confirm the credential field no longer exposes the full key.
+The Harness now has two deliberate routes. Your local route uses qwen3:8b. Your cloud route uses deepseek-flash.
+Harness not opening or saving the key?
+Check that the terminal running Harness remains open while you configure the routes.
+Confirm you selected qwen3:8b during the configuration flow.
+Still stuck? Help me troubleshoot my DeepSeek Harness local model and credential configuration.
+Build the DeepSeek Harness launcher
+The new Bash wrapper uses the launcher library from earlier. It opens a responsive Harness immediately. It starts a new Harness process when port 3080 is unavailable.
+Create /home/tonle/.local/bin/sovereign-deepseek-harness in your text editor with this exact content:
+#!/usr/bin/env bash
+set -u
+
+. "$HOME/.local/share/sovereign-dock/launcher-lib.sh"
+use_log deepseek-harness
+
+if url_ready "http://127.0.0.1:3080"; then
+  open_url "http://127.0.0.1:3080"
+  exit 0
+fi
+
+nohup ollama launch dsh >>"$LOG_DIR/deepseek-harness.log" 2>&1 &
+What does this launcher do?
+The launcher loads launcher-lib.sh so it can reuse url_ready. It also reuses open_url.
+The readiness check opens http://127.0.0.1:3080 when Harness already responds.
+The fallback starts ollama launch dsh in the background. Its output goes to deepseek-harness.log.
+Save /home/tonle/.local/bin/sovereign-deepseek-harness.
+Make the launcher executable by running:
+chmod +x "$HOME/.local/bin/sovereign-deepseek-harness"
+What does this command do?
+The +x mode gives the launcher executable permission. Ubuntu can now run the file from a desktop entry.
+Before you test the wrapper, do you expect it to start another Harness process or reuse the interface that already responds on port 3080?
+Test the launcher directly by running:
+/home/tonle/.local/bin/sovereign-deepseek-harness
+What does this test prove?
+Running the executable follows the same path that the application icon will use. A responsive Harness is reused through open_url.
+If Harness needs to start, the background command performs its tokenized browser handoff. Launcher output remains available in the Sovereign Dock logs.
+You should see DeepSeek Harness open in your browser. You should also have deepseek-harness.log under the Sovereign Dock logs.
+✔️ Awesome, I've got everything!
+Great. Your DeepSeek Harness wrapper is executable. It can now reuse or start the agent workspace.
+ⓧ I'd like to double check the full code
+Compare /home/tonle/.local/bin/sovereign-deepseek-harness with this complete file:
+#!/usr/bin/env bash
+set -u
+
+. "$HOME/.local/share/sovereign-dock/launcher-lib.sh"
+use_log deepseek-harness
+
+if url_ready "http://127.0.0.1:3080"; then
+  open_url "http://127.0.0.1:3080"
+  exit 0
+fi
+
+nohup ollama launch dsh >>"$LOG_DIR/deepseek-harness.log" 2>&1 &
+Launcher not opening Harness?
+Confirm the launcher path is /home/tonle/.local/bin/sovereign-deepseek-harness.
+Read deepseek-harness.log in the Sovereign Dock logs for startup details.
+Still stuck? Help me troubleshoot my DeepSeek Harness wrapper.
+Add the application icon and verify both routes
+A Desktop Entry connects the wrapper to Ubuntu application search. The SVG gives the new result its own visual identity inside the Sovereign Dock.
+Create /home/tonle/.local/share/sovereign-dock/icons/deepseek-harness.svg in your text editor with this exact content:
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="24" fill="#172554"/>
+  <path d="M18 72c17-31 38-39 55-18 12 15 21 17 37 5-8 34-27 51-52 49-21-2-35-14-40-36z" fill="#4f8cff"/>
+  <path d="M29 72c13-13 25-15 35-4 10 12 20 13 34 4-8 16-20 24-35 23-16-1-27-9-34-23z" fill="#ffffff" fill-opacity="0.92"/>
+  <circle cx="82" cy="60" r="5" fill="#172554"/>
+</svg>
+What does this SVG create?
+The rounded background forms the application tile. The layered paths create the DeepSeek Harness symbol at a size that works in application search.
+Save /home/tonle/.local/share/sovereign-dock/icons/deepseek-harness.svg.
+Confirm your editor shows the saved filename as deepseek-harness.svg.
+You should see the saved SVG filename in your editor. This confirms the icon asset exists at the path used by the desktop entry.
+Create /home/tonle/.local/share/applications/tonle-sovereign-deepseek-harness.desktop in your text editor with this exact content:
+[Desktop Entry]
+Version=1.5
+Type=Application
+Name=DeepSeek Harness
+Comment=Open the local agent harness with local and cloud model choices
+Exec=/home/tonle/.local/bin/sovereign-deepseek-harness
+Icon=/home/tonle/.local/share/sovereign-dock/icons/deepseek-harness.svg
+Terminal=false
+How does the application entry work?
+The Name value creates the application result named DeepSeek Harness.
+The Exec value runs the executable wrapper you just tested.
+The Icon value points to the SVG you saved. The Terminal=false value keeps the launch graphical.
+Save /home/tonle/.local/share/applications/tonle-sovereign-deepseek-harness.desktop.
+Confirm your editor shows the saved filename as tonle-sovereign-deepseek-harness.desktop.
+You should see the saved desktop entry filename in your editor. This confirms Ubuntu has a per-user application entry to discover.
+Refresh the per-user desktop database with this command when update-desktop-database is available:
+update-desktop-database "$HOME/.local/share/applications"
+What does this command do?
+The utility updates the desktop file cache under your per-user application directory. Ubuntu can also notice new entries through file monitoring when the utility is unavailable.
+✔️ Awesome, I've got everything!
+Your DeepSeek Harness icon asset and desktop entry are saved in their user-owned Sovereign Dock locations.
+ⓧ I'd like to double check the full code
+Compare the DeepSeek Harness SVG with this complete file:
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="24" fill="#172554"/>
+  <path d="M18 72c17-31 38-39 55-18 12 15 21 17 37 5-8 34-27 51-52 49-21-2-35-14-40-36z" fill="#4f8cff"/>
+  <path d="M29 72c13-13 25-15 35-4 10 12 20 13 34 4-8 16-20 24-35 23-16-1-27-9-34-23z" fill="#ffffff" fill-opacity="0.92"/>
+  <circle cx="82" cy="60" r="5" fill="#172554"/>
+</svg>
+Compare the DeepSeek Harness desktop entry with this complete file:
+[Desktop Entry]
+Version=1.5
+Type=Application
+Name=DeepSeek Harness
+Comment=Open the local agent harness with local and cloud model choices
+Exec=/home/tonle/.local/bin/sovereign-deepseek-harness
+Icon=/home/tonle/.local/share/sovereign-dock/icons/deepseek-harness.svg
+Terminal=false
+Before you activate the icon, do you expect it to open the existing Harness interface or start a fresh process?
+Use Ubuntu's application search to find DeepSeek Harness.
+Activate the application result named DeepSeek Harness.
+You should see DeepSeek Harness open at http://127.0.0.1:3080. This proves the fourth Sovereign Dock icon reaches its wrapper.
+DeepSeek Harness icon missing?
+Confirm the desktop entry is saved under /home/tonle/.local/share/applications.
+Check that its Exec path matches /home/tonle/.local/bin/sovereign-deepseek-harness.
+Still stuck? Help me troubleshoot my missing DeepSeek Harness application icon.
+Select qwen3:8b with the model control in DeepSeek Harness.
+Enter this exact local verification prompt:
+Reply with exactly: LOCAL HARNESS READY
+What does this prompt verify?
+The fixed reply makes the selected route easy to verify. A matching response confirms the Harness can send a request through local qwen3:8b.
+Submit the local verification prompt with the nearby send control.
+You should receive a response containing LOCAL HARNESS READY through the selected local route.
+The next request uses your existing DeepSeek API credit. Selecting deepseek-flash makes that cloud use visible before the request leaves your machine.
+Select deepseek-flash with the model control in DeepSeek Harness.
+Enter this exact cloud verification prompt:
+Reply with exactly: CLOUD HARNESS READY
+What does this prompt verify?
+This fixed reply tests the configured DeepSeek credential through the selected cloud model. The distinct wording keeps the cloud result separate from the local result.
+Submit the cloud verification prompt with the nearby send control.
+You should receive a response containing CLOUD HARNESS READY through the selected cloud route. That completes your Sovereign Dock with four working one-click icons.
+Response coming from the wrong route?
+Confirm the selected model shows qwen3:8b before the local prompt.
+Confirm the selected model shows deepseek-flash before the cloud prompt.
+Still stuck? Help me verify my DeepSeek Harness model routes.
+Take a screenshot of your DeepSeek Harness sessions showing both successful responses.
+How does DeepSeek Harness keep cloud use deliberate in this setup?
+
+## Secret mission
+Open the Entire Lab at Once
+Build one Open Sovereign Dock icon that launches all four interfaces through the scripts you already trust. Service recovery stays inside each launcher. Logging stays there too.
+Your four launchers already recover one interface at a time. One click for the complete workspace is the final convenience layer.
+This mission adds an Open Sovereign Dock icon to Ubuntu. Its script invokes every existing launcher with a short stagger.
+In this secret mission, get ready to:
+Build an orchestration script that invokes the four existing launchers.
+Register the Open Sovereign Dock icon in Ubuntu.
+Verify the combined icon.
+Confirm one original icon still works independently.
+Why reuse the existing launchers?
+Each existing launcher owns service startup. It also decides when its interface is ready.
+The orchestration script schedules those launchers. This preserves every launcher's Sovereign Dock logs behavior.
+Create the orchestration launcher
+The new script coordinates the four launchers without copying their service-specific logic. A two-second stagger keeps their startup attempts from landing at the same moment.
+Install the orchestration launcher at /home/tonle/.local/bin/sovereign-open-all by running this terminal block:
+cat > "/home/tonle/.local/bin/sovereign-open-all" <<'EOF'
+#!/usr/bin/env bash
+set -u
+
+launchers=(
+  "$HOME/.local/bin/sovereign-portainer"
+  "$HOME/.local/bin/sovereign-penpot"
+  "$HOME/.local/bin/sovereign-local-ai"
+  "$HOME/.local/bin/sovereign-deepseek-harness"
+)
+
+for launcher in "${launchers[@]}"; do
+  "$launcher" &
+  sleep 2
+done
+
+wait
+EOF
+chmod +x "$HOME/.local/bin/sovereign-open-all"
+What does this launcher do?
+The launchers array stores the four existing script paths in one Bash collection.
+The for loop invokes each script in the background.
+The sleep 2 line creates the two-second stagger between launches.
+The wait line keeps the orchestration process attached until its child launchers finish.
+The browser tabs can arrive at different times because each child launcher performs its own readiness check. Give the workspace up to two minutes if Open WebUI needs recovery.
+Before you run the launcher, predict how many browser interfaces will open.
+Test the orchestration script directly by running this command:
+/home/tonle/.local/bin/sovereign-open-all
+What does this command do?
+This invokes the new orchestration script directly. Each child script retains responsibility for recovering its service before opening the browser.
+You should see four browser interfaces open at their own pace. That confirms the orchestration script can compose the existing launchers.
+One interface missing?
+A missing interface usually means its own launcher recorded a readiness or startup failure.
+Check the matching log under /home/tonle/.local/state/sovereign-dock for the interface that did not open.
+Compare the four paths in launchers with the existing launcher paths.
+Help me debug the missing interface.
+Register the Open Sovereign Dock icon
+The orchestration script now works from the terminal. An application entry turns it into the one-click icon promised by this mission.
+Register the new Ubuntu application by creating its icon asset plus its desktop entry with this terminal block:
+cat > "/home/tonle/.local/share/sovereign-dock/icons/open-all.svg" <<'EOF'
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="24" fill="#111827"/>
+  <rect x="22" y="22" width="36" height="36" rx="9" fill="#0b6fb8"/>
+  <rect x="70" y="22" width="36" height="36" rx="9" fill="#6b46c1"/>
+  <rect x="22" y="70" width="36" height="36" rx="9" fill="#167d5a"/>
+  <rect x="70" y="70" width="36" height="36" rx="9" fill="#4f8cff"/>
+  <circle cx="64" cy="64" r="11" fill="#ffffff"/>
+</svg>
+EOF
+
+cat > "/home/tonle/.local/share/applications/tonle-sovereign-open-all.desktop" <<'EOF'
+[Desktop Entry]
+Version=1.5
+Type=Application
+Name=Open Sovereign Dock
+Comment=Open the complete local AI and design workspace
+Exec=/home/tonle/.local/bin/sovereign-open-all
+Icon=/home/tonle/.local/share/sovereign-dock/icons/open-all.svg
+Terminal=false
+EOF
+How does Ubuntu connect the icon?
+The SVG asset combines the four launcher colours into one application icon.
+The Desktop Entry registers the name plus the executable path. Its Exec value points directly to /home/tonle/.local/bin/sovereign-open-all.
+The per-user desktop database can refresh the application cache when its utility is available. The following check handles both Ubuntu states.
+Refresh the per-user desktop database when available by running this terminal block:
+if command -v update-desktop-database >/dev/null 2>&1; then
+  update-desktop-database "$HOME/.local/share/applications"
+  echo "Desktop database refreshed."
+else
+  echo "Desktop database utility is unavailable. Ubuntu can still discover the user entry."
+fi
+What does this refresh check do?
+The condition checks whether update-desktop-database is installed. When available, the utility processes the desktop entries in your per-user applications directory.
+You should see a status message confirming which path the check took. Your application entry is now ready for Ubuntu's search.
+✔️ Awesome, I've got everything!
+Your orchestration script, icon asset, and application entry are ready.
+ⓧ I'd like to double check the full code
+#!/usr/bin/env bash
+set -u
+
+launchers=(
+  "$HOME/.local/bin/sovereign-portainer"
+  "$HOME/.local/bin/sovereign-penpot"
+  "$HOME/.local/bin/sovereign-local-ai"
+  "$HOME/.local/bin/sovereign-deepseek-harness"
+)
+
+for launcher in "${launchers[@]}"; do
+  "$launcher" &
+  sleep 2
+done
+
+wait
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="24" fill="#111827"/>
+  <rect x="22" y="22" width="36" height="36" rx="9" fill="#0b6fb8"/>
+  <rect x="70" y="22" width="36" height="36" rx="9" fill="#6b46c1"/>
+  <rect x="22" y="70" width="36" height="36" rx="9" fill="#167d5a"/>
+  <rect x="70" y="70" width="36" height="36" rx="9" fill="#4f8cff"/>
+  <circle cx="64" cy="64" r="11" fill="#ffffff"/>
+</svg>
+[Desktop Entry]
+Version=1.5
+Type=Application
+Name=Open Sovereign Dock
+Comment=Open the complete local AI and design workspace
+Exec=/home/tonle/.local/bin/sovereign-open-all
+Icon=/home/tonle/.local/share/sovereign-dock/icons/open-all.svg
+Terminal=false
+Verify the complete workspace
+The application entry should now expose the same orchestration through Ubuntu's application search. This check proves the icon reaches the executable.
+Before you activate it, predict which four interfaces will appear.
+Close the browser tabs from the direct launcher test.
+Press Super to open Ubuntu's application search.
+Type Open Sovereign Dock.
+Select Open Sovereign Dock.
+Allow the tabs to appear at their own pace. You should see Portainer Community Edition open in one browser tab.
+You should see Penpot in another tab. You should see Open WebUI in a third tab.
+DeepSeek Harness should complete the set. The complete Sovereign Dock now opens from one icon.
+The new icon composes the original launchers without replacing them. One final check proves an individual icon still reuses its running service.
+Before you test an original icon, predict whether it will create a second workload.
+Close the Portainer browser tab.
+Press Super to return to Ubuntu's application search.
+Type Docker Control.
+Select Docker Control.
+Portainer should reopen through its existing launcher. The other three interfaces remain available through their own independent icons.
+Open Sovereign Dock icon missing?
+Confirm that /home/tonle/.local/share/applications/tonle-sovereign-open-all.desktop exists.
+Compare its Exec path with /home/tonle/.local/bin/sovereign-open-all.
+Compare its Icon path with /home/tonle/.local/share/sovereign-dock/icons/open-all.svg.
+Help me debug the missing application icon.
+Take a screenshot of your browser showing the four tabs opened by Open Sovereign Dock.
+Why does sovereign-open-all call the four existing launcher scripts?
+
+## Mission accomplished
+Nice Work!
+Strong finish! Your Sovereign Dock now opens four service-aware Ubuntu interfaces from one-click icons.
+You've learned how to:
+Turn Desktop Entry files into service-aware launchers through Bash wrapper scripts. Each click checks service state before waiting for an HTTP response.
+Recover the existing Portainer Community Edition container from Docker Control. Start the exact Penpot stack through Docker Compose from Penpot.
+Recover Ollama before opening Open WebUI for local chat. Select qwen3:8b for local inference or deepseek-flash for a deliberate cloud request in DeepSeek Harness.
+Complete the optional Secret Mission by adding Open Sovereign Dock. One click launches all four interfaces through the existing wrapper scripts.
+Ready to quiz yourself?
+
+## Before you go
+Clean Up Your Resources
+The Sovereign Dock's local files and services create no ongoing cloud charge on your Ubuntu machine. Choose whether to keep it running, pause its services, or delete its launcher files.
+Cost warning
+Local launchers and running local services do not create cloud charges. Requests sent from DeepSeek Harness through deepseek-flash can consume your existing API credit.
+The options below cover the launcher layer you created. Existing service data and DeepSeek Harness configuration stay in place.
+Resources you used:
+The five executable Bash scripts: /home/tonle/.local/bin/sovereign-portainer, /home/tonle/.local/bin/sovereign-penpot, /home/tonle/.local/bin/sovereign-local-ai, /home/tonle/.local/bin/sovereign-deepseek-harness, and /home/tonle/.local/bin/sovereign-open-all.
+The launcher library at /home/tonle/.local/share/sovereign-dock/launcher-lib.sh.
+The five Desktop Entry files under /home/tonle/.local/share/applications for Docker Control, Penpot, Local AI, DeepSeek Harness, and Open Sovereign Dock.
+The five SVG icons under /home/tonle/.local/share/sovereign-dock/icons.
+The Sovereign Dock logs under /home/tonle/.local/state/sovereign-dock.
+Keep everything running
+No action is needed. Choose this if you want the Sovereign Dock ready for your next local work session.
+The Docker Control icon keeps Portainer available through its existing container.
+The Penpot icon continues to reuse the existing Compose project named penpot.
+The Local AI icon continues to recover Ollama and Open WebUI when needed.
+The DeepSeek Harness icon preserves your explicit local and cloud model choices.
+The Open Sovereign Dock icon continues to start all four interfaces with its two-second stagger.
+The Sovereign Dock logs remain available for troubleshooting each launcher.
+Pause - I'll come back to this later
+Stop the running workloads to free local memory. Keep every launcher, setting, volume, and log for your return.
+Activate the Docker Control icon to reach Portainer.
+Stop every running container in the Compose project penpot from Portainer.
+Stop the open-webui container from Portainer if it exists.
+Stop Portainer by running this command:
+docker stop portainer
+What does this command do?
+Docker stops the existing portainer container without deleting it. The Docker Control icon can start the same container when you return.
+Stop any native Ollama process through Ubuntu's process manager if you want to free its memory.
+Stop any native Open WebUI process through Ubuntu's process manager if one is running.
+Stop any DeepSeek Harness process through Ubuntu's process manager if one is running.
+Your existing volumes, settings, launchers, and Sovereign Dock logs stay on disk. Activating an icon later starts its supported service again.
+Delete - I don't want to use this again
+Remove only the Sovereign Dock files. Existing Portainer, Penpot, Open WebUI, Ollama, and DeepSeek Harness data remains untouched.
+Remove the five scripts, desktop entries, icons, launcher library, and logs by running these commands:
+rm -f /home/tonle/.local/bin/sovereign-portainer
+rm -f /home/tonle/.local/bin/sovereign-penpot
+rm -f /home/tonle/.local/bin/sovereign-local-ai
+rm -f /home/tonle/.local/bin/sovereign-deepseek-harness
+rm -f /home/tonle/.local/bin/sovereign-open-all
+rm -f /home/tonle/.local/share/applications/tonle-sovereign-portainer.desktop
+rm -f /home/tonle/.local/share/applications/tonle-sovereign-penpot.desktop
+rm -f /home/tonle/.local/share/applications/tonle-sovereign-local-ai.desktop
+rm -f /home/tonle/.local/share/applications/tonle-sovereign-deepseek-harness.desktop
+rm -f /home/tonle/.local/share/applications/tonle-sovereign-open-all.desktop
+rm -rf /home/tonle/.local/share/sovereign-dock
+rm -rf /home/tonle/.local/state/sovereign-dock
+What does this cleanup remove?
+The first five commands remove the executable launcher scripts.
+The next five commands remove the Ubuntu application entries.
+The first recursive removal deletes the launcher library and five icons.
+The final recursive removal deletes the Sovereign Dock logs.
+Your existing containers, volumes, models, credentials, and application data remain outside these paths.
+Refresh the per-user desktop database when update-desktop-database is available by running this command:
+update-desktop-database "$HOME/.local/share/applications"
+What does this command do?
+This updates the per-user desktop database after the Desktop Entry files are removed. Ubuntu can then refresh its application search results.
+Use Ubuntu's application search to look for Docker Control.
+Use Ubuntu's application search to look for Penpot.
+Use Ubuntu's application search to look for Local AI.
+Use Ubuntu's application search to look for DeepSeek Harness.
+Use Ubuntu's application search to look for Open Sovereign Dock.
+You should see none of the five Sovereign Dock icons in the results. This proves the Desktop Entry files are gone.
+Cleanup complete. You removed the Sovereign Dock without touching the applications beneath it.
+What were the key tools and concepts you learnt in this project?
+How long did it take you to complete this project?
+Thanks for doing this project!

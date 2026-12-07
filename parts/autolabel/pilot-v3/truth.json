@@ -1,0 +1,116 @@
+{
+ "2809a136-d624-46c6-b147-51938941751a": {
+  "grade": "C",
+  "source": "don-hand",
+  "title": "Find Real Deals with ChatGPT and Keepa",
+  "words": 5608
+ },
+ "0e371b77-1f06-485c-a1cf-2fa4e7411443": {
+  "grade": "B",
+  "source": "don-hand",
+  "title": "Build a CLI Bookmark Manager",
+  "words": 6171
+ },
+ "c966d269-7dad-46fa-ab2b-68c770da4de1": {
+  "grade": "B",
+  "source": "don-hand",
+  "title": "Expose n8n Workflows as an MCP Server",
+  "words": 8573
+ },
+ "6841e6ce-90fd-416a-9231-5bc7b6e2aa11": {
+  "grade": "B",
+  "source": "don-hand",
+  "title": "Build a 3D Bookshelf with Three.js",
+  "words": 7861
+ },
+ "1af43cb8-9ab7-469a-9fbd-cd4700c2ec20": {
+  "grade": "D",
+  "source": "claude-screen",
+  "title": "Ship an Appointment AI Copilot",
+  "words": 17685
+ },
+ "1cc05384-bbc2-4114-a1f1-09d0451837a3": {
+  "grade": "D",
+  "source": "claude-screen",
+  "title": "Build a Real-Time Analytics Pipeline",
+  "words": 10831
+ },
+ "ba6b51d8-0dff-4fbe-bf0a-ff6a67b7d4d9": {
+  "grade": "D",
+  "source": "claude-screen",
+  "title": "Private PARA System with OpenCode",
+  "words": 15698
+ },
+ "4449cd97-20f2-4765-9bc1-cc513039b388": {
+  "grade": "D",
+  "source": "claude-screen",
+  "title": "Build a Trustworthy Backtest",
+  "words": 12117
+ },
+ "ed250505-b302-485b-8a91-1c5033028bbb": {
+  "grade": "D",
+  "source": "claude-screen",
+  "title": "Beyond Vibe Coding: Own Your App",
+  "words": 9554
+ },
+ "e00b306e-f2d0-49ee-9572-4a2cd3c6671a": {
+  "grade": "D",
+  "source": "don-hand",
+  "title": "Manage AlmaLinux with Foreman",
+  "words": 10027
+ },
+ "b43499ad-db8d-4590-954e-38be555c6f48": {
+  "grade": "D",
+  "source": "claude-screen",
+  "title": "Python Basics for DevOps Project 4",
+  "words": 9031
+ },
+ "3b7e8174-536c-4b85-b19e-5f05f4a0cef9": {
+  "grade": "D",
+  "source": "claude-screen",
+  "title": "Microservices Foundation with Spring Boot",
+  "words": 10657
+ },
+ "54ddf5a3-7692-48c6-9ba6-b80aebc95ded": {
+  "grade": "D",
+  "source": "claude-screen",
+  "title": "Provision a Three-Server Linux Lab",
+  "words": 11229
+ },
+ "2afe27c7-f7e7-4f61-9882-ac815baa4111": {
+  "grade": "D",
+  "source": "claude-screen",
+  "title": "Fraud Detection Decision Lab",
+  "words": 9356
+ },
+ "1a0e3e39-39fa-438f-9779-74c3269e95ba": {
+  "grade": "D",
+  "source": "claude-screen",
+  "title": "Part 6: One Sign-In, No Consent Pop-up",
+  "words": 10016
+ },
+ "9dc8053e-07e2-4a55-ac13-b90e9520d20b": {
+  "grade": "D",
+  "source": "claude-screen",
+  "title": "Linux Level 4: Network, Services & Health",
+  "words": 7792
+ },
+ "32d49c96-6e27-4d44-b337-c40e59c0b214": {
+  "grade": "D",
+  "source": "claude-screen",
+  "title": "LLM Inference Optimization with vLLM",
+  "words": 10271
+ },
+ "a2cec83b-9ff7-487c-82b6-72c53b309c49": {
+  "grade": "D",
+  "source": "claude-screen",
+  "title": "Linux & Terminal Mastery",
+  "words": 8317
+ },
+ "d75664cc-224e-4f51-b7e5-17f46f30261a": {
+  "grade": "D",
+  "source": "claude-screen",
+  "title": "Part 4: Azure DevOps CI Pipeline",
+  "words": 7356
+ }
+}

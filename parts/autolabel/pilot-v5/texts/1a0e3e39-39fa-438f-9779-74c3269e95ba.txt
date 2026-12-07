@@ -1,0 +1,1308 @@
+# Part 6: One Sign-In, No Consent Pop-up
+
+## Intro
+30 Second Summary
+Signing in once should spare you from approving the same task again at every stop. The hard part is keeping the application that asks separate from the application that receives.
+In this project, you will turn one Okta sign-in into an authorized MCP tool call through Keycloak. You will prove the successful delegation with matching events from both authorization systems.
+What You'll Build
+Your final demo shows one Okta sign-in ending as a successful whoami response in Terminal without a second consent screen.
+By the end of this project, you'll have:
+A masked ID-JAG contract showing 0oa... as the requesting-side client while mcp-agent remains the resource-side client.
+A planned identity-link test that first returns User not found. After the link, the same flow reaches whoami without a consent pop-up.
+A correlated audit trail for the matching Okta event. The paired Keycloak event falls inside the same successful slip window.
+Secret Mission: Build an automated verifier that fetches the complete event chain. It labels the access-token jti to token_id match as an inferred join.
+Are there any prerequisites?
+Parts 1 to 5 must already be complete in the same Okta Integrator org.
+The local environment needs Python 3.10 or newer plus Docker Desktop on a Mac.
+
+## Step 1: Before We Start
+Before We Start
+Before any hands-on work begins, this checkpoint establishes the Part 4 Okta requesting app's generated 0oa... value as OKTA_CLIENT_ID for Okta authentication. Keycloak requires resource-side mcp-agent as KEYCLOAK_CLIENT_ID in the ID-JAG client_id claim.
+What are we doing in this project?
+
+## Step 2: Restart and Preflight the Lab
+Restart and Preflight the Lab
+Part 6 extends the same Keycloak realm that already serves the series. A second container or a mapper added to the shared scope would change the environment you proved in earlier parts.
+You will create the Part 6 workspace first. You will then restart the existing container before applying the smallest possible configuration change through the Keycloak Admin CLI.
+In this step, get ready to:
+Create the Part 6 workspace with Python 3.10 or newer plus FastMCP 4.1.8.
+Restart the existing Docker container before authenticating the Keycloak Admin CLI.
+Add the minimal Okta identity provider before verifying the client scope boundary.
+What are we doing in this step?
+Create and secure the Part 6 workspace
+A dedicated virtual environment keeps FastMCP 4.1.8 isolated from your other Python projects. The local files also separate configuration from secrets before any sign-in happens.
+Press Cmd+Space to open Spotlight on your Mac.
+Type Terminal.
+Press Enter to open Terminal.
+Check your installed Python version by running this command:
+python3 --version
+What does this command do?
+This asks the active Python interpreter for its version. FastMCP 4.1.8 requires Python 3.10 or newer.
+✔️ I see version 3.10 or higher
+Your installed Python interpreter meets the FastMCP requirement. You can use the Python 3.10-or-newer path when you create the virtual environment.
+Why keep this interpreter?
+The virtual environment uses this interpreter as its base. Your Part 6 packages remain separate from system-wide Python packages.
+ⓧ I see an older version
+A stock Mac can report Apple's Python 3.9.6 here. Keep that system interpreter unchanged and use the uv-managed Python 3.14.10 interpreter from Part 1 for this project.
+Choose the uv path when you create the virtual environment below. uv supplies the required interpreter without replacing macOS Python.
+ⓧ Command not found
+You do not need to install a separate system Python for Part 6. Use the uv installation and Python 3.14.10 interpreter from Part 1 when you create the virtual environment below.
+Move to your Desktop by running this command:
+cd ~/Desktop
+What does this command do?
+The command changes Terminal's current location to your Desktop. The new project folder will be easy to find there.
+Create the Part 6 folder by running this command:
+mkdir -p part-6-one-sign-in
+What does this command do?
+This creates the part-6-one-sign-in folder. The option also keeps the command safe if the folder already exists.
+Confirm the folder exists by running this command:
+ls
+What does this command do?
+This lists the contents of your Desktop. It gives you a visible check before you enter the new folder.
+You should see part-6-one-sign-in in the output. That confirms the Part 6 workspace now exists.
+Choose the virtual-environment path that matches your Python check. The uv path reuses the Python 3.14.10 interpreter from Part 1, while the alternative uses an installed Python 3.10 or newer.
+Use uv from Part 1
+Move into the part-6-one-sign-in folder by running this command:
+cd part-6-one-sign-in
+What does this command do?
+The command moves Terminal into the Part 6 workspace. uv creates the environment in this folder.
+Create the Python 3.14.10 environment and activate it by running these commands:
+uv venv .venv --python 3.14.10
+source .venv/bin/activate
+What do these commands do?
+uv creates .venv with the managed Python 3.14.10 interpreter from Part 1. The second command activates that environment for this Terminal session.
+Use Python 3.10 or newer
+Move into the part-6-one-sign-in folder by running this command:
+cd part-6-one-sign-in
+What does this command do?
+The command moves Terminal into the Part 6 workspace. Python creates the environment in this folder.
+Create the environment with your installed interpreter and activate it by running these commands:
+python3 -m venv .venv
+source .venv/bin/activate
+What do these commands do?
+Python creates the isolated .venv environment. The second command activates that environment for this Terminal session.
+Which path should I use?
+Use uv if your Mac reports Python 3.9.6 or cannot find python3. This keeps the project on the Python 3.14.10 interpreter established in Part 1.
+Use the Python alternative only when python3 --version reports 3.10 or newer. Both paths create the same isolated .venv folder.
+You should see (.venv) at the start of your Terminal prompt. Your next Python installation now stays inside the Part 6 workspace.
+Create requirements.txt, .gitignore, .env.example, server.py and agent.py inside part-6-one-sign-in with your code editor using the complete file references below.
+✔️ Awesome, I've got everything!
+Save all five files inside part-6-one-sign-in. Keep their names exactly as shown.
+ⓧ I'd like to double check the full code
+Compare each file with the complete references below. These files form the exact Part 6 starting point.
+fastmcp==4.1.8
+What does this file control?
+This pins FastMCP to 4.1.8. Everyone running the project receives the same library behavior.
+.venv/
+.env
+.id-jag.json
+.flow-trace.json
+mcp-tool.jsonl
+okta-system-log-export.json
+__pycache__/
+What does this file protect?
+This keeps the virtual environment plus local secrets and private evidence out of version control. It also excludes generated Python cache files.
+OKTA_DOMAIN=https://your-okta-domain.okta.com
+OKTA_CLIENT_ID=0oa-your-part-4-requesting-app-client-id
+OKTA_CLIENT_SECRET=your-part-4-requesting-app-client-secret
+OKTA_JWKS_URL=https://your-okta-domain.okta.com/oauth2/v1/keys
+OKTA_REDIRECT_URI=http://127.0.0.1:8765/callback
+OKTA_RESOURCE_AUDIENCE=http://localhost:8080/realms/mcp-lab
+MCP_RESOURCE=http://localhost:8000/mcp
+ID_JAG_SCOPE=mcp:tools
+
+KEYCLOAK_ISSUER=http://localhost:8080/realms/mcp-lab
+KEYCLOAK_TOKEN_URL=http://localhost:8080/realms/mcp-lab/protocol/openid-connect/token
+KEYCLOAK_JWKS_URI=http://localhost:8080/realms/mcp-lab/protocol/openid-connect/certs
+KEYCLOAK_CLIENT_ID=mcp-agent
+KEYCLOAK_CLIENT_SECRET=your-part-5-keycloak-client-secret
+KEYCLOAK_CONTAINER=mcp-keycloak
+
+MCP_SERVER_URL=http://localhost:8000/mcp
+MCP_TOOL_LOG=mcp-tool.jsonl
+OKTA_SYSTEM_LOG_EXPORT=okta-system-log-export.json
+What does this file define?
+The template separates the Okta requesting-app credentials from the resource-side Keycloak client. It also fixes the loopback callback plus the MCP endpoint and audit-file locations.
+from __future__ import annotations
+
+import json
+import os
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from fastmcp import FastMCP
+from fastmcp.exceptions import ToolError
+from fastmcp.server.auth.providers.jwt import JWTVerifier
+from fastmcp.server.context import Context
+from fastmcp.server.dependencies import get_access_token
+
+
+def load_env(path: str = ".env") -> None:
+    for raw_line in Path(path).read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        key, separator, value = line.partition("=")
+        if not separator:
+            raise RuntimeError(f"Invalid environment line: {raw_line}")
+        os.environ.setdefault(key.strip(), value.strip())
+
+
+def require_env(name: str) -> str:
+    value = os.getenv(name)
+    if not value:
+        raise RuntimeError(f"Missing environment variable: {name}")
+    return value
+
+
+def write_tool_event(event: dict[str, Any]) -> None:
+    record = {"observed_at": datetime.now(timezone.utc).isoformat(), **event}
+    path = Path(require_env("MCP_TOOL_LOG"))
+    with path.open("a", encoding="utf-8") as log:
+        log.write(json.dumps(record, sort_keys=True) + "\n")
+    path.chmod(0o600)
+
+
+load_env()
+
+auth = JWTVerifier(
+    jwks_uri=require_env("KEYCLOAK_JWKS_URI"),
+    issuer=require_env("KEYCLOAK_ISSUER"),
+    audience=require_env("MCP_RESOURCE"),
+    algorithm="RS256",
+    required_scopes=[require_env("ID_JAG_SCOPE")],
+)
+
+mcp = FastMCP(name="MCP Lab", auth=auth)
+
+
+@mcp.tool
+async def whoami(ctx: Context) -> dict[str, str]:
+    token = get_access_token()
+    if token is None:
+        raise ToolError("No validated access token")
+
+    meta = ctx.request_context.meta if ctx.request_context is not None else None
+    id_jag_jti = meta.get("id_jag_jti") if meta else None
+    if not isinstance(id_jag_jti, str) or not id_jag_jti:
+        raise ToolError("Missing ID-JAG jti")
+
+    subject = str(token.claims.get("sub", "unknown"))
+    keycloak_token_jti = str(token.claims.get("jti", ""))
+    write_tool_event(
+        {
+            "event": "mcp_tool_call",
+            "tool": "whoami",
+            "subject": subject,
+            "id_jag_jti": id_jag_jti,
+            "keycloak_token_jti": keycloak_token_jti,
+            "scope": token.claims.get("scope"),
+            "aud": token.claims.get("aud"),
+            "outcome": "success",
+        }
+    )
+    return {
+        "message": "Keycloak access token accepted",
+        "subject": subject,
+        "id_jag_jti": id_jag_jti,
+    }
+
+
+if __name__ == "__main__":
+    mcp.run(transport="http", host="127.0.0.1", port=8000, path="/mcp")
+What does the protected server do?
+The server validates Keycloak access tokens against the configured issuer and exact MCP audience. It also requires the local mcp:tools scope.
+The protected whoami tool records the propagated ID-JAG identifier with the Keycloak token identifier. That record creates the MCP side of the later audit chain.
+from __future__ import annotations
+
+import argparse
+import asyncio
+import base64
+import hashlib
+import json
+import os
+import secrets
+import time
+import webbrowser
+from datetime import datetime, timezone
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+from typing import Any
+from urllib.error import HTTPError
+from urllib.parse import parse_qs, urlencode, urlsplit
+from urllib.request import Request, urlopen
+
+from fastmcp import Client
+from fastmcp.client.transports import StreamableHttpTransport
+
+SLIP_PATH = Path(".id-jag.json")
+TRACE_PATH = Path(".flow-trace.json")
+
+
+class TokenEndpointError(RuntimeError):
+    def __init__(self, status: int, body: str):
+        super().__init__(f"Token endpoint returned HTTP {status}: {body}")
+        self.status = status
+        self.body = body
+
+
+class CallbackHandler(BaseHTTPRequestHandler):
+    response_params: dict[str, str] = {}
+
+    def do_GET(self) -> None:
+        parsed = urlsplit(self.path)
+        if parsed.path != "/callback":
+            self.send_response(404)
+            self.end_headers()
+            return
+        query = parse_qs(parsed.query)
+        type(self).response_params = {
+            key: values[0] for key, values in query.items() if values
+        }
+        body = b"Okta sign-in received. Return to Terminal."
+        self.send_response(200)
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, format: str, *args: object) -> None:
+        return
+
+
+def load_env(path: str = ".env") -> None:
+    for raw_line in Path(path).read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        key, separator, value = line.partition("=")
+        if not separator:
+            raise RuntimeError(f"Invalid environment line: {raw_line}")
+        os.environ.setdefault(key.strip(), value.strip())
+
+
+def require_env(name: str) -> str:
+    value = os.getenv(name)
+    if not value:
+        raise RuntimeError(f"Missing environment variable: {name}")
+    return value
+
+
+def utc_now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def post_form(url: str, data: dict[str, str]) -> dict[str, Any]:
+    request = Request(
+        url,
+        data=urlencode(data).encode("utf-8"),
+        headers={
+            "Accept": "application/json",
+            "Content-Type": "application/x-www-form-urlencoded",
+        },
+        method="POST",
+    )
+    try:
+        with urlopen(request, timeout=30) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except HTTPError as error:
+        body = error.read().decode("utf-8", errors="replace")
+        raise TokenEndpointError(error.code, body) from error
+
+
+def decode_segment(segment: str) -> dict[str, Any]:
+    padded = segment + "=" * (-len(segment) % 4)
+    value = json.loads(base64.urlsafe_b64decode(padded).decode("utf-8"))
+    if not isinstance(value, dict):
+        raise RuntimeError("JWT segment must be a JSON object")
+    return value
+
+
+def decode_jwt(token: str) -> tuple[dict[str, Any], dict[str, Any]]:
+    parts = token.split(".")
+    if len(parts) != 3:
+        raise RuntimeError("Expected a compact JWT")
+    return decode_segment(parts[0]), decode_segment(parts[1])
+
+
+def shorten(value: Any, left: int = 8, right: int = 6) -> str:
+    text = str(value)
+    if len(text) <= left + right + 1:
+        return text
+    return f"{text[:left]}...{text[-right:]}"
+
+
+def mask_email(value: Any) -> str:
+    text = str(value or "")
+    if "@" not in text:
+        return "not present"
+    local, domain = text.split("@", 1)
+    return f"{local[:1]}***@{domain}"
+
+
+def print_slip_summary(header: dict[str, Any], claims: dict[str, Any]) -> None:
+    summary = {
+        "typ": header.get("typ"),
+        "iss": claims.get("iss"),
+        "sub": shorten(claims.get("sub")),
+        "aud": claims.get("aud"),
+        "client_id": claims.get("client_id"),
+        "resource": claims.get("resource"),
+        "scope": claims.get("scope"),
+        "email": mask_email(claims.get("email")),
+        "iat": claims.get("iat"),
+        "exp": claims.get("exp"),
+        "jti": shorten(claims.get("jti")),
+    }
+    print("SLIP CONTRACT PASS")
+    print(json.dumps(summary, indent=2))
+
+
+def validate_id_jag(token: str) -> tuple[dict[str, Any], dict[str, Any]]:
+    header, claims = decode_jwt(token)
+    if any("xaa.dev" in str(claims.get(name)) for name in ("iss", "aud", "resource")):
+        raise RuntimeError(
+            "Part 4 used the xaa.dev fallback. This slip cannot be redeemed by local "
+            "Keycloak. Redeem it with the xaa.dev resource client at "
+            "https://auth.resource.xaa.dev and call https://mcp.xaa.dev/mcp, or "
+            "return after recreating Part 4 in an Okta Integrator org."
+        )
+
+    expected_audience = require_env("OKTA_RESOURCE_AUDIENCE")
+    expected_client = require_env("KEYCLOAK_CLIENT_ID")
+    expected_resource = require_env("MCP_RESOURCE")
+    expected_scope = require_env("ID_JAG_SCOPE")
+
+    if header.get("typ") != "oauth-id-jag+jwt":
+        raise RuntimeError(f"Wrong ID-JAG typ: {header.get('typ')!r}")
+    if claims.get("aud") != expected_audience:
+        raise RuntimeError(f"Wrong ID-JAG aud: {claims.get('aud')!r}")
+    if claims.get("client_id") != expected_client:
+        raise RuntimeError(
+            f"Wrong ID-JAG client_id: {claims.get('client_id')!r}; "
+            f"Keycloak authenticates the request as {expected_client!r} and refuses a mismatch"
+        )
+    if claims.get("resource") != expected_resource:
+        raise RuntimeError(f"Wrong ID-JAG resource: {claims.get('resource')!r}")
+    if expected_scope not in str(claims.get("scope", "")).split():
+        raise RuntimeError(f"ID-JAG is missing Okta-side scope {expected_scope!r}")
+
+    for name in ("iss", "sub", "iat", "exp", "jti"):
+        if name not in claims:
+            raise RuntimeError(f"ID-JAG is missing {name}")
+    issued_at = int(claims["iat"])
+    expires_at = int(claims["exp"])
+    lifetime = expires_at - issued_at
+    if lifetime <= 0 or lifetime > 300:
+        raise RuntimeError(f"ID-JAG lifetime must be 1 to 300 seconds, got {lifetime}")
+    if int(time.time()) >= expires_at:
+        raise RuntimeError("ID-JAG is expired; mint a fresh slip before redemption")
+    return header, claims
+
+
+def issue_id_jag() -> dict[str, Any]:
+    okta_domain = require_env("OKTA_DOMAIN")
+    if okta_domain.endswith("/"):
+        raise RuntimeError(
+            "OKTA_DOMAIN must not end with '/'; issuer matching is exact and a mismatch "
+            "can cause 'No Identity Provider for provided issuer'"
+        )
+    redirect_uri = require_env("OKTA_REDIRECT_URI")
+    redirect = urlsplit(redirect_uri)
+    if (
+        redirect.scheme != "http"
+        or redirect.hostname != "127.0.0.1"
+        or redirect.port != 8765
+        or redirect.path != "/callback"
+    ):
+        raise RuntimeError(
+            "OKTA_REDIRECT_URI must be http://127.0.0.1:8765/callback"
+        )
+
+    verifier = secrets.token_urlsafe(64)
+    challenge = base64.urlsafe_b64encode(
+        hashlib.sha256(verifier.encode("ascii")).digest()
+    ).rstrip(b"=").decode("ascii")
+    state = secrets.token_urlsafe(32)
+    nonce = secrets.token_urlsafe(32)
+
+    authorize_url = f"{okta_domain}/oauth2/v1/authorize?" + urlencode(
+        {
+            "client_id": require_env("OKTA_CLIENT_ID"),
+            "response_type": "code",
+            "scope": "openid",
+            "redirect_uri": redirect_uri,
+            "state": state,
+            "nonce": nonce,
+            "code_challenge": challenge,
+            "code_challenge_method": "S256",
+        }
+    )
+
+    CallbackHandler.response_params = {}
+    callback = HTTPServer(("127.0.0.1", 8765), CallbackHandler)
+    callback.timeout = 180
+    print("Opening the Part 4 requesting app sign-in in your browser")
+    webbrowser.open(authorize_url)
+    callback.handle_request()
+    callback.server_close()
+
+    params = CallbackHandler.response_params
+    if params.get("state") != state:
+        raise RuntimeError("OAuth state mismatch")
+    if "error" in params:
+        raise RuntimeError(
+            f"Okta authorization failed: {params['error']} "
+            f"{params.get('error_description', '')}".strip()
+        )
+    code = params.get("code")
+    if not code:
+        raise RuntimeError("Okta callback did not contain a code")
+
+    token_response = post_form(
+        f"{okta_domain}/oauth2/v1/token",
+        {
+            "grant_type": "authorization_code",
+            "client_id": require_env("OKTA_CLIENT_ID"),
+            "client_secret": require_env("OKTA_CLIENT_SECRET"),
+            "redirect_uri": redirect_uri,
+            "code": code,
+            "code_verifier": verifier,
+        },
+    )
+    id_token = token_response.get("id_token")
+    if not isinstance(id_token, str):
+        raise RuntimeError("Okta did not return an ID token")
+    _, id_token_claims = decode_jwt(id_token)
+    if id_token_claims.get("nonce") != nonce:
+        raise RuntimeError("ID token nonce mismatch")
+
+    exchange_response = post_form(
+        f"{okta_domain}/oauth2/v1/token",
+        {
+            "grant_type": "urn:ietf:params:oauth:grant-type:token-exchange",
+            "client_id": require_env("OKTA_CLIENT_ID"),
+            "client_secret": require_env("OKTA_CLIENT_SECRET"),
+            "subject_token": id_token,
+            "subject_token_type": "urn:ietf:params:oauth:token-type:id_token",
+            "requested_token_type": "urn:ietf:params:oauth:token-type:id-jag",
+            "audience": require_env("OKTA_RESOURCE_AUDIENCE"),
+            "scope": require_env("ID_JAG_SCOPE"),
+            "resource": require_env("MCP_RESOURCE"),
+        },
+    )
+    if exchange_response.get("issued_token_type") != "urn:ietf:params:oauth:token-type:id-jag":
+        raise RuntimeError("Okta did not issue an ID-JAG")
+    token = exchange_response.get("access_token")
+    if not isinstance(token, str):
+        raise RuntimeError("Okta ID-JAG response has no access_token")
+
+    header, claims = validate_id_jag(token)
+    slip = {"token": token, "header": header, "claims": claims, "observed_at": utc_now()}
+    SLIP_PATH.write_text(json.dumps(slip, indent=2), encoding="utf-8")
+    SLIP_PATH.chmod(0o600)
+    print_slip_summary(header, claims)
+    return slip
+
+
+def redeem_id_jag(token: str) -> dict[str, Any]:
+    return post_form(
+        require_env("KEYCLOAK_TOKEN_URL"),
+        {
+            "client_id": require_env("KEYCLOAK_CLIENT_ID"),
+            "client_secret": require_env("KEYCLOAK_CLIENT_SECRET"),
+            "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer",
+            "assertion": token,
+            "resource": require_env("MCP_RESOURCE"),
+        },
+    )
+
+
+async def call_mcp(access_token: str, id_jag_jti: str) -> dict[str, Any]:
+    transport = StreamableHttpTransport(require_env("MCP_SERVER_URL"), auth=access_token)
+    async with Client(transport) as client:
+        result = await client.call_tool("whoami", {}, meta={"id_jag_jti": id_jag_jti})
+    if not isinstance(result.data, dict):
+        raise RuntimeError("MCP tool did not return an object")
+    return result.data
+
+
+async def run_command(command: str) -> None:
+    if command == "issue":
+        issue_id_jag()
+        return
+
+    if command == "redeem":
+        slip = issue_id_jag()
+        try:
+            redeem_id_jag(str(slip["token"]))
+        except TokenEndpointError as error:
+            if "User not found" not in error.body:
+                raise
+            print("User not found")
+            return
+        raise RuntimeError("Expected User not found before the federated link")
+
+    slip = issue_id_jag()
+    token_response = redeem_id_jag(str(slip["token"]))
+    access_token = token_response.get("access_token")
+    if not isinstance(access_token, str):
+        raise RuntimeError("Keycloak did not return an access token")
+
+    _, access_claims = decode_jwt(access_token)
+    expected_audience = require_env("MCP_RESOURCE")
+    if access_claims.get("aud") != expected_audience:
+        raise RuntimeError(
+            f"Expected aud={expected_audience}, got {access_claims.get('aud')!r}"
+        )
+    if require_env("ID_JAG_SCOPE") not in str(access_claims.get("scope", "")).split():
+        raise RuntimeError(
+            "Keycloak access token is missing mcp:tools; check the default client scope"
+        )
+    access_jti = str(access_claims.get("jti", ""))
+    if not access_jti:
+        raise RuntimeError("Keycloak access token has no jti")
+
+    result = await call_mcp(access_token, str(slip["claims"]["jti"]))
+    trace = {
+        "observed_at": utc_now(),
+        "id_jag_sub": slip["claims"]["sub"],
+        "id_jag_jti": slip["claims"]["jti"],
+        "id_jag_iat": slip["claims"]["iat"],
+        "id_jag_exp": slip["claims"]["exp"],
+        "id_jag_aud": slip["claims"]["aud"],
+        "id_jag_client_id": slip["claims"]["client_id"],
+        "access_token_sub": access_claims.get("sub"),
+        "access_token_jti": access_jti,
+        "access_token_aud": access_claims.get("aud"),
+        "access_token_scope": access_claims.get("scope"),
+        "mcp_result": result,
+    }
+    TRACE_PATH.write_text(json.dumps(trace, indent=2), encoding="utf-8")
+    TRACE_PATH.chmod(0o600)
+    print(
+        json.dumps(
+            {
+                "aud": trace["access_token_aud"],
+                "scope": trace["access_token_scope"],
+                "access_token_jti": shorten(access_jti),
+                "whoami": result,
+            },
+            indent=2,
+        )
+    )
+
+
+def main() -> None:
+    load_env()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("command", choices=("issue", "redeem", "run"))
+    args = parser.parse_args()
+    asyncio.run(run_command(args.command))
+
+
+if __name__ == "__main__":
+    main()
+What does the agent do?
+The agent performs the PKCE sign-in before requesting and validating an ID-JAG. It masks sensitive claim values in Terminal while storing the complete slip in an owner-only local file.
+Its three commands separate issuance from the planned failed redemption and the final MCP call. Later steps use those commands to reveal each boundary in sequence.
+Confirm the project files exist by running this command:
+ls
+What does this check show?
+The file listing confirms that Terminal is inside the correct folder. Hidden files stay out of this default listing.
+You should see requirements.txt, server.py and agent.py in the output. Those visible files confirm that the Part 6 code is in place.
+The dependency install may take a minute while your selected installer downloads FastMCP and its supporting packages. A quiet pause during this command is normal.
+Install the pinned dependency with the same environment tool you chose above.
+Use uv from Part 1
+Install the pinned project dependency into .venv by running this command:
+uv pip install -r requirements.txt
+What does this command do?
+uv reads the exact package pin from requirements.txt and installs it into the active virtual environment. Your system Python remains unchanged.
+Use Python 3.10 or newer
+Install the pinned project dependency into .venv by running this command:
+python3 -m pip install -r requirements.txt
+What does this command do?
+Python reads the exact package pin from requirements.txt and installs it into the active virtual environment. Your global packages remain unchanged.
+What should I see?
+Your selected installer resolves FastMCP 4.1.8 and its supporting packages. A successful completion returns you to the Terminal prompt without an installation error.
+Dependency installation failed?
+Confirm that (.venv) appears at the start of your prompt. If you chose uv, the active interpreter should report Python 3.14.10.
+If you chose the Python alternative, confirm that the active interpreter reports Python 3.10 or newer. Check that requirements.txt contains the exact FastMCP pin from the full-code reference.
+Ask for help with the specific output using help me diagnose why the pinned FastMCP dependency did not install in my Part 6 virtual environment.
+The next file holds live credentials. You will keep it local with owner-only permissions before the project reads it.
+Create the private environment file before restricting its permissions by running these commands:
+cp .env.example .env
+chmod 600 .env
+What do these commands do?
+The first command copies the safe template into the local .env file. The second limits that file to owner read and write access.
+Set OKTA_DOMAIN in .env to your exact Okta domain without a trailing slash.
+Set OKTA_JWKS_URL to your exact Okta domain followed by /oauth2/v1/keys.
+Set OKTA_CLIENT_ID to the Part 4 requesting app's Okta-generated 0oa... value.
+Paste the Part 4 requesting app secret into OKTA_CLIENT_SECRET.
+Paste the Part 5 Keycloak client secret into KEYCLOAK_CLIENT_SECRET.
+Keep KEYCLOAK_CLIENT_ID=mcp-agent unchanged.
+Save .env.
+Issuer matching failed?
+Remove any trailing slash from OKTA_DOMAIN. The configured issuer must match the slip issuer exactly.
+Confirm that OKTA_JWKS_URL uses the same domain followed by /oauth2/v1/keys. A mismatched issuer can produce No Identity Provider for provided issuer.
+Ask for a safe comparison using help me compare my Okta domain and JWKS URL without sharing my client secret.
+Check the private file's permission bits by running this command:
+ls -l .env
+What does this check prove?
+The detailed listing shows the file's permission bits. Only the owner should have read and write access after the mode change.
+You should see owner-only read and write permissions for .env. Your live credentials are now protected from other local accounts.
+Verify the installed FastMCP version by running this command:
+python3 -c "import fastmcp; print(fastmcp.__version__)"
+What does this command prove?
+The command imports FastMCP from the active environment before printing its installed version. A successful import confirms that the package is available to both Part 6 scripts.
+You should see 4.1.8. Your local Python workspace now matches the version used by the project code.
+Restart the series container and authenticate kcadm
+The existing mcp-keycloak container already owns port 8080 and contains the completed series realm. Reusing it preserves every configuration choice from Parts 1 to 5.
+Restart the existing series container by running this command:
+docker start mcp-keycloak
+What does this command do?
+Docker starts the existing mcp-keycloak container. It does not create a second realm or replace the series environment.
+You should see the existing container name in Terminal. The mcp-lab realm is now available again on port 8080.
+Container no longer exists?
+Return to the mcp-front-desk folder from Part 1. Remove any stale container reference before reusing Part 1's exact recorded start command.
+Remove the stale container reference by running this command:
+docker rm -f mcp-keycloak 2>/dev/null || true
+This clears only a stale container with the established series name. Rerun Part 1's exact docker run command from mcp-front-desk afterward.
+Ask for help locating the earlier command using help me find and rerun the original mcp-keycloak command without creating a replacement Part 6 container.
+The bootstrap password stays out of shell history. The Keycloak Admin CLI asks for it interactively because the authentication command omits a password argument.
+Authenticate the Keycloak Admin CLI by running this command:
+docker exec -it mcp-keycloak /opt/keycloak/bin/kcadm.sh config credentials \
+  --server http://localhost:8080 --realm master \
+  --user admin
+What does this command do?
+The command authenticates the Keycloak Admin CLI against the master realm as the bootstrap administrator. The resulting session is reused by the configuration commands that follow.
+Enter the bootstrap administrator password when the secure prompt appears.
+You should return to the shell without an authentication error. The admin session is ready to modify the existing mcp-lab realm.
+Admin authentication failed?
+Confirm that mcp-keycloak is running before retrying. Use the bootstrap administrator password from Part 1 when the interactive prompt appears.
+Do not add a password argument to the command. Keeping the password out of the command prevents it from entering shell history.
+Ask for help with the non-secret error using help me diagnose my interactive kcadm authentication failure without sharing the bootstrap password.
+Apply and verify the Part 6 deltas
+The Part 6 change adds an assertion validator for Okta-issued ID-JAGs. The minimal identity provider needs signature validation and the JWT Authorization Grant path because no Keycloak browser sign-in runs through this alias.
+Load the private environment values into this Terminal session by running these commands:
+set -a
+source .env
+set +a
+What do these commands do?
+The first command exports variables assigned while .env loads. The final command restores normal shell behavior after the values are available to later commands.
+Replace any earlier Part 6 alias with the minimal okta identity provider by running these commands:
+docker exec mcp-keycloak /opt/keycloak/bin/kcadm.sh delete \
+  identity-provider/instances/okta -r mcp-lab 2>/dev/null || true
+
+IDP_CONFIG="$(python3 -c 'import json,os; print(json.dumps({"issuer":os.environ["OKTA_DOMAIN"],"jwksUrl":os.environ["OKTA_JWKS_URL"],"useJwksUrl":"true","validateSignature":"true","jwtAuthorizationGrantEnabled":"true"}))')"
+docker exec mcp-keycloak /opt/keycloak/bin/kcadm.sh create \
+  identity-provider/instances -r mcp-lab \
+  -s alias=okta -s providerId=oidc -s enabled=true -s hideOnLogin=true \
+  -s "config=$IDP_CONFIG"
+What does this configuration do?
+The delete is safe when the alias is absent. The create call then stores only the issuer and JWKS settings required to validate signed JWT assertions.
+The alias stays hidden from the browser login page. It has no client ID or client secret because this path validates an incoming JWT grant.
+You should see a successful creation response from the admin operation. The minimal okta identity provider now exists in mcp-lab.
+Locate the existing client and shared scope identifiers by running these commands:
+CLIENT_UUID="$(docker exec mcp-keycloak /opt/keycloak/bin/kcadm.sh get clients \
+  -r mcp-lab -q clientId=mcp-agent | \
+  python3 -c 'import json,sys; rows=json.load(sys.stdin); print(rows[0]["id"])')"
+SCOPE_UUID="$(docker exec mcp-keycloak /opt/keycloak/bin/kcadm.sh get client-scopes \
+  -r mcp-lab | python3 -c 'import json,sys; rows=json.load(sys.stdin); print(next(row["id"] for row in rows if row["name"]=="mcp:tools"))')"
+Why locate these identifiers?
+Keycloak Admin API paths use internal UUIDs for clients and scopes. These lookups derive both values from the stable names you created earlier in the series.
+Update only the required mcp-agent fields in place by running this command:
+docker exec mcp-keycloak /opt/keycloak/bin/kcadm.sh update clients/$CLIENT_UUID -r mcp-lab \
+  -s 'attributes."oauth2.jwt.authorization.grant.idp"=lab-idp##okta' \
+  -s consentRequired=false \
+  -s serviceAccountsEnabled=false
+Why use a targeted update?
+The command changes only the named attribute, consent setting, and service-account setting. It never writes the confidential client representation to /tmp or copies that representation into the container.
+Keycloak 26.8.2 preserves the client's other attributes, redirect URIs, and protocol mappers during this update. The lab-idp##okta value keeps the existing provider while enabling the new Okta path.
+Assign the existing shared mcp:tools scope as a default for mcp-agent by running this command:
+docker exec mcp-keycloak /opt/keycloak/bin/kcadm.sh update \
+  clients/$CLIENT_UUID/default-client-scopes/$SCOPE_UUID -r mcp-lab
+Why make this scope a default?
+Keycloak builds the local token from its own client-scope policy. Making mcp:tools a default gives the access token that local scope even when the redemption request omits a scope parameter.
+The audience mapper stays on the dedicated mcp-agent configuration. Adding it to shared mcp:tools would also change tokens issued to mcp-cli.
+Before you inspect the result, which mapper location do you expect the evaluated client configuration to include?
+Read back the default scope and both mapper views by running these commands:
+docker exec mcp-keycloak /opt/keycloak/bin/kcadm.sh get \
+  clients/$CLIENT_UUID/default-client-scopes -r mcp-lab
+docker exec mcp-keycloak /opt/keycloak/bin/kcadm.sh get \
+  clients/$CLIENT_UUID/evaluate-scopes/protocol-mappers -r mcp-lab
+docker exec mcp-keycloak /opt/keycloak/bin/kcadm.sh get \
+  client-scopes/$SCOPE_UUID/protocol-mappers/models -r mcp-lab
+What do these checks prove?
+The default-scope response proves that mcp:tools is assigned to mcp-agent.
+The evaluated mapper response proves that the Part 5 MCP audience mapper still affects this client.
+The shared-scope mapper response proves that no Part 6 audience mapper was added to mcp:tools.
+You should see mcp:tools in the first response. The evaluated response should retain the mapper for http://localhost:8000/mcp while the shared scope has no new Part 6 audience mapper.
+Scope or mapper check looks wrong?
+Confirm that CLIENT_UUID came from mcp-agent. Confirm that SCOPE_UUID came from the existing mcp:tools scope.
+Do not create an audience mapper on the shared scope. The expected mapper is the existing Part 5 mapper on the dedicated client configuration.
+Ask for help interpreting the safe output using help me compare the mcp-agent evaluated mappers with the shared mcp:tools mapper list.
+The Part 2 keycard server on port 8000 must stop before the protected server can claim the same address. Keep the separate Part 2 process on port 8001 running for the series dependency.
+Return to the Part 2 Terminal window running keycard_server.py on port 8000.
+Press Ctrl+C in that window to stop only the port 8000 process.
+Keep the separate Part 2 Terminal process on port 8001 running.
+Confirm port 8000 is free from your Part 6 Terminal by running this command:
+lsof -nP -iTCP:8000 -sTCP:LISTEN
+What does this check prove?
+This lists only processes listening for TCP connections on port 8000. The -nP options keep addresses and ports numeric so the result is easy to identify.
+You should see no output. That empty result confirms the Part 6 server can claim port 8000.
+Press Cmd+N in Terminal to open a second window.
+Start the protected MCP server from the Part 6 folder by running this command:
+cd part-6-one-sign-in && source .venv/bin/activate && python3 server.py
+What does this command start?
+The command enters the Part 6 folder before activating its virtual environment. It then starts the authenticated FastMCP server at http://localhost:8000/mcp.
+The server validates RS256 Keycloak tokens with the configured issuer and exact MCP audience. It also requires the local mcp:tools scope.
+You should see the server remain active without an authentication configuration error. That running process proves the protected MCP endpoint is ready for the ID-JAG flow.
+Server stopped during startup?
+Confirm that the second Terminal window starts from the Desktop copy of part-6-one-sign-in. Check that its .env file still contains every non-secret value from the template.
+If the error mentions a missing environment variable, compare its name with .env.example without sharing the value. Keep both client secrets private.
+Ask for safe startup help using help me diagnose why server.py stopped without asking me to reveal my .env values.
+Address already in use?
+This error means another process still owns port 8000. The usual cause is the Part 2 keycard_server.py process.
+Return to the Part 2 Terminal window running keycard_server.py on port 8000.
+Press Ctrl+C to stop that process.
+Check the port again from your Part 6 Terminal by running this command:
+lsof -nP -iTCP:8000 -sTCP:LISTEN
+Start server.py again after the check returns no output. If a different process still appears, ask for help using help me identify what still owns port 8000.
+Take a screenshot of the protected FastMCP server running in Terminal.
+Why is assigning the existing scope safe while changing its mappers would affect mcp-cli?
+That is the foundation secured: the existing realm now accepts both assertion providers without changing the shared audience policy. Next, you will use the Part 4 requesting app to mint the first masked ID-JAG.
+
+## Step 3: Sign In Once and Mint the ID-JAG
+Sign In Once and Mint the ID-JAG
+Your receiver is ready after the preflight. The next proof must keep the requesting client separate from the resource-side client.
+The Part 4 requesting app completes an OIDC Authorization Code with PKCE sign-in through Okta using its 0oa... client ID. Okta then issues an ID-JAG addressed to mcp-agent for Keycloak.
+In this step, get ready to:
+Complete one Okta sign-in with the Part 4 requesting app.
+Mint a fresh ID-JAG for resource-side mcp-agent.
+Verify the masked slip contract without exposing private evidence.
+What are we doing in this step?
+Mint a fresh ID-JAG
+The agent uses OKTA_CLIENT_ID plus OKTA_CLIENT_SECRET for the authorization-code exchange. It uses the same requesting-app credentials for the ID-JAG exchange.
+The resource connection places mcp-agent in the slip's client_id claim. That value prepares the slip for later redemption by the local receiver.
+Switch back to the Terminal window from earlier that is inside part-6-one-sign-in with .venv active.
+Expect your browser to open the Part 4 requesting app's Okta sign-in page.
+Keep .env closed while you complete the sign-in.
+Before you run this, which client ID do you expect the ID-JAG to carry for Keycloak?
+Mint the fresh slip through the requesting app by running this command:
+python3 agent.py issue
+What does this command do?
+The issue command starts the PKCE browser flow. It receives the loopback callback at http://127.0.0.1:8765/callback.
+The requesting-app credentials authenticate both token requests.
+The resource connection places mcp-agent in the slip's client_id claim.
+The validate_id_jag() function checks the contract before SLIP_PATH writes .id-jag.json with mode 600.
+Complete the Okta sign-in in the browser window.
+Return to Terminal after the callback page confirms the sign-in was received.
+That sign-in has produced the first safe artifact in this flow. You'll see SLIP CONTRACT PASS above a masked summary.
+The email is masked. The sub plus jti values appear shortened.
+Browser sign-in did not finish?
+Check the browser for an unfinished Okta sign-in page or a blocked pop-up.
+Confirm the main Terminal window still uses the .venv from part-6-one-sign-in.
+Keep the requesting-app secret out of screenshots or support messages.
+help me diagnose why the Okta PKCE sign-in from agent.py did not return to Terminal.
+Verify the masked slip contract
+The agent validates the complete token in memory before saving it. The printed summary reveals only the fields needed to prove the handoff.
+Find SLIP CONTRACT PASS above the printed summary.
+Confirm typ is oauth-id-jag+jwt.
+Confirm aud is http://localhost:8080/realms/mcp-lab.
+Confirm client_id is mcp-agent.
+Confirm resource is http://localhost:8000/mcp.
+Confirm scope contains mcp:tools.
+The pass line confirms the required claims include iss, sub, iat, exp, and jti. The validator also proves the lifetime is from 1 through 300 seconds.
+The agent writes .id-jag.json before printing the pass line. It then protects the complete private evidence with mode 600.
+Frame your screenshot around SLIP CONTRACT PASS plus the masked summary.
+Exclude .env from the screenshot.
+Exclude the full token or unmasked .id-jag.json content from the screenshot.
+Why do these client IDs differ?
+The OKTA_CLIENT_ID value identifies the Part 4 requesting app during the Okta exchanges. Its value starts with 0oa... in this lab.
+The client_id=mcp-agent claim identifies the AI agent at the resource authorization server. Keycloak later compares that claim with the authenticated mcp-agent client.
+Take a screenshot of SLIP CONTRACT PASS and the masked claim summary.
+Why does Okta use the 0oa... client ID while the slip carries client_id=mcp-agent?
+Your fresh private slip now has a safe masked proof in Terminal. Next, you will redeem a newly minted slip before the federated user link exists.
+
+## Step 4: Redeem Before the User Link Exists
+Redeem Before the User Link Exists
+Your previous run proved that Okta can mint an ID-JAG through the Part 4 requesting app. Now you need to discover how far Keycloak processes a fresh assertion before a local identity link exists.
+Keycloak handles the assertion as a JWT Authorization Grant. This planned failure isolates the missing federated identity link while leaving audience acceptance unresolved.
+In this step, get ready to:
+Mint a fresh one-time assertion immediately before redemption.
+Send the assertion through the receiver's pre-link path.
+Capture the exact boundary reached by the request.
+What are we doing in this step?
+Mint and redeem a fresh assertion
+Each ID-JAG remains valid for no more than five minutes. The redeem path mints a replacement through your existing Okta session immediately before sending it to Keycloak.
+Switch back to the Terminal window in the part-6-one-sign-in folder from the previous step.
+Before you run this, do you expect the pre-link redemption to succeed? Keep that prediction in mind.
+Test the pre-link redemption by running this command:
+python3 agent.py redeem
+What does this command do?
+The redeem branch calls issue_id_jag() to mint a new one-time assertion.
+The fresh assertion replaces .id-jag.json before redemption begins.
+The redeem_id_jag() function authenticates the token request with KEYCLOAK_CLIENT_ID=mcp-agent.
+The request includes assertion plus resource=http://localhost:8000/mcp.
+The request omits scope because Keycloak applies local client-scope policy.
+You'll first see a new masked SLIP CONTRACT PASS summary. The redemption then stops with User not found.
+That is the intended boundary. Keycloak reached local user lookup without finding an okta identity link for learner.
+Didn't Reach User Not Found?
+Complete the Okta sign-in in your browser if the existing session asks you to continue.
+Return to the Terminal window after the loopback callback finishes.
+Confirm that the existing mcp-keycloak container remains running on port 8080.
+Help me diagnose this pre-link redemption.
+Interpret and capture the receiver boundary
+The missing link stops the request during federated user lookup. Keycloak performs audience validation after that lookup.
+What Does User Not Found Prove?
+The agent validated the fresh assertion's typ=oauth-id-jag+jwt contract before redemption.
+Keycloak selected the okta identity provider from the assertion issuer.
+Signature validation accepted the assertion before local user lookup.
+Client binding matched slip client_id=mcp-agent to authenticated KEYCLOAK_CLIENT_ID=mcp-agent.
+Freshness validation accepted the assertion inside its five-minute window.
+Audience acceptance remains unproven because that check occurs after local user lookup.
+Keycloak does not copy the slip's scope into local token policy. The empty scope request lets the default mcp:tools assignment define local permission for mcp-agent.
+Capture the Terminal area showing the fresh masked SLIP CONTRACT PASS summary followed by User not found.
+Keep .env outside the screenshot frame.
+Keep the complete contents of .id-jag.json outside the screenshot frame.
+Take a screenshot of the masked fresh-slip summary followed by User not found.
+Why does User not found leave audience acceptance unproven? Why is mcp:tools a default client scope?
+You have exposed the missing identity link without revealing private token evidence. Next, you'll create that link through the Admin API so a fresh assertion can reach audience validation and call whoami.
+
+## Step 5: Link the User and Complete the MCP Call
+Link the User and Complete the MCP Call
+Your fresh ID-JAG reached Keycloak user lookup before stopping at User not found. That intended failure isolated the missing federated identity link between the Okta subject and the local learner user.
+Now you will create that link through the Keycloak Admin API. A further fresh assertion can then pass audience validation before reaching the protected MCP tool.
+In this step, get ready to:
+Link the latest Okta subject to the existing learner user.
+Redeem a fresh assertion through mcp-agent.
+Call the protected whoami tool without a consent pop-up.
+What are we doing in this step?
+Link the latest Okta subject
+Keycloak can create a local session only after it can map the external subject to an existing user. The federated identity link stores that mapping under the okta provider alias.
+The latest .id-jag.json contains the subject that produced the planned failure. The Admin API command reads that subject before dynamically locating learner.
+Create the federated identity link from the existing part-6-one-sign-in Terminal window by running these commands:
+OKTA_SUB="$(python3 -c 'import json; print(json.load(open(".id-jag.json"))["claims"]["sub"])')"
+LEARNER_UUID="$(docker exec mcp-keycloak /opt/keycloak/bin/kcadm.sh get users \
+  -r mcp-lab -q username=learner -q exact=true | \
+  python3 -c 'import json,sys; rows=json.load(sys.stdin); print(rows[0]["id"])')"
+docker exec mcp-keycloak /opt/keycloak/bin/kcadm.sh create \
+  users/$LEARNER_UUID/federated-identity/okta -r mcp-lab \
+  -s "userId=$OKTA_SUB" -s "userName=$OKTA_SUB"
+What Does This Command Do?
+The OKTA_SUB variable reads the complete external subject from the latest private slip.
+The LEARNER_UUID variable finds the existing local user through the Keycloak Admin CLI.
+The final command links that local user to the external subject under the okta provider alias.
+This runtime Admin API action keeps the user-specific subject out of a reusable realm file.
+The command should return you to the Terminal prompt without an error. The learner user now has the local mapping that the previous redemption could not find.
+Could Not Create the Link?
+If the user lookup returns no row, confirm the existing username is exactly learner. The lookup deliberately avoids a hard-coded user ID.
+If the Admin API rejects the request, repeat the secure Keycloak Admin CLI authentication from Step 1. Keep the bootstrap administrator password out of the command line.
+Help me diagnose the federated identity link command.
+What does the new okta federated identity link connect?
+Run the protected MCP call
+The existing agent.py path mints a fresh one-time slip before each redemption. This keeps the request inside the assertion window.
+After Keycloak accepts the grant, the script validates the local access token. It propagates the slip jti to whoami as request metadata.
+Before you run it, predict the final result you expect from whoami now that the link exists.
+Mint a fresh slip before completing the protected call by running this command:
+python3 agent.py run
+What Does This Command Prove?
+The issue phase uses the existing Okta session to replace .id-jag.json with a fresh assertion.
+The redemption phase authenticates as mcp-agent before reaching user lookup.
+The access-token checks require the exact MCP audience plus the local mcp:tools scope.
+The trace phase writes .flow-trace.json with owner-only permissions.
+The protected server writes the successful tool call to mcp-tool.jsonl with owner-only permissions.
+You should first see SLIP CONTRACT PASS with a masked email plus shortened subject and slip jti values. This confirms the new assertion still satisfies the receiver contract.
+The final JSON should show aud set to http://localhost:8000/mcp. It should show scope containing mcp:tools.
+You should also see a shortened access_token_jti value. The whoami result should contain Keycloak access token accepted.
+That completes the chain. One Okta sign-in has now become a locally authorized MCP tool call.
+Did the Protected Call Stop Early?
+If you still see User not found, confirm the link command completed for the okta provider alias. The linked external subject must match the subject Okta issues for the same signed-in user.
+If the token lacks mcp:tools, return to the default-scope assignment verified in Step 1. Keep the audience mapper on the dedicated mcp-agent configuration.
+If the MCP connection cannot complete, return to the second Terminal window from earlier. Confirm the protected server is still running on http://localhost:8000/mcp.
+Help me diagnose the protected call without exposing private evidence.
+The missing consent pop-up is part of the security model for this flow. The successful response proves the configured consent policy allowed the grant to continue.
+Why Was There No Consent Pop-Up?
+The JWT Authorization Grant has no browser authorization page where Keycloak could request consent. Keycloak evaluates consent inside the token request.
+With consentRequired=true, this grant returns invalid_scope with Missing consents for the client mcp-agent.
+Part 6 keeps consentRequired=false because the Okta resource connection represents prior administrator approval. The setting preserves that approval model for a non-browser exchange.
+Take a screenshot of the terminal showing the exact audience, mcp:tools scope, shortened access-token jti, and whoami result. Keep private files out of view.
+Why can this grant not display a consent pop-up? Why must consentRequired still reflect administrator approval?
+Your linked identity now carries one sign-in through to a protected tool call. Next, you will correlate the Okta event, Keycloak event, access token, and MCP record inside the successful slip window.
+
+## Step 6: Correlate the Audit Trail
+Correlate the Audit Trail
+Your linked learner user has now turned a fresh Okta ID-JAG into a Keycloak access token. The protected whoami call proves that token reached your MCP server.
+Now you need to tie the IdP-side record to the receiver-side record. Pairing both authorization systems inside the exact slip window proves which successful JWT Authorization Grant produced the protected tool call.
+In this step, get ready to:
+Export the successful Okta event as JSON.
+Match the corresponding Keycloak grant event.
+Verify the timestamps and correlation identifiers.
+What are we doing in this step?
+Export the successful Okta event
+The Okta System Log is the IdP-side record of the successful assertion exchange. Exporting the matching event as JSON preserves its subject and publication time for correlation.
+Return to the Okta Admin Console from earlier.
+Select Reports in the navigation menu.
+Select System Log.
+Enter eventType eq "app.oauth2.token.grant.id_jag" in the Search field.
+Click the magnifying glass icon beside the Search field.
+Expand the most recent matching event using the right arrow on its row.
+The expanded record contains the event details needed to identify the assertion from your successful MCP call.
+Confirm that the event contains the successful slip subject from .id-jag.json.
+Record the event's published value here: your Okta event published time in UTC.
+Export the matching event as JSON to okta-system-log-export.json inside part-6-one-sign-in.
+Confirm that okta-system-log-export.json appears in the file sidebar of the editor from earlier.
+You should see okta-system-log-export.json beside your existing Part 6 files. This is the Okta half of your evidence chain.
+Can't find the successful Okta event?
+Widen the System Log time range to include your successful Step 4 run.
+Confirm that the expanded event contains the same subject stored in .id-jag.json.
+Ask for help if the event remains missing: help me identify the successful Okta ID-JAG event in the System Log.
+How did you identify the successful Okta event?
+Fetch the matching Keycloak event
+The Keycloak Admin CLI retrieves the receiver-side grant events from mcp-lab. The matching event records the external subject and the local user resolved during redemption.
+Switch back to the authenticated Keycloak Admin CLI session from earlier.
+Fetch the JWT Authorization Grant events by running:
+docker exec mcp-keycloak /opt/keycloak/bin/kcadm.sh get \
+  'events?type=JWT_AUTHORIZATION_GRANT' -r mcp-lab
+What does this command fetch?
+The events?type=JWT_AUTHORIZATION_GRANT request filters the realm event history to JWT Authorization Grant records.
+The -r mcp-lab option targets the existing series realm. The authenticated session authorizes access to its administrative event data.
+You should see a JSON array containing the successful grant event from Step 4. The output can include older grant attempts from the same realm.
+Can't fetch the Keycloak events?
+Confirm that the existing mcp-keycloak container is still running.
+Re-authenticate with the same password-prompting Keycloak Admin CLI command from Step 1 if the admin session has expired.
+Ask for help with the current output: help me troubleshoot why the authenticated Keycloak Admin CLI cannot fetch the JWT Authorization Grant events.
+Locate the event whose details.identity_provider_user_id equals the successful slip's sub value.
+Confirm that details.identity_provider is okta.
+Confirm that details.username is learner.
+Convert the matching event's time value from epoch milliseconds to UTC with a local date-time converter.
+Record the converted time here: your Keycloak event time in UTC.
+Those three details isolate the Keycloak event for the successful Okta subject linked to learner.
+Prove the event chain
+A direct join carries the same identifier across a system boundary. An inferred join connects separate fields through the platform behavior that produced them.
+Use the file sidebar in your editor to open .flow-trace.json from part-6-one-sign-in.
+Convert id_jag_iat from epoch seconds to UTC with the same local date-time converter.
+Record the converted start time here: your slip window start in UTC.
+Convert id_jag_exp from epoch seconds to UTC with the same local date-time converter.
+Record the converted end time here: your slip window end in UTC.
+Before you make the comparisons, do you expect every timestamp and identifier to line up?
+Check whether your Okta event published time in UTC sits inside the inclusive window from your slip window start in UTC through your slip window end in UTC.
+Check whether your Keycloak event time in UTC sits inside the same inclusive window.
+Use the file sidebar in your editor to open mcp-tool.jsonl.
+Compare id_jag_jti in .flow-trace.json with id_jag_jti in the latest successful mcp-tool.jsonl record.
+Switch back to the matching Keycloak event in your Terminal output.
+Compare access_token_jti in .flow-trace.json with details.token_id in the Keycloak event.
+Both event times should fall inside the successful slip window. Both identifier comparisons should match exactly.
+Why is the token join inferred?
+The slip jti is a direct join because agent.py sends it as MCP request metadata. The same value appears in .flow-trace.json and mcp-tool.jsonl.
+The access-token join is inferred because Keycloak writes the created access token ID into details.token_id. Its equality with access_token_jti connects the event to the token used for whoami.
+That closes the evidence chain from the Okta grant through the Keycloak grant to the protected tool call.
+Mask most of every subject and token identifier before capturing the paired event summaries.
+Take a screenshot of the paired Okta and Keycloak event summaries with sensitive identifiers masked.
+Which join is directly carried across the MCP request, and which join is inferred from Keycloak's access-token event detail?
+
+## Secret mission
+Automate the End-to-End Verification
+Turn your manual audit trail into an executable verification contract. Your verifier will fetch Keycloak events, correlate both authorization systems with the successful slip, and label the access-token event match as an inferred join.
+The manual audit already proved that your Okta event, Keycloak grant, access token, and MCP call belong to one successful delegation window. Repeating those checks by hand leaves room for a stale event or mismatched evidence file to slip through.
+In this secret mission, you will encode the complete audit contract in verify_flow.py. The verifier will fetch the Keycloak event itself, parse the exported JSON, and test every direct or inferred join in one run.
+In this secret mission, get ready to:
+Create an example Okta System Log export that documents the required event shape.
+Build an automated verifier for the slip window, token contract, and audit joins.
+Run the verifier to prove that one sign-in produced one locally authorized MCP call.
+What makes this an end-to-end check?
+The verifier treats .id-jag.json, .flow-trace.json, mcp-tool.jsonl, and both authorization-system events as one evidence chain. A mismatch anywhere causes the run to stop.
+The slip jti is the direct MCP-request join. The equality between the access-token jti and Keycloak event token_id remains explicitly labeled as inferred.
+Create the event export example
+An example export records the minimum Okta event shape that the verifier expects. It gives future runs a safe reference without exposing the successful subject from your real export.
+Create okta-system-log-export.example.json inside the part-6-one-sign-in folder with your code editor.
+Add the example event by copying this content into the new file:
+[
+  {
+    "published": "2026-11-24T12:00:00.000Z",
+    "eventType": "app.oauth2.token.grant.id_jag",
+    "debugContext": {
+      "debugData": {
+        "note": "Replace this example with the exported event containing the successful slip subject"
+      }
+    }
+  }
+]
+What does this file show?
+The published field shows the UTC event time that must fall inside the successful slip window.
+The eventType field identifies a successful app.oauth2.token.grant.id_jag event.
+The note explains that the real export must contain the successful slip subject somewhere in its event structure.
+Save okta-system-log-export.example.json.
+Confirm okta-system-log-export.example.json appears beside okta-system-log-export.json in the part-6-one-sign-in folder.
+You should see both files with distinct names. The example preserves the format while your real export supplies the successful event evidence.
+Example file missing or invalid?
+Check that the filename ends with .example.json. Confirm the outer square brackets and every nested brace match.
+Keep the real export in okta-system-log-export.json. Help me compare the two Okta event files.
+Build the automated verifier
+The verifier needs one strict contract for all four evidence layers. Its checks should fail immediately when an event, timestamp, subject, scope, audience, or correlation value does not match.
+Verifier contract
+Environment helpers load KEYCLOAK_CONTAINER and OKTA_SYSTEM_LOG_EXPORT from .env.
+Event helpers normalize exported Okta JSON and convert Keycloak epoch milliseconds to UTC.
+The Keycloak fetch runs GET /admin/realms/mcp-lab/events?type=JWT_AUTHORIZATION_GRANT through the authenticated Keycloak Admin CLI session.
+The successful Keycloak event must match the slip subject, provider okta, and username learner.
+Both authorization events must fall between the slip's iat and exp timestamps.
+The final contract requires client_id=mcp-agent, local mcp:tools, and exact audience http://localhost:8000/mcp.
+The audit joins compare the propagated slip jti, the MCP Keycloak-token jti, and the inferred Keycloak token_id.
+Create verify_flow.py inside the part-6-one-sign-in folder with your code editor.
+Write the verifier so that it implements every requirement in the contract above.
+Try assembling the verifier from the contract first. Use the completed file in the second tab when you want to compare every function and check.
+✔️ I'll try it first
+Build the file around small helpers for environment loading, JSON parsing, event normalization, timestamp conversion, assertions, Keycloak event retrieval, and the latest MCP log record.
+Define fetch_keycloak_events() so it invokes the authenticated Keycloak Admin CLI inside mcp-keycloak.
+Define last_json_line() so the verifier reads the latest non-empty record from mcp-tool.jsonl.
+Define main() so it loads the evidence files and finds both successful authorization events.
+Make main() enforce the slip window and every token or audit join.
+Print both UTC event times after all checks pass.
+Print the inferred-join result before the final end-to-end result.
+ⓧ Let me check my work
+Compare your verify_flow.py with this complete version. Every function and literal check should match.
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+
+def load_env(path: str = ".env") -> None:
+    for raw_line in Path(path).read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        key, separator, value = line.partition("=")
+        if not separator:
+            raise RuntimeError(f"Invalid environment line: {raw_line}")
+        os.environ.setdefault(key.strip(), value.strip())
+
+
+def require_env(name: str) -> str:
+    value = os.getenv(name)
+    if not value:
+        raise RuntimeError(f"Missing environment variable: {name}")
+    return value
+
+
+def load_json(path: str) -> Any:
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def as_events(value: Any) -> list[dict[str, Any]]:
+    if isinstance(value, list):
+        return [item for item in value if isinstance(item, dict)]
+    if isinstance(value, dict):
+        nested = value.get("events")
+        if isinstance(nested, list):
+            return [item for item in nested if isinstance(item, dict)]
+        return [value]
+    raise RuntimeError("Event export must be a JSON object or array")
+
+
+def contains_value(value: Any, expected: str) -> bool:
+    if isinstance(value, dict):
+        return any(contains_value(item, expected) for item in value.values())
+    if isinstance(value, list):
+        return any(contains_value(item, expected) for item in value)
+    return str(value) == expected
+
+
+def parse_iso(value: str) -> datetime:
+    return datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone(timezone.utc)
+
+
+def epoch_ms_to_utc(value: Any) -> datetime:
+    return datetime.fromtimestamp(int(value) / 1000, tz=timezone.utc)
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise RuntimeError(message)
+
+
+def fetch_keycloak_events() -> list[dict[str, Any]]:
+    command = [
+        "docker",
+        "exec",
+        require_env("KEYCLOAK_CONTAINER"),
+        "/opt/keycloak/bin/kcadm.sh",
+        "get",
+        "events?type=JWT_AUTHORIZATION_GRANT",
+        "-r",
+        "mcp-lab",
+    ]
+    completed = subprocess.run(command, check=True, capture_output=True, text=True)
+    value = json.loads(completed.stdout)
+    if not isinstance(value, list):
+        raise RuntimeError("Keycloak events endpoint did not return an array")
+    return [event for event in value if isinstance(event, dict)]
+
+
+def last_json_line(path: str) -> dict[str, Any]:
+    lines = [line for line in Path(path).read_text(encoding="utf-8").splitlines() if line.strip()]
+    if not lines:
+        raise RuntimeError(f"{path} has no events")
+    event = json.loads(lines[-1])
+    if not isinstance(event, dict):
+        raise RuntimeError(f"Last line of {path} must be a JSON object")
+    return event
+
+
+def main() -> None:
+    load_env()
+    slip = load_json(".id-jag.json")
+    trace = load_json(".flow-trace.json")
+    tool_event = last_json_line("mcp-tool.jsonl")
+    claims = slip["claims"]
+    window_start = datetime.fromtimestamp(int(claims["iat"]), tz=timezone.utc)
+    window_end = datetime.fromtimestamp(int(claims["exp"]), tz=timezone.utc)
+
+    okta_events = as_events(load_json(require_env("OKTA_SYSTEM_LOG_EXPORT")))
+    okta_matches = [
+        event
+        for event in okta_events
+        if event.get("eventType") == "app.oauth2.token.grant.id_jag"
+        and contains_value(event, str(claims["sub"]))
+    ]
+    require(bool(okta_matches), "No exported Okta ID-JAG event contains the slip subject")
+    okta_event = max(okta_matches, key=lambda event: str(event.get("published", "")))
+    okta_time = parse_iso(str(okta_event["published"]))
+    require(window_start <= okta_time <= window_end, "Okta event is outside the slip window")
+
+    keycloak_matches: list[dict[str, Any]] = []
+    for event in fetch_keycloak_events():
+        details = event.get("details") or {}
+        if (
+            event.get("type") == "JWT_AUTHORIZATION_GRANT"
+            and details.get("identity_provider_user_id") == claims["sub"]
+            and details.get("identity_provider") == "okta"
+            and details.get("username") == "learner"
+        ):
+            keycloak_matches.append(event)
+    require(bool(keycloak_matches), "No Keycloak grant event matches sub, provider, and username")
+    keycloak_event = max(keycloak_matches, key=lambda event: int(event.get("time", 0)))
+    keycloak_time = epoch_ms_to_utc(keycloak_event["time"])
+    require(window_start <= keycloak_time <= window_end, "Keycloak event is outside the slip window")
+
+    require(claims["client_id"] == "mcp-agent", "Wrong slip client_id")
+    require(trace["access_token_aud"] == "http://localhost:8000/mcp", "Wrong access-token aud")
+    require("mcp:tools" in str(trace["access_token_scope"]).split(), "Missing local mcp:tools")
+    require(tool_event["id_jag_jti"] == claims["jti"] == trace["id_jag_jti"], "Slip jti did not reach MCP")
+    require(tool_event["keycloak_token_jti"] == trace["access_token_jti"], "MCP used a different Keycloak token")
+
+    details = keycloak_event.get("details") or {}
+    require(details.get("token_id") == trace["access_token_jti"], "Inferred token_id join failed")
+
+    print(f"Okta event UTC: {okta_time.isoformat()}")
+    print(f"Keycloak event UTC: {keycloak_time.isoformat()}")
+    print("INFERRED JOIN PASS: access_token.jti == details.token_id")
+    print("PASS: one sign-in produced one locally authorized MCP call")
+
+
+if __name__ == "__main__":
+    main()
+Save verify_flow.py.
+Confirm verify_flow.py appears in the part-6-one-sign-in folder.
+Your Part 6 folder now contains the executable verifier and its example export. The real evidence files remain unchanged.
+Verify the complete event chain
+This run replaces the manual comparison with one pass-or-fail result. It also proves that the verifier can retrieve the Keycloak event without a copied event file.
+Before you run the verifier, do you expect every direct join and the inferred token join to match the same successful slip?
+Run the automated verification from the part-6-one-sign-in folder with this command:
+python3 verify_flow.py
+What does this command do?
+The verifier loads the successful slip, token trace, latest MCP tool record, and exported Okta event. It fetches the matching Keycloak grant events through the authenticated Admin CLI session.
+Every check must pass before the script prints its two final result lines. A single mismatch stops the evidence chain from being reported as successful.
+You should see the Okta event time and Keycloak event time in UTC. The final output should end with INFERRED JOIN PASS: access_token.jti == details.token_id followed by PASS: one sign-in produced one locally authorized MCP call.
+Verifier stopped before the pass lines?
+Confirm okta-system-log-export.json contains the successful app.oauth2.token.grant.id_jag event for the subject in .id-jag.json.
+Authenticate the Keycloak Admin CLI again with the secure password prompt from Step 1 if the event fetch cannot use the existing session.
+Regenerate .id-jag.json, .flow-trace.json, and mcp-tool.jsonl from one successful run if their correlation values differ.
+Share the first verifier failure without sharing tokens or secrets. Help me diagnose my verify_flow.py failure.
+You have turned four separate evidence sources into one executable audit contract. Future regressions in the subject, time window, local policy, resource audience, or event joins now fail in one place.
+Take a screenshot of the verifier showing both final pass lines.
+Which audit join is direct, and which audit join is inferred?
+
+## Mission accomplished
+Nice Work!
+Excellent work! You proved that one Okta sign-in can become a locally authorized MCP call through Keycloak without a consent pop-up.
+What you learned:
+Separated the requesting-app client `0oa...` from the resource-side client `mcp-agent`. The ID-JAG contract proved that each identifier served the correct side of the exchange.
+Used the planned User not found obstacle to isolate the missing federated identity link. Linked learner through okta. A fresh redemption proved that Keycloak accepted the exact http://localhost:8000/mcp audience. The returned token carried local mcp:tools. Its call to whoami succeeded without a consent pop-up.
+Matched the Okta ID-JAG event to the Keycloak grant event inside the successful slip window. Converted Keycloak epoch milliseconds to UTC. Traced the call into mcp-tool.jsonl through the directly propagated slip jti.
+Secret Mission: Built verify_flow.py to fetch Keycloak events through the authenticated Keycloak Admin CLI. The verifier parses okta-system-log-export.json. It checks both event times against the ID-JAG slip window. It reports access_token.jti == details.token_id as an inferred join.
+Ready to quiz yourself?
+
+## Before you go
+Clean Up Your Resources
+The existing local lab and Okta Integrator org keep this project at $0. Decide whether to keep your resources running, pause them for later, or delete the Part 6 resources entirely.
+Resources you used:
+The part-6-one-sign-in folder containing your code, virtual environment, private configuration, token evidence, audit records, and exported Okta event.
+The protected FastMCP server process from server.py and the series-wide mcp-keycloak container.
+The Part 6 additions to Keycloak: the okta identity-provider alias and the okta federated identity link on learner.
+The Okta resource connection, resource app, requesting app, and related user or machine assignments from Part 4.
+Keep everything running
+No action is needed. Choose this option if you want to keep demonstrating the complete one-sign-in flow.
+Keep the mcp-keycloak container running so the existing mcp-lab realm remains available on port 8080.
+Keep the server.py process running while you demonstrate the protected whoami call.
+Keep the Part 6 folder so you can rerun verify_flow.py against the saved audit evidence.
+Keep .env, .id-jag.json, .flow-trace.json, and mcp-tool.jsonl private because they contain local credentials or detailed identity evidence.
+Pause - I'll come back to this later
+Shut down the running processes to free local resources while preserving the complete Part 6 configuration. Your files and identity configuration remain ready for another session.
+Switch back to the second Terminal window running server.py.
+Stop the server by pressing Ctrl+C.
+Pause the series-wide container by running this command:
+docker stop mcp-keycloak
+What does this command do?
+This stops the existing container while preserving the mcp-lab realm and its configuration. You can restart the same environment without rebuilding the series lab.
+You should see mcp-keycloak in the Terminal output, which confirms the container stopped.
+Resume the series-wide container later by running this command:
+docker start mcp-keycloak
+What does this command do?
+This restarts the same mcp-keycloak container on port 8080. The existing realm and Part 6 configuration become available again.
+Restart the protected MCP server in the second Terminal window by running this command:
+cd part-6-one-sign-in && source .venv/bin/activate && python3 server.py
+What does this command do?
+This enters the Part 6 folder and activates its virtual environment. It then starts the protected MCP endpoint at http://localhost:8000/mcp.
+You should see the server start on port 8000, which confirms the local MCP endpoint is ready again.
+Delete - I don't want to use this again
+Deletion is permanent, so preserve any screenshots or event exports you want before continuing. These actions remove the Part 6 resources while protecting the shared Parts 1 to 5 realm components.
+Switch back to the Terminal window running server.py.
+Stop the server by pressing Ctrl+C.
+Stop the series-wide container by running this command:
+docker stop mcp-keycloak
+What does this command do?
+This stops the local Keycloak process before you remove the Part 6 files. The container and its existing Parts 1 to 5 realm data remain available for future series work.
+You should see mcp-keycloak in the Terminal output, which confirms the container stopped.
+Return to the Okta Integrator org used in Part 4.
+Delete the related user assignments from the resource connection, resource app, and requesting app.
+Delete the related machine assignments from the resource connection, resource app, and requesting app.
+Deactivate the resource connection.
+Deactivate the resource app.
+Deactivate the requesting app.
+The assignments are now detached. The three Okta objects are ready for removal.
+Delete the resource connection.
+Delete the resource app.
+Delete the requesting app.
+Return to the authenticated Keycloak Admin CLI session from the lab.
+Remove the okta federated identity link from learner through the Admin API.
+Delete the okta identity-provider alias from mcp-lab through the Admin API.
+Protect the Shared Lab
+Preserve mcp-lab, mcp-agent, mcp:tools, lab-idp, and mcp-audience for Parts 1 to 5. The Part 6 cleanup targets only the okta link and identity-provider alias inside the shared realm.
+Copy any screenshots or exported events you want to preserve outside part-6-one-sign-in.
+Move to the folder that contains part-6-one-sign-in in Terminal.
+Delete the Part 6 folder by running this command:
+rm -rf part-6-one-sign-in
+What does this command do?
+This permanently removes the part-6-one-sign-in folder and every local artifact inside it. That includes the virtual environment, private evidence, exported event, and project code.
+Check the parent folder in Finder to confirm the deletion.
+You should no longer see part-6-one-sign-in, which confirms the local Part 6 resources are gone.
+What were the key tools and concepts you learnt in this project?
+How long did it take you to complete this project?
+Thanks for doing this project!

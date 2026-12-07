@@ -1,0 +1,9 @@
+### Data Collection
+
+* **Source:** the NextWork project database, queried read-only by Donald Stolz (a NextWork project writer) through NextWork's `nw-project-writers` repository. The same projects are published at https://nextwork.ai/. The data is a mix of projects written by NextWork authors and by community authors.
+* **Short description:** one record per project in `projects.jsonl` (in the dataset zip): `id`, `title`, `url`, `version`, `author_type` (nextwork or community), `group`, the content JSON (`project`) and the `label`. The content JSON has an `intro`, an array of `steps`, a `secretMission`, a `missionAccomplished` and sometimes a `beforeYouGo` section. Each section holds an array of typed blocks (paragraph, heading, list, code, image, callout, validation, quiz and others), and steps, callouts and validation boxes nest further blocks inside them.
+* **Labels:** each label records its grade (A–D), its source and the evidence behind it, so results can be broken out by label source.
+
+* **Labels:** each project's `label` is a narrative-flow grade from A (best) to D, with the source of the grade. 188 of the 450 projects are labeled, from four sources: Donald Stolz's own grades on a labeling page built for this project (51), existing blind human grades from NextWork's project review (11), NextWork's automated evaluation score for recently written projects (26), and one rule: every project the NextWork team wrote for version 1 of the platform is grade A (100). The rubric, the score-to-grade mappings and the counts are in `LABELS.md` in the dataset zip. We also tested large language models as graders for the 262 unlabeled projects. Their exact agreement with held-out human grades stayed under 45%, below the 61% we required, so no model-written grade is used and those projects stay unlabeled.
+
+* **Keywords:** NextWork, project-based learning, technical tutorials, JSON content, narrative flow grades

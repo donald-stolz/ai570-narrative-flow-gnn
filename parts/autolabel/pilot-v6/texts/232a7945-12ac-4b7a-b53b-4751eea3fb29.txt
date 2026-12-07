@@ -1,0 +1,2769 @@
+# Stop Inventory Overselling
+
+## Intro
+30 Second Summary
+Several customers can reach the checkout for the last few units at the same moment. The store may then accept more orders than it can fill.
+In this project, you will build StockGuard as a Spring Boot reservation API in Java to prevent inventory overselling. A concurrent integration test against a real MySQL database will expose the race condition before proving the row-locking fix.
+What You'll Build
+You will watch StockGuard accept exactly five of ten simultaneous reservation requests for the five units of SKU-RED.
+By the end of this project, you'll have:
+A live inventory endpoint that shows SKU-RED with five available units as JSON in your browser.
+Order lifecycle controls for placing, confirming, shipping, cancelling, or returning an order through valid states.
+A concurrent integration test that proves five units produce exactly five successful orders under ten simultaneous requests.
+Secret Mission: A simultaneous cancellation test that proves stock returns only once when two requests target the same order.
+Are there any prerequisites?
+You should be comfortable with Java. You also need the Java Development Kit 21, IntelliJ IDEA, Git, and Docker Desktop installed.
+
+## Step 1: Before We Start
+Before We Start
+Before the hands-on work begins, lock in why you are building StockGuard. You are creating a Java backend portfolio project that proves how to prevent inventory overselling.
+What are we doing in this project?
+
+## Step 2: Set Up the StockGuard Project
+Set Up the StockGuard Project
+StockGuard's later transaction tests depend on a consistent local MySQL database. A mismatched Java runtime can turn business-code failures into setup noise.
+In this step, you'll verify Java 21 compatibility through your current JDK. You'll assemble a Spring Boot project with Apache Maven in IntelliJ IDEA that starts MySQL through Docker Compose.
+In this step, get ready to:
+Verify that your active JDK can target Java 21.
+Confirm that Docker Desktop provides a working Docker Compose installation.
+Launch StockGuard with its local MySQL service.
+What are we doing in this step?
+Verify your local runtimes
+The version checks confirm that your machine can compile the project. They also confirm that Docker Desktop can start the database service.
+Check the active Java runtime in your existing Windows terminal by running this command:
+java -version
+What does this command do?
+The command prints the Java runtime currently selected by your terminal.
+StockGuard targets Java 21 through its Maven configuration.
+Spring Boot 4.2.0 supports Java versions from 17 through 27.
+✔️ Java 21 or higher is active
+Your terminal shows Java 21 or a newer supported release. Your active runtime is ready for StockGuard.
+ⓧ I see an older Java version
+Your existing JDK is too old for the project's Java 21 target. IntelliJ IDEA can download a compatible JDK when you configure the project SDK.
+Keep this terminal result available for comparison.
+Continue to the Maven project setup below.
+Use IntelliJ IDEA's project SDK chooser to download JDK 21 when prompted.
+Return to a fresh terminal after the download completes.
+Rerun the Java check above to confirm the active version.
+ⓧ Java is unavailable
+Your terminal cannot reach the installed JDK. IntelliJ IDEA's project SDK chooser provides the Java 21 runtime needed by this project.
+Continue to the Maven project setup below.
+Use IntelliJ IDEA's project SDK chooser to download JDK 21.
+Close your existing terminal after the download completes.
+Open a fresh terminal from Windows search.
+Rerun the Java check above.
+Check the Docker engine plus Docker Compose by running these commands:
+docker version
+docker compose version
+What do these commands check?
+The first command asks the Docker client for local client information.
+It also asks the running Docker engine for server information.
+The second command prints the installed Docker Compose version.
+Spring Boot requires Docker Compose 2.2.0 or later for this integration.
+✔️ Docker and Compose are ready
+You can see separate Client and Server sections. The Docker Compose version is 2.2.0 or later.
+ⓧ Docker Compose is too old
+The Docker engine is available. Your Docker Compose version needs an update before Spring Boot can control it.
+Switch to Docker Desktop.
+Use its available update control to install the current release.
+Restart Docker Desktop after the update completes.
+Rerun both checks above.
+ⓧ The server or Compose is unavailable
+Docker Desktop is installed but its engine may still be stopped. Starting the desktop application makes the server available to the Docker client.
+Press the Windows key to open Windows search.
+Type Docker Desktop.
+Press Enter to start it.
+Wait for Docker Desktop to report that its engine is running.
+Rerun both checks above.
+Create the Maven project
+The pom.xml file defines the project's Java target. It also gives Maven the dependencies needed for the web API, database access, local Compose integration, and later integration tests.
+Press the Windows key to open Windows search.
+Type IntelliJ IDEA.
+Press Enter to start IntelliJ IDEA.
+Choose the folder-opening control on the welcome screen.
+Select your Desktop in the file chooser.
+Use the file chooser's new-folder icon to create a folder.
+Enter stockguard as the folder name.
+Select the option that trusts the folder if IntelliJ IDEA asks for confirmation.
+Confirm the file chooser to open the stockguard folder.
+You should see stockguard at the top of IntelliJ IDEA's project tree. This confirms that the project folder is open.
+Open the context menu for stockguard in the project tree.
+Choose the option for creating a file.
+Enter pom.xml as the file name.
+Add the Maven project identity plus Java target by pasting this first section:
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.2.0</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.example</groupId>
+    <artifactId>stockguard</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>stockguard</name>
+    <description>Transaction-safe inventory reservation API</description>
+
+    <properties>
+        <java.version>21</java.version>
+    </properties>
+What does this section do?
+The Spring Boot parent manages compatible dependency versions for release 4.2.0.
+The Maven artifact is named stockguard.
+The Java property tells Maven to compile for Java 21.
+Leave one blank line below the closing properties tag.
+Add the web plus database dependencies by pasting this next section:
+<dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-docker-compose</artifactId>
+            <optional>true</optional>
+        </dependency>
+What do these dependencies provide?
+Spring Web provides the REST controller support used by the StockGuard API.
+Spring Data JPA connects Java entities to relational database tables.
+MySQL Connector/J lets the running application communicate with MySQL.
+Spring Boot Docker Compose discovers compose.yaml during application startup.
+Complete the test dependencies plus Maven plugin by pasting this final section directly below the previous dependency:
+<dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-testcontainers</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-mysql</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>
+What does the final section add?
+Spring Boot Test provides the testing foundation used later in the project.
+Spring Boot Testcontainers connects Spring tests to container-backed services.
+Testcontainers MySQL provides a real MySQL database for the concurrency tests.
+The Spring Boot Maven plugin packages and runs the application through Maven.
+Save pom.xml from IntelliJ IDEA's file menu.
+Use the Maven import action that appears near the editor.
+Use the elephant-shaped Maven tool icon if the import action does not appear.
+Click the circular-arrow control in the Maven panel to reload the project.
+Set the project SDK to JDK 21 in IntelliJ IDEA's project configuration area.
+Use the adjacent download control to obtain JDK 21 if it is missing.
+Set the project language level to Java 21 if IntelliJ IDEA does not infer it from pom.xml.
+The first Maven import can take several minutes while dependencies download. A busy progress indicator during this first import is expected.
+You should see Maven finish importing without unresolved dependency markers in pom.xml. This confirms that the build definition and dependency download succeeded.
+Maven dependencies still unresolved?
+Confirm that your internet connection is active before reloading the Maven project.
+Check that every dependency sits inside the opening plus closing dependencies tags.
+Compare pom.xml with the complete file below to catch a missing closing tag.
+Ask for help with the exact Maven problem: Help me diagnose why IntelliJ IDEA cannot import this StockGuard pom.xml as a Maven project.
+✔️ Awesome, I've got everything!
+Great. Your Maven project now has the Java target plus every dependency needed for the remaining StockGuard steps.
+ⓧ I'd like to double check the full code
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.2.0</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.example</groupId>
+    <artifactId>stockguard</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>stockguard</name>
+    <description>Transaction-safe inventory reservation API</description>
+
+    <properties>
+        <java.version>21</java.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-docker-compose</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-testcontainers</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-mysql</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>
+Assemble the runnable project
+The remaining files give Spring Boot an entry point plus database settings. The Compose definition supplies the local MySQL service that Spring Boot starts automatically.
+Open the context menu for stockguard in the project tree.
+Choose the option for creating a directory.
+Enter src/main/resources as the directory path.
+Open the context menu for src/main/resources.
+Choose the option for creating a file.
+Enter application.properties as the file name.
+Configure the application identity plus local schema behavior by pasting this code:
+spring.application.name=stockguard
+spring.jpa.hibernate.ddl-auto=update
+What do these settings control?
+The application name identifies the running service as stockguard.
+The Hibernate setting updates the local database schema to match the JPA entities added later.
+Save application.properties.
+Confirm that the file appears under src/main/resources in the project tree.
+You should see application.properties nested under the resources directory. This proves that Spring Boot can load the settings from the expected classpath location.
+Properties file in the wrong place?
+Check that the project tree shows the exact path src/main/resources/application.properties. Move the file into resources if it appears beside pom.xml.
+Ask for help checking the path: Help me verify where application.properties belongs in my StockGuard Maven project.
+Open the context menu for stockguard in the project tree.
+Choose the option for creating a directory.
+Enter src/main/java/com/example/stockguard as the directory path.
+Open the context menu for src/main/java/com/example/stockguard.
+Choose the option for creating a Java file.
+Enter StockguardApplication as the class name.
+Replace the generated class with the Spring Boot entry point below:
+package com.example.stockguard;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class StockguardApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(StockguardApplication.class, args);
+    }
+}
+What does this class do?
+The package declaration places the class inside com.example.stockguard.
+The Spring Boot application annotation enables configuration plus component scanning from this package.
+The main() method starts StockGuard through SpringApplication.run().
+Save StockguardApplication.java.
+Confirm that IntelliJ IDEA shows a green run icon beside the class or its main() method.
+You should see IntelliJ IDEA recognize StockguardApplication as a runnable Java class. This confirms that the project SDK plus Maven source layout are working together.
+No run icon beside the class?
+Check that the class is stored at src/main/java/com/example/stockguard/StockguardApplication.java.
+Reload the Maven project after correcting the path.
+Confirm that the project SDK is set to JDK 21.
+Ask for help with the project structure: Help me find why IntelliJ IDEA does not recognize StockguardApplication as runnable.
+Open the context menu for stockguard at the top of the project tree.
+Choose the option for creating a file.
+Enter compose.yaml as the file name.
+Define the local MySQL service plus persistent volume by pasting this code:
+services:
+  mysql:
+    image: mysql:8.4.13
+    environment:
+      MYSQL_DATABASE: stockguard
+      MYSQL_USER: stockguard
+      MYSQL_PASSWORD: stockguard
+      MYSQL_ROOT_PASSWORD: local-root-password
+    ports:
+      - "3306"
+    volumes:
+      - stockguard-mysql:/var/lib/mysql
+
+volumes:
+  stockguard-mysql:
+What does this Compose file create?
+The mysql service runs the MySQL 8.4.13 image.
+The environment values create the local stockguard database plus application user.
+The port mapping gives Spring Boot a locally mapped MySQL port.
+The stockguard-mysql volume preserves database files stored at /var/lib/mysql.
+Save compose.yaml.
+Confirm that compose.yaml appears beside pom.xml in the stockguard folder.
+You should see both files at the top of the project tree. This placement lets Spring Boot discover the Compose definition during startup.
+Compose file not detected?
+Check that the file name is exactly compose.yaml.
+Move compose.yaml beside pom.xml if it is nested under src.
+Verify that the indentation matches the complete file below.
+Ask for help checking the definition: Help me diagnose why Spring Boot is not detecting my compose.yaml file.
+The first application run may take several minutes while Maven finishes downloading files plus Docker pulls the MySQL image. Continued download activity during this run means the setup is still progressing.
+Before you run StockGuard, do you expect Spring Boot to start only the Java process or the MySQL service too?
+Confirm that Docker Desktop from the earlier check is still running.
+Click the green run icon beside StockguardApplication in the editor gutter.
+You should see the IntelliJ IDEA console report that Spring Boot started on port 8080. The startup output should also show Docker Compose activity for the MySQL service.
+What happened during startup?
+Spring Boot discovered compose.yaml beside pom.xml.
+Its Docker Compose module started the mysql service.
+Spring Boot waited for a connection to the mapped MySQL port.
+The application received JDBC connection details from the running service.
+Application startup failed?
+Confirm that Docker Desktop still reports a running engine.
+Check the startup output for a reference to compose.yaml or the MySQL image pull.
+Compare all four project files with the complete setup below.
+Ask for help with the startup output: Help me diagnose why StockguardApplication cannot start with its MySQL Compose service.
+Switch back to Docker Desktop from the runtime check.
+Locate the Compose project that contains the mysql service.
+Expand that Compose project.
+Confirm that the mysql service is running.
+Open Docker Desktop's area for local volumes.
+Confirm that the database volume entry includes stockguard-mysql.
+You should see the running mysql service plus its named database volume. That confirms Spring Boot controls the local database environment defined by your project.
+That's the setup complete. StockGuard now starts as a Java application with a real MySQL service behind it.
+✔️ Awesome, I've got everything!
+Your four setup files now match the StockGuard checkpoint. Keep the application running for the next step.
+ⓧ I'd like to double check the full code
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.2.0</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.example</groupId>
+    <artifactId>stockguard</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>stockguard</name>
+    <description>Transaction-safe inventory reservation API</description>
+
+    <properties>
+        <java.version>21</java.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-docker-compose</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-testcontainers</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-mysql</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>
+services:
+  mysql:
+    image: mysql:8.4.13
+    environment:
+      MYSQL_DATABASE: stockguard
+      MYSQL_USER: stockguard
+      MYSQL_PASSWORD: stockguard
+      MYSQL_ROOT_PASSWORD: local-root-password
+    ports:
+      - "3306"
+    volumes:
+      - stockguard-mysql:/var/lib/mysql
+
+volumes:
+  stockguard-mysql:
+spring.application.name=stockguard
+spring.jpa.hibernate.ddl-auto=update
+package com.example.stockguard;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class StockguardApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(StockguardApplication.class, args);
+    }
+}
+Take a screenshot of StockguardApplication running on port 8080 in IntelliJ IDEA.
+Your local stack is ready. Next up, you'll give StockGuard its first inventory record plus a browser-visible API response.
+
+## Step 3: Build the First Inventory Endpoint
+Build the First Inventory Endpoint
+Your Spring Boot application now starts on port 8080. Its MySQL service is ready to store StockGuard data.
+This step adds the first working slice of the reservation API. You will persist five units of SKU-RED with JPA. You will then expose that inventory as JSON in your browser.
+In this step, get ready to:
+Create the inventory entity and repository.
+Seed five units of SKU-RED.
+Return the saved inventory through a GET endpoint.
+What are we doing in this step?
+Create the persistence foundation
+An entity maps a Java object to a database table. A Spring Data JPA repository gives StockGuard a Java interface for reading saved inventory rows.
+Expand src/main/java/com/example/stockguard in the IntelliJ IDEA project sidebar.
+Create InventoryItem.java inside the com.example.stockguard package with the code below:
+package com.example.stockguard;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "inventory_items")
+public class InventoryItem {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, unique = true)
+    private String sku;
+
+    @Column(nullable = false)
+    private int availableQuantity;
+
+    protected InventoryItem() {
+    }
+}
+How does this entity work?
+The @Entity annotation tells JPA to persist instances of this class.
+The @Table annotation maps each instance to the inventory_items table.
+The generated id identifies each inventory row.
+The unique sku column prevents duplicate rows for the same product.
+Save InventoryItem.java with IntelliJ IDEA's save action.
+Stop the running StockguardApplication with the square icon in the run panel.
+Run StockguardApplication with the green triangle beside its main method.
+You should see Spring Boot start on port 8080 without an entity-mapping error. This proves JPA can map the new inventory class.
+Seeing an entity-mapping error?
+Confirm that InventoryItem.java begins with package com.example.stockguard;.
+Compare the JPA imports with the code above. Help me debug the InventoryItem mapping.
+The database mapping is ready. The entity now needs rules for creating inventory objects and exposing their values.
+Find the final closing brace in InventoryItem.java.
+Insert the constructor and getters immediately before that closing brace:
+public InventoryItem(String sku, int availableQuantity) {
+        if (sku == null || sku.isBlank()) {
+            throw new IllegalArgumentException("SKU is required");
+        }
+        if (availableQuantity < 0) {
+            throw new IllegalArgumentException("Available quantity cannot be negative");
+        }
+        this.sku = sku;
+        this.availableQuantity = availableQuantity;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getSku() {
+        return sku;
+    }
+
+    public int getAvailableQuantity() {
+        return availableQuantity;
+    }
+Why validate inventory creation?
+The public constructor rejects a missing SKU before persistence begins.
+The constructor rejects a negative starting quantity.
+The getters expose inventory values without exposing direct field updates.
+Save InventoryItem.java with IntelliJ IDEA's save action.
+Stop the running StockguardApplication from the run panel.
+Run StockguardApplication again with the green triangle beside its main method.
+You should see the application return to its started state on port 8080. This proves the constructor and getters compile inside the entity.
+Create InventoryRepository.java inside the com.example.stockguard package with the code below:
+package com.example.stockguard;
+
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface InventoryRepository extends JpaRepository<InventoryItem, Long> {
+
+    Optional<InventoryItem> findBySku(String sku);
+
+    boolean existsBySku(String sku);
+}
+What does this repository provide?
+Extending JpaRepository provides persistence operations for InventoryItem rows.
+The findBySku method retrieves one inventory item through its SKU.
+The existsBySku method checks whether the demo item already exists.
+Save InventoryRepository.java with IntelliJ IDEA's save action.
+Stop the running StockguardApplication from the run panel.
+Run StockguardApplication again with the green triangle beside its main method.
+You should see the application start without a repository error. StockGuard can now read and save inventory rows through InventoryRepository.
+Inventory quantities must stay positive when StockGuard reserves or restores units. A business exception represents an operation that conflicts with the current inventory state.
+Create BusinessException.java inside the com.example.stockguard package with the code below:
+package com.example.stockguard;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ResponseStatus;
+
+@ResponseStatus(HttpStatus.CONFLICT)
+public class BusinessException extends RuntimeException {
+
+    public BusinessException(String message) {
+        super(message);
+    }
+}
+What does BusinessException represent?
+The @ResponseStatus annotation maps this runtime exception to an HTTP conflict response. StockGuard uses it when an inventory operation conflicts with the current state.
+Find the getId method in InventoryItem.java.
+Insert the inventory update methods immediately above getId:
+public void reserve(int quantity) {
+        requirePositive(quantity);
+        if (availableQuantity < quantity) {
+            throw new BusinessException("Insufficient stock for " + sku);
+        }
+        availableQuantity -= quantity;
+    }
+
+    public void restore(int quantity) {
+        requirePositive(quantity);
+        availableQuantity += quantity;
+    }
+
+    private void requirePositive(int quantity) {
+        if (quantity <= 0) {
+            throw new BusinessException("Quantity must be greater than zero");
+        }
+    }
+What do these methods protect?
+The reserve method rejects requests that exceed the available quantity.
+The restore method puts a positive quantity back into inventory.
+The requirePositive helper applies one quantity rule to both operations.
+Save BusinessException.java with IntelliJ IDEA's save action.
+Save InventoryItem.java with IntelliJ IDEA's save action.
+Stop the running StockguardApplication from the run panel.
+Run StockguardApplication again with the green triangle beside its main method.
+You should see Spring Boot start successfully on port 8080. The completed entity now compiles with its inventory rules.
+Still seeing a compilation error?
+Confirm that BusinessException.java is inside the com.example.stockguard package. Check that the class name matches each reference in InventoryItem.java.
+Check that the update methods sit inside the InventoryItem class. Help me debug the persistence foundation.
+Seed the demo inventory
+A new database has no inventory row for the endpoint to return. A CommandLineRunner can create SKU-RED during application startup.
+Create InventoryDataConfiguration.java inside the com.example.stockguard package with the code below:
+package com.example.stockguard;
+
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+public class InventoryDataConfiguration {
+
+    @Bean
+    CommandLineRunner seedInventory(InventoryRepository inventoryRepository) {
+        return args -> {
+            if (!inventoryRepository.existsBySku("SKU-RED")) {
+                inventoryRepository.save(new InventoryItem("SKU-RED", 5));
+            }
+        };
+    }
+}
+How does the seed stay repeatable?
+The seedInventory bean runs when the application starts.
+The existsBySku check prevents another SKU-RED row from being inserted after a restart.
+The saved entity begins with an available quantity of 5.
+Save InventoryDataConfiguration.java with IntelliJ IDEA's save action.
+Stop the running StockguardApplication from the run panel.
+Run StockguardApplication again with the green triangle beside its main method.
+You should see Spring Boot finish startup without a seeding error. The completed startup proves the runner saved the demo inventory row.
+Does startup fail while seeding?
+Check that the SKU is exactly SKU-RED. Confirm that its starting quantity is 5.
+Make sure existsBySku is declared in InventoryRepository.java. Help me debug the seed runner.
+How does the seed runner avoid creating duplicate inventory rows?
+Expose the inventory endpoint
+A REST endpoint turns the stored row into a response your browser can read. The controller receives the URL while the service retrieves the matching inventory row.
+Create ApiModels.java inside the com.example.stockguard package with the code below:
+package com.example.stockguard;
+
+public final class ApiModels {
+
+    private ApiModels() {
+    }
+
+    public record InventoryResponse(String sku, int availableQuantity) {
+    }
+}
+What does InventoryResponse define?
+The InventoryResponse record defines the two values returned to the browser. Spring Boot serializes them into JSON.
+Save ApiModels.java with IntelliJ IDEA's save action.
+Create ResourceNotFoundException.java inside the com.example.stockguard package with the code below:
+package com.example.stockguard;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ResponseStatus;
+
+@ResponseStatus(HttpStatus.NOT_FOUND)
+public class ResourceNotFoundException extends RuntimeException {
+
+    public ResourceNotFoundException(String message) {
+        super(message);
+    }
+}
+Why add a not-found exception?
+The service throws ResourceNotFoundException when a requested SKU has no inventory row. Its annotation maps that outcome to an HTTP not-found response.
+Save ResourceNotFoundException.java with IntelliJ IDEA's save action.
+Stop the running StockguardApplication from the run panel.
+Run StockguardApplication again with the green triangle beside its main method.
+You should see the application return to its started state. The response model and missing-resource exception now compile.
+The service owns the database lookup so the controller stays focused on web requests. Its read-only transaction keeps the repository call inside a clear service boundary.
+Create OrderService.java inside the com.example.stockguard package with the code below:
+package com.example.stockguard;
+
+import java.util.Locale;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import static com.example.stockguard.ApiModels.InventoryResponse;
+
+@Service
+public class OrderService {
+
+    private final InventoryRepository inventoryRepository;
+
+    public OrderService(InventoryRepository inventoryRepository) {
+        this.inventoryRepository = inventoryRepository;
+    }
+
+    @Transactional(readOnly = true)
+    public InventoryResponse getInventory(String sku) {
+        String normalizedSku = normalizeSku(sku);
+        InventoryItem item = inventoryRepository.findBySku(normalizedSku)
+                .orElseThrow(() -> new ResourceNotFoundException("Inventory not found for " + normalizedSku));
+        return new InventoryResponse(item.getSku(), item.getAvailableQuantity());
+    }
+
+    private String normalizeSku(String sku) {
+        if (sku == null || sku.isBlank()) {
+            throw new BusinessException("SKU is required");
+        }
+        return sku.trim().toUpperCase(Locale.ROOT);
+    }
+}
+How does the service read inventory?
+Constructor injection gives OrderService access to InventoryRepository.
+The read-only @Transactional method contains the database lookup.
+The normalizeSku method trims the request before converting it to uppercase.
+The returned InventoryResponse contains the persisted SKU and quantity.
+Save OrderService.java with IntelliJ IDEA's save action.
+Stop the running StockguardApplication from the run panel.
+Run StockguardApplication again with the green triangle beside its main method.
+You should see Spring Boot start on port 8080. This proves the service can be constructed with the inventory repository.
+Does OrderService prevent startup?
+Confirm that OrderService has the @Service annotation. Check that its constructor receives InventoryRepository.
+Make sure the static import points to ApiModels.InventoryResponse. Help me debug the inventory service.
+Create InventoryController.java inside the com.example.stockguard package with the code below:
+package com.example.stockguard;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import static com.example.stockguard.ApiModels.InventoryResponse;
+
+@RestController
+@RequestMapping("/api/inventory")
+public class InventoryController {
+
+    private final OrderService orderService;
+
+    public InventoryController(OrderService orderService) {
+        this.orderService = orderService;
+    }
+
+    @GetMapping("/{sku}")
+    public InventoryResponse getInventory(@PathVariable("sku") String sku) {
+        return orderService.getInventory(sku);
+    }
+}
+How does the URL reach the service?
+The @RestController annotation makes method results part of the response body.
+The base mapping is /api/inventory.
+The /{sku} segment captures the SKU from the requested URL.
+The controller delegates the lookup to OrderService.getInventory.
+Save InventoryController.java with IntelliJ IDEA's save action.
+Stop the running StockguardApplication from the run panel.
+Run StockguardApplication again with the green triangle beside its main method.
+Wait until the run console confirms that Spring Boot has started on port 8080. The controller is now ready for the end-to-end check.
+Before you check the endpoint, what quantity do you expect the seeded SKU-RED row to return?
+Press the Windows key to open the Windows search bar.
+Type browser.
+Select your installed browser from the search results.
+Enter http://localhost:8080/api/inventory/SKU-RED in the address bar.
+Press Enter to request the inventory response.
+You should see JSON containing "sku":"SKU-RED" and "availableQuantity":5. This proves the browser reached the controller and the service read the seeded MySQL row.
+Do you see an error or the wrong quantity?
+Confirm that StockguardApplication is still running on port 8080. Check that the browser URL ends with SKU-RED.
+If the inventory is missing, compare InventoryDataConfiguration.java with the seed code above. Help me trace the inventory request.
+Take a screenshot of the browser showing the SKU-RED inventory response.
+Use this comparison to check the complete files created in this step.
+✔️ Awesome, I've got everything!
+Your browser response proves that StockGuard persists and returns its first inventory item. Keep StockguardApplication running for the next step.
+ⓧ I'd like to double check the full code
+package com.example.stockguard;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ResponseStatus;
+
+@ResponseStatus(HttpStatus.CONFLICT)
+public class BusinessException extends RuntimeException {
+
+    public BusinessException(String message) {
+        super(message);
+    }
+}
+What should match in BusinessException?
+The class extends RuntimeException. Its annotation maps business conflicts to an HTTP conflict response.
+package com.example.stockguard;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "inventory_items")
+public class InventoryItem {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, unique = true)
+    private String sku;
+
+    @Column(nullable = false)
+    private int availableQuantity;
+
+    protected InventoryItem() {
+    }
+
+    public InventoryItem(String sku, int availableQuantity) {
+        if (sku == null || sku.isBlank()) {
+            throw new IllegalArgumentException("SKU is required");
+        }
+        if (availableQuantity < 0) {
+            throw new IllegalArgumentException("Available quantity cannot be negative");
+        }
+        this.sku = sku;
+        this.availableQuantity = availableQuantity;
+    }
+
+    public void reserve(int quantity) {
+        requirePositive(quantity);
+        if (availableQuantity < quantity) {
+            throw new BusinessException("Insufficient stock for " + sku);
+        }
+        availableQuantity -= quantity;
+    }
+
+    public void restore(int quantity) {
+        requirePositive(quantity);
+        availableQuantity += quantity;
+    }
+
+    private void requirePositive(int quantity) {
+        if (quantity <= 0) {
+            throw new BusinessException("Quantity must be greater than zero");
+        }
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getSku() {
+        return sku;
+    }
+
+    public int getAvailableQuantity() {
+        return availableQuantity;
+    }
+}
+What should match in InventoryItem?
+The entity contains its table mapping and constructor validation. It also contains the quantity rules and getters used by the service.
+package com.example.stockguard;
+
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface InventoryRepository extends JpaRepository<InventoryItem, Long> {
+
+    Optional<InventoryItem> findBySku(String sku);
+
+    boolean existsBySku(String sku);
+}
+What should match in InventoryRepository?
+The repository contains the unlocked findBySku lookup. It also contains the existsBySku check used by the seed runner.
+package com.example.stockguard;
+
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+public class InventoryDataConfiguration {
+
+    @Bean
+    CommandLineRunner seedInventory(InventoryRepository inventoryRepository) {
+        return args -> {
+            if (!inventoryRepository.existsBySku("SKU-RED")) {
+                inventoryRepository.save(new InventoryItem("SKU-RED", 5));
+            }
+        };
+    }
+}
+What should match in the seed configuration?
+The runner checks for SKU-RED before saving a new entity. The starting quantity is 5.
+package com.example.stockguard;
+
+public final class ApiModels {
+
+    private ApiModels() {
+    }
+
+    public record InventoryResponse(String sku, int availableQuantity) {
+    }
+}
+What should match in ApiModels?
+The API model container has a private constructor. Its InventoryResponse record contains sku and availableQuantity.
+package com.example.stockguard;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ResponseStatus;
+
+@ResponseStatus(HttpStatus.NOT_FOUND)
+public class ResourceNotFoundException extends RuntimeException {
+
+    public ResourceNotFoundException(String message) {
+        super(message);
+    }
+}
+What should match in ResourceNotFoundException?
+The class extends RuntimeException. Its annotation maps a missing inventory row to an HTTP not-found response.
+package com.example.stockguard;
+
+import java.util.Locale;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import static com.example.stockguard.ApiModels.InventoryResponse;
+
+@Service
+public class OrderService {
+
+    private final InventoryRepository inventoryRepository;
+
+    public OrderService(InventoryRepository inventoryRepository) {
+        this.inventoryRepository = inventoryRepository;
+    }
+
+    @Transactional(readOnly = true)
+    public InventoryResponse getInventory(String sku) {
+        String normalizedSku = normalizeSku(sku);
+        InventoryItem item = inventoryRepository.findBySku(normalizedSku)
+                .orElseThrow(() -> new ResourceNotFoundException("Inventory not found for " + normalizedSku));
+        return new InventoryResponse(item.getSku(), item.getAvailableQuantity());
+    }
+
+    private String normalizeSku(String sku) {
+        if (sku == null || sku.isBlank()) {
+            throw new BusinessException("SKU is required");
+        }
+        return sku.trim().toUpperCase(Locale.ROOT);
+    }
+}
+What should match in OrderService?
+The service uses constructor injection for InventoryRepository. Its read-only lookup normalizes the SKU before returning InventoryResponse.
+package com.example.stockguard;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import static com.example.stockguard.ApiModels.InventoryResponse;
+
+@RestController
+@RequestMapping("/api/inventory")
+public class InventoryController {
+
+    private final OrderService orderService;
+
+    public InventoryController(OrderService orderService) {
+        this.orderService = orderService;
+    }
+
+    @GetMapping("/{sku}")
+    public InventoryResponse getInventory(@PathVariable("sku") String sku) {
+        return orderService.getInventory(sku);
+    }
+}
+What should match in InventoryController?
+The controller maps GET /api/inventory/{sku} to OrderService.getInventory.
+That is your first visible StockGuard result: a browser request now reads real inventory from MySQL. Next, you will add order placement and make concurrent requests expose the overselling race.
+
+## Step 4: Reproduce the Overselling Race
+Reproduce the Overselling Race
+Your inventory endpoint proves that StockGuard can read the five units assigned to SKU-RED. A single request cannot reveal what happens when several customers claim those units at once.
+This step adds order placement to the Spring Boot application. A coordinated integration test then sends ten reservations into the same MySQL inventory row at once.
+In this step, get ready to:
+Add the order model and placement API.
+Build a deliberately unsafe transactional reservation path.
+Run a concurrent integration test that exposes overselling.
+What are we doing in this step?
+Add the order model and placement API
+An order needs a persistent state before the API can return a useful response. The first state is PLACED.
+Create OrderStatus.java inside src/main/java/com/example/stockguard with this enum:
+package com.example.stockguard;
+
+public enum OrderStatus {
+    PLACED,
+    CONFIRMED,
+    SHIPPED,
+    CANCELLED,
+    RETURNED
+}
+What does this code do?
+The OrderStatus enum gives each order one named lifecycle state.
+New orders use PLACED in this step.
+The remaining states prepare the model for lifecycle rules later in the project.
+Save OrderStatus.java.
+Restart StockguardApplication from the green triangle beside its main method.
+You should see Spring Boot start on port 8080 again. This confirms that the new enum compiles inside the existing project.
+Create CustomerOrder.java inside src/main/java/com/example/stockguard with the entity foundation below:
+package com.example.stockguard;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+@Entity
+@Table(name = "customer_orders")
+public class CustomerOrder {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    @Column(nullable = false)
+    private String sku;
+    @Column(nullable = false)
+    private int quantity;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private OrderStatus status;
+    protected CustomerOrder() {
+    }
+}
+How is the order stored?
+The @Entity annotation makes CustomerOrder a JPA entity.
+The generated id gives each saved order its own database identity.
+The sku field records the inventory item being reserved.
+The status field stores the enum name as text.
+Save CustomerOrder.java.
+Restart StockguardApplication from the green triangle beside its main method.
+You should see the application start on port 8080. Hibernate can now map the customer_orders table.
+Insert the constructor factory and getters before the final closing brace in CustomerOrder.java using this code:
+private CustomerOrder(String sku, int quantity) {
+        this.sku = sku;
+        this.quantity = quantity;
+        this.status = OrderStatus.PLACED;
+    }
+
+    public static CustomerOrder place(String sku, int quantity) {
+        return new CustomerOrder(sku, quantity);
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getSku() {
+        return sku;
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public OrderStatus getStatus() {
+        return status;
+    }
+Why use a placement factory?
+The place factory creates every new order with a PLACED state. Callers cannot choose an invalid starting state.
+The getters provide the values needed for an API response. They also let the test inspect saved orders without changing them.
+Save CustomerOrder.java.
+Restart StockguardApplication from the green triangle beside its main method.
+You should see another successful start on port 8080. The complete order entity now compiles.
+Create OrderRepository.java inside src/main/java/com/example/stockguard with this repository:
+package com.example.stockguard;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface OrderRepository extends JpaRepository<CustomerOrder, Long> {
+}
+What does this repository provide?
+Extending JpaRepository gives the service operations for saving orders. The test can also count saved orders through the same repository.
+Save OrderRepository.java.
+Restart StockguardApplication from the green triangle beside its main method.
+You should see the application start successfully. Spring Data now creates a repository implementation for CustomerOrder.
+Replace the contents of ApiModels.java with these three API records:
+package com.example.stockguard;
+
+public final class ApiModels {
+
+    private ApiModels() {
+    }
+
+    public record PlaceOrderRequest(String sku, int quantity) {
+    }
+
+    public record OrderResponse(Long id, String sku, int quantity, OrderStatus status) {
+    }
+
+    public record InventoryResponse(String sku, int availableQuantity) {
+    }
+}
+How do these records shape the API?
+The PlaceOrderRequest record accepts the requested SKU and quantity.
+The OrderResponse record returns the saved order identity and state.
+The existing InventoryResponse record continues to support the inventory endpoint.
+Save ApiModels.java.
+Restart StockguardApplication from the green triangle beside its main method.
+You should see Spring Boot start on port 8080. The request and response records are now available to the service layer.
+Seeing a compilation error?
+Check that each new file begins with package com.example.stockguard;.
+Check that CustomerOrder.java has one final closing brace after the getters.
+Confirm that OrderStatus.java sits in the same package as CustomerOrder.java.
+Help me diagnose the model compilation error.
+Build the unsafe reservation path
+A reservation follows a read-check-write sequence inside a transaction. The unsafe version reads inventory through the existing unlocked findBySku lookup.
+A short pause after the read gives competing requests time to observe the same quantity. This pause is a temporary test aid for making the race repeatable.
+Replace the package, imports, fields, and constructor at the top of OrderService.java with this dependency wiring:
+package com.example.stockguard;
+
+import java.util.Locale;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import static com.example.stockguard.ApiModels.InventoryResponse;
+import static com.example.stockguard.ApiModels.OrderResponse;
+
+@Service
+public class OrderService {
+
+    private final InventoryRepository inventoryRepository;
+    private final OrderRepository orderRepository;
+
+    public OrderService(InventoryRepository inventoryRepository, OrderRepository orderRepository) {
+        this.inventoryRepository = inventoryRepository;
+        this.orderRepository = orderRepository;
+    }
+What changed in the service?
+Constructor injection now supplies both repositories. OrderService can update inventory and save the matching order inside one transaction.
+Keep the existing getInventory method below the updated constructor.
+Save OrderService.java.
+Restart StockguardApplication from the green triangle beside its main method.
+You should see the application start on port 8080. Spring can now inject OrderRepository into the service.
+Insert the unsafe placement method and its temporary pause helper above normalizeSku in OrderService.java using this code:
+@Transactional
+    public OrderResponse placeOrder(String sku, int quantity) {
+        String normalizedSku = normalizeSku(sku);
+        if (quantity <= 0) {
+            throw new BusinessException("Quantity must be greater than zero");
+        }
+
+        InventoryItem item = inventoryRepository.findBySku(normalizedSku)
+                .orElseThrow(() -> new ResourceNotFoundException("Inventory not found for " + normalizedSku));
+        pauseForRaceWindow();
+        item.reserve(quantity);
+        inventoryRepository.save(item);
+
+        CustomerOrder order = orderRepository.save(CustomerOrder.place(normalizedSku, quantity));
+        return toResponse(order);
+    }
+
+    private void pauseForRaceWindow() {
+        try {
+            Thread.sleep(100);
+        }
+        catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    private OrderResponse toResponse(CustomerOrder order) {
+        return new OrderResponse(order.getId(), order.getSku(), order.getQuantity(), order.getStatus());
+    }
+Why can this reservation oversell?
+The public placeOrder method keeps each reservation inside its own transaction.
+The unlocked findBySku query lets multiple transactions read the same available quantity.
+The pauseForRaceWindow helper widens the time between reading inventory and reserving it.
+The interrupted flag is restored when the sleeping thread is interrupted.
+Save OrderService.java.
+Create OrderController.java inside src/main/java/com/example/stockguard with this REST endpoint:
+package com.example.stockguard;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import static com.example.stockguard.ApiModels.OrderResponse;
+import static com.example.stockguard.ApiModels.PlaceOrderRequest;
+
+@RestController
+@RequestMapping("/api/orders")
+public class OrderController {
+
+    private final OrderService orderService;
+
+    public OrderController(OrderService orderService) {
+        this.orderService = orderService;
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public OrderResponse placeOrder(@RequestBody PlaceOrderRequest request) {
+        return orderService.placeOrder(request.sku(), request.quantity());
+    }
+}
+How does the placement endpoint work?
+The controller maps POST requests at /api/orders to OrderService.placeOrder. Spring converts the JSON request into a PlaceOrderRequest record.
+A successful request returns HTTP 201 with the saved order response. The response includes the new PLACED state.
+Save OrderController.java.
+Restart StockguardApplication from the green triangle beside its main method.
+You should see Spring Boot start on port 8080. StockGuard now exposes the order placement endpoint.
+Application no longer starts?
+Check that the updated OrderService constructor accepts both repository parameters.
+Check that toResponse sits inside the OrderService class.
+Check that OrderController.java imports both nested records from ApiModels.
+Help me debug the StockGuard startup failure.
+Expose the race with real MySQL
+A concurrency test needs independent worker threads and a shared start signal. Testcontainers supplies a real MySQL database so the test exercises the same transaction behavior as the running API.
+Create TestcontainersConfiguration.java inside src/test/java/com/example/stockguard with this container bean:
+package com.example.stockguard;
+
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.annotation.Bean;
+import org.testcontainers.mysql.MySQLContainer;
+import org.testcontainers.utility.DockerImageName;
+
+@TestConfiguration(proxyBeanMethods = false)
+public class TestcontainersConfiguration {
+
+    @Bean
+    @ServiceConnection
+    MySQLContainer mysqlContainer() {
+        return new MySQLContainer(DockerImageName.parse("mysql:8.4.13"));
+    }
+}
+Why use a managed container bean?
+The mysqlContainer bean starts a MySQL container for the test application context. @ServiceConnection supplies its JDBC connection details to Spring Boot.
+The test uses the pinned mysql:8.4.13 image. This keeps the database behavior consistent across test runs.
+Save TestcontainersConfiguration.java.
+Check the test configuration compiles with the hammer-shaped build control in the IntelliJ IDEA toolbar.
+You should see the build finish successfully. The test context can now request a Spring-managed MySQL container.
+Create OrderServiceIntegrationTest.java inside src/test/java/com/example/stockguard with this package and import group:
+package com.example.stockguard;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+
+import static com.example.stockguard.ApiModels.OrderResponse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+What does the test need?
+The concurrency imports provide the worker pool and coordination latches. The Spring test imports load StockGuard with the container configuration.
+The assertion imports let the test compare successful reservations with the five units available. Later lifecycle tests can reuse the remaining imports.
+Add the test class foundation below the imports in OrderServiceIntegrationTest.java using this code:
+@SpringBootTest
+@Import(TestcontainersConfiguration.class)
+class OrderServiceIntegrationTest {
+
+    @Autowired
+    private OrderService orderService;
+
+    @Autowired
+    private InventoryRepository inventoryRepository;
+
+    @Autowired
+    private OrderRepository orderRepository;
+
+    @BeforeEach
+    void resetDatabase() {
+        orderRepository.deleteAll();
+        inventoryRepository.deleteAll();
+        inventoryRepository.save(new InventoryItem("SKU-RED", 5));
+    }
+}
+Why reset the database?
+The resetDatabase method gives every test the same starting point. Each run begins with zero orders and five units of SKU-RED.
+Save OrderServiceIntegrationTest.java.
+Check the test foundation compiles with the hammer-shaped build control in the IntelliJ IDEA toolbar.
+You should see a successful build. The test class can now access the service and both repositories.
+Insert the concurrency helper before the final closing brace in OrderServiceIntegrationTest.java using this code:
+private List<Boolean> runAtSameTime(int taskCount, Callable<Boolean> task) throws Exception {
+        ExecutorService executor = Executors.newFixedThreadPool(taskCount);
+        CountDownLatch ready = new CountDownLatch(taskCount);
+        CountDownLatch start = new CountDownLatch(1);
+        List<Future<Boolean>> futures = new ArrayList<>();
+
+        try {
+            for (int index = 0; index < taskCount; index++) {
+                futures.add(executor.submit(() -> {
+                    ready.countDown();
+                    start.await();
+                    return task.call();
+                }));
+            }
+
+            assertTrue(ready.await(10, TimeUnit.SECONDS));
+            start.countDown();
+
+            List<Boolean> results = new ArrayList<>();
+            for (Future<Boolean> future : futures) {
+                results.add(future.get(20, TimeUnit.SECONDS));
+            }
+            return results;
+        }
+        finally {
+            executor.shutdownNow();
+        }
+    }
+How does the concurrency helper work?
+The executor creates one worker thread for each reservation attempt.
+The ready latch confirms that every worker has reached the starting line.
+The start latch releases all workers together.
+The futures collect one success or rejection result from each task.
+Insert the race test above runAtSameTime in OrderServiceIntegrationTest.java using this code:
+@Test
+    void concurrentReservationsNeverOversell() throws Exception {
+        List<Boolean> results = runAtSameTime(10, () -> {
+            try {
+                orderService.placeOrder("SKU-RED", 1);
+                return true;
+            }
+            catch (BusinessException exception) {
+                return false;
+            }
+        });
+
+        long successfulOrders = results.stream().filter(Boolean::booleanValue).count();
+
+        assertEquals(5, successfulOrders);
+        assertEquals(0, orderService.getInventory("SKU-RED").availableQuantity());
+        assertEquals(5, orderRepository.count());
+    }
+What does the race test prove?
+Ten tasks each try to reserve one unit from the same five-unit inventory row.
+A true result records an accepted order.
+A false result records a reservation rejected by BusinessException.
+The assertions define the safe result as five accepted orders and zero remaining units.
+Save OrderServiceIntegrationTest.java.
+Use the comparison below if you want to check every file added or changed in this step.
+✔️ Awesome, I've got everything!
+Great. Double-check that every changed file is saved before running the race test.
+ⓧ I'd like to double check the full code
+Compare OrderStatus.java with this cumulative version.
+package com.example.stockguard;
+
+public enum OrderStatus {
+    PLACED,
+    CONFIRMED,
+    SHIPPED,
+    CANCELLED,
+    RETURNED
+}
+Order status checkpoint
+This reference contains the complete order status enum for this step.
+Compare CustomerOrder.java with this cumulative version.
+package com.example.stockguard;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "customer_orders")
+public class CustomerOrder {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false)
+    private String sku;
+
+    @Column(nullable = false)
+    private int quantity;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private OrderStatus status;
+
+    protected CustomerOrder() {
+    }
+
+    private CustomerOrder(String sku, int quantity) {
+        this.sku = sku;
+        this.quantity = quantity;
+        this.status = OrderStatus.PLACED;
+    }
+
+    public static CustomerOrder place(String sku, int quantity) {
+        return new CustomerOrder(sku, quantity);
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getSku() {
+        return sku;
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public OrderStatus getStatus() {
+        return status;
+    }
+}
+Order entity checkpoint
+This reference contains the complete order entity available at the end of this step.
+Compare OrderRepository.java with this cumulative version.
+package com.example.stockguard;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface OrderRepository extends JpaRepository<CustomerOrder, Long> {
+}
+Order repository checkpoint
+This reference contains the complete unlocked order repository for this step.
+Compare ApiModels.java with this cumulative version.
+package com.example.stockguard;
+
+public final class ApiModels {
+
+    private ApiModels() {
+    }
+
+    public record PlaceOrderRequest(String sku, int quantity) {
+    }
+
+    public record OrderResponse(Long id, String sku, int quantity, OrderStatus status) {
+    }
+
+    public record InventoryResponse(String sku, int availableQuantity) {
+    }
+}
+API models checkpoint
+This reference contains the inventory model plus the new order request and response records.
+Compare OrderService.java with this cumulative unsafe version.
+package com.example.stockguard;
+
+import java.util.Locale;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import static com.example.stockguard.ApiModels.InventoryResponse;
+import static com.example.stockguard.ApiModels.OrderResponse;
+
+@Service
+public class OrderService {
+
+    private final InventoryRepository inventoryRepository;
+    private final OrderRepository orderRepository;
+
+    public OrderService(InventoryRepository inventoryRepository, OrderRepository orderRepository) {
+        this.inventoryRepository = inventoryRepository;
+        this.orderRepository = orderRepository;
+    }
+
+    @Transactional(readOnly = true)
+    public InventoryResponse getInventory(String sku) {
+        String normalizedSku = normalizeSku(sku);
+        InventoryItem item = inventoryRepository.findBySku(normalizedSku)
+                .orElseThrow(() -> new ResourceNotFoundException("Inventory not found for " + normalizedSku));
+        return new InventoryResponse(item.getSku(), item.getAvailableQuantity());
+    }
+
+    @Transactional
+    public OrderResponse placeOrder(String sku, int quantity) {
+        String normalizedSku = normalizeSku(sku);
+        if (quantity <= 0) {
+            throw new BusinessException("Quantity must be greater than zero");
+        }
+
+        InventoryItem item = inventoryRepository.findBySku(normalizedSku)
+                .orElseThrow(() -> new ResourceNotFoundException("Inventory not found for " + normalizedSku));
+        pauseForRaceWindow();
+        item.reserve(quantity);
+        inventoryRepository.save(item);
+
+        CustomerOrder order = orderRepository.save(CustomerOrder.place(normalizedSku, quantity));
+        return toResponse(order);
+    }
+
+    private void pauseForRaceWindow() {
+        try {
+            Thread.sleep(100);
+        }
+        catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    private String normalizeSku(String sku) {
+        if (sku == null || sku.isBlank()) {
+            throw new BusinessException("SKU is required");
+        }
+        return sku.trim().toUpperCase(Locale.ROOT);
+    }
+
+    private OrderResponse toResponse(CustomerOrder order) {
+        return new OrderResponse(order.getId(), order.getSku(), order.getQuantity(), order.getStatus());
+    }
+}
+Unsafe service checkpoint
+This reference contains the temporary unlocked reservation workflow and race-window pause.
+Compare OrderController.java with this cumulative version.
+package com.example.stockguard;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import static com.example.stockguard.ApiModels.OrderResponse;
+import static com.example.stockguard.ApiModels.PlaceOrderRequest;
+
+@RestController
+@RequestMapping("/api/orders")
+public class OrderController {
+
+    private final OrderService orderService;
+
+    public OrderController(OrderService orderService) {
+        this.orderService = orderService;
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public OrderResponse placeOrder(@RequestBody PlaceOrderRequest request) {
+        return orderService.placeOrder(request.sku(), request.quantity());
+    }
+}
+Order controller checkpoint
+This reference contains the complete order placement controller for this step.
+Compare TestcontainersConfiguration.java with this cumulative version.
+package com.example.stockguard;
+
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.annotation.Bean;
+import org.testcontainers.mysql.MySQLContainer;
+import org.testcontainers.utility.DockerImageName;
+
+@TestConfiguration(proxyBeanMethods = false)
+public class TestcontainersConfiguration {
+
+    @Bean
+    @ServiceConnection
+    MySQLContainer mysqlContainer() {
+        return new MySQLContainer(DockerImageName.parse("mysql:8.4.13"));
+    }
+}
+Container configuration checkpoint
+This reference contains the complete Spring-managed MySQL test container configuration.
+Compare OrderServiceIntegrationTest.java with this cumulative version.
+package com.example.stockguard;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+
+import static com.example.stockguard.ApiModels.OrderResponse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+@SpringBootTest
+@Import(TestcontainersConfiguration.class)
+class OrderServiceIntegrationTest {
+
+    @Autowired
+    private OrderService orderService;
+
+    @Autowired
+    private InventoryRepository inventoryRepository;
+
+    @Autowired
+    private OrderRepository orderRepository;
+
+    @BeforeEach
+    void resetDatabase() {
+        orderRepository.deleteAll();
+        inventoryRepository.deleteAll();
+        inventoryRepository.save(new InventoryItem("SKU-RED", 5));
+    }
+
+    @Test
+    void concurrentReservationsNeverOversell() throws Exception {
+        List<Boolean> results = runAtSameTime(10, () -> {
+            try {
+                orderService.placeOrder("SKU-RED", 1);
+                return true;
+            }
+            catch (BusinessException exception) {
+                return false;
+            }
+        });
+
+        long successfulOrders = results.stream().filter(Boolean::booleanValue).count();
+
+        assertEquals(5, successfulOrders);
+        assertEquals(0, orderService.getInventory("SKU-RED").availableQuantity());
+        assertEquals(5, orderRepository.count());
+    }
+
+    private List<Boolean> runAtSameTime(int taskCount, Callable<Boolean> task) throws Exception {
+        ExecutorService executor = Executors.newFixedThreadPool(taskCount);
+        CountDownLatch ready = new CountDownLatch(taskCount);
+        CountDownLatch start = new CountDownLatch(1);
+        List<Future<Boolean>> futures = new ArrayList<>();
+
+        try {
+            for (int index = 0; index < taskCount; index++) {
+                futures.add(executor.submit(() -> {
+                    ready.countDown();
+                    start.await();
+                    return task.call();
+                }));
+            }
+
+            assertTrue(ready.await(10, TimeUnit.SECONDS));
+            start.countDown();
+
+            List<Boolean> results = new ArrayList<>();
+            for (Future<Boolean> future : futures) {
+                results.add(future.get(20, TimeUnit.SECONDS));
+            }
+            return results;
+        }
+        finally {
+            executor.shutdownNow();
+        }
+    }
+}
+Race test checkpoint
+This reference contains the database reset, concurrent reservation test, and latch-based helper.
+Before you run the test, do you expect all ten requests to observe the same five available units?
+The first run can be slower while Testcontainers pulls the MySQL image. A quiet wait during that pull is normal.
+Run concurrentReservationsNeverOversell with the green triangle beside the test method in IntelliJ IDEA.
+You should see the test fail because more than five reservations report success. That failure is the evidence that the unlocked read-check-write workflow oversells inventory.
+This failure is intentional
+Several transactions read the same original quantity before any one update becomes visible to the others. Each transaction believes stock is available.
+The failing assertion turns a race condition into repeatable evidence. You now have a concrete bug that the next step can address.
+Test does not reach the intended failure?
+Confirm that Docker Desktop is running before starting the test.
+Confirm that OrderService.placeOrder still calls the unlocked findBySku method.
+Confirm that pauseForRaceWindow runs immediately after the inventory lookup.
+Confirm that the test starts 10 tasks through runAtSameTime.
+Help me diagnose the concurrency test result.
+Take a screenshot of the failed concurrent reservation test.
+Why did the unsafe reservation workflow accept too many orders?
+You have reproduced the race instead of guessing that one exists. Next up, you will make the reservation transaction protect the shared inventory row.
+
+## Step 5: Lock the Reservation Transaction
+Lock the Reservation Transaction
+The failing test in IntelliJ IDEA proves that ten transactions can read the same MySQL inventory row before any reservation safely claims it. The read-check-write sequence needs exclusive access to that row.
+A pessimistic write lock makes each transaction wait for the latest inventory value. You will add that lock without changing the concurrency test.
+In this step, get ready to:
+Add a locked inventory lookup to InventoryRepository.
+Move the complete reservation workflow to the locked lookup.
+Prove the fix with the unchanged concurrency test.
+What are we doing in this step?
+Add the locked repository lookup
+A repository method can ask Spring Data JPA to acquire a database lock when it reads a row. The lock remains active until the surrounding transaction finishes.
+Return to src/main/java/com/example/stockguard/InventoryRepository.java in the project window.
+Add the first two lines below to the import section after java.util.Optional.
+Add the final two lines below the existing existsBySku method.
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
+
+@Lock(LockModeType.PESSIMISTIC_WRITE)
+Optional<InventoryItem> findInventoryItemBySku(String sku);
+What does this code do?
+The @Lock annotation applies a database lock whenever the new lookup runs.
+The PESSIMISTIC_WRITE mode reserves the matched inventory row for the current transaction.
+The findInventoryItemBySku method still finds inventory by SKU. Its descriptive method name keeps it separate from the unlocked findBySku lookup used by read-only requests.
+Save InventoryRepository.java.
+Confirm that the editor shows no red error underlines on the new imports or method.
+The repository now offers both read modes. Inventory responses can use the unlocked lookup while reservation transactions use the locked lookup.
+Seeing repository errors?
+Check that LockModeType comes from jakarta.persistence.
+Check that Lock comes from org.springframework.data.jpa.repository.
+Keep findInventoryItemBySku inside the InventoryRepository interface.
+Help me fix the locked repository lookup.
+✔️ Awesome, I've got everything!
+Your repository now has the locked lookup required by the reservation transaction.
+ⓧ I'd like to double check the full code
+package com.example.stockguard;
+
+import java.util.Optional;
+
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+
+public interface InventoryRepository extends JpaRepository<InventoryItem, Long> {
+
+    Optional<InventoryItem> findBySku(String sku);
+
+    boolean existsBySku(String sku);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<InventoryItem> findInventoryItemBySku(String sku);
+}
+What should this file contain?
+The interface retains the unlocked lookup used for inventory reads. The new annotated lookup provides exclusive row access for stock mutations.
+Fix the reservation workflow
+The public placeOrder method already owns the transaction boundary. Switching its inventory lookup makes the read-check-reserve-save workflow operate under one row lock.
+Return to src/main/java/com/example/stockguard/OrderService.java in the project window.
+Find this lookup inside placeOrder:
+InventoryItem item = inventoryRepository.findBySku(normalizedSku)
+                .orElseThrow(() -> new ResourceNotFoundException("Inventory not found for " + normalizedSku));
+Why does this lookup oversell?
+The unlocked findBySku lookup lets several transactions read the same available quantity. Each transaction can pass the stock check using that stale value.
+Replace the unlocked lookup with this locked version:
+InventoryItem item = inventoryRepository.findInventoryItemBySku(normalizedSku)
+                .orElseThrow(() -> new ResourceNotFoundException("Inventory not found for " + normalizedSku));
+How does the transaction change?
+The locked lookup makes competing transactions wait before reading the row. Each waiting transaction reads the quantity left by the transaction before it.
+The public @Transactional method keeps the lock active through validation, reservation, inventory save, and order save.
+Save OrderService.java.
+Confirm that the new repository method has no red error underline.
+The real lock now creates the contention needed by the test. The temporary pause has completed its job as a race-window aid.
+Delete the temporary pause call immediately after the inventory lookup.
+Delete the private helper containing Thread.sleep(100).
+Save OrderService.java.
+Confirm that the editor shows no red error underlines inside placeOrder.
+Seeing an error in placeOrder?
+Check that placeOrder calls findInventoryItemBySku with normalizedSku.
+Keep @Transactional on the public placeOrder method.
+Remove every reference to the temporary pause helper before deleting the helper itself.
+Help me fix the reservation transaction.
+✔️ Awesome, I've got everything!
+Your reservation workflow now acquires the inventory lock before it checks or changes stock.
+ⓧ I'd like to double check the full code
+package com.example.stockguard;
+
+import java.util.Locale;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import static com.example.stockguard.ApiModels.InventoryResponse;
+import static com.example.stockguard.ApiModels.OrderResponse;
+
+@Service
+public class OrderService {
+
+    private final InventoryRepository inventoryRepository;
+    private final OrderRepository orderRepository;
+
+    public OrderService(InventoryRepository inventoryRepository, OrderRepository orderRepository) {
+        this.inventoryRepository = inventoryRepository;
+        this.orderRepository = orderRepository;
+    }
+
+    @Transactional(readOnly = true)
+    public InventoryResponse getInventory(String sku) {
+        String normalizedSku = normalizeSku(sku);
+        InventoryItem item = inventoryRepository.findBySku(normalizedSku)
+                .orElseThrow(() -> new ResourceNotFoundException("Inventory not found for " + normalizedSku));
+        return new InventoryResponse(item.getSku(), item.getAvailableQuantity());
+    }
+
+    @Transactional
+    public OrderResponse placeOrder(String sku, int quantity) {
+        String normalizedSku = normalizeSku(sku);
+        if (quantity <= 0) {
+            throw new BusinessException("Quantity must be greater than zero");
+        }
+
+        InventoryItem item = inventoryRepository.findInventoryItemBySku(normalizedSku)
+                .orElseThrow(() -> new ResourceNotFoundException("Inventory not found for " + normalizedSku));
+        item.reserve(quantity);
+        inventoryRepository.save(item);
+
+        CustomerOrder order = orderRepository.save(CustomerOrder.place(normalizedSku, quantity));
+        return toResponse(order);
+    }
+
+    private String normalizeSku(String sku) {
+        if (sku == null || sku.isBlank()) {
+            throw new BusinessException("SKU is required");
+        }
+        return sku.trim().toUpperCase(Locale.ROOT);
+    }
+
+    private OrderResponse toResponse(CustomerOrder order) {
+        return new OrderResponse(order.getId(), order.getSku(), order.getQuantity(), order.getStatus());
+    }
+}
+What should this file prove?
+The read-only inventory method retains findBySku. The transactional reservation method uses findInventoryItemBySku for the complete stock mutation workflow.
+Rerun the unchanged race test
+The test still launches ten coordinated calls against a real Testcontainers database. Its unchanged assertions now measure the effect of the production lock.
+Before you rerun the test, do you expect all ten calls to reserve stock or only the five calls that inventory can satisfy?
+Return to src/test/java/com/example/stockguard/OrderServiceIntegrationTest.java in the editor.
+Click the triangular run icon in the gutter beside concurrentReservationsNeverOversell.
+Choose the option whose text ends with concurrentReservationsNeverOversell.
+The Spring-managed database container can take a little longer than the test itself, so a short wait is normal.
+You will see a green passing indicator for concurrentReservationsNeverOversell. Exactly five reservations succeed.
+Five attempts are rejected. Available quantity finishes at 0. The database contains five saved orders.
+Why does the same test pass now?
+One transaction owns the inventory row at a time. A later transaction waits until the current owner commits or rolls back.
+Each later transaction observes the latest quantity. Once stock reaches 0, the remaining attempts receive BusinessException without creating extra orders.
+Is the race test still failing?
+Confirm that findInventoryItemBySku has @Lock(LockModeType.PESSIMISTIC_WRITE).
+Confirm that placeOrder uses the locked lookup before calling reserve.
+Confirm that the unchanged test still starts ten tasks through runAtSameTime.
+Help me debug the reservation race test.
+Take a screenshot of the passing concurrentReservationsNeverOversell test.
+Why does the pessimistic lock prevent overselling?
+That is the reservation race fixed: StockGuard now accepts only the orders its inventory can satisfy. Next, you will protect cancellations, shipping, and returns with explicit order state rules.
+
+## Step 6: Enforce the Order Lifecycle
+Enforce the Order Lifecycle
+Your Spring Boot service now prevents ten simultaneous reservation requests from overselling five units of stock.
+Safe placement still leaves a gap. The same order could restore inventory twice if cancellation or return ignores its current status.
+This step turns each order status into a guarded state transition. A pessimistic row lock serializes lifecycle changes in MySQL.
+In this step, get ready to:
+Add guarded state transitions to CustomerOrder.
+Lock lifecycle updates inside transactional service methods.
+Prove the lifecycle through REST mappings plus an integration test.
+What are we doing in this step?
+Add guarded state transitions
+An order's current status determines which action is valid next. Each method on CustomerOrder protects one transition before changing the stored status.
+Add the lifecycle methods immediately after the place method in src/main/java/com/example/stockguard/CustomerOrder.java by pasting this code:
+public void confirm() {
+        requireStatus(OrderStatus.PLACED, "Only a placed order can be confirmed");
+        status = OrderStatus.CONFIRMED;
+    }
+
+    public void ship() {
+        requireStatus(OrderStatus.CONFIRMED, "Only a confirmed order can be shipped");
+        status = OrderStatus.SHIPPED;
+    }
+
+    public void cancel() {
+        if (status != OrderStatus.PLACED && status != OrderStatus.CONFIRMED) {
+            throw new BusinessException("Only a placed or confirmed order can be cancelled");
+        }
+        status = OrderStatus.CANCELLED;
+    }
+
+    public void markReturned() {
+        requireStatus(OrderStatus.SHIPPED, "Only a shipped order can be returned");
+        status = OrderStatus.RETURNED;
+    }
+
+    private void requireStatus(OrderStatus expected, String message) {
+        if (status != expected) {
+            throw new BusinessException(message);
+        }
+    }
+How do these transitions protect an order?
+The confirm method accepts only an order with the PLACED status.
+The ship method accepts only an order with the CONFIRMED status.
+The cancel method accepts an order with the PLACED or CONFIRMED status.
+The markReturned method accepts only an order with the SHIPPED status.
+The requireStatus helper raises BusinessException when a transition starts from the wrong status.
+Save CustomerOrder.java.
+Run concurrentReservationsNeverOversell using the gutter run icon beside the test method.
+You should see the reservation test pass. This proves the new domain rules compile without changing safe order placement.
+Does CustomerOrder fail to compile?
+Check that every method sits inside the CustomerOrder class.
+Check that requireStatus appears once below the lifecycle methods.
+Compare each status name with OrderStatus.java because Java enum names are case-sensitive.
+Ask for help with the exact compiler output: Help me debug the lifecycle methods in CustomerOrder.java.
+✔️ Awesome, I've got everything!
+Your order entity now guards every valid lifecycle transition.
+ⓧ I'd like to double check the full code
+The complete CustomerOrder.java file should match this reference.
+package com.example.stockguard;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "customer_orders")
+public class CustomerOrder {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false)
+    private String sku;
+
+    @Column(nullable = false)
+    private int quantity;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private OrderStatus status;
+
+    protected CustomerOrder() {
+    }
+
+    private CustomerOrder(String sku, int quantity) {
+        this.sku = sku;
+        this.quantity = quantity;
+        this.status = OrderStatus.PLACED;
+    }
+
+    public static CustomerOrder place(String sku, int quantity) {
+        return new CustomerOrder(sku, quantity);
+    }
+
+    public void confirm() {
+        requireStatus(OrderStatus.PLACED, "Only a placed order can be confirmed");
+        status = OrderStatus.CONFIRMED;
+    }
+
+    public void ship() {
+        requireStatus(OrderStatus.CONFIRMED, "Only a confirmed order can be shipped");
+        status = OrderStatus.SHIPPED;
+    }
+
+    public void cancel() {
+        if (status != OrderStatus.PLACED && status != OrderStatus.CONFIRMED) {
+            throw new BusinessException("Only a placed or confirmed order can be cancelled");
+        }
+        status = OrderStatus.CANCELLED;
+    }
+
+    public void markReturned() {
+        requireStatus(OrderStatus.SHIPPED, "Only a shipped order can be returned");
+        status = OrderStatus.RETURNED;
+    }
+
+    private void requireStatus(OrderStatus expected, String message) {
+        if (status != expected) {
+            throw new BusinessException(message);
+        }
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getSku() {
+        return sku;
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public OrderStatus getStatus() {
+        return status;
+    }
+}
+What should match?
+The lifecycle methods sit between place and the entity getters. Each invalid transition exits through BusinessException.
+Lock and restore lifecycle updates
+The entity rules reject invalid transitions inside one transaction. A database lock also prevents two transactions from validating the same order status at the same time.
+Replace the contents of src/main/java/com/example/stockguard/OrderRepository.java with this locked repository:
+package com.example.stockguard;
+
+import java.util.Optional;
+
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+
+public interface OrderRepository extends JpaRepository<CustomerOrder, Long> {
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<CustomerOrder> findCustomerOrderById(Long id);
+}
+What does this repository lock do?
+The @Lock annotation asks the database for a write lock when findCustomerOrderById loads an order. Competing transactions wait before they can inspect the same row.
+The lock lasts for the surrounding transaction. The service can validate the latest status before restoring inventory.
+Save OrderRepository.java.
+Run concurrentReservationsNeverOversell using the gutter run icon beside the test method.
+You should see the test pass again. This confirms the locked order query compiles alongside the existing inventory lock.
+Does the repository show import errors?
+Check that LockModeType comes from jakarta.persistence.
+Check that Lock comes from org.springframework.data.jpa.repository.
+Reload the Maven project from IntelliJ IDEA's Maven tool window if either dependency remains unresolved.
+Ask for help with the unresolved import: Help me fix the pessimistic lock imports in OrderRepository.java.
+✔️ Awesome, I've got everything!
+Your repository can now load one order row for a serialized lifecycle update.
+ⓧ I'd like to double check the full code
+The complete OrderRepository.java file should match this reference.
+package com.example.stockguard;
+
+import java.util.Optional;
+
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+
+public interface OrderRepository extends JpaRepository<CustomerOrder, Long> {
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<CustomerOrder> findCustomerOrderById(Long id);
+}
+What should match?
+The repository contains one lifecycle lookup. Its PESSIMISTIC_WRITE lock protects the order row.
+The service needs small helpers that perform both locked lookups. Keeping those lookups inside public transactional methods preserves one transaction boundary for each lifecycle action.
+Add these helpers immediately above normalizeSku in src/main/java/com/example/stockguard/OrderService.java by pasting this code:
+private CustomerOrder findOrderForUpdate(Long orderId) {
+        return orderRepository.findCustomerOrderById(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found: " + orderId));
+    }
+
+    private InventoryItem findInventoryForUpdate(String sku) {
+        return inventoryRepository.findInventoryItemBySku(sku)
+                .orElseThrow(() -> new ResourceNotFoundException("Inventory not found for " + sku));
+    }
+What do these helpers protect?
+The findOrderForUpdate helper loads an order through the new locked repository method.
+The findInventoryForUpdate helper reuses the locked inventory query from the reservation fix.
+Each helper converts a missing row into ResourceNotFoundException.
+Save OrderService.java.
+Run concurrentReservationsNeverOversell using the gutter run icon beside the test method.
+You should see the reservation test pass. This confirms both helpers compile before the lifecycle methods start using them.
+Does a helper fail to compile?
+Check that both helpers are inside the OrderService class.
+Check that findCustomerOrderById exactly matches the method in OrderRepository.
+Check that findInventoryItemBySku exactly matches the existing method in InventoryRepository.
+Ask for help with the compiler output: Help me debug the locked lookup helpers in OrderService.java.
+Add the confirmation methods immediately above findOrderForUpdate in OrderService.java by pasting this code:
+@Transactional
+    public OrderResponse confirmOrder(Long orderId) {
+        CustomerOrder order = findOrderForUpdate(orderId);
+        order.confirm();
+        return toResponse(orderRepository.save(order));
+    }
+
+    @Transactional
+    public OrderResponse shipOrder(Long orderId) {
+        CustomerOrder order = findOrderForUpdate(orderId);
+        order.ship();
+        return toResponse(orderRepository.save(order));
+    }
+How do confirmation and shipping stay safe?
+Each public method starts a transaction before loading the locked order row. The entity validates the transition against the latest stored status.
+Saving the order persists the new status before the transaction releases its lock. A competing lifecycle request sees the updated status next.
+Save OrderService.java.
+Run concurrentReservationsNeverOversell using the gutter run icon beside the test method.
+You should see the reservation test pass. This proves the new transactional entry points compile without weakening the reservation path.
+Do the service methods show errors?
+Check that both methods appear inside OrderService.
+Check that each method has its own @Transactional annotation.
+Check that OrderResponse remains available through the existing static import.
+Ask for help with the exact service error: Help me debug confirmOrder and shipOrder in OrderService.java.
+Add the stock-restoring methods immediately after shipOrder in OrderService.java by pasting this code:
+@Transactional
+    public OrderResponse cancelOrder(Long orderId) {
+        CustomerOrder order = findOrderForUpdate(orderId);
+        order.cancel();
+
+        InventoryItem item = findInventoryForUpdate(order.getSku());
+        item.restore(order.getQuantity());
+        inventoryRepository.save(item);
+        return toResponse(orderRepository.save(order));
+    }
+
+    @Transactional
+    public OrderResponse returnOrder(Long orderId) {
+        CustomerOrder order = findOrderForUpdate(orderId);
+        order.markReturned();
+
+        InventoryItem item = findInventoryForUpdate(order.getSku());
+        item.restore(order.getQuantity());
+        inventoryRepository.save(item);
+        return toResponse(orderRepository.save(order));
+    }
+Why lock the order before inventory?
+The service locks the order before checking its state. An invalid duplicate cancellation stops before any inventory is restored.
+A valid cancellation or return then locks the matching inventory row. Both updates commit inside the same transaction.
+Save OrderService.java.
+Run concurrentReservationsNeverOversell using the gutter run icon beside the test method.
+You should see the reservation test pass. The service can now compile all lifecycle changes within transactional lock boundaries.
+Does stock restoration fail to compile?
+Check that cancelOrder calls order.cancel() before loading inventory.
+Check that returnOrder calls order.markReturned() before loading inventory.
+Check that both methods call item.restore(order.getQuantity()) exactly once.
+Ask for help with the failing method: Help me debug exactly-once stock restoration in OrderService.java.
+✔️ Awesome, I've got everything!
+Your service now locks lifecycle updates before changing an order or restoring stock.
+ⓧ I'd like to double check the full code
+The complete OrderService.java file should match this reference.
+package com.example.stockguard;
+
+import java.util.Locale;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import static com.example.stockguard.ApiModels.InventoryResponse;
+import static com.example.stockguard.ApiModels.OrderResponse;
+
+@Service
+public class OrderService {
+
+    private final InventoryRepository inventoryRepository;
+    private final OrderRepository orderRepository;
+
+    public OrderService(InventoryRepository inventoryRepository, OrderRepository orderRepository) {
+        this.inventoryRepository = inventoryRepository;
+        this.orderRepository = orderRepository;
+    }
+
+    @Transactional(readOnly = true)
+    public InventoryResponse getInventory(String sku) {
+        String normalizedSku = normalizeSku(sku);
+        InventoryItem item = inventoryRepository.findBySku(normalizedSku)
+                .orElseThrow(() -> new ResourceNotFoundException("Inventory not found for " + normalizedSku));
+        return new InventoryResponse(item.getSku(), item.getAvailableQuantity());
+    }
+
+    @Transactional
+    public OrderResponse placeOrder(String sku, int quantity) {
+        String normalizedSku = normalizeSku(sku);
+        if (quantity <= 0) {
+            throw new BusinessException("Quantity must be greater than zero");
+        }
+
+        InventoryItem item = inventoryRepository.findInventoryItemBySku(normalizedSku)
+                .orElseThrow(() -> new ResourceNotFoundException("Inventory not found for " + normalizedSku));
+        item.reserve(quantity);
+        inventoryRepository.save(item);
+
+        CustomerOrder order = orderRepository.save(CustomerOrder.place(normalizedSku, quantity));
+        return toResponse(order);
+    }
+
+    @Transactional
+    public OrderResponse confirmOrder(Long orderId) {
+        CustomerOrder order = findOrderForUpdate(orderId);
+        order.confirm();
+        return toResponse(orderRepository.save(order));
+    }
+
+    @Transactional
+    public OrderResponse shipOrder(Long orderId) {
+        CustomerOrder order = findOrderForUpdate(orderId);
+        order.ship();
+        return toResponse(orderRepository.save(order));
+    }
+
+    @Transactional
+    public OrderResponse cancelOrder(Long orderId) {
+        CustomerOrder order = findOrderForUpdate(orderId);
+        order.cancel();
+
+        InventoryItem item = findInventoryForUpdate(order.getSku());
+        item.restore(order.getQuantity());
+        inventoryRepository.save(item);
+        return toResponse(orderRepository.save(order));
+    }
+
+    @Transactional
+    public OrderResponse returnOrder(Long orderId) {
+        CustomerOrder order = findOrderForUpdate(orderId);
+        order.markReturned();
+
+        InventoryItem item = findInventoryForUpdate(order.getSku());
+        item.restore(order.getQuantity());
+        inventoryRepository.save(item);
+        return toResponse(orderRepository.save(order));
+    }
+
+    private CustomerOrder findOrderForUpdate(Long orderId) {
+        return orderRepository.findCustomerOrderById(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found: " + orderId));
+    }
+
+    private InventoryItem findInventoryForUpdate(String sku) {
+        return inventoryRepository.findInventoryItemBySku(sku)
+                .orElseThrow(() -> new ResourceNotFoundException("Inventory not found for " + sku));
+    }
+
+    private String normalizeSku(String sku) {
+        if (sku == null || sku.isBlank()) {
+            throw new BusinessException("SKU is required");
+        }
+        return sku.trim().toUpperCase(Locale.ROOT);
+    }
+
+    private OrderResponse toResponse(CustomerOrder order) {
+        return new OrderResponse(order.getId(), order.getSku(), order.getQuantity(), order.getStatus());
+    }
+}
+What should match?
+Every lifecycle method is public plus transactional. Cancellation and return validate the locked order before restoring the locked inventory row.
+Expose and prove the lifecycle
+The service now owns the lifecycle rules. The controller gives each action a REST endpoint without duplicating those rules.
+Add these mappings immediately after placeOrder in src/main/java/com/example/stockguard/OrderController.java by pasting this code:
+@PostMapping("/{orderId}/confirm")
+    public OrderResponse confirmOrder(@PathVariable("orderId") Long orderId) {
+        return orderService.confirmOrder(orderId);
+    }
+
+    @PostMapping("/{orderId}/ship")
+    public OrderResponse shipOrder(@PathVariable("orderId") Long orderId) {
+        return orderService.shipOrder(orderId);
+    }
+
+    @PostMapping("/{orderId}/cancel")
+    public OrderResponse cancelOrder(@PathVariable("orderId") Long orderId) {
+        return orderService.cancelOrder(orderId);
+    }
+
+    @PostMapping("/{orderId}/return")
+    public OrderResponse returnOrder(@PathVariable("orderId") Long orderId) {
+        return orderService.returnOrder(orderId);
+    }
+What do these mappings expose?
+The /api/orders/{orderId}/confirm endpoint confirms a placed order.
+The /api/orders/{orderId}/ship endpoint ships a confirmed order.
+The /api/orders/{orderId}/cancel endpoint cancels an eligible order.
+The /api/orders/{orderId}/return endpoint returns a shipped order.
+Save OrderController.java.
+Stop the running StockguardApplication using the stop control in IntelliJ IDEA's run panel.
+Run StockguardApplication using the gutter run icon beside the main class.
+You should see Spring Boot start on port 8080 without mapping or compilation errors. This proves the controller loaded all four lifecycle endpoints.
+Does the application fail to restart?
+Check that every mapping appears inside the OrderController class.
+Check that each path uses {orderId} in the mapping.
+Check that every parameter uses @PathVariable("orderId").
+Ask for help with the startup output: Help me debug the lifecycle mappings in OrderController.java.
+✔️ Awesome, I've got everything!
+StockGuard now exposes every order lifecycle action through its REST controller.
+ⓧ I'd like to double check the full code
+The complete OrderController.java file should match this reference.
+package com.example.stockguard;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import static com.example.stockguard.ApiModels.OrderResponse;
+import static com.example.stockguard.ApiModels.PlaceOrderRequest;
+
+@RestController
+@RequestMapping("/api/orders")
+public class OrderController {
+
+    private final OrderService orderService;
+
+    public OrderController(OrderService orderService) {
+        this.orderService = orderService;
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public OrderResponse placeOrder(@RequestBody PlaceOrderRequest request) {
+        return orderService.placeOrder(request.sku(), request.quantity());
+    }
+
+    @PostMapping("/{orderId}/confirm")
+    public OrderResponse confirmOrder(@PathVariable("orderId") Long orderId) {
+        return orderService.confirmOrder(orderId);
+    }
+
+    @PostMapping("/{orderId}/ship")
+    public OrderResponse shipOrder(@PathVariable("orderId") Long orderId) {
+        return orderService.shipOrder(orderId);
+    }
+
+    @PostMapping("/{orderId}/cancel")
+    public OrderResponse cancelOrder(@PathVariable("orderId") Long orderId) {
+        return orderService.cancelOrder(orderId);
+    }
+
+    @PostMapping("/{orderId}/return")
+    public OrderResponse returnOrder(@PathVariable("orderId") Long orderId) {
+        return orderService.returnOrder(orderId);
+    }
+}
+What should match?
+Each endpoint delegates directly to its matching OrderService method. The controller contains no lifecycle or inventory logic.
+A lifecycle integration test can now exercise cancellation plus return against a real database. Testcontainers supplies MySQL while JUnit Jupiter checks every state plus stock quantity.
+Add the lifecycle test immediately after concurrentReservationsNeverOversell in src/test/java/com/example/stockguard/OrderServiceIntegrationTest.java by pasting this code:
+@Test
+    void cancellationsAndReturnsRestoreStockOnce() {
+        OrderResponse cancellable = orderService.placeOrder("SKU-RED", 2);
+        assertEquals(3, orderService.getInventory("SKU-RED").availableQuantity());
+
+        OrderResponse cancelled = orderService.cancelOrder(cancellable.id());
+        assertEquals(OrderStatus.CANCELLED, cancelled.status());
+        assertEquals(5, orderService.getInventory("SKU-RED").availableQuantity());
+
+        assertThrows(BusinessException.class, () -> orderService.cancelOrder(cancellable.id()));
+        assertEquals(5, orderService.getInventory("SKU-RED").availableQuantity());
+
+        OrderResponse shippable = orderService.placeOrder("SKU-RED", 2);
+        orderService.confirmOrder(shippable.id());
+        orderService.shipOrder(shippable.id());
+        OrderResponse returned = orderService.returnOrder(shippable.id());
+
+        assertEquals(OrderStatus.RETURNED, returned.status());
+        assertEquals(5, orderService.getInventory("SKU-RED").availableQuantity());
+    }
+What does this test prove?
+Placing the first order reduces SKU-RED from five units to three.
+Cancelling that order restores the quantity to five.
+Cancelling the same order again raises BusinessException without changing inventory.
+Returning a shipped order restores its reserved quantity once.
+Save OrderServiceIntegrationTest.java.
+Before you run the complete test class, do you expect both reservation safety and lifecycle safety to pass against the same MySQL-backed application context?
+Run the complete OrderServiceIntegrationTest class using the gutter run icon beside the class declaration.
+You should see both tests pass. The lifecycle test cancels one order before rejecting its second cancellation.
+It then returns a shipped order before finishing with five available units of SKU-RED. This proves valid cancellation and return restore inventory exactly once.
+Is the lifecycle test failing?
+Check that cancelOrder locks the order before calling order.cancel().
+Check that returnOrder calls order.markReturned() before restoring inventory.
+Check that resetDatabase still seeds exactly five units of SKU-RED before each test.
+Ask for help with the failed assertion: Help me debug cancellationsAndReturnsRestoreStockOnce.
+✔️ Awesome, I've got everything!
+Your integration suite now proves reservation safety plus exactly-once inventory restoration.
+ⓧ I'd like to double check the full code
+The complete pre-challenge OrderServiceIntegrationTest.java file should match this reference.
+package com.example.stockguard;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+
+import static com.example.stockguard.ApiModels.OrderResponse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+@SpringBootTest
+@Import(TestcontainersConfiguration.class)
+class OrderServiceIntegrationTest {
+
+    @Autowired
+    private OrderService orderService;
+
+    @Autowired
+    private InventoryRepository inventoryRepository;
+
+    @Autowired
+    private OrderRepository orderRepository;
+
+    @BeforeEach
+    void resetDatabase() {
+        orderRepository.deleteAll();
+        inventoryRepository.deleteAll();
+        inventoryRepository.save(new InventoryItem("SKU-RED", 5));
+    }
+
+    @Test
+    void concurrentReservationsNeverOversell() throws Exception {
+        List<Boolean> results = runAtSameTime(10, () -> {
+            try {
+                orderService.placeOrder("SKU-RED", 1);
+                return true;
+            }
+            catch (BusinessException exception) {
+                return false;
+            }
+        });
+
+        long successfulOrders = results.stream().filter(Boolean::booleanValue).count();
+
+        assertEquals(5, successfulOrders);
+        assertEquals(0, orderService.getInventory("SKU-RED").availableQuantity());
+        assertEquals(5, orderRepository.count());
+    }
+
+    @Test
+    void cancellationsAndReturnsRestoreStockOnce() {
+        OrderResponse cancellable = orderService.placeOrder("SKU-RED", 2);
+        assertEquals(3, orderService.getInventory("SKU-RED").availableQuantity());
+
+        OrderResponse cancelled = orderService.cancelOrder(cancellable.id());
+        assertEquals(OrderStatus.CANCELLED, cancelled.status());
+        assertEquals(5, orderService.getInventory("SKU-RED").availableQuantity());
+
+        assertThrows(BusinessException.class, () -> orderService.cancelOrder(cancellable.id()));
+        assertEquals(5, orderService.getInventory("SKU-RED").availableQuantity());
+
+        OrderResponse shippable = orderService.placeOrder("SKU-RED", 2);
+        orderService.confirmOrder(shippable.id());
+        orderService.shipOrder(shippable.id());
+        OrderResponse returned = orderService.returnOrder(shippable.id());
+
+        assertEquals(OrderStatus.RETURNED, returned.status());
+        assertEquals(5, orderService.getInventory("SKU-RED").availableQuantity());
+    }
+
+    private List<Boolean> runAtSameTime(int taskCount, Callable<Boolean> task) throws Exception {
+        ExecutorService executor = Executors.newFixedThreadPool(taskCount);
+        CountDownLatch ready = new CountDownLatch(taskCount);
+        CountDownLatch start = new CountDownLatch(1);
+        List<Future<Boolean>> futures = new ArrayList<>();
+
+        try {
+            for (int index = 0; index < taskCount; index++) {
+                futures.add(executor.submit(() -> {
+                    ready.countDown();
+                    start.await();
+                    return task.call();
+                }));
+            }
+
+            assertTrue(ready.await(10, TimeUnit.SECONDS));
+            start.countDown();
+
+            List<Boolean> results = new ArrayList<>();
+            for (Future<Boolean> future : futures) {
+                results.add(future.get(20, TimeUnit.SECONDS));
+            }
+            return results;
+        }
+        finally {
+            executor.shutdownNow();
+        }
+    }
+}
+What should match?
+The class contains the original concurrent reservation test plus the new lifecycle test. Both tests reuse the same database reset plus the same MySQL-backed application context.
+Take a screenshot showing both OrderServiceIntegrationTest tests passing.
+Why does locking the order before restoring inventory prevent a duplicate restore?
+That is the lifecycle secured. StockGuard now rejects invalid state changes while preserving the correct inventory quantity.
+
+## Secret mission
+Prove Concurrent Cancellation Is Safe
+Sequential cancellation checks protect StockGuard from obvious duplicate requests. Now prove that two cancellation attempts arriving together restore SKU-RED only once.
+A duplicate cancellation can become expensive when two requests reach the same order within one scheduling window. Both requests could try to put the same stock back.
+Your challenge is to add a third integration test that launches both requests together. This extends your Testcontainers test suite with a stronger concurrency guarantee.
+In this secret mission, get ready to:
+Add simultaneousCancellationsRestoreInventoryOnce() to OrderServiceIntegrationTest.java.
+Reuse runAtSameTime() to launch two concurrent cancelOrder() calls.
+Prove that exactly one cancellation succeeds.
+Run all three integration tests against the Spring-managed MySQL container.
+Why simultaneous cancellation matters
+The sequential lifecycle test proves that a second cancellation fails after the first request finishes. A race condition asks whether both requests can pass the state check before either transaction commits.
+The existing pessimistic row lock makes each request wait for exclusive access to the order row. The test proves that this database guarantee also protects inventory restoration.
+Add the simultaneous cancellation test
+The test begins with 5 units of SKU-RED. Placing one order for 2 units reduces the available quantity to 3.
+Two worker tasks then attempt to cancel the same order. Each task reports whether its cancellation succeeded.
+Open src/test/java/com/example/stockguard/OrderServiceIntegrationTest.java from IntelliJ IDEA's project sidebar.
+Find the closing brace of cancellationsAndReturnsRestoreStockOnce().
+Add the new test above runAtSameTime() by pasting this method:
+@Test
+    void simultaneousCancellationsRestoreInventoryOnce() throws Exception {
+        OrderResponse order = orderService.placeOrder("SKU-RED", 2);
+        assertEquals(3, orderService.getInventory("SKU-RED").availableQuantity());
+
+        List<Boolean> results = runAtSameTime(2, () -> {
+            try {
+                orderService.cancelOrder(order.id());
+                return true;
+            }
+            catch (BusinessException exception) {
+                return false;
+            }
+        });
+
+        long successfulCancellations = results.stream().filter(Boolean::booleanValue).count();
+
+        assertEquals(1, successfulCancellations);
+        assertEquals(5, orderService.getInventory("SKU-RED").availableQuantity());
+    }
+What does this test prove?
+The first assertion confirms that placing an order for 2 units reduces SKU-RED from 5 units to 3 units.
+The runAtSameTime() helper releases two worker tasks together. Both tasks call cancelOrder() with the same order identifier.
+Each task catches BusinessException. A rejected cancellation becomes false.
+The final assertions require one successful cancellation. They also require a final inventory quantity of 5.
+Save OrderServiceIntegrationTest.java.
+Before you run the new test, do you expect both cancellation calls to report success?
+Click the run icon in the gutter beside simultaneousCancellationsRestoreInventoryOnce().
+Choose the option that runs this test method.
+You'll see the new test pass. Its assertions prove that one cancellation succeeds while the competing request is rejected.
+Strong result. StockGuard now restores the 2 reserved units once, which returns SKU-RED to 5 units.
+Seeing a failed cancellation test?
+Confirm that both worker tasks call cancelOrder(order.id()) through the same runAtSameTime() invocation.
+Confirm that cancelOrder() calls findOrderForUpdate() before order.cancel().
+Compare the new method with the full-file reference below if the final inventory assertion reports an unexpected quantity.
+Help me debug the simultaneous cancellation test
+✔️ Awesome, I've got everything!
+Your new test is saved in OrderServiceIntegrationTest.java. It proves that simultaneous cancellation attempts restore inventory once.
+ⓧ I'd like to double check the full code
+Compare your test class with this final version. The new method appears between the lifecycle test and the existing concurrency helper.
+package com.example.stockguard;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+
+import static com.example.stockguard.ApiModels.OrderResponse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+@SpringBootTest
+@Import(TestcontainersConfiguration.class)
+class OrderServiceIntegrationTest {
+
+    @Autowired
+    private OrderService orderService;
+
+    @Autowired
+    private InventoryRepository inventoryRepository;
+
+    @Autowired
+    private OrderRepository orderRepository;
+
+    @BeforeEach
+    void resetDatabase() {
+        orderRepository.deleteAll();
+        inventoryRepository.deleteAll();
+        inventoryRepository.save(new InventoryItem("SKU-RED", 5));
+    }
+
+    @Test
+    void concurrentReservationsNeverOversell() throws Exception {
+        List<Boolean> results = runAtSameTime(10, () -> {
+            try {
+                orderService.placeOrder("SKU-RED", 1);
+                return true;
+            }
+            catch (BusinessException exception) {
+                return false;
+            }
+        });
+
+        long successfulOrders = results.stream().filter(Boolean::booleanValue).count();
+
+        assertEquals(5, successfulOrders);
+        assertEquals(0, orderService.getInventory("SKU-RED").availableQuantity());
+        assertEquals(5, orderRepository.count());
+    }
+
+    @Test
+    void cancellationsAndReturnsRestoreStockOnce() {
+        OrderResponse cancellable = orderService.placeOrder("SKU-RED", 2);
+        assertEquals(3, orderService.getInventory("SKU-RED").availableQuantity());
+
+        OrderResponse cancelled = orderService.cancelOrder(cancellable.id());
+        assertEquals(OrderStatus.CANCELLED, cancelled.status());
+        assertEquals(5, orderService.getInventory("SKU-RED").availableQuantity());
+
+        assertThrows(BusinessException.class, () -> orderService.cancelOrder(cancellable.id()));
+        assertEquals(5, orderService.getInventory("SKU-RED").availableQuantity());
+
+        OrderResponse shippable = orderService.placeOrder("SKU-RED", 2);
+        orderService.confirmOrder(shippable.id());
+        orderService.shipOrder(shippable.id());
+        OrderResponse returned = orderService.returnOrder(shippable.id());
+
+        assertEquals(OrderStatus.RETURNED, returned.status());
+        assertEquals(5, orderService.getInventory("SKU-RED").availableQuantity());
+    }
+
+    @Test
+    void simultaneousCancellationsRestoreInventoryOnce() throws Exception {
+        OrderResponse order = orderService.placeOrder("SKU-RED", 2);
+        assertEquals(3, orderService.getInventory("SKU-RED").availableQuantity());
+
+        List<Boolean> results = runAtSameTime(2, () -> {
+            try {
+                orderService.cancelOrder(order.id());
+                return true;
+            }
+            catch (BusinessException exception) {
+                return false;
+            }
+        });
+
+        long successfulCancellations = results.stream().filter(Boolean::booleanValue).count();
+
+        assertEquals(1, successfulCancellations);
+        assertEquals(5, orderService.getInventory("SKU-RED").availableQuantity());
+    }
+
+    private List<Boolean> runAtSameTime(int taskCount, Callable<Boolean> task) throws Exception {
+        ExecutorService executor = Executors.newFixedThreadPool(taskCount);
+        CountDownLatch ready = new CountDownLatch(taskCount);
+        CountDownLatch start = new CountDownLatch(1);
+        List<Future<Boolean>> futures = new ArrayList<>();
+
+        try {
+            for (int index = 0; index < taskCount; index++) {
+                futures.add(executor.submit(() -> {
+                    ready.countDown();
+                    start.await();
+                    return task.call();
+                }));
+            }
+
+            assertTrue(ready.await(10, TimeUnit.SECONDS));
+            start.countDown();
+
+            List<Boolean> results = new ArrayList<>();
+            for (Future<Boolean> future : futures) {
+                results.add(future.get(20, TimeUnit.SECONDS));
+            }
+            return results;
+        }
+        finally {
+            executor.shutdownNow();
+        }
+    }
+}
+Run all three integration tests
+A passing challenge test proves concurrent cancellation safety. Running the complete class also confirms that the new test preserves reservation locking and sequential lifecycle behavior.
+Each test receives fresh database rows through resetDatabase(). The Spring-managed MySQLContainer keeps every assertion tied to real MySQL locking behavior.
+Before you run the whole class, do you expect every test to pass together?
+Click the run icon in the gutter beside the OrderServiceIntegrationTest class declaration.
+Choose the option that runs every test in the class.
+You'll see all three tests pass against the Spring-managed MySQLContainer.
+The new assertions prove that only one of the two simultaneous cancellations succeeds. They prove that SKU-RED returns from 3 units to 5 units.
+Why does the lock prevent a double restore?
+The first transaction locks the order row before it checks the current status. The second transaction waits for that lock.
+After the first transaction commits CANCELLED, the second transaction reads the updated state. It throws BusinessException before inventory can be restored again.
+Take a screenshot of the three passing tests in OrderServiceIntegrationTest.
+Why does locking the order before checking its status prevent inventory from being restored twice?
+
+## Mission accomplished
+Nice Work!
+Outstanding work! You completed StockGuard as a Spring Boot REST API that protects scarce inventory in MySQL. Your passing integration tests prove its behavior under real concurrent requests.
+What you learned:
+Built inventory and order endpoints with constructor-injected service boundaries. Persisted both models through Spring Data JPA repositories.
+Reproduced an overselling race condition with ten simultaneous reservation attempts. Fixed it with a transaction-scoped pessimistic row lock. Proved the result against a real MySQL container with Testcontainers.
+Enforced the PLACED, CONFIRMED, SHIPPED, CANCELLED, and RETURNED lifecycle. Restored reserved inventory exactly once after each valid cancellation or return. Verified those rules in OrderServiceIntegrationTest.
+Secret Mission: Proved that simultaneous cancellation attempts cannot restore the same stock twice. Exactly one cancellation succeeds. SKU-RED returns to 5 units instead of reaching 7.
+Ready to quiz yourself?
+
+## Before you go
+Clean Up Your Resources
+Choose whether to keep StockGuard running, pause it for later, or delete its local resources. Everything runs locally, so there are no metered cloud costs.
+Resources you used:
+The local stockguard source folder containing the application code and integration tests.
+The local Docker Compose project containing the mysql service visible in Docker Desktop.
+The stockguard-mysql named volume holding the MySQL database data.
+What Stays Shared or Temporary?
+Downloaded Maven dependencies remain in your shared local cache for reuse by other Java projects.
+Testcontainers cleans up the temporary containers and volumes created by the integration tests.
+Keep everything running
+No action is needed. Choose this if you want to keep testing StockGuard's API.
+Leave StockguardApplication running in IntelliJ IDEA.
+Leave Docker Desktop running so the mysql service remains available.
+Return to http://localhost:8080/api/inventory/SKU-RED when you want to inspect the current inventory.
+You should see the current inventory as JSON, which confirms the StockGuard API remains available.
+Pause - I'll come back to this later
+Stop the running application to free local memory while preserving your code and database data.
+Return to IntelliJ IDEA.
+Use the square stop icon in the run tool window for StockguardApplication.
+Return to Docker Desktop to check the mysql service state.
+You should see the mysql service stopped while stockguard-mysql remains. Spring Boot calls docker compose stop during its default shutdown lifecycle.
+Delete - I don't want to use this again
+Deleting StockGuard removes this project's code and database. Your installed tools and shared Maven cache remain untouched.
+Stop StockguardApplication with the square stop icon in IntelliJ IDEA's run tool window if it is still running.
+Use IntelliJ IDEA's lower tool-window bar to open the terminal panel for the stockguard project.
+Check that the path in the terminal prompt ends with stockguard.
+Remove the Compose containers and networks by running this command:
+docker compose down
+What Does This Command Do?
+The docker compose down command stops and removes the Compose containers and networks.
+The stockguard-mysql named volume remains until you delete it separately.
+Return to Docker Desktop to check the StockGuard Compose project.
+You should no longer see the mysql service in the StockGuard Compose project, which proves the container was removed.
+Still See the MySQL Service?
+Confirm that the terminal path ends with stockguard.
+Confirm that compose.yaml is inside that folder.
+Confirm that Docker Desktop is running before trying the command again.
+Help me remove the StockGuard Compose project.
+The database volume survives the first command so its data can outlive the container. Delete the volume separately to remove the saved inventory and orders.
+Return to Docker Desktop.
+Use the left sidebar item that shows stored volumes.
+Find stockguard-mysql in the volume list.
+Use the delete control on the stockguard-mysql row.
+Confirm the volume removal in the dialog.
+You should no longer see stockguard-mysql in the volume list, which proves the saved MySQL data was deleted.
+The source folder is the final StockGuard resource. Removing it deletes the application code and integration tests.
+Close IntelliJ IDEA so it releases the project files.
+In File Explorer, locate the stockguard folder you created for this project.
+Select the stockguard folder.
+Use File Explorer's permanent deletion option for the selected folder.
+Confirm the folder deletion.
+You should no longer see the stockguard folder in File Explorer, which confirms the local project was removed.
+What were the key tools and concepts you learnt in this project?
+How long did it take you to complete this project?
+Thanks for doing this project!

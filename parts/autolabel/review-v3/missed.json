@@ -1,0 +1,582 @@
+[
+ {
+  "id": "02a35a5b-1d8b-43ee-9982-6ceef44145e5",
+  "title": "URL Shortener System Design",
+  "human_grade": "A",
+  "human_source": "don-review",
+  "human_note": "Don review 2026-12-05T23:06:34.524Z | previous label: none",
+  "text": "/home/don/PSU/AI-570/Final Project/parts/autolabel/pilot-v8/texts/02a35a5b-1d8b-43ee-9982-6ceef44145e5.txt",
+  "grader_runs": [
+   {
+    "run": "v6/gemini-2",
+    "grade": "C",
+    "reason": "Step 2 is pure tool-install ceremony and Steps 3-4 paste all Docker, SQL, and Flask code without anything running (only hitting Connection refused on /health), delaying the first working URL shortening until Step 6. Step 5 exists only to start containers and check logs and Step 6 is a staged curl/FLUSHALL demo of caching that was already pasted in up front rather than felt as a limit."
+   },
+   {
+    "run": "v7/claude-3",
+    "grade": "C",
+    "reason": "Steps 2-4 install tools and paste the Compose file, schema and app.py with nothing run, so the first short link only appears in Steps 5-6, and the problem is framed as an interview question rather than the learner's own need. The learner shortens google.com on localhost, and the cache and rate limit are only demonstrated, never hit as limits, so the payoff is a toy."
+   },
+   {
+    "run": "v7/gemini-3",
+    "grade": "C",
+    "reason": "The explanation is clear and concrete, but setup and verification consume nearly the entire main flow: Step 2 is pure tool installation, Step 3 writes four config files without running anything, Step 4 writes all of app.py before staging a Connection refused check, and the first shortened URL waits until Step 6."
+   },
+   {
+    "run": "v8/claude-3",
+    "grade": "C",
+    "reason": "Setup is long and ceremonial: opening a terminal, installing Docker and Cursor, then two steps of pasting infrastructure and app files with nothing run except a staged 'Connection refused'. The first real use comes in Step 6, and the payoff is a local toy shortener of google.com framed as system-design interview talking points rather than something the learner keeps."
+   },
+   {
+    "run": "v8/codex-3",
+    "grade": "C",
+    "reason": "The first short link arrives in Step 6, after two Sections of assembling files and a third spent checking container health and logs. Flushing Redis and following the same link again finally lets the learner see what the cache contributes."
+   }
+  ]
+ },
+ {
+  "id": "56330f0f-e0c6-474e-bda9-d625ff412ba0",
+  "title": "Break a Distributed System on Purpose",
+  "human_grade": "A",
+  "human_source": "don-review",
+  "human_note": "Don review 2026-12-06T05:52:08.759Z | previous label: none",
+  "text": "/home/don/PSU/AI-570/Final Project/parts/autolabel/pilot-v8/texts/56330f0f-e0c6-474e-bda9-d625ff412ba0.txt",
+  "grader_runs": [
+   {
+    "run": "v6/gemini-4",
+    "grade": "C",
+    "reason": "Step 2 writes the entire Flask app with both CP and AP modes already implemented, so Steps 3-5 add no code and instead run staged curl and docker-network-disconnect demos to prove replication, 503 rejections, and split-brain on an in-memory toy dictionary. Only the Secret Mission actually modifies the app to fix the divergence with timestamped /sync."
+   },
+   {
+    "run": "v7/claude-1",
+    "grade": "C",
+    "reason": "This is a CAP-theorem demonstration rather than a build: Steps 4 and 5 deliberately disconnect a node to watch CP reject writes and AP split-brain, and the intro promises 'firsthand evidence' and 'a clear mental model'. The steps do share one cluster and the secret mission fixes the AP limit, but the end state is a teaching toy the learner would not keep using."
+   },
+   {
+    "run": "v7/gemini-1",
+    "grade": "C",
+    "reason": "Step 2 pastes the entire cluster upfront (app.py with both CP and AP modes already implemented, Dockerfile, and docker-compose.yml), and Steps 3 through 5 write no new code\u2014each whole step only runs curl and docker network commands to demonstrate pre-built replication, 503 rejection, and split-brain divergence. Even though the concrete cluster delivers the intro's CAP-theorem lesson and the Secret Mission adds timestamped /sync resolution, pasting everything in Step 2 followed by three staged test-demo steps and an ephemeral in-memory store keeps it at C."
+   },
+   {
+    "run": "v8/claude-1",
+    "grade": "D",
+    "reason": "The whole node, with CP and AP modes already written, is pasted in Step 2, and every later step is a curl experiment that disconnects containers to provoke announced failures on toy keys like color=blue. The problem is a textbook theorem rather than something the learner faces, and the end state is a demo cluster that exists only to produce \"firsthand evidence\" of CAP."
+   },
+   {
+    "run": "v8/codex-1",
+    "grade": "B",
+    "reason": "Disconnecting the same node under two write policies lets the learner see a refused write in one run and conflicting values for the same key in the next. Those conflicting values give the timestamp-based repair a purpose, although the cluster and its keys serve a scripted experiment."
+   }
+  ]
+ },
+ {
+  "id": "2679f81c-5571-453a-8c13-e708ce6b1799",
+  "title": "Part-3: Crash-Proof Server Log Reader",
+  "human_grade": "B",
+  "human_source": "don-review",
+  "human_note": "Don review 2026-12-05T23:12:06.815Z | previous label: none",
+  "text": "/home/don/PSU/AI-570/Final Project/parts/autolabel/pilot-v8/texts/2679f81c-5571-453a-8c13-e708ce6b1799.txt",
+  "grader_runs": [
+   {
+    "run": "v6/gemini-5",
+    "grade": "D",
+    "reason": "Steps 2 to 5 are a Python syntax feature tour (for, while, range, def, try/except) across throwaway scripts (project3_loops.py, project3_functions.py, project3_safe_file.py) that are abandoned when Step 6 starts project3_log_reader.py from scratch. The final script merely counts three hardcoded lines written by project3_files.py into a toy summary_report.txt and never performs the server checks promised in the intro."
+   },
+   {
+    "run": "v7/claude-2",
+    "grade": "D",
+    "reason": "This is a Python-basics lesson (loops, functions, try/except, files) run as separate scripts (project3_loops.py, project3_functions.py, project3_safe_file.py) that print 'Checking web-1' and 'OK' with nothing behind them. The FileNotFoundError is staged by reading a file that was never created, and the 'log' is a three-line test file the learner writes, so the end state is a toy counting 3 events and 1 error, not a log reader anyone would keep."
+   },
+   {
+    "run": "v7/gemini-2",
+    "grade": "D",
+    "reason": "Steps 2\u20135 are a Python-basics feature tour of standalone practice scripts (project3_loops.py, project3_functions.py, project3_safe_file.py, project3_files.py) exercising loops, functions, and try/except one concept at a time without feeding a shared build. Step 6 and the Secret Mission only produce a toy reader (project3_log_reader.py) over three hardcoded log lines in server_events.txt that no learner would keep."
+   },
+   {
+    "run": "v8/claude-2",
+    "grade": "D",
+    "reason": "The steps are a Python concept tour in separate throwaway files: loops that print 'Checking web-1', a check_server() that always returns 'OK', and a deliberately triggered FileNotFoundError, before Step 6 finally reads a three-line log it wrote itself. The end state is a report counting three canned events, a toy the learner would not keep, and the server-monitoring problem exists only to justify the exercises."
+   },
+   {
+    "run": "v8/codex-2",
+    "grade": "D",
+    "reason": "The server loop prints names and the reusable check always returns OK, so neither produces an event for the reader to investigate. A later script writes all three sample events itself, leaving the final report to count problems the learner just typed."
+   }
+  ]
+ },
+ {
+  "id": "de0a1789-8572-4961-b6df-b9022ecef113",
+  "title": "Build a 1949 Ford Four-Door LEGO Model",
+  "human_grade": "D",
+  "human_source": "don-review",
+  "human_note": "Don review 2026-12-06T05:49:14.233Z: Confirmed by Don from Claude screen (outline-based): 9.2k words for a proportion blockout; ends 'ready for handoff' to the next project, no standalone payoff. | previous label: none",
+  "text": "/home/don/PSU/AI-570/Final Project/parts/autolabel/pilot-v8/texts/de0a1789-8572-4961-b6df-b9022ecef113.txt",
+  "grader_runs": [
+   {
+    "run": "v6/gemini-5",
+    "grade": "B",
+    "reason": "One continuous BrickLink Studio prototype grows from a 44-stud floor and wheel-markers through a boxy blockout, Claude's restricted-palette proportion reviews, Studio buildability checks, and a linked wheel-arch-module in the Secret Mission. It stays at B rather than A because Step 2 produces only a blank file before bricks start in Step 3, Step 4 builds a deliberately boxy body just for Claude to critique, and the end state is an unmounted proportion blockout handed off to a follow-on chassis project."
+   },
+   {
+    "run": "v7/claude-1",
+    "grade": "C",
+    "reason": "The body does grow from footprint to blockout to shaped silhouette, but Step 4 builds a 'deliberately boxy' body as a planned 'useful failure', and Step 6 is validation framed as 'evidence' plus a 'handoff audit for the chassis-engineering project'. The payoff is a prototype handed to a later project rather than a finished model, and the car and dimensions are prescribed rather than the learner's own."
+   },
+   {
+    "run": "v7/gemini-1",
+    "grade": "B",
+    "reason": "One continuous BrickLink Studio build grows a single 44-stud 1949 Ford Custom four-door prototype from floor and wheel markers through Claude image review, 3-angle refinement, isolated ford-body-blockout validation, and linked wheel-arch-module arches. It misses A because Step 2 only completes tool setup with a blank prototype file, the build follows a fixed car/part spec ending in a chassis-engineering handoff audit, and Step 6 and the Secret Mission frame checks as 'evidence' and 'proof'."
+   },
+   {
+    "run": "v8/claude-1",
+    "grade": "B",
+    "reason": "One Studio model really grows: the 44-stud footprint becomes a body that Claude's ranked reviews reshape into a recognisable 1949 Ford, then it is validated for buildability. It slips from A because the boxy blockout is built \"deliberately\" to fail, the car is prescribed rather than the learner's own, and the payoff is a proportion prototype plus a \"handoff audit\" for a later chassis project, wrapped in evidence/proof wording."
+   },
+   {
+    "run": "v8/codex-1",
+    "grade": "B",
+    "reason": "The learner\u2019s Ford photos guide wheel placement, and screenshots of their own model determine which roof, hood and trunk changes they make. The silhouette review has a real payoff, though the first setup checkpoint is a blank Studio file and the instructions deliberately require a boxy first body."
+   }
+  ]
+ },
+ {
+  "id": "1cc05384-bbc2-4114-a1f1-09d0451837a3",
+  "title": "Build a Real-Time Analytics Pipeline",
+  "human_grade": "D",
+  "human_source": "don-review",
+  "human_note": "Don review 2026-12-06T05:27:34.215Z: Claude screen (outline-based, not full read): Focus Island pattern: 3 setup steps, then a tool tour; real-time payoff pushed into the Secret Mission. Confirmed by Don as his grade, 2026-12-06. | previous label: none",
+  "text": "/home/don/PSU/AI-570/Final Project/parts/autolabel/pilot-v8/texts/1cc05384-bbc2-4114-a1f1-09d0451837a3.txt",
+  "grader_runs": [
+   {
+    "run": "v6/gemini-6",
+    "grade": "B",
+    "reason": "The steps build one genuinely connected end-to-end pipeline (PostgreSQL to Debezium/Kafka to ClickHouse to dbt to Dagster to Grafana) where each layer consumes the previous step's output and the Secret Mission streams live orders through it. However, it uses only synthetic Faker data with heavy paste-and-confirm scaffolding, spans two setup steps before generating data, never lets the learner feel a limit before adding the next tool, and includes a broken Dagster container in Step 3 that conflicts with Step 8."
+   },
+   {
+    "run": "v7/claude-3",
+    "grade": "C",
+    "reason": "The pipeline stages do chain into one Grafana dashboard, but Steps 2-4 are setup, a seven-service Compose file and 500K rows of Faker data, so the first real result comes in Step 5, and nothing ever fails for the learner to fix. The problem belongs to an analytics team rather than the learner, and the payoff is a dashboard of synthetic orders, with the live-streaming part pushed into the secret mission."
+   },
+   {
+    "run": "v7/gemini-3",
+    "grade": "B",
+    "reason": "The pipeline grows coherently across steps\u2014from Postgres generation through Debezium, ClickHouse, dbt, Dagster, Grafana, and live simulation\u2014with each stage feeding the next. Weak spots keep it at B: Step 2 is pure setup, Step 3 starts the Dagster container before Step 8 writes its code (causing a port conflict), and the payoff uses synthetic Faker data in a heavy local sandbox."
+   },
+   {
+    "run": "v8/claude-3",
+    "grade": "B",
+    "reason": "The pipeline does grow as one build, Postgres to Debezium to Kafka to ClickHouse to dbt to Dagster to Grafana, with each step consuming the last step's output. It is held back by a generic hook the learner does not own, two setup-heavy steps before any data moves, Faker sample data, and a 'real-time' flow that only shows up in the secret mission."
+   },
+   {
+    "run": "v8/codex-3",
+    "grade": "B",
+    "reason": "The same generated orders travel from PostgreSQL through Kafka and ClickHouse into Grafana\u2019s revenue chart, and the Secret Mission lets the learner time a fresh order on that route. Two setup Sections pass before there is an order to follow, and the dashboard answers preset questions about simulated sales."
+   }
+  ]
+ },
+ {
+  "id": "7fbf7294-6243-48f1-af0f-1ecee1172930",
+  "title": "Personalize Your ChatGPT",
+  "human_grade": "A",
+  "human_source": "don-review",
+  "human_note": "Don review 2026-12-05T22:59:19.983Z | previous label: B (human-blind-grade): Blind human grade 2026-10-28 (eval/grades/grades.jsonl), same content hash: narrative_flow 80/100, overall 85, tier excellent. Note: \"Good example of a clean simple project\". Thresholds A>=85, B>=78, C>=70, else D.",
+  "text": "/home/don/PSU/AI-570/Final Project/parts/autolabel/pilot-v8/texts/7fbf7294-6243-48f1-af0f-1ecee1172930.txt",
+  "grader_runs": [
+   {
+    "run": "v6/claude-1",
+    "grade": "B",
+    "reason": "The learner's own interview answers and their own weekly question carry from the 'before' baseline through Custom Instructions to the portable profile, ending in a ChatGPT they keep using. The Memory step is a generic exercise (save 'I prefer bullet points', then forget it) and the tone step is a settings pick, so two steps exercise features rather than grow the build."
+   },
+   {
+    "run": "v6/gemini-1",
+    "grade": "C",
+    "reason": "The learner creates real Custom Instructions via an interview in Step 3 and a portable Personal AI Profile in the Secret Mission, which gives a real personalized payoff. However, Steps 5 and 6 break into standalone feature-tour tests\u2014saving and immediately deleting a toy bullet-point memory in Step 5 and asking ChatGPT to describe its own tone in Step 6\u2014rather than growing one build."
+   },
+   {
+    "run": "v7/claude-1",
+    "grade": "B",
+    "reason": "The learner's own question, role and preferences run from the before baseline through Custom Instructions to a portable profile tested on that same question, so the thread and payoff are real. Step 5 drifts into a feature demo (save a bullet-points memory, then forget it, plus Temporary Chat), and the tone test is a generic 'describe your tone' prompt."
+   },
+   {
+    "run": "v7/gemini-1",
+    "grade": "C",
+    "reason": "While Step 3 builds real Custom Instructions from the learner's own interview answers and the Secret Mission creates a portable profile, Steps 5 and 6 exercise settings features one at a time using throwaway tests (saving and immediately forgetting a bullet-points memory, and asking ChatGPT to describe its own tone). Ignoring the empty Step 4 block, the Memory Gap is only told rather than felt and the middle steps fall apart into isolated feature tests held together by template transitions."
+   },
+   {
+    "run": "v8/claude-1",
+    "grade": "C",
+    "reason": "The learner's own baseline question and Custom Instructions interview are real, but the Memory and tone steps are one-feature-at-a-time settings exercises (save a sample fact then forget it, ask ChatGPT to describe its tone). The \"memory gap\" is announced, never felt, so the steps read as a settings tour held together by transitions."
+   },
+   {
+    "run": "v8/codex-1",
+    "grade": "B",
+    "reason": "The five-question interview turns the learner\u2019s own frustrations into saved instructions, and the portable profile gets tested with their original question in another tool. Saving and forgetting a bullet-point preference and asking ChatGPT to describe its tone do little to advance that question."
+   }
+  ]
+ },
+ {
+  "id": "d75664cc-224e-4f51-b7e5-17f46f30261a",
+  "title": "Part 4: Azure DevOps CI Pipeline",
+  "human_grade": "D",
+  "human_source": "don-review",
+  "human_note": "Don review 2026-12-06T05:27:34.215Z: Claude screen (outline-based, not full read): Depends on Parts 1-3; middle is pool/agent config; payoff is reading build logs. Confirmed by Don as his grade, 2026-12-06. | previous label: none",
+  "text": "/home/don/PSU/AI-570/Final Project/parts/autolabel/pilot-v8/texts/d75664cc-224e-4f51-b7e5-17f46f30261a.txt",
+  "grader_runs": [
+   {
+    "run": "v6/gemini-5",
+    "grade": "C",
+    "reason": "While the pipeline setup from ci-settings.xml and azure-pipelines.yml to a self-hosted agent and JUnit build validation flows logically, Step 2 is an entire verification step producing nothing (even recording an unused Java home path) and Step 4 exists just to switch 3 YAML lines and watch the job sit queued. The Secret Mission also relies on staged 1+1=3 test breaks to prove post-merge CI vs pre-merge validation, and the whole project depends on a prior 3-part Azure DevOps setup."
+   },
+   {
+    "run": "v7/claude-1",
+    "grade": "C",
+    "reason": "The pipeline itself does grow, but the app is a course template WAR the learner does not own. Step 2 is pure verification, Step 4 switches pools only to stage a queued job with a missing agent, and Step 6 is spent tracing logs as 'evidence' and 'proof' of which machine ran. The secret mission breaks a test on purpose, and the payoff is CI on a sample app rather than something the learner would keep using."
+   },
+   {
+    "run": "v7/gemini-1",
+    "grade": "B",
+    "reason": "One coherent CI build grows smoothly from verifying the Maven baseline through adding ci-settings.xml and azure-pipelines.yml, switching to the Default pool, registering the self-hosted VM agent to run the queued job, and gating merges with JUnit Build validation. It stays a B rather than an A because it operates on a specialist multi-part lab sample (including a trivial 1+1 test and pre-planned pool/test failures) with occasional 'proof' framing."
+   },
+   {
+    "run": "v8/claude-1",
+    "grade": "C",
+    "reason": "The pipeline does extend from hosted to self-hosted to merge-triggered runs, but several whole steps exist only to verify, demo, or prove: Step 2 re-checks the Part 3 setup, Step 4 switches pools just to watch a job queue on purpose, and Step 6 reads logs as \"evidence\". Between them sit admin chores (feed permissions, a PAT, agent registration), all to package NextWork's sample WAR rather than anything the learner owns."
+   },
+   {
+    "run": "v8/codex-1",
+    "grade": "B",
+    "reason": "The pipeline builds the learner\u2019s existing Java app, and registering the VM releases the same queued job that needed a Maven agent. The preflight spends a full step rechecking Part 3, but a later page edit triggers a fresh WAR build the learner can keep using."
+   }
+  ]
+ },
+ {
+  "id": "ab3080c0-5a5d-481f-8aea-5a0adc60897f",
+  "title": "Learn Fundamental Cloud Skills",
+  "human_grade": "B",
+  "human_source": "human-blind-grade",
+  "human_note": "Blind human grade 2026-10-28 (eval/grades/grades.jsonl), same content hash: narrative_flow 84/100, overall 80, tier typical. Note: \"New project that wasn't quite succesful but is structured and researched well\". Thresholds A>=85, B>=78, C>=70, else D.",
+  "text": "/home/don/PSU/AI-570/Final Project/parts/autolabel/pilot-v8/texts/ab3080c0-5a5d-481f-8aea-5a0adc60897f.txt",
+  "grader_runs": [
+   {
+    "run": "v6/gemini-7",
+    "grade": "C",
+    "reason": "Although Steps 4-6 and the Secret Mission form a real deployment chain (local Docker image, Terraform Artifact Registry, Cloud Run service, and v2 revision), both Step 2 and Step 3 are pure tool-installation and GCP-auth setup with no app built until Step 4. The learner mainly copies supplied templates into a toy echo page (displaying K_SERVICE/K_REVISION and 'Version 1: infrastructure online') that exists solely to prove the cloud tools work."
+   },
+   {
+    "run": "v7/claude-3",
+    "grade": "D",
+    "reason": "Steps 2-3 are installs and logins, and the app is a supplied placeholder whose only content is its own release metadata, so the steps amount to a deploy-tooling tour (Docker, Artifact Registry, two Terraform roots, Cloud Run) rather than a build the learner wants. The 'people often...' failures are only described, never hit, and the end state is a self-referential dashboard the learner would not keep."
+   },
+   {
+    "run": "v7/gemini-3",
+    "grade": "C",
+    "reason": "Spends two entire steps (Steps 2 and 3) on tool installation, version checks, and gcloud/ADC authentication ceremony before creating or running any project code in Step 4. The remaining steps paste supplied app.py and Terraform templates into a portfolio release-badge page while framing outputs as what they 'prove'."
+   },
+   {
+    "run": "v8/claude-3",
+    "grade": "D",
+    "reason": "The app is supplied templates copied into files, a dashboard whose only content is its own release, revision, and configuration values, so there is no real build. The steps are deployment chores: a toolchain install, a cloud connection, Docker, a Terraform registry, and Cloud Run, each 'proving' the delivery path (including an 'intended shortfall' of local-not-set values). The end state is a toy page the learner would not keep."
+   },
+   {
+    "run": "v8/codex-3",
+    "grade": "C",
+    "reason": "The learner spends two Sections installing tools and checking cloud credentials before seeing the supplied dashboard, which could already run locally. Following its image into Cloud Run gives the second half a clear thread, especially when the revision changes at the same public URL."
+   }
+  ]
+ },
+ {
+  "id": "fbd360ae-3944-42e5-8cc2-2a8a8d6a55b8",
+  "title": "Build a Custom Agent Harness",
+  "human_grade": "A",
+  "human_source": "human-blind-grade",
+  "human_note": "Blind human grade 2026-10-29 (eval/grades/grades.jsonl), same content hash: narrative_flow 92/100, overall 86, tier excellent. Note: \"Learners enjoyed it, main knock was that it was very dense\". Thresholds A>=85, B>=78, C>=70, else D.",
+  "text": "/home/don/PSU/AI-570/Final Project/parts/autolabel/pilot-v8/texts/fbd360ae-3944-42e5-8cc2-2a8a8d6a55b8.txt",
+  "grader_runs": [
+   {
+    "run": "v6/gemini-3",
+    "grade": "B",
+    "reason": "The steps build one genuine TypeScript CLI agent harness from types and OpenRouter calls through runAgent, workspace tools, TUI approvals, and session persistence in the secret mission. It falls short of an A because all tasks use scripted prompts on the starter repo's sample workspace rather than the learner's own work, Steps 3 and 5 announce their tool limitations in advance as intentional tests, and the prose leans on abstract architecture terms like composition root and agency."
+   },
+   {
+    "run": "v7/claude-2",
+    "grade": "C",
+    "reason": "The harness does grow step by step (types and adapter, loop, read-only tools, approved mutation tools, session store), but the hook is curiosity about how Claude Code works rather than a problem the learner owns. Every limit is a 'deliberate limitation' staged by an empty or read-only registry, the work runs on a fixture workspace ('hello agent', 'cobalt', 'remember NextWork'), and the end state is a teaching toy the learner would not keep."
+   },
+   {
+    "run": "v7/gemini-2",
+    "grade": "B",
+    "reason": "The project builds one coherent TypeScript agent harness layer by layer\u2014types and OpenRouter adapter, multi-turn runAgent() loop, read-only workspace tools, approval-gated mutation tools with TUI hooks, and persistent session storage. It lands at B rather than A because it tests against starter sandbox files (workspace/app.js, notes.txt) and scripted checks ('cobalt', 'NextWork') with planned missing-capability prompts where Step 3's file-access gap waits behind Step 4's memory loop."
+   },
+   {
+    "run": "v8/claude-2",
+    "grade": "B",
+    "reason": "One harness grows step by step: a TUI, then a model adapter, an agent loop with memory, read-only tools, approval-gated edit and run tools, and persistent sessions in the secret mission, and each gap the learner hits is fixed by the next step. It stays below A because the gaps are announced ('The limitation is intentional'), every task runs on canned workspace files and test words ('hello agent', 'cobalt'), and long stretches use abstract terms like contracts, boundary and composition root."
+   },
+   {
+    "run": "v8/codex-2",
+    "grade": "B",
+    "reason": "The same terminal agent goes from answering a prompt to remembering a word, inspecting files, and asking permission to edit and run them. The final task prescribes the edit, the summary text, and even the file to delete, which makes a capable tool feel like a rehearsal."
+   }
+  ]
+ },
+ {
+  "id": "4449cd97-20f2-4765-9bc1-cc513039b388",
+  "title": "Build a Trustworthy Backtest",
+  "human_grade": "D",
+  "human_source": "don-review",
+  "human_note": "Don review 2026-12-06T05:27:34.215Z: Claude screen (outline-based, not full read): S3 builds a 'Master Project Tracker' about the lab; payoff is 'Project 2 is now ready'. Confirmed by Don as his grade, 2026-12-06. | previous label: none",
+  "text": "/home/don/PSU/AI-570/Final Project/parts/autolabel/pilot-v8/texts/4449cd97-20f2-4765-9bc1-cc513039b388.txt",
+  "grader_runs": [
+   {
+    "run": "v6/gemini-3",
+    "grade": "C",
+    "reason": "Steps 4-6 build a real Backtesting.py pipeline with OHLCV validation and execution costs, but Step 2 is pure setup and Step 3 is an unrelated 420-line course-tracker CLI (project_tracker.py and MASTER_PLAN.md) built just to fail an artificial evidence gate before the first backtest even runs in Step 5. Repeated paste-and-run checks of quantlab/run.py, manual CSV-to-template copying in the secret mission, and heavy 'evidence bundle' / 'proof' abstraction keep it at a C."
+   },
+   {
+    "run": "v7/claude-2",
+    "grade": "C",
+    "reason": "A real data, strategy and cost-aware backtest pipeline exists, but the hook is abstract ('a sound decision needs evidence'), and Step 3 is a whole step building a course-progress tracker that locks 'Project 2' until an 'evidence bundle' exists. The zero-cost run is an announced 'intended shortfall', and the voice is built on 'evidence', 'data contract' and 'completion evidence' nouns, so the thread mostly lives in the connecting sentences."
+   },
+   {
+    "run": "v7/gemini-2",
+    "grade": "B",
+    "reason": "Steps 4-6 and the Secret Mission grow one cohesive backtest package from OHLCV cleaning and offline tests to cost-aware comparison, evidence exports, and 10/30 sensitivity checks on real market data. However, Step 2 setup, Step 3's syllabus lock tracker (project_tracker.py), and repetitive py_compile/intermediate re-runs add staged ceremony before the core build starts."
+   },
+   {
+    "run": "v8/claude-2",
+    "grade": "C",
+    "reason": "Step 3 spends a whole step building a course-progress tracker that locks 'Project 2' until an 'evidence bundle' exists, ceremony unrelated to testing a strategy, and the hook is abstract ('evidence that still holds after those gaps come into view'). The backtest does grow from the data engine to the zero-cost run to the cost-aware run, but the zero-cost step is billed as 'the intended shortfall' and the payoff is framed as passing an evidence gate rather than a tool the learner wants."
+   },
+   {
+    "run": "v8/codex-2",
+    "grade": "C",
+    "reason": "Comparing a strategy with and without trading costs on the chosen instrument gives the final report a purpose. Before the learner can see a single return, they spend a whole step building a tracker and deliberately trying to unlock a future Project without the required files."
+   }
+  ]
+ },
+ {
+  "id": "cbaf6dfa-47e0-4c46-9e9f-2bd53103eaee",
+  "title": "Route AI Requests with LiteLLM",
+  "human_grade": "A",
+  "human_source": "don-review",
+  "human_note": "Don review 2026-12-05T23:06:40.903Z | previous label: none",
+  "text": "/home/don/PSU/AI-570/Final Project/parts/autolabel/pilot-v8/texts/cbaf6dfa-47e0-4c46-9e9f-2bd53103eaee.txt",
+  "grader_runs": [
+   {
+    "run": "v6/gemini-5",
+    "grade": "B",
+    "reason": "The build flows coherently from deploying LiteLLM on Cloud Run with Terraform and Cloud SQL to measuring a fixed-model baseline in benchmark.py, adding jev-router for routed comparisons, and proving a $0.001 budget cap in the Secret Mission. It earns a B rather than an A because Step 2 is pure setup, the benchmark uses four fixed sample prompts and a portfolio-demo framing on paid infrastructure, and some wording leans on abstract evidence language."
+   },
+   {
+    "run": "v7/claude-3",
+    "grade": "C",
+    "reason": "The gateway does grow from a baseline to routing to a comparison, but the cost problem is a company's, framed as a portfolio case study, and Steps 2-3 are a long Cloud Shell, Terraform and Cloud SQL paste before anything is measured. The limit is staged with four fixed prompts, and the payoff is 'evidence' and 'proof', ending in a guardrail test that deletes its own key, rather than a gateway the learner uses."
+   },
+   {
+    "run": "v7/gemini-3",
+    "grade": "B",
+    "reason": "The steps build one real LiteLLM gateway on Cloud Run from Terraform/Secret Manager deployment through a Python baseline benchmark, Jev complexity routing, CSV/Admin UI spend comparison, and a live $0.001 budget-cap test. Weak spots keep it at B rather than A: Step 2 is setup, it relies on four canned benchmark prompts in a portfolio lab torn down to avoid Cloud SQL billing, and the framing leans slightly on 'evidence' and 'case study' phrasing."
+   },
+   {
+    "run": "v8/claude-3",
+    "grade": "B",
+    "reason": "One gateway grows from deploy, to a fixed-model baseline, to Jev routing, to a spend comparison, and the routing fixes the waste the baseline exposed. It is weakened by a company-spend problem the learner does not own, a long Terraform paste before any request runs, a four-prompt benchmark whose limitation is announced in advance, and 'evidence/portfolio case study' framing for a stack destroyed within two hours."
+   },
+   {
+    "run": "v8/codex-3",
+    "grade": "B",
+    "reason": "Running the same four prompts before and after enabling Jev gives the learner a fair comparison, and the usage log shows what classification itself cost. The gateway is reusable, though the cost case rests on four supplied prompts and the learner never checks the quality of the answers."
+   }
+  ]
+ },
+ {
+  "id": "471a4e8b-17f3-4917-a64a-731588fd6561",
+  "title": "Build a business idea agent with Grok",
+  "human_grade": "B",
+  "human_source": "don-review",
+  "human_note": "Don review 2026-12-05T23:05:02.303Z | previous label: none",
+  "text": "/home/don/PSU/AI-570/Final Project/parts/autolabel/pilot-v8/texts/471a4e8b-17f3-4917-a64a-731588fd6561.txt",
+  "grader_runs": [
+   {
+    "run": "v6/claude-1",
+    "grade": "A",
+    "reason": "The learner's own one-sentence business idea is researched in the first working step, its own links are checked, and that checked report becomes a verdict-first plan page with a launch checklist they would keep, all in plain words with almost no setup. The only soft spots are local: ticking a box to 'prove' the checklist and a light polish step."
+   },
+   {
+    "run": "v6/gemini-1",
+    "grade": "A",
+    "reason": "All six criteria hold: the learner's own business idea flows smoothly from a one-sentence pitch through live X/web research, manual link verification, an interactive Grok Build plan page, a layout pass, and a weakest-evidence challenge. Setup is minimal, every step builds on the previous output, and the tone stays concrete and plain throughout."
+   },
+   {
+    "run": "v7/claude-3",
+    "grade": "A",
+    "reason": "The learner's own business idea runs from the one-sentence pitch through Grok research, a real check of two sources, a plan page with a launch checklist, and a page polish, and the secret mission adds a change-my-mind section to that same page. Setup is just opening Grok, and the payoff is a sourced verdict and checklist they would act on."
+   },
+   {
+    "run": "v7/gemini-3",
+    "grade": "A",
+    "reason": "The learner's own business idea runs end to end from a one-sentence prompt to a live-sourced report, manual link verification, an interactive Grok Build plan page with a working checklist, a verdict-first layout pass, and a weakest-evidence challenge. Setup is minimal, every step grows the same artifact in concrete plain language, and the payoff is genuinely usable."
+   },
+   {
+    "run": "v8/claude-3",
+    "grade": "A",
+    "reason": "The learner's own business idea runs from the one-sentence pitch through Grok's sourced research, a two-link source check, the plan page built from that checked chat, and a 'change my mind' section, with each step using the last. Setup is one short substep and the first result comes in Step 3; the only weak spots are the thin 'improve the page' step and the 'prove the checklist works' toggles."
+   },
+   {
+    "run": "v8/codex-3",
+    "grade": "A",
+    "reason": "The learner picks a business idea and opens two of Grok\u2019s sources to judge whether its verdict holds up. That checked verdict shapes the first-week plan, and the Secret Mission identifies two facts worth finding before committing to the idea."
+   }
+  ]
+ },
+ {
+  "id": "2809a136-d624-46c6-b147-51938941751a",
+  "title": "Find Real Deals with ChatGPT and Keepa",
+  "human_grade": "C",
+  "human_source": "don-review",
+  "human_note": "Don review 2026-12-06T04:58:59.818Z | previous label: none",
+  "text": "/home/don/PSU/AI-570/Final Project/parts/autolabel/pilot-v8/texts/2809a136-d624-46c6-b147-51938941751a.txt",
+  "grader_runs": [
+   {
+    "run": "v6/claude-1",
+    "grade": "B",
+    "reason": "A recognizable problem (is this sale real?) drives one chain where each result feeds the next: shortlist, Keepa target price, live retailer checks ranked against that target, then a daily price watch. It is fixed to a prescribed Bose headphone rather than something the learner is buying, the 'evidence gap' and blocked-review-access failures are staged by the prompts, and the FTC/CMA review-risk step is a detour told in 'evidence-backed workflow' language."
+   },
+   {
+    "run": "v6/gemini-1",
+    "grade": "B",
+    "reason": "The thread holds in one continuous ChatGPT conversation from shortlisting headphones to setting a Keepa target price, verifying live retailer offers, checking Amazon review risk, and scheduling a daily price watch. Weak spots keep it from an A: it fixes everyone on the same Bose headphones sample instead of the learner's own item, stages the Step 2 and Step 5 limits slightly, and leans on repetitive 'evidence' phrasing."
+   },
+   {
+    "run": "v7/claude-1",
+    "grade": "B",
+    "reason": "A sale label you can't judge is a problem learners recognize, and the work grows in one conversation from shortlist to Keepa target price to verified offers to review risk to a daily price watch, each step using the last result. It falls short of A because the product is a prescribed Bose headset rather than the learner's own pick, the Step 2 'evidence gap' test is a little staged, and the voice leans on 'evidence' and 'proof'."
+   },
+   {
+    "run": "v7/gemini-1",
+    "grade": "B",
+    "reason": "One continuous ChatGPT workflow grows smoothly from a 3-headphone shortlist in Step 2 through a Keepa target price, live Safari retailer verification, review-risk screening, and a daily price-watch task. It sits just shy of an A because the entire project\u2014including the Secret Mission's scheduled alert\u2014stays locked to a single sample product (Bose QuietComfort Headphones) rather than the learner's own item, and the Step 2/Step 5 limit checks feel slightly staged."
+   },
+   {
+    "run": "v8/claude-1",
+    "grade": "B",
+    "reason": "One ChatGPT conversation grows into a buying rule: shortlist, Keepa chart target price, live-verified retailer offers ranked against that target, a review-risk check, then a daily price watch, all on a sale shoppers recognize. Weak spots are the prescribed Bose headphones instead of the learner's own purchase, two staged prompts set up to fail (the \"evidence gap\" test and direct Amazon access), and heavy \"evidence\" framing."
+   },
+   {
+    "run": "v8/codex-1",
+    "grade": "B",
+    "reason": "The learner uses a Keepa chart to set a target, then checks live sellers, stock and shipping to see which offers qualify. Requiring everyone to choose the same black Bose headphones weakens the shortlist, although the prices and review excerpts they find genuinely shape the decision."
+   }
+  ]
+ },
+ {
+  "id": "ba6b51d8-0dff-4fbe-bf0a-ff6a67b7d4d9",
+  "title": "Private PARA System with OpenCode",
+  "human_grade": "D",
+  "human_source": "don-review",
+  "human_note": "Don review 2026-12-06T05:27:34.215Z: Claude screen (outline-based, not full read): S2 contains '[Invalid content removed]' (in source). S2-S3 both model/provider setup; first visible outcome only in S4. Confirmed by Don as his grade, 2026-12-06. | previous label: none",
+  "text": "/home/don/PSU/AI-570/Final Project/parts/autolabel/pilot-v8/texts/ba6b51d8-0dff-4fbe-bf0a-ff6a67b7d4d9.txt",
+  "grader_runs": [
+   {
+    "run": "v6/claude-7",
+    "grade": "C",
+    "reason": "Steps 2 and 3 are both installs (Obsidian, Ollama, Groq key, llama.cpp), so the first real note is not filed until Steps 4-5, and much of the rest is pasting PARA-GUIDE and MAINTENANCE templates and running denied-read tests on fictional captures to prove boundaries. The hosted sandbox only ever sorts invented samples, so it serves the tool tour more than the learner's own notes, though the two vaults are something they could keep."
+   },
+   {
+    "run": "v6/gemini-7",
+    "grade": "C",
+    "reason": "Steps 2 and 3 are long ceremonial setups installing four tools and two models just to print LOCAL MODEL READY and OMNI LOCAL READY, with no PARA workflow starting until Step 4. The hosted Groq sample-sorter in 90 Sandbox is a contrived demo that exists only to be tested and denied, Step 5 manually copy-pastes from a separate Llama web tab, and Step 6 duplicates the same Markdown policy boilerplate into a second vault."
+   },
+   {
+    "run": "v7/claude-3",
+    "grade": "C",
+    "reason": "Keeping private notes away from hosted AI is a problem the learner could own, but Steps 2-3 are whole-step installs (a GroqCloud account, Ollama, llama.cpp) for a hosted route that only ever handles fictional samples, and Step 4 stages a denied request to prove a boundary. The learner's own notes are first processed in Step 5, and the steps are written as abstract boundary-and-proof language that ends in a canary drill."
+   },
+   {
+    "run": "v7/gemini-3",
+    "grade": "C",
+    "reason": "Although the dual-vault Obsidian plus local-model architecture forms a coherent privacy setup, two full steps (Steps 2 and 3) are pure tool and model installation ending only in READY pings before any vault work begins. In addition, the GroqCloud sample-sorter sandbox exists only to stage boundary-denial demos on canned files, and Step 6 and the Secret Mission largely repeat the same file pasting and denial checks."
+   },
+   {
+    "run": "v8/claude-3",
+    "grade": "C",
+    "reason": "Two long setup steps (apps, Ollama, a Groq key, llama.cpp) come before any note gets filed. The hosted 'sample-sorter' exists only so a fictional sample can be sorted and a staged private-inbox request denied ('You proved the critical boundary'). The captures are pasted test text standing in for real material, and the vaults are framed around boundaries, canaries, and isolation logs rather than notes the learner would keep."
+   },
+   {
+    "run": "v8/codex-3",
+    "grade": "C",
+    "reason": "Two setup Sections end with models echoing readiness phrases before the learner files a single note. Their own audio or image does become a usable note, but the work-vault sequence returns to a supplied fictional capture and checks for a prescribed access denial."
+   }
+  ]
+ },
+ {
+  "id": "51f3ac74-2bfc-4668-bf6f-c80b0afaa150",
+  "title": "Build a PARA Project Command Center",
+  "human_grade": "D",
+  "human_source": "human-blind-grade",
+  "human_note": "Blind human grade 2026-10-29 (eval/grades/grades.jsonl), same content hash: narrative_flow 66/100, overall 62, tier weak. Thresholds A>=85, B>=78, C>=70, else D.",
+  "text": "/home/don/PSU/AI-570/Final Project/parts/autolabel/pilot-v8/texts/51f3ac74-2bfc-4668-bf6f-c80b0afaa150.txt",
+  "grader_runs": [
+   {
+    "run": "v6/gemini-1",
+    "grade": "C",
+    "reason": "The learner wires their own Startup Simulator requirements into a working Obsidian PARA vault with Templater, linked notes, and a resource playbook. However, Step 4 is pure ceremony spent copying a single file in Finder, Step 5 links [[Open Questions]] before Step 6 creates it, Step 6 and the Secret Mission rely on file-shuffling and canned boilerplate templates with no felt limits, and the prose leans heavily on abstract nouns like 'outcome', 'finish line', and 'increment'."
+   },
+   {
+    "run": "v7/claude-1",
+    "grade": "C",
+    "reason": "The project is mostly filing chores in Obsidian: clone a template vault, create a folder and note from a template, copy one requirements file into it (Step 4 is a whole step of copying), then fill in dashboard sections. The voice runs on 'outcome', 'increment' and 'evidence', so the thread lives in the transitions even though the vault does carry the learner's Startup Simulator plans."
+   },
+   {
+    "run": "v7/gemini-1",
+    "grade": "C",
+    "reason": "The project sets up a real local Obsidian PARA command center around the learner's imported project-requirements.md, but Step 2 is pure clone-and-plugin setup and the entire Step 4 exists just to copy that single file into the project folder. Steps 3, 5, 6, and the Secret Mission largely paste pre-written Markdown checklists and generic playbook bullets, fill four template lines, link [[Open Questions]] in Step 5 before creating it in Step 6, and lean heavily on abstract words like 'increment', 'finish line', and 'evidence'."
+   },
+   {
+    "run": "v8/claude-1",
+    "grade": "C",
+    "reason": "The learner's own Startup Simulator requirements do carry into the vault, but Step 2 clones a ready-made vault and Step 4 exists only to copy one file. The dashboard is filled from pasted \"Replace with...\" scaffolds written in abstract terms (\"outcome\", \"increment\", \"finish line\", \"evidence\"), so the steps read more as filing chores than a build the learner wants finished."
+   },
+   {
+    "run": "v8/codex-1",
+    "grade": "C",
+    "reason": "The decision snapshot and blocking question draw on the learner\u2019s actual Startup Simulator requirements. An entire step consists of copying that one document and confirming two notes are visible, and even the supposedly extracted planning rules come ready to paste."
+   }
+  ]
+ },
+ {
+  "id": "32d49c96-6e27-4d44-b337-c40e59c0b214",
+  "title": "LLM Inference Optimization with vLLM",
+  "human_grade": "D",
+  "human_source": "don-review",
+  "human_note": "Don review 2026-12-06T05:27:34.215Z: Claude screen (outline-based, not full read): Tool-first, framed by job postings; Triton kernel tangent; ends on 'VS Code opens'. Confirmed by Don as his grade, 2026-12-06. | previous label: none",
+  "text": "/home/don/PSU/AI-570/Final Project/parts/autolabel/pilot-v8/texts/32d49c96-6e27-4d44-b337-c40e59c0b214.txt",
+  "grader_runs": [
+   {
+    "run": "v6/gemini-2",
+    "grade": "C",
+    "reason": "After a purely ceremonial Step 2 (WSL2, Python 3.12, vLLM install), the project splits into disconnected tasks: Steps 3-4 benchmark vLLM FP16 vs AWQ, Step 5 pivots to an unrelated standalone Triton fused-softmax kernel on random tensors, and Step 6 packages boilerplate README placeholders to GitHub. Framed explicitly as job-interview 'proof' for NVIDIA inference roles rather than one growing build, it fails both One Build That Grows and the B/C line."
+   },
+   {
+    "run": "v7/claude-1",
+    "grade": "C",
+    "reason": "The problem is an abstract 'highest-value engineering problem' framed around NVIDIA job postings, and the Triton softmax kernel in Step 5 never feeds back into the vLLM server, so the steps fall apart into separate exercises held together by transitions. Results are framed as proving ability, and the payoff is a portfolio repo rather than something the learner would run."
+   },
+   {
+    "run": "v7/gemini-1",
+    "grade": "C",
+    "reason": "After a long WSL2/vLLM setup in Step 2 and an FP16-vs-AWQ benchmark in Steps 3-4, Step 5 abruptly switches to an unrelated standalone Triton softmax kernel on random tensors solely to 'prove kernel-level programming ability.' Without the connecting transitions, the vLLM serving scripts and the Triton kernel benchmarks fall apart into two separate paste-and-run portfolio tasks glued together by a Step 6 README."
+   },
+   {
+    "run": "v8/claude-1",
+    "grade": "C",
+    "reason": "The FP16-to-AWQ comparison builds on its baseline, but both are paste-and-run benchmark scripts on random synthetic prompts. The Triton softmax step runs on random matrices disconnected from the served model, and the whole thread is framed as \"proof\" and \"quantitative evidence\" for NVIDIA interviewers rather than something the learner uses."
+   },
+   {
+    "run": "v8/codex-1",
+    "grade": "C",
+    "reason": "Benchmarking the same model at two precisions gives the learner a meaningful memory and latency comparison on their own GPU. The Triton softmax exercise runs on separate tensors and never changes the model server, so the two experiments come together only in the portfolio README."
+   }
+  ]
+ }
+]

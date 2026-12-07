@@ -1,0 +1,1085 @@
+# Build a Persistent FastAPI Task API
+
+## Intro
+30 Second Summary
+Something as simple as restarting an app should never erase the work you planned for tomorrow. When saved tasks disappear, the tool stops feeling dependable.
+In this project, you will build TaskDock API with FastAPI, PostgreSQL, and Docker Compose. You will prove its task data survives a full teardown and restart of the TaskDock stack.
+What You'll Build
+Show someone a completed task in TaskDock docs that still appears after a full restart of the TaskDock stack.
+By the end of this project, you'll have:
+Use TaskDock docs to create, list, retrieve, partially update, and delete tasks through a local API.
+Restart the TaskDock stack and see every PostgreSQL-backed task keep its database-generated ID.
+See a health-gated startup where the db service becomes healthy before the api service starts.
+Secret Mission: add an optional completion-status filter that returns only completed or incomplete tasks.
+Are there any prerequisites?
+You need Docker Desktop and Visual Studio Code installed. Basic FastAPI and Docker Compose experience helps. PostgreSQL experience is not required.
+
+## Step 1: Before We Start
+Before We Start
+A clear outcome keeps every later implementation choice focused on the same demo. This is your moment to commit to the persistent TaskDock stack before any hands-on work begins.
+What are we doing in this project?
+
+## Step 2: Prepare the TaskDock Workspace
+Prepare the TaskDock Workspace
+A known workspace plus a responding Docker Engine keep file-path and runtime problems from hiding TaskDock's database lesson.
+Visual Studio Code will hold the empty files that become the API and container configuration. Verifying Docker Compose now confirms the container tools can respond before application code arrives.
+In this step, get ready to:
+Create the taskdock-api workspace with all six empty project files visible.
+Start Docker Desktop until Docker Engine reports that it is running.
+Verify Docker Engine and Docker Compose. Both version checks return without a connection error.
+What are we doing in this step?
+Create the TaskDock workspace
+The workspace gives every later file a fixed location. Its empty structure also makes incorrect paths visible before code is involved.
+Open Spotlight on your Mac.
+Type Visual Studio Code.
+Press Enter to start Visual Studio Code.
+Create a folder named taskdock-api on your Desktop.
+Switch to the macOS Desktop.
+Create a new folder in an empty area.
+Enter taskdock-api as the folder name.
+You should see the taskdock-api folder on your Desktop.
+Open the taskdock-api folder as the current Visual Studio Code workspace.
+Select File in the Visual Studio Code menu bar.
+Select Open Folder....
+Select the taskdock-api folder on your Desktop.
+Select Open.
+Select Yes, I trust the authors if Visual Studio Code displays Workspace Trust.
+You should see taskdock-api as the workspace folder in the Explorer view.
+Create an empty app folder inside taskdock-api.
+Select taskdock-api in the Explorer view.
+Select New Folder from the Explorer toolbar.
+Enter app as the folder name.
+Press Enter to create the folder.
+You should see app nested inside taskdock-api.
+Create empty app/__init__.py, app/in_memory.py, and app/main.py files.
+Select the app folder in the Explorer view.
+Use New File... to create __init__.py.
+Use New File... to create in_memory.py.
+Use New File... to create main.py.
+You should see three empty Python files inside app.
+Create empty requirements.txt, Dockerfile, and compose.yaml files at the top level of taskdock-api.
+Select taskdock-api in the Explorer view.
+Use New File... to create requirements.txt.
+Use New File... to create Dockerfile.
+Use New File... to create compose.yaml.
+You should see all six empty files in the workspace. The three Python files sit inside app.
+✔️ Awesome, I've got everything!
+Good work. Your empty TaskDock workspace now has every file required by the later build steps.
+ⓧ I'd like to double check the full code
+Compare your workspace with this checkpoint. Every listed file exists with no text inside it.
+The app/__init__.py file is empty.
+The app/in_memory.py file is empty.
+The app/main.py file is empty.
+The requirements.txt file is empty.
+The Dockerfile file is empty.
+The compose.yaml file is empty.
+Start Docker Desktop
+Docker Desktop supplies the Docker Engine that creates and runs the TaskDock containers. The version checks cannot reach server information until that engine is ready.
+Startup can take a short moment while the engine initializes. A brief wait here is normal.
+Start Docker Desktop on your Mac.
+Open Spotlight on your Mac.
+Type Docker Desktop.
+Press Enter to start the app.
+Wait until Docker Desktop indicates that Docker Engine is running.
+Docker Desktop should show that the engine is ready to accept commands.
+Verify Docker Engine and Docker Compose
+The first check asks the Docker client to contact Docker Engine. The second check confirms that the Compose plugin is available.
+Select View in the Visual Studio Code menu bar.
+Select Terminal to open the integrated terminal.
+Before you run the checks, do you expect Docker to report information from both the local client and the running engine?
+Check Docker Engine from the VS Code terminal by running this command:
+docker version
+What does this command do?
+The command prints information about the Docker client. It also contacts Docker Engine for server information.
+You should see client and server information without a connection error.
+Check Docker Compose from the same terminal by running this command:
+docker compose version
+What does this command do?
+The command asks the Docker Compose plugin to print its version information. A version response confirms that Compose is available through Docker Desktop.
+You should see Docker Compose version information without a connection error.
+That's the setup hurdle cleared. Your workspace is organized and the local container toolchain is responding.
+Missing server or Compose information?
+Confirm Docker Desktop still indicates that Docker Engine is running before retrying the checks.
+Use the Docker setup troubleshooting assistant if either check still fails.
+What did each version check confirm?
+Take a screenshot of the VS Code terminal showing both Docker checks
+Your TaskDock workspace and container tools are ready. Next, you'll turn the empty files into a running in-memory task API.
+
+## Step 3: Launch the In-Memory Task API
+Launch the In-Memory Task API
+The workspace files are in place. TaskDock still needs a runnable API that you can test from your browser.
+A small in-memory FastAPI service proves the API and container path work before PostgreSQL adds a second moving part.
+In this step, get ready to:
+Implement a FastAPI service that stores tasks in memory.
+Package the API in an api service that listens on port 8000.
+Create a task through TaskDock docs. Confirm it appears with an integer id.
+What are we doing in this step?
+Add the dependencies and in-memory API
+This first version keeps task data in a Python list inside the running process. SQLModel defines the request and response shapes.
+Why SQLModel for TaskDock?
+SQLModel keeps the request models close to the database models you will add later. Direct SQLAlchemy would add mapping and schema boilerplate to this short project.
+This approach keeps your attention on persistence and request-scoped sessions.
+Add the pinned packages to requirements.txt by replacing its empty contents with this code:
+Select requirements.txt from the Explorer sidebar in Visual Studio Code.
+fastapi[standard-no-fastapi-cloud-cli]==0.165.0
+sqlmodel==0.0.50
+psycopg[binary]==3.3.9
+What do these dependencies do?
+FastAPI 0.165.0 provides the web framework and command that starts the service.
+SQLModel 0.0.50 validates the task data sent to and returned by the API.
+Psycopg 3.3.9 prepares the project for its PostgreSQL connection later.
+Save requirements.txt.
+You should see three dependency lines in requirements.txt. Each dependency has an exact version.
+Implement the temporary task API in app/in_memory.py by replacing its empty contents with this code:
+Expand the app folder in the Explorer sidebar.
+Select in_memory.py.
+from fastapi import FastAPI
+from sqlmodel import SQLModel
+
+
+class TaskCreate(SQLModel):
+    title: str
+    description: str | None = None
+    completed: bool = False
+
+
+class TaskPublic(TaskCreate):
+    id: int
+
+
+tasks: list[TaskPublic] = []
+app = FastAPI(title="TaskDock API")
+
+
+@app.post("/tasks", response_model=TaskPublic)
+def create_task(task: TaskCreate):
+    saved_task = TaskPublic(id=len(tasks) + 1, **task.model_dump())
+    tasks.append(saved_task)
+    return saved_task
+
+
+@app.get("/tasks", response_model=list[TaskPublic])
+def read_tasks():
+    return tasks
+What does this code do?
+TaskCreate describes the data accepted when you create a task.
+TaskPublic adds the integer id returned by the API.
+tasks holds the saved tasks inside the current Python process.
+create_task() assigns the next integer ID before saving the task.
+read_tasks() returns every task currently held in the list.
+Save app/in_memory.py.
+You should see the two task models above the POST /tasks and GET /tasks operations.
+Containerize the API
+A Docker image packages Python with your API code and dependencies. Docker Compose runs that image as the local api service.
+Define the api service image by replacing the empty Dockerfile with this code:
+Select Dockerfile from the Explorer sidebar.
+FROM python:3.14.10-slim
+
+WORKDIR /code
+
+COPY ./requirements.txt /code/requirements.txt
+
+RUN pip install --no-cache-dir --upgrade -r /code/requirements.txt
+
+COPY ./app /code/app
+
+CMD ["fastapi", "run", "app/in_memory.py", "--port", "8000"]
+What does this code do?
+FROM starts the image from Python 3.14.10.
+WORKDIR sets /code as the location used by the remaining image instructions.
+COPY adds the dependency file before the application folder. Docker can reuse the installed package layer when only the Python code changes.
+RUN installs the packages pinned in requirements.txt.
+CMD starts app/in_memory.py on container port 8000.
+Save Dockerfile.
+Your Dockerfile should end with the command that starts app/in_memory.py on port 8000.
+Define the single-service TaskDock stack by replacing the empty compose.yaml with this code:
+Select compose.yaml from the Explorer sidebar.
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+What does this code do?
+api names the only service in this temporary TaskDock stack.
+build: . tells Compose to build the image from the Dockerfile in taskdock-api.
+8000:8000 sends traffic from port 8000 on your Mac to the same port inside the container.
+Save compose.yaml.
+You should see one api service with a build source and port mapping.
+✔️ Awesome, I've got everything!
+Your API code and container configuration are ready. Confirm that all four edited files are saved.
+ⓧ I'd like to double check the full code
+The app/__init__.py and app/main.py files remain empty in this step.
+Compare your saved requirements.txt with this complete file.
+fastapi[standard-no-fastapi-cloud-cli]==0.165.0
+sqlmodel==0.0.50
+psycopg[binary]==3.3.9
+What should match?
+The file should contain these three dependency pins in this order.
+Compare your saved app/in_memory.py with this complete file.
+from fastapi import FastAPI
+from sqlmodel import SQLModel
+
+
+class TaskCreate(SQLModel):
+    title: str
+    description: str | None = None
+    completed: bool = False
+
+
+class TaskPublic(TaskCreate):
+    id: int
+
+
+tasks: list[TaskPublic] = []
+app = FastAPI(title="TaskDock API")
+
+
+@app.post("/tasks", response_model=TaskPublic)
+def create_task(task: TaskCreate):
+    saved_task = TaskPublic(id=len(tasks) + 1, **task.model_dump())
+    tasks.append(saved_task)
+    return saved_task
+
+
+@app.get("/tasks", response_model=list[TaskPublic])
+def read_tasks():
+    return tasks
+What should match?
+The file should define both task models before the shared task list and API operations.
+Compare your saved Dockerfile with this complete file.
+FROM python:3.14.10-slim
+
+WORKDIR /code
+
+COPY ./requirements.txt /code/requirements.txt
+
+RUN pip install --no-cache-dir --upgrade -r /code/requirements.txt
+
+COPY ./app /code/app
+
+CMD ["fastapi", "run", "app/in_memory.py", "--port", "8000"]
+What should match?
+The image recipe should copy the dependencies before the application folder. Its final instruction should start the in-memory API.
+Compare your saved compose.yaml with this complete file.
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+What should match?
+The stack should contain one api service that maps port 8000.
+Run and test TaskDock
+The application files now form one runnable container path. The first image build can take longer than later builds while Docker downloads the base image.
+Before you run the command, do you expect TaskDock docs to become reachable after Compose reports that the service is running?
+Build and start the TaskDock stack from the VS Code terminal by running this command:
+docker compose up --build --wait
+What does this command do?
+docker compose up creates and starts the services defined in compose.yaml.
+--build builds the api image before starting its container.
+--wait returns control to the terminal after the service reaches its running state.
+You should see the image build complete. Compose should report the api service as running.
+Did the API fail to start?
+Confirm Docker Desktop still shows that its engine is running.
+Check that Dockerfile has no file extension.
+Confirm the port mapping in compose.yaml is indented beneath api.
+Help me diagnose why the TaskDock api service fails during startup.
+Open TaskDock docs in your browser.
+You should see the TaskDock API documentation with operations for POST /tasks and GET /tasks.
+Create one task in TaskDock docs by sending this request body:
+{"title":"Learn PostgreSQL","description":"Persist TaskDock data","completed":false}
+What does this request do?
+title gives the task its required name.
+description adds optional context about the task.
+completed records that the task still needs to be completed.
+Expand POST /tasks in TaskDock docs.
+Click Try it out.
+Replace the example request body with the JSON above.
+Click Execute.
+You should see a successful response containing the task data. The response should also contain an integer id.
+List the stored tasks by running GET /tasks in TaskDock docs.
+Expand GET /tasks.
+Click Try it out.
+Click Execute.
+You should see a list containing the Learn PostgreSQL task with the same integer id. Your first TaskDock API is live and storing tasks for the current container process.
+Where does this version of TaskDock store its tasks?
+Take a screenshot of TaskDock docs showing the task in the GET /tasks response.
+Your containerized API can now create and list tasks. Next, you will test what container recreation does to the stored task.
+
+## Step 4: Watch Container Memory Lose Your Tasks
+Watch Container Memory Lose Your Tasks
+TaskDock now creates tasks through its running api service. The task from the last step is still visible through GET /tasks.
+This step tests process memory by using Docker Compose to recreate the API container.
+In this step, get ready to:
+Confirm the task from Step 2 is still visible before the restart.
+Recreate the api service container with Docker Compose.
+Run GET /tasks after recreation. Its response is an empty list.
+What are we doing in this step?
+Confirm the current task
+The existing task is the experiment's before-state.
+Open TaskDock docs in your browser.
+Execute GET /tasks in TaskDock docs.
+Expand GET /tasks.
+Click Try it out.
+Click Execute.
+You should see the task from Step 2 with an integer id.
+Recreate the API container
+The task is still present while the same container is running. Recreating the service gives you a clean test of where that state lives.
+Before you recreate it, do you think the task will survive inside the new container?
+Remove the running api service container by running this command in the VS Code terminal:
+docker compose down
+What does this command do?
+The docker compose down command stops the TaskDock stack.
+Compose removes the api service container.
+Compose also removes the stack's network.
+Your project files remain inside taskdock-api.
+You should see Compose remove the api service container. The terminal then returns to its prompt.
+Create the api service container again by running this command:
+docker compose up --build --wait
+What does this command do?
+The --build flag rebuilds the API image before the service starts.
+The --wait flag keeps the command active until the service is running or healthy.
+The recreated container keeps running after the command exits.
+You should see the recreated api service reach its running state.
+Is the service failing to start?
+Confirm Docker Desktop still reports that its engine is ready.
+Check that no other local app is using port 8000.
+Ask for help with the Compose startup output.
+Check the task list again
+The service is running again with the same endpoint. The next request reveals whether the old task crossed into the new container.
+Before you check, what do you expect GET /tasks to return?
+Execute GET /tasks in TaskDock docs.
+Return to the browser tab showing TaskDock docs.
+Expand GET /tasks.
+Click Try it out.
+Click Execute.
+You should see [] in the response body. You have reproduced the intended data-loss failure.
+Why did the task disappear?
+The tasks list lived in the API process's memory. Removing the container ended that process.
+The recreated container started a new process. Its tasks list began empty.
+That empty list gives you a concrete persistence failure to fix.
+Why did the recreated container return an empty task list?
+Take a screenshot of TaskDock docs showing GET /tasks returning an empty list.
+The failure is now measurable. Next, you'll move TaskDock's task records into PostgreSQL so container recreation no longer clears them.
+
+## Step 5: Replace Memory with PostgreSQL
+Replace Memory with PostgreSQL
+You proved that the recreated TaskDock stack starts with an empty task list. The API still works, but its storage disappears with the container.
+This step connects FastAPI to PostgreSQL through Docker Compose. A named volume keeps the task rows when the TaskDock stack is recreated.
+In this step, get ready to:
+Add the db service. It becomes healthy before the api service starts.
+Replace the temporary storage with a PostgreSQL-backed create and list API. Created tasks receive database-generated IDs.
+Recreate the TaskDock stack. The same task remains available from taskdock_pgdata.
+What are we doing in this step?
+Add PostgreSQL to the TaskDock stack
+The db service gives TaskDock a separate database container. Its health check holds back the api service until the database can accept connections.
+Replace the contents of compose.yaml with a two-service TaskDock stack using the requirements in the check-your-work tabs.
+✔️ I'll try it first
+Keep the existing api service. Give it the three database environment values.
+Add the db service with postgres:18.7. Mount taskdock_pgdata at /var/lib/postgresql.
+Add the readiness check from the outline. Make the api service depend on the healthy database.
+ⓧ Let me check my work
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      POSTGRES_USER: taskdock
+      POSTGRES_PASSWORD: taskdock
+      POSTGRES_DB: taskdock
+    depends_on:
+      db:
+        condition: service_healthy
+        restart: true
+
+  db:
+    image: postgres:18.7
+    environment:
+      POSTGRES_USER: taskdock
+      POSTGRES_PASSWORD: taskdock
+      POSTGRES_DB: taskdock
+    volumes:
+      - taskdock_pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      retries: 5
+      start_period: 30s
+      timeout: 10s
+
+volumes:
+  taskdock_pgdata:
+What does this configuration do?
+The matching POSTGRES_USER, POSTGRES_PASSWORD, and POSTGRES_DB values give the two services one connection configuration.
+The pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB} check reports when PostgreSQL can accept connections.
+The condition: service_healthy dependency delays the api service until that check passes.
+The taskdock_pgdata volume stores PostgreSQL data outside the db service container.
+The /var/lib/postgresql mount location matches the storage layout for the PostgreSQL 18.7 image.
+Save compose.yaml.
+The first database start can pause while PostgreSQL initializes. The configured health check allows a 30s start period, so a short wait is expected.
+Before you start the updated TaskDock stack, predict which service reaches its ready state first.
+Build and start the updated TaskDock stack from the VS Code terminal by running this command:
+docker compose up --build --wait
+What does this command do?
+The --build option rebuilds the local API image. The --wait option keeps the command active until the services are running or healthy.
+You should see the db service become healthy before the api service reaches its running state.
+TaskDock stack not becoming ready?
+Confirm Docker Desktop still shows that its engine is running.
+Compare the indentation in compose.yaml with the check-your-work version.
+Check that the volume mount ends at /var/lib/postgresql.
+Help me debug the TaskDock stack startup.
+Build the PostgreSQL-backed API
+SQLModel maps the task models to a database table. A request-scoped Session gives each API request its own database interaction.
+Implement the PostgreSQL-backed create and list API in app/main.py using the requirements in the check-your-work tabs.
+✔️ I'll try it first
+Define the shared task fields in TaskBase. Define Task as the table model with a database-generated primary key.
+Build DATABASE_URL from the three PostgreSQL environment variables. Use db as the database hostname.
+Create the table during lifespan(). Yield one session from get_session() for each request.
+Implement create_task() with a commit followed by a refresh. Implement read_tasks() with a select statement.
+ⓧ Let me check my work
+import os
+from contextlib import asynccontextmanager
+from typing import Annotated
+
+from fastapi import Depends, FastAPI
+from sqlmodel import Field, Session, SQLModel, create_engine, select
+
+
+class TaskBase(SQLModel):
+    title: str = Field(index=True)
+    description: str | None = None
+    completed: bool = False
+
+
+class Task(TaskBase, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+
+
+class TaskCreate(TaskBase):
+    pass
+
+
+class TaskPublic(TaskBase):
+    id: int
+
+
+DATABASE_URL = (
+    f"postgresql+psycopg://{os.environ['POSTGRES_USER']}:"
+    f"{os.environ['POSTGRES_PASSWORD']}@db:5432/"
+    f"{os.environ['POSTGRES_DB']}"
+)
+engine = create_engine(DATABASE_URL)
+
+
+def create_db_and_tables():
+    SQLModel.metadata.create_all(engine)
+
+
+def get_session():
+    with Session(engine) as session:
+        yield session
+
+
+SessionDep = Annotated[Session, Depends(get_session)]
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    create_db_and_tables()
+    yield
+
+
+app = FastAPI(title="TaskDock API", lifespan=lifespan)
+
+
+@app.post("/tasks", response_model=TaskPublic)
+def create_task(task: TaskCreate, session: SessionDep):
+    db_task = Task.model_validate(task)
+    session.add(db_task)
+    session.commit()
+    session.refresh(db_task)
+    return db_task
+
+
+@app.get("/tasks", response_model=list[TaskPublic])
+def read_tasks(session: SessionDep):
+    return session.exec(select(Task)).all()
+What does this code do?
+TaskBase holds the fields shared by the table model and the public API models.
+Task maps those fields to a database table with an integer primary key.
+DATABASE_URL connects through the db service name at PostgreSQL port 5432.
+Psycopg carries the database traffic between SQLModel and PostgreSQL.
+get_session() yields one database session for each API request.
+lifespan() creates the task table before FastAPI begins handling requests.
+create_task() commits the new row before refreshing its generated ID.
+read_tasks() selects every stored task from the database.
+Save app/main.py.
+Update Dockerfile so its final command starts app/main.py.
+✔️ Awesome, I've got everything!
+Keep the existing base image and build instructions. Change only the file used by the final command.
+ⓧ I'd like to double check the full code
+FROM python:3.14.10-slim
+
+WORKDIR /code
+
+COPY ./requirements.txt /code/requirements.txt
+
+RUN pip install --no-cache-dir --upgrade -r /code/requirements.txt
+
+COPY ./app /code/app
+
+CMD ["fastapi", "run", "app/main.py", "--port", "8000"]
+What does this Dockerfile do?
+The build instructions preserve the pinned Python environment from the in-memory API. The final command now starts app/main.py on port 8000.
+Save Dockerfile.
+Before you rebuild the api service, predict which Python file FastAPI starts this time.
+Rebuild the api service with its PostgreSQL-backed entry point by running this command:
+docker compose up --build --wait
+What does this command do now?
+Compose rebuilds the API image from the updated Dockerfile. The recreated container starts app/main.py after the db service passes its health check.
+You should see a healthy db service followed by a running api service. TaskDock docs should respond again at http://localhost:8000/docs.
+Prove PostgreSQL persistence
+PostgreSQL writes each committed task into taskdock_pgdata. Docker Compose keeps that named volume when it removes the service containers.
+Create a PostgreSQL-backed task through POST /tasks using this request body:
+{
+  "title": "Learn PostgreSQL",
+  "description": "Persist TaskDock data",
+  "completed": false
+}
+What does this request do?
+The request supplies the fields accepted by TaskCreate. PostgreSQL assigns the integer id after the API commits the row.
+Return to TaskDock docs from earlier.
+Expand POST /tasks.
+Select Try it out.
+Replace the generated request body with the JSON above.
+Select Execute.
+You should see the same title and description in the response. The response also contains false and an integer id.
+Record the returned task ID as your task ID.
+List the stored PostgreSQL tasks through GET /tasks.
+Expand GET /tasks in TaskDock docs.
+Select Try it out.
+Select Execute.
+You should see the new task in the returned list with your task ID.
+Remove the TaskDock stack containers and network by running this command:
+docker compose down
+What does this command do?
+This command removes the api and db service containers. It retains the taskdock_pgdata named volume.
+You should see both service containers stop and disappear. Their network is also removed.
+Recreate the TaskDock stack by running this command:
+docker compose up --build --wait
+What does this command do?
+Compose creates fresh service containers from compose.yaml. PostgreSQL reconnects to the existing taskdock_pgdata volume.
+You should see the db service become healthy before the recreated api service starts.
+Before you list the tasks again, predict whether the response keeps the task with your task ID.
+List the tasks again through GET /tasks in TaskDock docs.
+Refresh TaskDock docs.
+Expand GET /tasks.
+Select Try it out.
+Select Execute.
+You should see the same task with your task ID. You have closed the data-loss gap because TaskDock tasks now survive full container recreation.
+How do the health check and taskdock_pgdata solve different TaskDock problems?
+Take a screenshot of TaskDock docs showing the persisted task after stack recreation.
+Your task now survives a complete TaskDock stack recreation. Next up, you will add retrieval, partial updates, deletion, and not-found responses.
+
+## Step 6: Complete and Prove the CRUD Workflow
+Complete and Prove the CRUD Workflow
+Your PostgreSQL-backed TaskDock API already creates persistent tasks. Now you'll complete its CRUD workflow without exposing database-only details in request bodies.
+A complete FastAPI resource needs safe public models plus retrieval, partial updates, deletion, and clear missing-task responses.
+In this step, get ready to:
+Add an all-optional update model while keeping the database-generated id out of create requests.
+Retrieve, partially update, and delete individual tasks with missing-task handling.
+Prove the full CRUD workflow ends with a 404 response after deletion.
+What are we doing in this step?
+Add the partial-update model
+A partial update should accept only the fields a client wants to change. An all-optional SQLModel request model gives the endpoint that flexibility.
+Add TaskUpdate immediately below the existing TaskPublic model in app/main.py by pasting this code:
+class TaskUpdate(SQLModel):
+    title: str | None = None
+    description: str | None = None
+    completed: bool | None = None
+What does this code do?
+Every field defaults to None, so a client can send only the value it wants to change.
+The model omits id, which keeps the database-generated identifier outside update requests.
+Save app/main.py.
+Rebuild the TaskDock stack from the VS Code terminal by running this command:
+docker compose up --build --wait
+What does this command do?
+The command rebuilds the api service with your saved model. It waits until the TaskDock stack is running or healthy before returning control to the terminal.
+The command exits after the api service is running and the db service is healthy.
+How does TaskUpdate support a one-field PATCH request?
+Add retrieve, update, and delete routes
+Each single-task route looks up one database row by its identifier. Missing rows raise the same response so clients can handle them consistently.
+Find the existing FastAPI import near the top of app/main.py:
+from fastapi import Depends, FastAPI
+This line currently imports the dependency helper and the application class.
+Replace that import with this version so the routes can return missing-task responses:
+from fastapi import Depends, FastAPI, HTTPException
+What does this change do?
+The new import makes HTTPException available to every route in app/main.py. The routes use it when a requested task does not exist.
+Add read_task below the existing read_tasks function in app/main.py by pasting this code:
+@app.get("/tasks/{task_id}", response_model=TaskPublic)
+def read_task(task_id: int, session: SessionDep):
+    task = session.get(Task, task_id)
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found")
+    return task
+What does this code do?
+The route receives an integer task_id from the URL and asks the request-scoped session for that row.
+A missing row raises a 404 response containing Task not found.
+A matching row is returned through TaskPublic, which guarantees the public response shape.
+Save app/main.py.
+Rebuild the TaskDock stack by running this command:
+docker compose up --build --wait
+What does this command do?
+The command copies the updated app/main.py into a rebuilt image. Compose then starts the updated api service after the database is ready.
+Refresh TaskDock docs.
+You should see GET /tasks/{task_id} listed beside the existing create and list operations.
+A partial update needs to distinguish omitted fields from values a client intentionally supplies. The update route extracts only the supplied fields before applying them to the stored row.
+Add update_task below read_task in app/main.py by pasting this code:
+@app.patch("/tasks/{task_id}", response_model=TaskPublic)
+def update_task(task_id: int, task: TaskUpdate, session: SessionDep):
+    db_task = session.get(Task, task_id)
+    if not db_task:
+        raise HTTPException(status_code=404, detail="Task not found")
+    task_data = task.model_dump(exclude_unset=True)
+    db_task.sqlmodel_update(task_data)
+    session.add(db_task)
+    session.commit()
+    session.refresh(db_task)
+    return db_task
+What does this code do?
+The session loads the stored row into db_task and returns the same missing-task response when no row matches.
+The exclude_unset=True option keeps omitted request fields out of task_data.
+The sqlmodel_update() call applies the supplied values before the session commits the change.
+The refresh reloads the committed row so the response contains the database's current values.
+Save app/main.py.
+Rebuild the TaskDock stack by running this command:
+docker compose up --build --wait
+What does this command do?
+The command rebuilds the api service with the new update route. The existing named volume keeps your PostgreSQL data during the rebuild.
+Refresh TaskDock docs.
+You should now see PATCH /tasks/{task_id} with the optional update fields.
+Deletion completes the resource lifecycle. The route commits the removal so later requests cannot retrieve the same row.
+Add delete_task below update_task in app/main.py by pasting this code:
+@app.delete("/tasks/{task_id}")
+def delete_task(task_id: int, session: SessionDep):
+    task = session.get(Task, task_id)
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found")
+    session.delete(task)
+    session.commit()
+    return {"ok": True}
+What does this code do?
+The route loads the requested row and returns Task not found when the identifier has no match.
+The session marks the matching row for deletion before committing the change to PostgreSQL.
+A successful deletion returns {"ok": True} from the application.
+Save app/main.py.
+Rebuild the TaskDock stack by running this command:
+docker compose up --build --wait
+What does this command do?
+The command rebuilds the final API image and starts both services in dependency order. It returns control after the TaskDock stack is ready for the CRUD test.
+Refresh TaskDock docs.
+You should see create, list, retrieve, patch, and delete operations in TaskDock docs.
+✔️ Awesome, I've got everything!
+Great. Double check that you saved app/main.py before testing the workflow.
+ⓧ I'd like to double check the full code
+Compare your complete app/main.py with this file:
+import os
+from contextlib import asynccontextmanager
+from typing import Annotated
+
+from fastapi import Depends, FastAPI, HTTPException
+from sqlmodel import Field, Session, SQLModel, create_engine, select
+
+
+class TaskBase(SQLModel):
+    title: str = Field(index=True)
+    description: str | None = None
+    completed: bool = False
+
+
+class Task(TaskBase, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+
+
+class TaskCreate(TaskBase):
+    pass
+
+
+class TaskPublic(TaskBase):
+    id: int
+
+
+class TaskUpdate(SQLModel):
+    title: str | None = None
+    description: str | None = None
+    completed: bool | None = None
+
+
+DATABASE_URL = (
+    f"postgresql+psycopg://{os.environ['POSTGRES_USER']}:"
+    f"{os.environ['POSTGRES_PASSWORD']}@db:5432/"
+    f"{os.environ['POSTGRES_DB']}"
+)
+engine = create_engine(DATABASE_URL)
+
+
+def create_db_and_tables():
+    SQLModel.metadata.create_all(engine)
+
+
+def get_session():
+    with Session(engine) as session:
+        yield session
+
+
+SessionDep = Annotated[Session, Depends(get_session)]
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    create_db_and_tables()
+    yield
+
+
+app = FastAPI(title="TaskDock API", lifespan=lifespan)
+
+
+@app.post("/tasks", response_model=TaskPublic)
+def create_task(task: TaskCreate, session: SessionDep):
+    db_task = Task.model_validate(task)
+    session.add(db_task)
+    session.commit()
+    session.refresh(db_task)
+    return db_task
+
+
+@app.get("/tasks", response_model=list[TaskPublic])
+def read_tasks(session: SessionDep):
+    return session.exec(select(Task)).all()
+
+
+@app.get("/tasks/{task_id}", response_model=TaskPublic)
+def read_task(task_id: int, session: SessionDep):
+    task = session.get(Task, task_id)
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found")
+    return task
+
+
+@app.patch("/tasks/{task_id}", response_model=TaskPublic)
+def update_task(task_id: int, task: TaskUpdate, session: SessionDep):
+    db_task = session.get(Task, task_id)
+    if not db_task:
+        raise HTTPException(status_code=404, detail="Task not found")
+    task_data = task.model_dump(exclude_unset=True)
+    db_task.sqlmodel_update(task_data)
+    session.add(db_task)
+    session.commit()
+    session.refresh(db_task)
+    return db_task
+
+
+@app.delete("/tasks/{task_id}")
+def delete_task(task_id: int, session: SessionDep):
+    task = session.get(Task, task_id)
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found")
+    session.delete(task)
+    session.commit()
+    return {"ok": True}
+Prove the full CRUD workflow
+The new routes form one testable lifecycle. You will create a task before retrieving, updating, deleting, and requesting it once more.
+Create a task through POST /tasks with this request body:
+{
+  "title": "Prove CRUD",
+  "description": "Test every TaskDock operation",
+  "completed": false
+}
+What does this request do?
+This request creates an incomplete task without supplying an id. PostgreSQL generates the identifier when the API commits the row.
+Expand POST /tasks in TaskDock docs.
+Select Try it out.
+Replace the example body with the JSON above.
+Select Execute.
+You should see the task in the response with an integer id.
+Record the integer identifier from the response here: your task ID.
+Retrieve the new task through GET /tasks/{task_id} with your task ID.
+Expand GET /tasks/{task_id} in TaskDock docs.
+Select Try it out.
+Enter your task ID in the task_id field.
+Select Execute.
+You should see the same title, description, completion status, and integer identifier returned from PostgreSQL.
+Partially update the task through PATCH /tasks/{task_id} with this request body:
+{
+  "completed": true
+}
+What does this request do?
+The request supplies only completed. The title and description remain unchanged because the update route excludes omitted fields.
+Expand PATCH /tasks/{task_id} in TaskDock docs.
+Select Try it out.
+Enter your task ID in the task_id field.
+Replace the example body with the JSON above.
+Select Execute.
+You should see the original task with completed set to true.
+Delete the task through DELETE /tasks/{task_id} with your task ID.
+Expand DELETE /tasks/{task_id} in TaskDock docs.
+Select Try it out.
+Enter your task ID in the task_id field.
+Select Execute.
+You should see a response containing {"ok": true}.
+Before the final retrieval, do you expect PostgreSQL to return the deleted row?
+Retrieve the deleted task through GET /tasks/{task_id} with your task ID.
+Return to the expanded GET /tasks/{task_id} operation.
+Select Try it out.
+Enter your task ID in the task_id field.
+Select Execute.
+You should see status code 404 with Task not found.
+That's the full workflow proven. Your API now creates, retrieves, partially updates, deletes, and rejects missing tasks.
+Seeing a different final response?
+Confirm every operation used your task ID from the create response.
+Repeat the delete request if its response did not contain {"ok": true}.
+Refresh TaskDock docs if the retrieve, patch, or delete operation is missing.
+Help me diagnose why my TaskDock CRUD workflow does not end with a 404 response.
+Take a screenshot of the final failed retrieval in TaskDock docs.
+Your persistent CRUD API is complete. The optional Secret Mission gives you one more way to sharpen its list operation.
+
+## Secret mission
+Filter Tasks by Completion Status
+TaskDock currently returns every stored task whenever you list tasks. Add an optional completion-status filter so one request can focus on completed or incomplete work while the original unfiltered request still returns everything.
+A completion-status filter makes TaskDock more useful when the full task list becomes too crowded.
+You will extend the existing list operation with an optional completed query parameter. The same operation will support filtered requests while preserving its original unfiltered behavior.
+In this secret mission, get ready to:
+Extend read_tasks so the completion filter applies only when a value is supplied.
+Rebuild the api service so the TaskDock stack runs the new list operation.
+Prove the unfiltered request returns both task states while the filtered request omits the incomplete task.
+Why Use One Statement?
+A SQLModel select statement can be extended before the session executes it. Starting with the original statement keeps the unfiltered path unchanged.
+The filter replaces that statement only when completed has a Boolean value. Both request paths finish with the same database call.
+Extend the list query
+In app/main.py, find the current read_tasks function:
+@app.get("/tasks", response_model=list[TaskPublic])
+def read_tasks(session: SessionDep):
+    return session.exec(select(Task)).all()
+How Does the Current Function Work?
+The current function executes select(Task) immediately. Every stored task is returned because the statement has no filter.
+Replace the current function with this optional-filter version:
+@app.get("/tasks", response_model=list[TaskPublic])
+def read_tasks(session: SessionDep, completed: bool | None = None):
+    statement = select(Task)
+    if completed is not None:
+        statement = statement.where(Task.completed == completed)
+    return session.exec(statement).all()
+What Does This Code Do?
+The optional completed parameter accepts true or false. Its default value keeps the parameter optional.
+The statement variable starts with the original request for every task.
+The is not None check distinguishes an omitted parameter from the Boolean value false.
+The final line executes one statement for both filtered and unfiltered requests.
+Save app/main.py.
+Rebuild the API service
+The running container still holds the previous copy of app/main.py. Rebuilding the TaskDock stack puts the updated function inside the api service.
+Rebuild the TaskDock stack from the VS Code terminal by running this command:
+docker compose up --build --wait
+What Does This Command Do?
+The command rebuilds the local image with your saved code. It waits until the TaskDock stack is running and healthy before returning control to the terminal.
+You should see the api service running after the db service becomes healthy.
+Prove filtered and unfiltered results
+A reliable filter test needs records on both sides of the condition. You will create one completed task plus one incomplete task before comparing the two list requests.
+Return to TaskDock docs.
+Create a completed task with this request body:
+{"title":"Ship TaskDock filter","description":"Verify completed filtering","completed":true}
+What Does This Request Body Do?
+This JSON body creates a task whose completion status is true. Its title makes the completed record easy to recognize in the response.
+Expand POST /tasks in TaskDock docs.
+Select Try it out.
+Replace the example request body with the completed task body.
+Select Execute.
+You should see Ship TaskDock filter in the response with an integer id.
+Create an incomplete task with this request body:
+{"title":"Document TaskDock filter","description":"Verify unfiltered listing","completed":false}
+What Does This Request Body Do?
+This body creates the comparison record with completed set to false. The filtered request should omit this task.
+Return to POST /tasks in TaskDock docs.
+Select Try it out.
+Replace the request body with the incomplete task body.
+Select Execute.
+You should see Document TaskDock filter in the response with a different integer id.
+Request GET /tasks without a completed value.
+Expand GET /tasks in TaskDock docs.
+Select Try it out.
+Leave the completed value empty.
+Select Execute.
+You should see both Ship TaskDock filter and Document TaskDock filter in the response.
+Before you run the filtered request, predict which of your two new task titles you expect to see.
+Request GET /tasks?completed=true in TaskDock docs.
+Return to GET /tasks in TaskDock docs.
+Select Try it out.
+Enter true for completed.
+Select Execute.
+You should see Ship TaskDock filter in the response. Document TaskDock filter should be absent.
+That is the filter working. TaskDock now supports focused list requests while preserving its original list behavior.
+Seeing the Incomplete Task in the Filtered Response?
+Confirm that read_tasks accepts completed: bool | None = None. Check that the filter uses Task.completed == completed.
+Make sure you saved app/main.py before rebuilding the api service.
+Help me debug why TaskDock returns incomplete tasks when I filter for completed tasks.
+✔️ Awesome, I've got everything!
+Great. Save app/main.py after confirming that filtered plus unfiltered requests both work.
+ⓧ I'd like to double check the full code
+Compare your app/main.py file with this completed version.
+import os
+from contextlib import asynccontextmanager
+from typing import Annotated
+
+from fastapi import Depends, FastAPI, HTTPException
+from sqlmodel import Field, Session, SQLModel, create_engine, select
+
+
+class TaskBase(SQLModel):
+    title: str = Field(index=True)
+    description: str | None = None
+    completed: bool = False
+
+
+class Task(TaskBase, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+
+
+class TaskCreate(TaskBase):
+    pass
+
+
+class TaskPublic(TaskBase):
+    id: int
+
+
+class TaskUpdate(SQLModel):
+    title: str | None = None
+    description: str | None = None
+    completed: bool | None = None
+
+
+DATABASE_URL = (
+    f"postgresql+psycopg://{os.environ['POSTGRES_USER']}:"
+    f"{os.environ['POSTGRES_PASSWORD']}@db:5432/"
+    f"{os.environ['POSTGRES_DB']}"
+)
+engine = create_engine(DATABASE_URL)
+
+
+def create_db_and_tables():
+    SQLModel.metadata.create_all(engine)
+
+
+def get_session():
+    with Session(engine) as session:
+        yield session
+
+
+SessionDep = Annotated[Session, Depends(get_session)]
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    create_db_and_tables()
+    yield
+
+
+app = FastAPI(title="TaskDock API", lifespan=lifespan)
+
+
+@app.post("/tasks", response_model=TaskPublic)
+def create_task(task: TaskCreate, session: SessionDep):
+    db_task = Task.model_validate(task)
+    session.add(db_task)
+    session.commit()
+    session.refresh(db_task)
+    return db_task
+
+
+@app.get("/tasks", response_model=list[TaskPublic])
+def read_tasks(session: SessionDep, completed: bool | None = None):
+    statement = select(Task)
+    if completed is not None:
+        statement = statement.where(Task.completed == completed)
+    return session.exec(statement).all()
+
+
+@app.get("/tasks/{task_id}", response_model=TaskPublic)
+def read_task(task_id: int, session: SessionDep):
+    task = session.get(Task, task_id)
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found")
+    return task
+
+
+@app.patch("/tasks/{task_id}", response_model=TaskPublic)
+def update_task(task_id: int, task: TaskUpdate, session: SessionDep):
+    db_task = session.get(Task, task_id)
+    if not db_task:
+        raise HTTPException(status_code=404, detail="Task not found")
+    task_data = task.model_dump(exclude_unset=True)
+    db_task.sqlmodel_update(task_data)
+    session.add(db_task)
+    session.commit()
+    session.refresh(db_task)
+    return db_task
+
+
+@app.delete("/tasks/{task_id}")
+def delete_task(task_id: int, session: SessionDep):
+    task = session.get(Task, task_id)
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found")
+    session.delete(task)
+    session.commit()
+    return {"ok": True}
+How to Use This Reference
+The completed file keeps the existing persistent CRUD operations. The updated read_tasks function is the only project change for this mission.
+How does the statement variable preserve the unfiltered list behavior?
+Take a screenshot of the filtered task response in TaskDock docs.
+
+## Mission accomplished
+Nice Work!
+You did it! TaskDock API now runs as a persistent FastAPI service backed by PostgreSQL.
+The Docker Compose setup waits for a healthy database. A named volume preserves tasks across stack recreation.
+You've learned how to:
+Reproduce container-memory data loss by recreating the temporary api service. Observe an empty task list after restart.
+Build persistent CRUD operations in FastAPI for the complete task lifecycle. Use request-scoped SQLModel sessions to isolate database work for each request.
+Protect service startup with a PostgreSQL health check that gates the api service. Preserve records in taskdock_pgdata through a full Compose teardown.
+Complete the optional Secret Mission by adding a completion-status filter to GET /tasks. Keep the unfiltered response unchanged when the query parameter is absent.
+Ready to quiz yourself?
+
+## Before you go
+Clean Up Your Resources
+The TaskDock stack runs locally through Docker Desktop with no cloud charges. Choose whether to keep the stack running, pause it while preserving your tasks, or remove its local runtime resources.
+Resources you used:
+The api and db service containers in the TaskDock stack.
+The Docker Compose network for the TaskDock stack.
+The taskdock_pgdata named volume that holds your PostgreSQL task data.
+Keep everything running
+No action is needed. Choose this if you are still testing the TaskDock API or plan to extend it.
+Keep Docker Desktop running while you use the TaskDock stack.
+Continue creating tasks through TaskDock docs.
+Leave taskdock_pgdata in place so your PostgreSQL tasks remain available.
+Pause - I'll come back to this later
+Stop the TaskDock stack to free its running resources. Your project files and saved tasks remain ready for later.
+Stop the TaskDock stack from the VS Code terminal by running this command:
+docker compose down
+What does this command do?
+The docker compose down command removes the api and db containers plus the TaskDock stack's network. Docker retains the taskdock_pgdata named volume by default.
+Your stack is paused safely once Docker reports the containers and network as removed. Your saved tasks remain in taskdock_pgdata.
+Resume the TaskDock stack later from the same VS Code terminal by running this command:
+docker compose up --build --wait
+What does this command do?
+The docker compose up --build --wait command rebuilds the api image before starting both services. It waits until the services are running or healthy.
+Once the command finishes, TaskDock docs is available again at http://localhost:8000/docs. Your PostgreSQL tasks should still be present.
+Delete - I don't want to use this again
+This is the irreversible option for your saved PostgreSQL tasks, so choose it only when you no longer need them. Your taskdock-api code remains in the open VS Code workspace.
+Remove the TaskDock containers, network, and named volume from the VS Code terminal by running this command:
+docker compose down -v
+What does this command do?
+The docker compose down -v command removes the TaskDock containers and network. The -v option also removes taskdock_pgdata with every task stored inside it.
+Cleanup is complete when Docker reports the containers, network, and named volume as removed. The TaskDock stack no longer uses local CPU or database storage.
+What were the key tools and concepts you learnt in this project?
+How long did it take you to complete this project?
+Thanks for doing this project!

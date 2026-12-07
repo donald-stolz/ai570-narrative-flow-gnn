@@ -1,0 +1,79 @@
+{
+  "id": "aa8525df-82a0-5697-8721-a03b2db2c635",
+  "currentVersionId": "aa8525df-82a0-5697-8721-a03b2db2c635_v1",
+  "archived": false,
+  "category": "Kubernetes",
+  "conceptRefs": [
+    "Amazon EKS",
+    "Amazon EC2",
+    "AWS CloudFormation",
+    "AWS IAM",
+    "Kubernetes"
+  ],
+  "costMaxCents": 30,
+  "costMinCents": 30,
+  "createdAt": "2026-09-08T15:31:28.769524Z",
+  "description": "Here's your beginner friendly intro to Kubernetes and AWS EKS!",
+  "difficulty": "medium",
+  "imageUrl": "/covers/screenshot_fa836fa0c33603332e66522e9b2ccf08.png",
+  "imageUrls": [
+    "/covers/screenshot_fa836fa0c33603332e66522e9b2ccf08.png",
+    "/covers/screenshot_ae472fde51bc3bfa1b091b631466af26.png",
+    "/covers/screenshot_fa7309268572998397743e483f5439d4.png",
+    "/covers/screenshot_8da43f32e8d0304e6b2d8409d42ef47d.png",
+    "/covers/screenshot_bc200284f91118db5bdb544453e130bb.png",
+    "/covers/screenshot_a88992d2c2af5890d13cd163e00f6810.png",
+    "/covers/screenshot_a3392de79ebf735cae0172984494c9fc.png",
+    "/covers/screenshot_8bd3e5f50271a9ad908970734e521dea.png",
+    "/covers/screenshot_5412e118b4eb3efcc2bd8b7e3aeebd61.png",
+    "/covers/screenshot_7997ea01f4470f6a7e89566bb81c85bb.png",
+    "/covers/screenshot_2d4a99225d5a47abba3e68959cd63b6e.png",
+    "/covers/screenshot_1102b96d478d43d5d6db838c6d7a096e.png"
+  ],
+  "kind": "nextwork",
+  "learnListRefs": [
+    "7d4ea888-e902-5775-b780-3715e1c19e41",
+    "2dfd067c-598f-579f-990a-2625d27d3a59",
+    "056ca688-f91c-528c-b3ab-bf69849c9876",
+    "90c3a9c7-a3ed-59e3-a7fb-c7579033c647",
+    "7bcf077e-33d8-5cca-b2b7-c69f43316fb0",
+    "00064af2-fd16-5a5e-8d32-8b963fbd2291",
+    "da07d476-100b-558f-85c5-a8977fa34b84",
+    "1a2b28e5-e381-5b76-83f8-a845c61b1021",
+    "6819cd60-9631-5761-9bb0-b8c7ee2fb589",
+    "01d0bc52-31b2-5228-a8a3-3d002ea69deb"
+  ],
+  "migratedFromV1": true,
+  "needRefs": [
+    "90e42921-e1f4-5c44-8a1f-394b21d79093"
+  ],
+  "owner": {
+    "name": "Maya Menon",
+    "nickname": "illusionmenon",
+    "photoUrl": "https://lh3.googleusercontent.com/a/ACg8ocK4VIm2l3nx9-kWiANzBs658bBCJFNbHCUzjFIK71QPv6nfTQ=s96-c"
+  },
+  "ownerId": "GHFT30Tv4Ci8b6wEq7OB",
+  "publishedAt": "2026-09-08T15:31:28.769524Z",
+  "shareTemplates": {
+    "facebook": "I've been learning about Kubernetes on AWS lately, and I'm so excited to share something I just built!\n\nI put together a project where I launched my first Kubernetes cluster on AWS EKS. The coolest part was definitely getting the right IAM permissions configured and finally seeing the cluster in the console.\n\nCheck out my work at NextWork:\n#aws #kubernetes #cloudformation",
+    "instagram": "New project done! I just launched my first Kubernetes cluster on AWS EKS.\n\nI built a Kubernetes cluster on AWS using command-line tools.\n\nMy favorite parts were:\n\n- Setting up an EC2 instance as my development environment.\n- Using eksctl to create the EKS cluster via CloudFormation.\n- Configuring IAM access control policies to view the cluster.\nGetting the IAM permissions right was a huge learning curve but a great reminder of how critical security is in the cloud.\n\nThanks @itsnextwork for the project idea!\n\nCheck out my documentation to see how I built it:\n\n. . .\n#aws #kubernetes #eks #cloudformation",
+    "linkedin": "🚀 Just launched my first Kubernetes cluster on AWS EKS!  This project was a rollercoaster, from spinning up an EC2 instance and installing eksctl, to diving into CloudFormation and IAM policies.\n\n💪 how I did it:\n\n✅ Set up an EC2 instance as my development environment.\n✅ Installed eksctl to run commands for creating an EKS cluster.\n✅ Learnt how eksctl uses CloudFormation under the hood to create the cluster.\n✅ Used IAM access control policies to see my EKS cluster in the console.\n\n🤯 Biggest challenge? Getting the right IAM permissions configured for accessing the EKS cluster.  It was a good reminder of how important security is in the cloud.\n\n📸 Check out my documentation for my step-by-step process.\n\n📢 Let's connect and share AWS tips!\n\nThanks @NextWork for the project guide. Check out my work at NextWork:\n#aws #eks #kubernetes #cloudformation #freeAWSproject #NextWork",
+    "twitter": "Just completed a new project! I built an AWS EKS cluster.\n\nIt was a great experience. Here’s a quick look at how I did it:\n\n- Set up an EC2 dev environment\n- Used eksctl to create the cluster\n- Configured IAM for cluster access\n\n👇 Check out my step-by-step process here:\n#aws #kubernetes #eks"
+  },
+  "tags": [],
+  "timeMinutes": 60,
+  "title": "Launch a Kubernetes Cluster",
+  "updatedAt": "2026-09-08T15:31:32.243392Z",
+  "visibility": "public",
+  "pulledAt": "2026-10-27T03:18:20.513Z",
+  "baseUrl": "https://nextwork.ai",
+  "provenance": {
+    "route": "api-pull",
+    "projectId": "aa8525df-82a0-5697-8721-a03b2db2c635",
+    "versionId": "aa8525df-82a0-5697-8721-a03b2db2c635_v1",
+    "pulledAt": "2026-10-27T03:18:20.513Z",
+    "baseUrl": "https://nextwork.ai",
+    "sourceUrl": "https://nextwork.ai/projects/aa8525df-82a0-5697-8721-a03b2db2c635",
+    "contentHash": "sha256:148af5bcf7ae0d3193b3bdaf1dc14cb9d71dfac316608aa5a097751b3b701fdb"
+  }
+}

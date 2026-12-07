@@ -1,0 +1,2029 @@
+# Wireless Retail SQL Interview Lab
+
+## Intro
+30 Second Summary
+A store manager can see a long list of orders. The difficult part is turning those transactions into an answer worth acting on.
+In this project, you will build a fictional wireless retail analytics lab using PostgreSQL and pgAdmin 4. You will turn raw retail data into defensible SQL answers for an interview.
+What You'll Build
+In pgAdmin, every query produces a concrete business answer ready for you to defend aloud in an interview.
+By the end of this project, you'll have:
+A relationship map you can trace from each customer through their orders to the products they bought.
+A reusable set of sales reports that reveals customer activity, product demand, order value, and unmatched records.
+Advanced interview analyses that compare monthly sales, rank representatives, and surface duplicate or incomplete customer records.
+Secret Mission: Complete three timed interview questions without copying the completed examples.
+Are there any prerequisites?
+You need a Mac running macOS 14 or newer with administrator access for installation. A willingness to explain query logic aloud is the only preparation you need.
+
+## Step 1: Before We Start
+Before We Start
+Before you write any SQL, define the manager-focused decision this wireless retail database should support. This commitment gives every query a business purpose while you practise explaining your logic aloud.
+What are we doing in this project?
+
+## Step 2: Set Up the Wireless Retail Database
+Set Up the Wireless Retail Database
+Every interview query in this lab depends on the same tables containing the same records. A reproducible local database keeps your results focused on query logic instead of setup differences.
+In this step, you'll install PostgreSQL 18.7 as the database server. You'll use pgAdmin 4 9.19 to create the database. You'll finish by loading the schema and fictional wireless retail data.
+In this step, get ready to:
+Install the required PostgreSQL and pgAdmin versions on your Mac.
+Connect pgAdmin to the local PostgreSQL server and create the wireless retail database.
+Run the schema and seed scripts before confirming that all nine orders are available.
+What are we doing in this step?
+Install PostgreSQL and pgAdmin
+PostgreSQL stores the tables and runs your SQL queries. pgAdmin gives you a visual workspace for connecting to that server and reviewing query results.
+pgAdmin 4 9.19 requires macOS 14 or newer. Confirm that your Mac meets this requirement before choosing the tab that matches your current setup.
+Choose the tab that describes the PostgreSQL and pgAdmin versions currently installed on your Mac.
+✔️ Both required versions are installed
+Your Mac already has PostgreSQL 18.7 and pgAdmin 4 9.19. Your local tools are ready for the database connection.
+Continue to the next substep without reinstalling either tool.
+ⓧ One version is older
+An older installation may behave differently from the versions used throughout this lab. Install PostgreSQL 18.7 and the standalone pgAdmin 4 9.19 app before continuing.
+Visit the PostgreSQL macOS download page.
+Download the Mac OS X Interactive Installer for PostgreSQL 18.7.
+Open the downloaded installer from Finder.
+Keep the PostgreSQL server and command-line tools selected in the component step.
+Set a password for the postgres superuser when prompted.
+Keep 5432 as the server port.
+Complete the PostgreSQL installation.
+The superuser password controls administrator access to your local database. Store it securely because pgAdmin needs it when you connect.
+Visit the pgAdmin 4 macOS download page.
+Download the disk image for pgAdmin 4 9.19.
+Mount the downloaded disk image in Finder.
+Drag the pgAdmin 4 app bundle into Applications.
+Having trouble with an older installation?
+An older PostgreSQL server may already be using port 5432. Stop that older server before completing the PostgreSQL 18.7 setup on the required port.
+Still stuck? Help me prepare PostgreSQL 18.7 and pgAdmin 4 9.19 on my Mac when older versions are installed.
+ⓧ One or both tools are missing
+You need both local tools before you can build the lab. The PostgreSQL installer creates the server. The standalone pgAdmin app provides the pinned client used in these instructions.
+Visit the PostgreSQL macOS download page.
+Download the Mac OS X Interactive Installer for PostgreSQL 18.7.
+Open the downloaded installer from Finder.
+Keep the PostgreSQL server and command-line tools selected in the component step.
+Set a password for the postgres superuser when prompted.
+Keep 5432 as the server port.
+Complete the PostgreSQL installation.
+The password protects the local database administrator account. Keep it somewhere secure because you use it in the next substep.
+Visit the pgAdmin 4 macOS download page.
+Download the disk image for pgAdmin 4 9.19.
+Mount the downloaded disk image in Finder.
+Drag the pgAdmin 4 app bundle into Applications.
+Installation not completing?
+Confirm that your Mac runs macOS 14 or newer. Confirm that you have administrator access before reopening the installer.
+Need a hand? Help me troubleshoot the PostgreSQL 18.7 or pgAdmin 4 9.19 installation on my Mac.
+Your database tools are installed. PostgreSQL can now host the lab data while pgAdmin provides the workspace where you run each interview query.
+Connect and create the database
+A PostgreSQL server can host several separate databases. You'll first connect to the default postgres database so you can create a dedicated wireless_retail database for this lab.
+Press Cmd+Space to open Spotlight Search.
+Type pgAdmin 4 into Spotlight Search.
+Press Enter to open pgAdmin.
+Complete any first-launch confirmation shown by macOS.
+Select Tools from the pgAdmin menu.
+Select Query Tool to reach the connection page.
+The connection fields identify the PostgreSQL server and the account that can use it. These values point pgAdmin to the server running on your Mac.
+Enter Wireless Retail Local in Server Name.
+Enter localhost in Host name/address.
+Enter 5432 in Port.
+Enter postgres in Database.
+Enter postgres in User.
+Enter the PostgreSQL superuser password you created in Password.
+Click Connect & Open Query Tool.
+You'll see the SQL Editor above the output panels when the connection succeeds. This confirms that pgAdmin can authenticate with PostgreSQL on localhost:5432.
+Connection not opening?
+Confirm that localhost has no spaces or extra characters.
+Confirm that the port is 5432.
+Re-enter the password created for the postgres superuser.
+Still blocked? Help me troubleshoot my pgAdmin connection to PostgreSQL on localhost port 5432.
+The default connection gives you permission to create the project database. The new database keeps this lab separate from PostgreSQL's administrative database.
+Switch to the connected server in pgAdmin's object tree.
+Open the database creation dialog for that server.
+Enter wireless_retail in the Database field.
+Select postgres in the Owner field.
+Click Save to create the database.
+Select wireless_retail in the object tree.
+Select Tools from the pgAdmin menu.
+Select Query Tool to open an editor connected to the new database.
+The Query Tool connection status should identify wireless_retail as the active database. Any script you execute here now affects the lab database.
+Database not listed?
+Confirm that you saved the database with the exact name wireless_retail. Refresh the connected server's object tree if the database list still shows its previous state.
+Need help? Help me create and select the wireless_retail database in pgAdmin.
+Load the schema and seed data
+A relational schema defines each table's columns and the keys that connect business records. You'll build the schema first so PostgreSQL knows where every seeded record belongs.
+The scripts are reusable. Saving them as 01_schema.sql and 02_seed.sql lets you rebuild the same interview dataset later.
+Start 01_schema.sql in the Query Tool by copying this first section into the empty SQL Editor:
+DROP TABLE IF EXISTS order_items, orders, products, customers, sales_representatives CASCADE;
+
+CREATE TABLE sales_representatives (
+    sales_rep_id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    first_name text NOT NULL,
+    last_name text NOT NULL,
+    store_region text NOT NULL,
+    hire_date date NOT NULL,
+    commission_rate numeric(5, 4) NOT NULL
+        CHECK (commission_rate BETWEEN 0 AND 0.25)
+);
+What does this schema section do?
+The first statement removes any earlier copies of the five tables so the script can rebuild the lab from a known state.
+The sales_representatives table gives every representative an identity primary key.
+The commission check keeps stored rates between zero and 0.25.
+Save the current SQL Editor contents as 01_schema.sql.
+Execute the displayed statements with Execute script.
+You'll see successful execution details in the Messages panel. PostgreSQL has created the first table in your relationship map.
+Schema section not running?
+Confirm that the Query Tool is connected to wireless_retail. Check that the closing parenthesis and final semicolon were copied.
+Need help? Help me troubleshoot the first section of 01_schema.sql in PostgreSQL.
+Append the customer table definition to the end of 01_schema.sql by copying this section:
+CREATE TABLE customers (
+    customer_id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    first_name text NOT NULL,
+    last_name text NOT NULL,
+    email text NOT NULL,
+    phone text,
+    city text,
+    state character(2),
+    signup_date date NOT NULL
+);
+What does the customer table capture?
+Each row represents one customer at the customer grain.
+The identity primary key gives every row a stable customer_id.
+The nullable phone and city columns allow the later data-quality checks to find incomplete records.
+Save 01_schema.sql.
+Execute the new customer table statement with Execute script.
+The Messages panel will show successful execution details for the customer table.
+Customer table not created?
+Confirm that the new statement begins after the semicolon closing the representative table. Confirm that customer_id and every column name match the displayed code.
+Need help? Help me troubleshoot the customers table in 01_schema.sql.
+Append the product table definition to 01_schema.sql by copying this section:
+CREATE TABLE products (
+    product_id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    product_name text NOT NULL,
+    category text NOT NULL,
+    list_price numeric(10, 2) NOT NULL CHECK (list_price >= 0),
+    active boolean NOT NULL DEFAULT true
+);
+What does the product table protect?
+Each row represents one catalog product.
+The price check prevents negative list prices.
+The active flag defaults to true so newly added products begin as available.
+Save 01_schema.sql.
+Execute the new product table statement with Execute script.
+The Messages panel will confirm that PostgreSQL accepted the product definition.
+Product table not created?
+Check the comma after category. Confirm that the price check and active default remain inside the table's parentheses.
+Need help? Help me troubleshoot the products table in 01_schema.sql.
+Append the order table definition to 01_schema.sql by copying this section:
+CREATE TABLE orders (
+    order_id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    customer_id integer NOT NULL REFERENCES customers(customer_id),
+    sales_rep_id integer REFERENCES sales_representatives(sales_rep_id),
+    order_date date NOT NULL,
+    sales_channel text NOT NULL CHECK (sales_channel IN ('Store', 'Online')),
+    order_status text NOT NULL CHECK (order_status IN ('Completed', 'Returned'))
+);
+How do orders connect the business?
+The customer foreign key requires every order to belong to an existing customer.
+The representative foreign key allows null values so online orders can remain unassigned.
+The checks limit channels and statuses to the values used by this lab.
+Save 01_schema.sql.
+Execute the new order table statement with Execute script.
+The successful message confirms that PostgreSQL can now connect customers and representatives to orders.
+Order table not created?
+Confirm that the customer and representative tables were created first. A foreign key cannot reference a table that is missing.
+Need help? Help me troubleshoot the orders table and its foreign keys.
+Complete 01_schema.sql by appending the order item definition:
+CREATE TABLE order_items (
+    order_item_id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    order_id integer NOT NULL REFERENCES orders(order_id) ON DELETE CASCADE,
+    product_id integer NOT NULL REFERENCES products(product_id),
+    quantity integer NOT NULL CHECK (quantity > 0),
+    unit_price numeric(10, 2) NOT NULL CHECK (unit_price >= 0),
+    UNIQUE (order_id, product_id)
+);
+What does the order item table enforce?
+Each row represents one product line within an order.
+The foreign keys connect each line to one existing order and one existing product.
+The unique constraint prevents the same product from appearing twice within one order.
+The checks prevent zero quantities and negative unit prices.
+Save 01_schema.sql.
+Execute the new order item statement with Execute script.
+The successful message confirms that all five tables now exist with their required keys and constraints.
+Order item table not created?
+Confirm that both orders and products already exist. Check that the unique constraint contains both order_id and product_id.
+Need help? Help me troubleshoot the order_items table in 01_schema.sql.
+✔️ My schema file is complete
+Great. Your saved 01_schema.sql now rebuilds all five tables in dependency order.
+ⓧ I'd like to double check the full code
+Compare your saved 01_schema.sql with this complete schema file.
+DROP TABLE IF EXISTS order_items, orders, products, customers, sales_representatives CASCADE;
+
+CREATE TABLE sales_representatives (
+    sales_rep_id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    first_name text NOT NULL,
+    last_name text NOT NULL,
+    store_region text NOT NULL,
+    hire_date date NOT NULL,
+    commission_rate numeric(5, 4) NOT NULL
+        CHECK (commission_rate BETWEEN 0 AND 0.25)
+);
+
+CREATE TABLE customers (
+    customer_id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    first_name text NOT NULL,
+    last_name text NOT NULL,
+    email text NOT NULL,
+    phone text,
+    city text,
+    state character(2),
+    signup_date date NOT NULL
+);
+
+CREATE TABLE products (
+    product_id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    product_name text NOT NULL,
+    category text NOT NULL,
+    list_price numeric(10, 2) NOT NULL CHECK (list_price >= 0),
+    active boolean NOT NULL DEFAULT true
+);
+
+CREATE TABLE orders (
+    order_id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    customer_id integer NOT NULL REFERENCES customers(customer_id),
+    sales_rep_id integer REFERENCES sales_representatives(sales_rep_id),
+    order_date date NOT NULL,
+    sales_channel text NOT NULL CHECK (sales_channel IN ('Store', 'Online')),
+    order_status text NOT NULL CHECK (order_status IN ('Completed', 'Returned'))
+);
+
+CREATE TABLE order_items (
+    order_item_id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    order_id integer NOT NULL REFERENCES orders(order_id) ON DELETE CASCADE,
+    product_id integer NOT NULL REFERENCES products(product_id),
+    quantity integer NOT NULL CHECK (quantity > 0),
+    unit_price numeric(10, 2) NOT NULL CHECK (unit_price >= 0),
+    UNIQUE (order_id, product_id)
+);
+The empty tables now provide the structure. The seed script adds fictional representatives, customers, products, orders, and line items that expose useful interview edge cases.
+Create a new Query Tool tab connected to wireless_retail.
+Start 02_seed.sql by copying the representative records into the empty SQL Editor:
+INSERT INTO sales_representatives
+    (first_name, last_name, store_region, hire_date, commission_rate)
+VALUES
+    ('Maya', 'Chen', 'Northwest', '2023-02-13', 0.0400),
+    ('Luis', 'Rivera', 'Southwest', '2022-06-20', 0.0500),
+    ('Jordan', 'Brooks', 'Midwest', '2024-01-08', 0.0450),
+    ('Aisha', 'Patel', 'Southeast', '2021-11-15', 0.0550),
+    ('Noah', 'Kim', 'Northeast', '2025-03-03', 0.0400);
+What does this insert add?
+This statement adds five sales representatives across five store regions. Noah Kim intentionally receives no order later so an outer join can preserve an unmatched representative.
+Save the current SQL Editor contents as 02_seed.sql.
+Execute the representative insert with Execute script.
+The Messages panel will show that PostgreSQL accepted the representative records.
+Representative insert not running?
+Confirm that sales_representatives exists. Check each quoted text value and the comma between every row.
+Need help? Help me troubleshoot the sales representative insert in 02_seed.sql.
+Append the eight customer records to 02_seed.sql by copying this section:
+INSERT INTO customers
+    (first_name, last_name, email, phone, city, state, signup_date)
+VALUES
+    ('Emma', 'Wilson', 'emma.wilson@example.com', '206-555-0101', 'Seattle', 'WA', '2026-07-10'),
+    ('Liam', 'Martinez', 'liam.martinez@example.com', NULL, 'Tacoma', 'WA', '2026-07-18'),
+    ('Olivia', 'Johnson', 'olivia.johnson@example.com', '602-555-0103', 'Phoenix', 'AZ', '2026-07-21'),
+    ('Noah', 'Brown', 'noah.brown@example.com', '312-555-0104', 'Chicago', 'IL', '2026-08-01'),
+    ('Ava', 'Garcia', 'ava.garcia@example.com', NULL, 'Atlanta', 'GA', '2026-08-12'),
+    ('Ethan', 'Davis', 'ethan.davis@example.com', '305-555-0106', NULL, 'FL', '2026-08-20'),
+    ('Olivia', 'Johnson', ' OLIVIA.JOHNSON@example.com ', '602-555-0199', 'Phoenix', 'AZ', '2026-09-02'),
+    ('Sophia', 'Lee', 'sophia.lee@example.com', '617-555-0108', 'Boston', 'MA', '2026-09-11');
+Why does the customer data include gaps?
+Two records have a null phone value.
+One record has a null city value.
+The two Olivia Johnson emails become duplicates after case and surrounding spaces are normalized.
+Save 02_seed.sql.
+Execute the customer insert with Execute script.
+The successful message confirms that all eight fictional customer records were inserted.
+Customer insert not running?
+Keep every NULL value unquoted. Preserve the spaces around the second Olivia Johnson email because they are part of the later quality check.
+Need help? Help me troubleshoot the customer insert in 02_seed.sql.
+Append the seven product records to 02_seed.sql by copying this section:
+INSERT INTO products (product_name, category, list_price, active)
+VALUES
+    ('Orbit X Phone', 'Smartphone', 799.00, true),
+    ('Nova Lite Phone', 'Smartphone', 499.00, true),
+    ('Pulse Tablet', 'Tablet', 599.00, true),
+    ('Echo Watch', 'Wearable', 299.00, true),
+    ('Shield Case', 'Accessory', 25.00, true),
+    ('Fast Charger', 'Accessory', 35.00, true),
+    ('Mobile Hotspot', 'Connectivity', 199.00, true);
+What product range does this create?
+The catalog contains seven active products across phones, tablets, wearables, accessories, and connectivity. Mobile Hotspot intentionally receives no sale so a later right join can retain an unsold product.
+Save 02_seed.sql.
+Execute the product insert with Execute script.
+The Messages panel will confirm that PostgreSQL accepted the seven products.
+Product insert not running?
+Confirm that each price uses a decimal point. Keep every boolean value as the unquoted value true.
+Need help? Help me troubleshoot the product insert in 02_seed.sql.
+Append the nine order records to 02_seed.sql by copying this section:
+INSERT INTO orders
+    (customer_id, sales_rep_id, order_date, sales_channel, order_status)
+VALUES
+    (1, 1, '2026-08-02', 'Store', 'Completed'),
+    (2, 1, '2026-08-03', 'Store', 'Completed'),
+    (3, 2, '2026-08-05', 'Store', 'Completed'),
+    (1, NULL, '2026-08-20', 'Online', 'Completed'),
+    (4, 3, '2026-09-02', 'Store', 'Completed'),
+    (5, 4, '2026-09-10', 'Store', 'Completed'),
+    (6, 2, '2026-09-15', 'Store', 'Completed'),
+    (3, 4, '2026-10-01', 'Store', 'Completed'),
+    (7, NULL, '2026-10-05', 'Online', 'Completed');
+What relationships do the orders create?
+Every order points to one of the customer records already inserted.
+Store orders point to a representative.
+The two online orders use a null representative so later outer joins can expose unassigned sales.
+Save 02_seed.sql.
+Execute the order insert with Execute script.
+The successful message confirms that the database now contains nine orders.
+Order insert not running?
+Confirm that the representative and customer inserts succeeded first. Keep the representative value for each online order as unquoted NULL.
+Need help? Help me troubleshoot the order insert and its foreign keys.
+Complete 02_seed.sql by appending the thirteen order item records:
+INSERT INTO order_items (order_id, product_id, quantity, unit_price)
+VALUES
+    (1, 1, 1, 799.00),
+    (1, 5, 1, 25.00),
+    (2, 3, 1, 599.00),
+    (2, 6, 1, 35.00),
+    (3, 4, 1, 299.00),
+    (4, 6, 2, 35.00),
+    (5, 2, 1, 499.00),
+    (5, 5, 1, 25.00),
+    (6, 3, 2, 599.00),
+    (7, 1, 1, 799.00),
+    (8, 4, 1, 299.00),
+    (8, 5, 1, 25.00),
+    (9, 5, 2, 25.00);
+What do the order items represent?
+Each row links one order to one product.
+Quantity records the number of units sold on that line.
+Unit price preserves the sale price used to calculate revenue.
+Save 02_seed.sql.
+Execute the order item insert with Execute script.
+The successful message confirms that all thirteen order item records now connect orders to products.
+Order item insert not running?
+Confirm that the order and product inserts succeeded first. Check that no order contains the same product identifier twice because the schema prevents duplicate order-product pairs.
+Need help? Help me troubleshoot the order item insert in 02_seed.sql.
+✔️ My seed file is complete
+Excellent. Your saved 02_seed.sql now recreates the full fictional dataset after the schema script runs.
+ⓧ I'd like to double check the full code
+Compare your saved 02_seed.sql with this complete seed file.
+INSERT INTO sales_representatives
+    (first_name, last_name, store_region, hire_date, commission_rate)
+VALUES
+    ('Maya', 'Chen', 'Northwest', '2023-02-13', 0.0400),
+    ('Luis', 'Rivera', 'Southwest', '2022-06-20', 0.0500),
+    ('Jordan', 'Brooks', 'Midwest', '2024-01-08', 0.0450),
+    ('Aisha', 'Patel', 'Southeast', '2021-11-15', 0.0550),
+    ('Noah', 'Kim', 'Northeast', '2025-03-03', 0.0400);
+
+INSERT INTO customers
+    (first_name, last_name, email, phone, city, state, signup_date)
+VALUES
+    ('Emma', 'Wilson', 'emma.wilson@example.com', '206-555-0101', 'Seattle', 'WA', '2026-07-10'),
+    ('Liam', 'Martinez', 'liam.martinez@example.com', NULL, 'Tacoma', 'WA', '2026-07-18'),
+    ('Olivia', 'Johnson', 'olivia.johnson@example.com', '602-555-0103', 'Phoenix', 'AZ', '2026-07-21'),
+    ('Noah', 'Brown', 'noah.brown@example.com', '312-555-0104', 'Chicago', 'IL', '2026-08-01'),
+    ('Ava', 'Garcia', 'ava.garcia@example.com', NULL, 'Atlanta', 'GA', '2026-08-12'),
+    ('Ethan', 'Davis', 'ethan.davis@example.com', '305-555-0106', NULL, 'FL', '2026-08-20'),
+    ('Olivia', 'Johnson', ' OLIVIA.JOHNSON@example.com ', '602-555-0199', 'Phoenix', 'AZ', '2026-09-02'),
+    ('Sophia', 'Lee', 'sophia.lee@example.com', '617-555-0108', 'Boston', 'MA', '2026-09-11');
+
+INSERT INTO products (product_name, category, list_price, active)
+VALUES
+    ('Orbit X Phone', 'Smartphone', 799.00, true),
+    ('Nova Lite Phone', 'Smartphone', 499.00, true),
+    ('Pulse Tablet', 'Tablet', 599.00, true),
+    ('Echo Watch', 'Wearable', 299.00, true),
+    ('Shield Case', 'Accessory', 25.00, true),
+    ('Fast Charger', 'Accessory', 35.00, true),
+    ('Mobile Hotspot', 'Connectivity', 199.00, true);
+
+INSERT INTO orders
+    (customer_id, sales_rep_id, order_date, sales_channel, order_status)
+VALUES
+    (1, 1, '2026-08-02', 'Store', 'Completed'),
+    (2, 1, '2026-08-03', 'Store', 'Completed'),
+    (3, 2, '2026-08-05', 'Store', 'Completed'),
+    (1, NULL, '2026-08-20', 'Online', 'Completed'),
+    (4, 3, '2026-09-02', 'Store', 'Completed'),
+    (5, 4, '2026-09-10', 'Store', 'Completed'),
+    (6, 2, '2026-09-15', 'Store', 'Completed'),
+    (3, 4, '2026-10-01', 'Store', 'Completed'),
+    (7, NULL, '2026-10-05', 'Online', 'Completed');
+
+INSERT INTO order_items (order_id, product_id, quantity, unit_price)
+VALUES
+    (1, 1, 1, 799.00),
+    (1, 5, 1, 25.00),
+    (2, 3, 1, 599.00),
+    (2, 6, 1, 35.00),
+    (3, 4, 1, 299.00),
+    (4, 6, 2, 35.00),
+    (5, 2, 1, 499.00),
+    (5, 5, 1, 25.00),
+    (6, 3, 2, 599.00),
+    (7, 1, 1, 799.00),
+    (8, 4, 1, 299.00),
+    (8, 5, 1, 25.00),
+    (9, 5, 2, 25.00);
+Before you run the final check, how many order rows do you expect PostgreSQL to count?
+Replace the SQL Editor contents with this verification query and execute it:
+SELECT COUNT(*) AS order_count FROM orders;
+What does this check prove?
+The query counts every row in the orders table. The alias names the result column order_count so the result is easy to interpret.
+You'll see one row in the Data Output panel. The order_count value should be 9.
+Don't see nine orders?
+Confirm that the Query Tool connection identifies wireless_retail as the active database.
+Confirm that the order insert completed before the order item insert.
+Avoid rerunning only part of the seed file because that can create duplicate rows.
+Still stuck? Help me troubleshoot why wireless_retail does not contain exactly nine orders.
+Take a screenshot of the order count in pgAdmin.
+What does the order count confirm about your setup?
+That's the setup complete. Your five-table wireless retail database is populated with the exact records needed for filtering, aggregation, joins, ranking, and data-quality practice.
+Next, you'll read the schema as a relationship map and answer your first customer lookup questions. You'll also run a deliberately incomplete aggregate query to expose the result-grain problem that grouping solves.
+
+## Step 3: Answer Your First Business Questions
+Answer Your First Business Questions
+Raw wireless retail rows only become useful when you can connect them to a business question. Your populated relational database is ready in pgAdmin for that first pass.
+Basic SQL queries can find recent Washington customers or unique cities. A sales-total question pushes PostgreSQL across a boundary because one output mixes product identifiers with a summary across many rows.
+In this step, get ready to:
+Map each table's row grain through its key relationships.
+Build customer lookups with filtering, sorting, limiting, and duplicate removal.
+Test a mixed-grain sales query to expose the aggregation boundary.
+What are we doing in this step?
+Read the schema as a relationship map
+Each table has a grain that describes what one row represents. A primary key identifies one row within that table.
+A foreign key connects a row to its related record in another table. These links form the route your later queries follow.
+Switch back to 01_schema.sql from earlier in Query Tool.
+Find each CREATE TABLE statement.
+For each table, say aloud what one row represents.
+Identify the identity column marked as the primary key in each table.
+Trace each REFERENCES clause from its child column to the parent key.
+How does the schema fit together?
+One sales_representatives row represents one sales representative.
+One customers row represents one customer record.
+One products row represents one catalog product.
+One orders row represents one customer order.
+One order_items row represents one product line within an order.
+The orders.customer_id column references customers.customer_id.
+The orders.sales_rep_id column references sales_representatives.sales_rep_id.
+The order_items.order_id column references orders.order_id.
+The order_items.product_id column references products.product_id.
+Choose one foreign-key relationship. What does it connect?
+Run the beginner customer queries
+A row-level query starts with a clear output grain. This first result returns one row per matching customer.
+Replace the earlier count check in the Query Tool editor with this Washington customer lookup:
+-- Beginner filtering, sorting, limiting, and distinct values.
+SELECT customer_id, first_name, last_name, city, signup_date
+FROM customers
+WHERE state = 'WA'
+ORDER BY signup_date DESC, customer_id
+LIMIT 5;
+What does this query do?
+The SELECT list chooses the customer details that appear in the result.
+The WHERE state = 'WA' condition keeps Washington customers.
+The ORDER BY signup_date DESC, customer_id clause places the newest signup first. The customer ID provides deterministic ordering when dates match.
+The LIMIT 5 clause caps the result at five rows.
+Save the query beside your earlier SQL files as 03_interview_queries.sql.
+Execute the statement with Query Tool's execute control.
+You should see Liam Martinez first. Emma Wilson should appear second.
+That is your first interview-ready customer lookup. The result proves your filter and deterministic sorting work together.
+Don't see two Washington customers?
+Confirm that wireless_retail remains selected for the Query Tool connection.
+Check that the filter uses the uppercase value 'WA'.
+Run 02_seed.sql again if the customers table is empty.
+Still stuck? Help me troubleshoot my Washington customer query in PostgreSQL.
+The next question asks which cities appear in the customer data. Repeated customer locations would make a raw city list noisy.
+Add this city query below the first statement in 03_interview_queries.sql:
+SELECT DISTINCT city
+FROM customers
+WHERE city IS NOT NULL
+ORDER BY city;
+How does DISTINCT change the result?
+The DISTINCT city expression keeps one result row for each represented city.
+The WHERE city IS NOT NULL condition removes the customer record with no city.
+The ORDER BY city clause sorts the remaining cities alphabetically.
+Save 03_interview_queries.sql.
+Highlight only the SELECT DISTINCT city statement.
+Execute the highlighted statement with Query Tool's execute control.
+You should see Atlanta, Boston, Chicago, Phoenix, Seattle, and Tacoma once each.
+Your city report now answers the business question without repeated locations. The missing city stays out of the list.
+Seeing duplicate or blank cities?
+Confirm that DISTINCT appears immediately before city.
+Check that the filter says city IS NOT NULL.
+Execute only the second statement if both result sets appear together.
+Need a second pair of eyes? Help me troubleshoot why my DISTINCT city query still shows duplicates or missing values.
+✔️ I have both beginner queries
+Your reusable query file now contains the Washington customer lookup and the unique city report.
+ⓧ I'd like to double check the full code
+Compare 03_interview_queries.sql with this cumulative version.
+-- Beginner filtering, sorting, limiting, and distinct values.
+SELECT customer_id, first_name, last_name, city, signup_date
+FROM customers
+WHERE state = 'WA'
+ORDER BY signup_date DESC, customer_id
+LIMIT 5;
+
+SELECT DISTINCT city
+FROM customers
+WHERE city IS NOT NULL
+ORDER BY city;
+Take a screenshot of the distinct city results in Data Output.
+Test the aggregation boundary
+An aggregate such as SUM(quantity) condenses values across input rows. This test asks PostgreSQL to return that total beside an unchanged product_id.
+Before you run it, do you think PostgreSQL can choose one product identifier to represent all thirteen order-item rows?
+Use the Query Tool toolbar to start a blank scratch query.
+Test the mixed-grain request by executing this query:
+SELECT product_id, SUM(quantity) FROM order_items;
+Why does PostgreSQL reject this query?
+PostgreSQL rejects the query because SUM(quantity) produces one summary value while product_id still represents individual product groups.
+The result has no declared rule for choosing one product identifier. PostgreSQL therefore reports a grouping-rule violation instead of returning a misleading answer.
+Did the query return rows?
+Confirm that the scratch query does not contain a GROUP BY clause.
+Check that the query selects both product_id and SUM(quantity).
+Execute the entire scratch query instead of one selected fragment.
+Seeing a different outcome? Help me understand why my ungrouped aggregate query did not produce the expected PostgreSQL rejection.
+Why can one product value not represent the aggregated input rows?
+You have your first reusable business queries plus a concrete example of why result grain matters. Next, you will define the missing groups and turn the rejected sales request into a valid product summary.
+
+## Step 4: Build Sales Insights
+Build Sales Insights
+Your first SQL queries can retrieve specific customer rows. The rejected PostgreSQL query exposed the next challenge: row-level selection cannot summarize each product without a defined result grain.
+You'll use aggregate functions in pgAdmin to measure all order-item rows. You'll then define product-level groups with GROUP BY and filter those completed groups with HAVING.
+In this step, get ready to:
+Calculate overall order-item measures at a one-row grain.
+Group units sold by product and retain products meeting the sales threshold.
+Defend the grouped result with a reconciliation strategy.
+What are we doing in this step?
+Calculate overall sales measures
+An overall aggregate turns all thirteen order_items rows into one summary row. Each alias gives an interview-friendly name to a different measure.
+Locate the overall measures in the 03_interview_queries.sql editor by matching this exact query:
+-- Overall aggregates at a one-row grain.
+SELECT
+    COUNT(*) AS line_count,
+    SUM(quantity * unit_price) AS gross_sales,
+    AVG(quantity * unit_price) AS average_line_value,
+    MIN(unit_price) AS minimum_unit_price,
+    MAX(unit_price) AS maximum_unit_price
+FROM order_items;
+What does this query measure?
+COUNT(*) counts every input row and names the result line_count.
+SUM(quantity * unit_price) calculates revenue across every order-item row and names it gross_sales.
+AVG(quantity * unit_price) calculates the mean value of one order-item row and names it average_line_value.
+MIN(unit_price) and MAX(unit_price) establish the lowest and highest unit prices in the input rows.
+Before you execute the query, how many result rows do you expect from an aggregate with no grouping clause?
+Select the overall aggregate query in the SQL editor.
+Click Execute script in the Query Tool toolbar.
+The Data Output panel should show one row with line_count equal to 13 and gross_sales equal to 4722.00. The same row should show an average line value of about 363.23, a minimum unit price of 25.00, and a maximum unit price of 799.00.
+Good progress. You now have a one-row baseline for checking more detailed sales reports.
+Seeing different aggregate results?
+Select only the overall aggregate query if another result set appears in Data Output.
+Confirm that wireless_retail remains the selected database if the query cannot find order_items.
+Check that the calculation multiplies quantity by unit_price inside both SUM and AVG.
+Still stuck? Help me troubleshoot my overall order_items aggregate query.
+Group product sales
+The failed query mixed product_id with an aggregate across every input row. GROUP BY product_id defines one output row for each product before the quantity totals are calculated.
+HAVING SUM(quantity) >= 2 keeps only completed product groups that meet the threshold. The final ordering makes tied totals deterministic.
+Locate the grouped product analysis in 03_interview_queries.sql by matching this exact query:
+-- Fix for the deliberate GROUP BY obstacle.
+SELECT
+    product_id,
+    SUM(quantity) AS units_sold
+FROM order_items
+GROUP BY product_id
+HAVING SUM(quantity) >= 2
+ORDER BY units_sold DESC, product_id;
+How does grouping fix the query?
+GROUP BY product_id establishes the product as the result grain.
+SUM(quantity) AS units_sold calculates one quantity total inside each product group.
+HAVING SUM(quantity) >= 2 removes completed groups whose total is below two units.
+ORDER BY units_sold DESC, product_id places the largest totals first and resolves ties by product ID.
+Before you execute the grouped query, do you expect one row for every order item or one row for each qualifying product?
+Select the grouped product query in the SQL editor.
+Click Execute script in the Query Tool toolbar.
+You should see five product rows in Data Output. Product 5 leads with 5 units.
+Products 3 and 6 follow with 3 units each. Products 1 and 4 finish with 2 units each.
+You have closed the aggregation gap. PostgreSQL can now associate each total with a valid product group.
+Still seeing an aggregation problem?
+Include the GROUP BY product_id line in your selection if PostgreSQL still rejects product_id.
+Include the HAVING line if products with only one unit remain in the result.
+Match the full ORDER BY units_sold DESC, product_id line if tied products appear in a different order.
+Need another pair of eyes? Help me debug my grouped product-sales query.
+Defend the result in an interview
+A strong interview explanation names the output grain before discussing syntax. It also separates row filtering from group filtering and describes a check against the source data.
+How do you explain and validate this query?
+WHERE filters individual source rows before grouping begins.
+GROUP BY changes the result grain to one row per distinct grouped value.
+HAVING filters completed groups after aggregate values have been calculated.
+A reconciliation compares the same measure across the same scope. Sum every product's units before the HAVING filter and compare that value with an overall SUM(quantity) from order_items.
+Explain aloud when WHERE acts on the source rows.
+Explain aloud when HAVING acts on the grouped results.
+Describe how you would reconcile product-level units with the overall quantity total.
+Before you rerun the product analysis, which product groups do you expect the HAVING threshold to remove?
+Select the grouped product query again.
+Click Execute script to complete the final check.
+The Data Output panel should again show one row per qualifying product_id. Every displayed units_sold value should be at least 2.
+✔️ Awesome, I've got everything!
+Your overall measures and grouped product analysis are working. Keep 03_interview_queries.sql available for the next set of business questions.
+ⓧ I'd like to double check the full code
+Compare the completed sections of 03_interview_queries.sql with this cumulative reference:
+-- Beginner filtering, sorting, limiting, and distinct values.
+SELECT customer_id, first_name, last_name, city, signup_date
+FROM customers
+WHERE state = 'WA'
+ORDER BY signup_date DESC, customer_id
+LIMIT 5;
+
+SELECT DISTINCT city
+FROM customers
+WHERE city IS NOT NULL
+ORDER BY city;
+
+-- Overall aggregates at a one-row grain.
+SELECT
+    COUNT(*) AS line_count,
+    SUM(quantity * unit_price) AS gross_sales,
+    AVG(quantity * unit_price) AS average_line_value,
+    MIN(unit_price) AS minimum_unit_price,
+    MAX(unit_price) AS maximum_unit_price
+FROM order_items;
+
+-- Fix for the deliberate GROUP BY obstacle.
+SELECT
+    product_id,
+    SUM(quantity) AS units_sold
+FROM order_items
+GROUP BY product_id
+HAVING SUM(quantity) >= 2
+ORDER BY units_sold DESC, product_id;
+Take a screenshot of the grouped product results in Data Output.
+How do WHERE and HAVING filter at different stages? How would you reconcile grouped units to the overall total?
+Your sales totals now have a clear grain and a validation strategy. Next, you'll use joins to connect customers, products, orders, and representatives without losing important unmatched records.
+
+## Step 5: Join Business Data
+Join Business Data
+Your grouped product report now turns transaction rows into product-level totals. A manager still cannot see who placed each order or which records have no match.
+Joins connect related tables through their keys. Outer joins keep unmatched rows visible.
+In this step, get ready to:
+Build order totals with an INNER JOIN.
+Expose unmatched records through outer joins.
+Make join output readable with COALESCE plus CASE.
+What are we doing in this step?
+Build the order and customer reports
+An INNER JOIN keeps orders that have matching customer records. The orders table defines the result grain at one row per order.
+Append the order report to 03_interview_queries.sql by copying this query below the grouped product query:
+-- INNER JOIN: completed orders with customers and calculated totals.
+SELECT
+    o.order_id,
+    c.first_name || ' ' || c.last_name AS customer_name,
+    o.order_date,
+    SUM(oi.quantity * oi.unit_price) AS order_total
+FROM orders AS o
+INNER JOIN customers AS c
+    ON c.customer_id = o.customer_id
+INNER JOIN order_items AS oi
+    ON oi.order_id = o.order_id
+GROUP BY o.order_id, c.customer_id, c.first_name, c.last_name, o.order_date
+ORDER BY o.order_date, o.order_id;
+What does this query do?
+The first join matches each order to its customer through customer_id.
+The second join matches each order to its line items through order_id.
+The SUM calculation multiplies quantity by unit price before adding each order's line values.
+The grouping preserves one result row for each order.
+Save 03_interview_queries.sql.
+Highlight the INNER JOIN query.
+Click Execute script in the Query Tool toolbar.
+You should see nine rows in Data Output. Each row shows an order ID with its customer name plus its calculated total.
+That first joined report now connects each sale to the customer behind it.
+Missing orders or customer names?
+Check that the customer join compares c.customer_id with o.customer_id.
+Check that the line-item join compares oi.order_id with o.order_id.
+Confirm that every selected non-aggregate column appears in the GROUP BY clause.
+Still stuck? Help me debug my INNER JOIN order-total query.
+A customer-spend report has a different requirement. Every customer must remain visible even when no order matches.
+Append the customer-spend report to 03_interview_queries.sql by copying this query below the INNER JOIN report:
+-- LEFT JOIN: every customer, including customers with no orders.
+SELECT
+    c.customer_id,
+    c.first_name || ' ' || c.last_name AS customer_name,
+    COALESCE(SUM(oi.quantity * oi.unit_price), 0) AS lifetime_spend
+FROM customers AS c
+LEFT JOIN orders AS o
+    ON o.customer_id = c.customer_id
+LEFT JOIN order_items AS oi
+    ON oi.order_id = o.order_id
+GROUP BY c.customer_id, c.first_name, c.last_name
+ORDER BY lifetime_spend DESC, c.customer_id;
+Why use a LEFT JOIN?
+The customers table sits on the left side, so it defines a one-row-per-customer result.
+Each LEFT JOIN keeps customers whose matching order values are missing.
+The COALESCE expression converts a missing spend total to 0.
+The deterministic ordering uses customer_id to settle equal totals.
+Save 03_interview_queries.sql.
+Highlight the LEFT JOIN query.
+Click Execute script.
+You should see eight customer rows in Data Output. Sophia Lee remains visible with a lifetime_spend of 0.
+That zero is the proof that your report preserves customers without purchases.
+Is Sophia Lee missing?
+Confirm that customers AS c appears before the first LEFT JOIN.
+Confirm that both joins use LEFT JOIN.
+Check that COALESCE wraps the complete spend calculation.
+Need another pair of eyes? Help me find why my LEFT JOIN omits customers without orders.
+Preserve unsold products and unmatched orders
+A RIGHT JOIN preserves the table written on its right side. This report keeps every product visible even when no order item references it.
+Append the product-sales report to 03_interview_queries.sql by copying this query below the LEFT JOIN report:
+-- RIGHT JOIN: every product, including unsold products.
+SELECT
+    p.product_id,
+    p.product_name,
+    COALESCE(SUM(oi.quantity), 0) AS units_sold
+FROM order_items AS oi
+RIGHT JOIN products AS p
+    ON p.product_id = oi.product_id
+GROUP BY p.product_id, p.product_name
+ORDER BY units_sold DESC, p.product_id;
+Why use a RIGHT JOIN?
+The products table sits on the preserved right side of the join.
+Products without matching line items receive missing values from order_items.
+The COALESCE expression displays those missing quantities as 0.
+The grouping produces one row per product.
+Save 03_interview_queries.sql.
+Highlight the RIGHT JOIN query.
+Click Execute script.
+You should see all seven products in Data Output. Mobile Hotspot remains visible with units_sold equal to 0.
+You have now exposed a product that an inner join would hide.
+Is Mobile Hotspot missing?
+Confirm that products AS p appears on the right side of the join.
+Confirm that the query uses RIGHT JOIN.
+Check that the join compares the two product_id columns.
+If the unsold product still disappears, help me debug my RIGHT JOIN product report.
+A FULL OUTER JOIN preserves unmatched rows from both tables. That makes it suitable for comparing representatives with orders when either side can be missing.
+Append the representative report to 03_interview_queries.sql by copying this query below the RIGHT JOIN report:
+-- FULL OUTER JOIN: representatives with no orders and unassigned online orders.
+SELECT
+    sr.sales_rep_id,
+    COALESCE(sr.first_name || ' ' || sr.last_name, 'Online / unassigned') AS sales_rep,
+    o.order_id,
+    o.sales_channel
+FROM sales_representatives AS sr
+FULL OUTER JOIN orders AS o
+    ON o.sales_rep_id = sr.sales_rep_id
+ORDER BY sr.sales_rep_id NULLS LAST, o.order_id;
+What does the FULL OUTER JOIN reveal?
+Matched rows connect each assigned order to its representative.
+An unmatched representative remains visible with a missing order_id.
+An unmatched order remains visible with missing representative fields.
+The COALESCE expression labels those unmatched orders as Online / unassigned.
+Save 03_interview_queries.sql.
+Highlight the FULL OUTER JOIN query.
+Click Execute script.
+You should see two Online / unassigned rows. You should also see Noah Kim with a missing order_id.
+This report now exposes both sides of the missing relationship.
+Missing an unmatched row?
+Confirm that the report uses FULL OUTER JOIN.
+Check that the join compares o.sales_rep_id with sr.sales_rep_id.
+Check that the representative name expression sits inside COALESCE.
+Still missing Noah Kim or an online order? Help me troubleshoot my FULL OUTER JOIN report.
+Take a screenshot of the FULL OUTER JOIN result showing unmatched records.
+Classify order values
+The join now provides the representative context for each order. A CASE expression turns each calculated total into a business category.
+Append the value-band report to 03_interview_queries.sql by copying this query below the FULL OUTER JOIN report:
+-- CASE and COALESCE: classify order value and label missing representatives.
+SELECT
+    o.order_id,
+    COALESCE(sr.first_name || ' ' || sr.last_name, 'Online / unassigned') AS sales_rep,
+    SUM(oi.quantity * oi.unit_price) AS order_total,
+    CASE
+        WHEN SUM(oi.quantity * oi.unit_price) >= 800 THEN 'High value'
+        WHEN SUM(oi.quantity * oi.unit_price) >= 300 THEN 'Mid value'
+        ELSE 'Low value'
+    END AS order_band
+FROM orders AS o
+LEFT JOIN sales_representatives AS sr
+    ON sr.sales_rep_id = o.sales_rep_id
+INNER JOIN order_items AS oi
+    ON oi.order_id = o.order_id
+GROUP BY o.order_id, sr.sales_rep_id, sr.first_name, sr.last_name
+ORDER BY order_total DESC, o.order_id;
+How does the classification work?
+The orders table defines a one-row-per-order result.
+The LEFT JOIN preserves online orders whose representative is missing.
+The INNER JOIN supplies the line items required to calculate each order total.
+The CASE expression labels totals of at least 800 as High value.
+The second condition labels remaining totals of at least 300 as Mid value.
+The ELSE branch labels every lower total as Low value.
+Save 03_interview_queries.sql.
+Highlight the CASE query.
+Click Execute script.
+You should see nine orders in Data Output. Each order has an order_total plus an order_band.
+Your order report can now communicate value without making a manager interpret every raw total.
+Seeing incorrect order bands?
+Check the 800 condition before the 300 condition.
+Confirm that every condition uses the complete order-total calculation.
+Confirm that the CASE expression ends with END AS order_band.
+If the classifications still look wrong, help me debug the CASE order bands.
+Before you perform the final check, which unmatched records do you expect the FULL OUTER JOIN to preserve?
+Highlight the FULL OUTER JOIN query again.
+Click Execute script to verify both unmatched scenarios.
+You should see the unassigned online orders labelled Online / unassigned. You should also see Noah Kim with no matching order.
+You have proved that the report retains missing relationships from either side.
+✔️ Awesome, I've got everything!
+Your five join reports are saved in 03_interview_queries.sql. The final checks confirm that matched records plus unmatched records remain visible at the intended grain.
+ⓧ I'd like to double check the full code
+Compare your complete 03_interview_queries.sql file with this reference:
+-- Beginner filtering, sorting, limiting, and distinct values.
+SELECT customer_id, first_name, last_name, city, signup_date
+FROM customers
+WHERE state = 'WA'
+ORDER BY signup_date DESC, customer_id
+LIMIT 5;
+
+SELECT DISTINCT city
+FROM customers
+WHERE city IS NOT NULL
+ORDER BY city;
+
+-- Overall aggregates at a one-row grain.
+SELECT
+    COUNT(*) AS line_count,
+    SUM(quantity * unit_price) AS gross_sales,
+    AVG(quantity * unit_price) AS average_line_value,
+    MIN(unit_price) AS minimum_unit_price,
+    MAX(unit_price) AS maximum_unit_price
+FROM order_items;
+
+-- Fix for the deliberate GROUP BY obstacle.
+SELECT
+    product_id,
+    SUM(quantity) AS units_sold
+FROM order_items
+GROUP BY product_id
+HAVING SUM(quantity) >= 2
+ORDER BY units_sold DESC, product_id;
+
+-- INNER JOIN: completed orders with customers and calculated totals.
+SELECT
+    o.order_id,
+    c.first_name || ' ' || c.last_name AS customer_name,
+    o.order_date,
+    SUM(oi.quantity * oi.unit_price) AS order_total
+FROM orders AS o
+INNER JOIN customers AS c
+    ON c.customer_id = o.customer_id
+INNER JOIN order_items AS oi
+    ON oi.order_id = o.order_id
+GROUP BY o.order_id, c.customer_id, c.first_name, c.last_name, o.order_date
+ORDER BY o.order_date, o.order_id;
+
+-- LEFT JOIN: every customer, including customers with no orders.
+SELECT
+    c.customer_id,
+    c.first_name || ' ' || c.last_name AS customer_name,
+    COALESCE(SUM(oi.quantity * oi.unit_price), 0) AS lifetime_spend
+FROM customers AS c
+LEFT JOIN orders AS o
+    ON o.customer_id = c.customer_id
+LEFT JOIN order_items AS oi
+    ON oi.order_id = o.order_id
+GROUP BY c.customer_id, c.first_name, c.last_name
+ORDER BY lifetime_spend DESC, c.customer_id;
+
+-- RIGHT JOIN: every product, including unsold products.
+SELECT
+    p.product_id,
+    p.product_name,
+    COALESCE(SUM(oi.quantity), 0) AS units_sold
+FROM order_items AS oi
+RIGHT JOIN products AS p
+    ON p.product_id = oi.product_id
+GROUP BY p.product_id, p.product_name
+ORDER BY units_sold DESC, p.product_id;
+
+-- FULL OUTER JOIN: representatives with no orders and unassigned online orders.
+SELECT
+    sr.sales_rep_id,
+    COALESCE(sr.first_name || ' ' || sr.last_name, 'Online / unassigned') AS sales_rep,
+    o.order_id,
+    o.sales_channel
+FROM sales_representatives AS sr
+FULL OUTER JOIN orders AS o
+    ON o.sales_rep_id = sr.sales_rep_id
+ORDER BY sr.sales_rep_id NULLS LAST, o.order_id;
+
+-- CASE and COALESCE: classify order value and label missing representatives.
+SELECT
+    o.order_id,
+    COALESCE(sr.first_name || ' ' || sr.last_name, 'Online / unassigned') AS sales_rep,
+    SUM(oi.quantity * oi.unit_price) AS order_total,
+    CASE
+        WHEN SUM(oi.quantity * oi.unit_price) >= 800 THEN 'High value'
+        WHEN SUM(oi.quantity * oi.unit_price) >= 300 THEN 'Mid value'
+        ELSE 'Low value'
+    END AS order_band
+FROM orders AS o
+LEFT JOIN sales_representatives AS sr
+    ON sr.sales_rep_id = o.sales_rep_id
+INNER JOIN order_items AS oi
+    ON oi.order_id = o.order_id
+GROUP BY o.order_id, sr.sales_rep_id, sr.first_name, sr.last_name
+ORDER BY order_total DESC, o.order_id;
+How does each join type support its report's required grain?
+Your database now connects customers, products, representatives, orders, plus missing relationships in defensible reports. Next, you will break advanced interview questions into stages while checking the quality of the source data.
+
+## Step 6: Solve Advanced SQL Patterns
+Solve Advanced SQL Patterns
+Your join reports now connect customers, orders, products, and representatives without losing important unmatched records. Advanced interview questions build on that foundation by asking you to compare values across stages while preserving the correct result grain.
+In this step, you will use a scalar subquery, a CTE, and window functions in PostgreSQL. You will finish with data-quality checks that prove whether the source data supports a trustworthy answer.
+In this step, get ready to:
+Compare products against an average and calculate monthly sales changes.
+Rank representatives while keeping one result row per representative.
+Detect duplicate customer records and verify foreign-key quality.
+What are we doing in this step?
+Compare prices and monthly sales
+A scalar subquery calculates one value that the outer query can use as a comparison point. This lets each product price compete against the catalog-wide average without collapsing the product rows.
+In 03_interview_queries.sql, scroll to the bottom of the existing order-value query.
+Add the above-average product query by copying this code below the existing content:
+-- Scalar subquery: products priced above the catalog average.
+SELECT product_id, product_name, list_price
+FROM products
+WHERE list_price > (SELECT AVG(list_price) FROM products)
+ORDER BY list_price DESC, product_id;
+What does this query do?
+The inner SELECT AVG(list_price) produces one catalog-wide average.
+The outer query keeps each product whose list_price exceeds that average.
+The final sort puts the highest price first.
+Save 03_interview_queries.sql.
+Select only the scalar-subquery statement in the SQL editor.
+Run the selection by clicking Execute script in the Query Tool toolbar.
+You should see three rows in the Data Output panel. Orbit X Phone appears first with a price of 799.00.
+Does the price comparison fail?
+Check that the average query remains inside parentheses after the greater-than operator.
+Confirm that both references use the list_price column from products.
+Still stuck? Help me debug my scalar subquery for products priced above the catalog average.
+Monthly reporting needs a separate stage that groups orders before comparing periods. The CTE creates that monthly result set for LAG and LEAD to inspect.
+Add the monthly sales comparison below the scalar-subquery statement by copying this code:
+-- CTE, date function, LAG, and LEAD: monthly sales comparisons.
+WITH monthly_sales AS (
+    SELECT
+        date_trunc('month', o.order_date) AS sales_month,
+        SUM(oi.quantity * oi.unit_price) AS gross_sales
+    FROM orders AS o
+    INNER JOIN order_items AS oi
+        ON oi.order_id = o.order_id
+    GROUP BY date_trunc('month', o.order_date)
+)
+SELECT
+    sales_month,
+    gross_sales,
+    LAG(gross_sales) OVER (ORDER BY sales_month) AS prior_month_sales,
+    LEAD(gross_sales) OVER (ORDER BY sales_month) AS next_month_sales
+FROM monthly_sales
+ORDER BY sales_month;
+How does the monthly comparison work?
+The monthly_sales CTE groups transaction values into one row per month.
+The date_trunc expression converts every order date to its month boundary.
+The LAG window function reads the previous row's sales without collapsing the monthly rows.
+The LEAD window function reads the next row's sales using the same chronological order.
+Save 03_interview_queries.sql.
+Select only the monthly sales statement in the SQL editor.
+Run the selection by clicking Execute script.
+You should see one row for each sales month. The first row has no prior-month value because no earlier month exists.
+The final row has no next-month value because no later month exists. Those missing edge values confirm that the window follows chronological order.
+Missing the monthly rows?
+Check that both month expressions use date_trunc('month', o.order_date).
+Confirm that each window expression includes OVER (ORDER BY sales_month).
+Make sure the closing parenthesis for monthly_sales appears before the outer query.
+Need another pair of eyes? Help me troubleshoot my monthly_sales CTE with LAG and LEAD.
+Rank representatives and inspect order dates
+Representative rankings need one revenue row per representative before positions can be assigned. A CTE establishes that grain while the window functions compare the completed rows.
+Add the representative ranking below the monthly sales statement by copying this code:
+-- CTE, ROW_NUMBER, and RANK: representative performance.
+WITH representative_sales AS (
+    SELECT
+        sr.sales_rep_id,
+        sr.first_name || ' ' || sr.last_name AS sales_rep,
+        COALESCE(SUM(oi.quantity * oi.unit_price), 0) AS revenue
+    FROM sales_representatives AS sr
+    LEFT JOIN orders AS o
+        ON o.sales_rep_id = sr.sales_rep_id
+    LEFT JOIN order_items AS oi
+        ON oi.order_id = o.order_id
+    GROUP BY sr.sales_rep_id, sr.first_name, sr.last_name
+)
+SELECT
+    sales_rep_id,
+    sales_rep,
+    revenue,
+    ROW_NUMBER() OVER (ORDER BY revenue DESC, sales_rep_id) AS row_number_position,
+    RANK() OVER (ORDER BY revenue DESC) AS revenue_rank
+FROM representative_sales
+ORDER BY row_number_position;
+How do the rankings differ?
+The left joins preserve every representative before revenue is calculated.
+The COALESCE expression gives representatives without sales a revenue of 0.
+The ROW_NUMBER expression assigns a unique position using sales_rep_id as a deterministic tie-breaker.
+The RANK expression gives equal revenue values the same rank.
+Save 03_interview_queries.sql.
+Select only the representative ranking statement.
+Run the selection by clicking Execute script.
+You should see five rows in ranking order. Noah Kim remains in the result with revenue of 0.
+Is a representative missing?
+Confirm that both joins begin with LEFT JOIN.
+Check that the CTE groups by the representative ID and both name columns.
+Confirm that the outer query reads from representative_sales.
+Need help with the result grain? Help me debug my representative_sales CTE and ranking windows.
+Date extraction keeps each order row intact while deriving calendar and age information. This pattern answers timing questions without grouping the orders.
+Add the order-date analysis below the representative ranking by copying this code:
+-- Date extraction and current-date arithmetic.
+SELECT
+    order_id,
+    order_date,
+    EXTRACT(MONTH FROM order_date) AS order_month,
+    CURRENT_DATE - order_date AS days_since_order
+FROM orders
+ORDER BY order_date, order_id;
+What does the date query reveal?
+The EXTRACT expression returns the month component from each order date.
+The CURRENT_DATE subtraction calculates the number of days since each order.
+The query keeps one output row per order because it contains no grouping operation.
+Save 03_interview_queries.sql.
+Select only the date-analysis statement.
+Run the selection by clicking Execute script.
+You should see nine order rows. Each row includes an extracted month and a calculated number of days since the order.
+Are the date columns failing?
+Check that MONTH appears inside the EXTRACT expression.
+Confirm that CURRENT_DATE has no parentheses.
+Make sure both date expressions reference order_date.
+Still seeing a date-query problem? Help me troubleshoot EXTRACT and CURRENT_DATE arithmetic in PostgreSQL.
+Test customer and relationship quality
+A duplicate email is a symptom in the stored data. The business rule decides whether normalized email addresses should be unique or whether the records need a documented merge process.
+Add the normalized-email duplicate check below the date query by copying this code:
+-- Duplicate detection after normalizing case and surrounding spaces.
+SELECT
+    lower(trim(email)) AS normalized_email,
+    COUNT(*) AS record_count
+FROM customers
+GROUP BY lower(trim(email))
+HAVING COUNT(*) > 1
+ORDER BY normalized_email;
+How does normalization reveal duplicates?
+The trim function removes surrounding spaces from each email address.
+The lower function removes case differences from the comparison.
+The grouping counts records that become identical after both normalizations.
+The HAVING clause keeps normalized addresses with more than one record.
+Before you run this check, which customer records do you think will collapse into the same normalized email?
+Save 03_interview_queries.sql.
+Select only the duplicate-email statement.
+Run the selection by clicking Execute script.
+You should see olivia.johnson@example.com with a record_count of 2.
+That is a useful finding. Your query now separates the visible duplicate symptom from the business rule needed to prevent or resolve it.
+Does the duplicate disappear?
+Confirm that the selected value and grouping expression both use lower(trim(email)).
+Check that the grouped filter uses HAVING COUNT(*) > 1.
+Make sure you are querying the seeded customers table in wireless_retail.
+Need help finding the mismatch? Help me debug my normalized-email duplicate query.
+Take a screenshot of the duplicate-email result.
+Duplicate checks find repeated values. Missing-value checks reveal incomplete records that may affect contact workflows or reporting coverage.
+Add the missing-contact check below the duplicate query by copying this code:
+-- Missing-value check.
+SELECT customer_id, first_name, last_name, phone, city
+FROM customers
+WHERE phone IS NULL OR city IS NULL
+ORDER BY customer_id;
+What does the missing-value check do?
+The filter keeps a customer when the phone value is missing.
+The OR condition also keeps a customer when the city value is missing.
+The selected contact columns show which field needs attention for each customer.
+Save 03_interview_queries.sql.
+Select only the missing-value statement.
+Run the selection by clicking Execute script.
+You should see three customer rows. Each returned record has a missing phone value or a missing city value.
+Are incomplete customers missing?
+Check that the filter uses IS NULL for both columns.
+Confirm that the two conditions are connected with OR.
+Still seeing an unexpected result? Help me debug my customer missing-value query.
+The final quality check looks for order-item references that have lost their parent order or product. A clean result supports the claim that the relationships remain intact.
+Add the foreign-key orphan check below the missing-value query by copying this code:
+-- Referential-quality check. Foreign keys should make this return zero rows.
+SELECT oi.order_item_id
+FROM order_items AS oi
+LEFT JOIN orders AS o
+    ON o.order_id = oi.order_id
+LEFT JOIN products AS p
+    ON p.product_id = oi.product_id
+WHERE o.order_id IS NULL OR p.product_id IS NULL;
+How does the orphan check work?
+The first left join preserves every order item while looking for its order.
+The second left join looks for the matching product without removing unmatched order items.
+The final filter keeps only rows where either parent record is missing.
+An empty result confirms that every order item has both required parents.
+Before you run the final check, do you expect the seeded relationships to produce any orphan rows?
+Save 03_interview_queries.sql.
+Select only the foreign-key orphan statement.
+Run the selection by clicking Execute script.
+You should see zero rows in the Data Output panel. The empty result confirms that every order item still references a valid order and product.
+That completes the hardest part of the lab. Your query file now moves from advanced analysis to evidence that the underlying data is trustworthy.
+Did the orphan check return rows?
+Confirm that each join compares matching ID columns.
+Check that both parent tables use LEFT JOIN.
+Make sure the final filter checks the parent IDs for NULL.
+Need help interpreting a returned row? Help me debug my order_items foreign-key orphan check.
+✔️ Awesome, I've got everything!
+Your advanced queries are saved. The duplicate check returns one normalized email with two records, while the orphan check returns zero rows.
+ⓧ I'd like to double check the full code
+Your completed 03_interview_queries.sql file should match this reference exactly.
+-- Beginner filtering, sorting, limiting, and distinct values.
+SELECT customer_id, first_name, last_name, city, signup_date
+FROM customers
+WHERE state = 'WA'
+ORDER BY signup_date DESC, customer_id
+LIMIT 5;
+
+SELECT DISTINCT city
+FROM customers
+WHERE city IS NOT NULL
+ORDER BY city;
+
+-- Overall aggregates at a one-row grain.
+SELECT
+    COUNT(*) AS line_count,
+    SUM(quantity * unit_price) AS gross_sales,
+    AVG(quantity * unit_price) AS average_line_value,
+    MIN(unit_price) AS minimum_unit_price,
+    MAX(unit_price) AS maximum_unit_price
+FROM order_items;
+
+-- Fix for the deliberate GROUP BY obstacle.
+SELECT
+    product_id,
+    SUM(quantity) AS units_sold
+FROM order_items
+GROUP BY product_id
+HAVING SUM(quantity) >= 2
+ORDER BY units_sold DESC, product_id;
+
+-- INNER JOIN: completed orders with customers and calculated totals.
+SELECT
+    o.order_id,
+    c.first_name || ' ' || c.last_name AS customer_name,
+    o.order_date,
+    SUM(oi.quantity * oi.unit_price) AS order_total
+FROM orders AS o
+INNER JOIN customers AS c
+    ON c.customer_id = o.customer_id
+INNER JOIN order_items AS oi
+    ON oi.order_id = o.order_id
+GROUP BY o.order_id, c.customer_id, c.first_name, c.last_name, o.order_date
+ORDER BY o.order_date, o.order_id;
+
+-- LEFT JOIN: every customer, including customers with no orders.
+SELECT
+    c.customer_id,
+    c.first_name || ' ' || c.last_name AS customer_name,
+    COALESCE(SUM(oi.quantity * oi.unit_price), 0) AS lifetime_spend
+FROM customers AS c
+LEFT JOIN orders AS o
+    ON o.customer_id = c.customer_id
+LEFT JOIN order_items AS oi
+    ON oi.order_id = o.order_id
+GROUP BY c.customer_id, c.first_name, c.last_name
+ORDER BY lifetime_spend DESC, c.customer_id;
+
+-- RIGHT JOIN: every product, including unsold products.
+SELECT
+    p.product_id,
+    p.product_name,
+    COALESCE(SUM(oi.quantity), 0) AS units_sold
+FROM order_items AS oi
+RIGHT JOIN products AS p
+    ON p.product_id = oi.product_id
+GROUP BY p.product_id, p.product_name
+ORDER BY units_sold DESC, p.product_id;
+
+-- FULL OUTER JOIN: representatives with no orders and unassigned online orders.
+SELECT
+    sr.sales_rep_id,
+    COALESCE(sr.first_name || ' ' || sr.last_name, 'Online / unassigned') AS sales_rep,
+    o.order_id,
+    o.sales_channel
+FROM sales_representatives AS sr
+FULL OUTER JOIN orders AS o
+    ON o.sales_rep_id = sr.sales_rep_id
+ORDER BY sr.sales_rep_id NULLS LAST, o.order_id;
+
+-- CASE and COALESCE: classify order value and label missing representatives.
+SELECT
+    o.order_id,
+    COALESCE(sr.first_name || ' ' || sr.last_name, 'Online / unassigned') AS sales_rep,
+    SUM(oi.quantity * oi.unit_price) AS order_total,
+    CASE
+        WHEN SUM(oi.quantity * oi.unit_price) >= 800 THEN 'High value'
+        WHEN SUM(oi.quantity * oi.unit_price) >= 300 THEN 'Mid value'
+        ELSE 'Low value'
+    END AS order_band
+FROM orders AS o
+LEFT JOIN sales_representatives AS sr
+    ON sr.sales_rep_id = o.sales_rep_id
+INNER JOIN order_items AS oi
+    ON oi.order_id = o.order_id
+GROUP BY o.order_id, sr.sales_rep_id, sr.first_name, sr.last_name
+ORDER BY order_total DESC, o.order_id;
+
+-- Scalar subquery: products priced above the catalog average.
+SELECT product_id, product_name, list_price
+FROM products
+WHERE list_price > (SELECT AVG(list_price) FROM products)
+ORDER BY list_price DESC, product_id;
+
+-- CTE, date function, LAG, and LEAD: monthly sales comparisons.
+WITH monthly_sales AS (
+    SELECT
+        date_trunc('month', o.order_date) AS sales_month,
+        SUM(oi.quantity * oi.unit_price) AS gross_sales
+    FROM orders AS o
+    INNER JOIN order_items AS oi
+        ON oi.order_id = o.order_id
+    GROUP BY date_trunc('month', o.order_date)
+)
+SELECT
+    sales_month,
+    gross_sales,
+    LAG(gross_sales) OVER (ORDER BY sales_month) AS prior_month_sales,
+    LEAD(gross_sales) OVER (ORDER BY sales_month) AS next_month_sales
+FROM monthly_sales
+ORDER BY sales_month;
+
+-- CTE, ROW_NUMBER, and RANK: representative performance.
+WITH representative_sales AS (
+    SELECT
+        sr.sales_rep_id,
+        sr.first_name || ' ' || sr.last_name AS sales_rep,
+        COALESCE(SUM(oi.quantity * oi.unit_price), 0) AS revenue
+    FROM sales_representatives AS sr
+    LEFT JOIN orders AS o
+        ON o.sales_rep_id = sr.sales_rep_id
+    LEFT JOIN order_items AS oi
+        ON oi.order_id = o.order_id
+    GROUP BY sr.sales_rep_id, sr.first_name, sr.last_name
+)
+SELECT
+    sales_rep_id,
+    sales_rep,
+    revenue,
+    ROW_NUMBER() OVER (ORDER BY revenue DESC, sales_rep_id) AS row_number_position,
+    RANK() OVER (ORDER BY revenue DESC) AS revenue_rank
+FROM representative_sales
+ORDER BY row_number_position;
+
+-- Date extraction and current-date arithmetic.
+SELECT
+    order_id,
+    order_date,
+    EXTRACT(MONTH FROM order_date) AS order_month,
+    CURRENT_DATE - order_date AS days_since_order
+FROM orders
+ORDER BY order_date, order_id;
+
+-- Duplicate detection after normalizing case and surrounding spaces.
+SELECT
+    lower(trim(email)) AS normalized_email,
+    COUNT(*) AS record_count
+FROM customers
+GROUP BY lower(trim(email))
+HAVING COUNT(*) > 1
+ORDER BY normalized_email;
+
+-- Missing-value check.
+SELECT customer_id, first_name, last_name, phone, city
+FROM customers
+WHERE phone IS NULL OR city IS NULL
+ORDER BY customer_id;
+
+-- Referential-quality check. Foreign keys should make this return zero rows.
+SELECT oi.order_item_id
+FROM order_items AS oi
+LEFT JOIN orders AS o
+    ON o.order_id = oi.order_id
+LEFT JOIN products AS p
+    ON p.product_id = oi.product_id
+WHERE o.order_id IS NULL OR p.product_id IS NULL;
+How do the duplicate and orphan checks support different data-quality decisions?
+Your advanced checks can identify duplicate customers, missing contact details, and broken relationships. Next, you will turn those findings into a repeatable cleaning workflow that preserves the raw evidence while producing analysis-ready data.
+
+## Step 7: Profile and Standardize Raw Text
+Profile and Standardize Raw Text
+Your advanced checks proved that the source contains duplicate and incomplete customer records. A cleaning workflow starts by preserving those source values before changing how they are interpreted.
+You will build a staging snapshot from the existing wireless retail tables. You will then profile text defects and practise a reversible duplicate-removal rule without changing the original five tables.
+In this step, get ready to:
+Create a raw staging snapshot from the existing wireless retail dataset.
+Profile whitespace and capitalization before standardizing text values.
+Rank duplicate customers and test a reversible deletion rule.
+What are we doing in this step?
+Create a raw staging snapshot
+A staging table separates raw intake from trusted business tables. The new table copies existing sales rows, then introduces formatting and validity problems only inside that copy.
+Open a blank Query Tool tab connected to wireless_retail.
+Create data_quality_lab.sql by copying this staging query into the SQL editor:
+-- Preserve the base tables and create a raw order-line snapshot.
+DROP TABLE IF EXISTS wireless_sales_raw;
+CREATE TABLE wireless_sales_raw AS
+SELECT
+    oi.order_item_id AS raw_record_id,
+    c.customer_id AS source_customer_id,
+    c.email AS customer_email_raw,
+    CASE oi.order_item_id WHEN 2 THEN ' Seattle ' WHEN 7 THEN '' ELSE c.city END AS city_raw,
+    CASE oi.order_item_id WHEN 3 THEN upper(p.product_name) WHEN 10 THEN ' ' || p.product_name || ' ' ELSE p.product_name END AS product_name_raw,
+    CASE oi.order_item_id WHEN 4 THEN lower(p.category) WHEN 8 THEN upper(p.category) ELSE p.category END AS product_category_raw,
+    CASE oi.order_item_id WHEN 5 THEN lower(sr.store_region) WHEN 9 THEN ' ' || sr.store_region || ' ' ELSE sr.store_region END AS store_region_raw,
+    CASE oi.order_item_id WHEN 1 THEN ' store ' WHEN 6 THEN 'ONLINE' ELSE o.sales_channel END AS sales_channel_raw,
+    CASE oi.order_item_id WHEN 11 THEN '2026-13-01' ELSE o.order_date::text END AS order_date_raw,
+    CASE oi.order_item_id WHEN 6 THEN '12' WHEN 10 THEN 'five' WHEN 13 THEN '-2' ELSE oi.quantity::text END AS quantity_raw,
+    CASE oi.order_item_id WHEN 12 THEN '-25.00' ELSE oi.unit_price::text END AS unit_price_raw
+FROM order_items AS oi
+INNER JOIN orders AS o ON o.order_id = oi.order_id
+INNER JOIN customers AS c ON c.customer_id = o.customer_id
+INNER JOIN products AS p ON p.product_id = oi.product_id
+LEFT JOIN sales_representatives AS sr ON sr.sales_rep_id = o.sales_rep_id;
+What does this staging query do?
+CREATE TABLE AS evaluates the joined query once and stores its thirteen order-line rows in a separate table.
+The source IDs retain a route back to the original customer and order-item records.
+The CASE expressions simulate whitespace, capitalization, invalid dates, nonnumeric quantities, negative values, and a suspicious bulk quantity.
+No statement updates or deletes rows from the original five tables.
+Save data_quality_lab.sql.
+Execute the staging query with Execute script.
+Confirm the staging row count by running this query:
+-- The staging snapshot keeps one row per original order item.
+SELECT COUNT(*) AS raw_record_count
+FROM wireless_sales_raw;
+What should you see?
+You should see a raw_record_count of 13. That count reconciles the staging table to the original order-item grain.
+Staging table not created?
+Confirm that the Query Tool is connected to wireless_retail.
+Check that all five original tables still exist before running the joins.
+Select the complete statement from DROP TABLE through the final semicolon.
+Need help isolating the failed clause? Help me debug the wireless_sales_raw staging query without changing my original tables.
+Profile whitespace and capitalization
+Whitespace and letter case can make equivalent labels compare as different values. Profiling identifies the affected rows before standardization hides the original evidence.
+Write a query that compares each raw text value with its trimmed or case-normalized form. Use separate output columns so the change remains visible.
+✔️ I'll try it first
+Return raw_record_id plus the raw email, city, product name, category, region, and channel.
+Use TRIM() to detect values with leading or trailing spaces.
+Use LOWER() to create comparison keys for email and channel.
+Use UPPER() to create a category reporting code.
+Order the result by raw_record_id.
+Your result should make the altered values on records 1, 2, 3, 4, 5, 6, 8, 9, 10, and 13 observable.
+ⓧ Let me check my work
+-- Compare raw text with reusable normalized forms.
+SELECT
+    raw_record_id,
+    customer_email_raw,
+    lower(trim(customer_email_raw)) AS email_key,
+    city_raw,
+    trim(city_raw) AS city_trimmed,
+    product_name_raw,
+    trim(product_name_raw) AS product_name_trimmed,
+    product_category_raw,
+    upper(trim(product_category_raw)) AS category_code,
+    store_region_raw,
+    trim(store_region_raw) AS region_trimmed,
+    sales_channel_raw,
+    lower(trim(sales_channel_raw)) AS channel_key
+FROM wireless_sales_raw
+ORDER BY raw_record_id;
+Why keep both versions?
+The raw column documents what arrived from the source. The normalized column provides a stable comparison key without erasing the original value.
+A cleaning decision becomes auditable when both forms remain available. You can explain exactly which transformation changed the report.
+Cannot find the altered text?
+Display the raw and normalized columns beside each other.
+Keep TRIM() inside the LOWER() or UPPER() call.
+Check record 13 for the source email whose surrounding spaces came from the original customer table.
+Still seeing identical columns? Help me compare raw and normalized text in wireless_sales_raw.
+Rank and remove duplicate customers safely
+A repeated normalized email identifies a possible duplicate customer, but the database still needs a retention rule. For this exercise, the earliest signup wins and the lower customer ID resolves any remaining tie.
+Write a grouped query with GROUP BY and HAVING to confirm which normalized email occurs more than once.
+Rank the matching customer rows by running this query:
+-- Rank possible duplicate customers under the stated retention rule.
+SELECT
+    customer_id,
+    first_name,
+    last_name,
+    lower(trim(email)) AS normalized_email,
+    signup_date,
+    ROW_NUMBER() OVER (
+        PARTITION BY lower(trim(email))
+        ORDER BY signup_date, customer_id
+    ) AS duplicate_rank
+FROM customers
+ORDER BY normalized_email, duplicate_rank;
+How does the duplicate rank work?
+PARTITION BY starts a separate sequence for each normalized email.
+ORDER BY signup_date, customer_id places the retained record first under the business rule.
+ROW_NUMBER() assigns a unique position even when several rows share the same email.
+You should see customer 3 at duplicate rank 1 and customer 7 at duplicate rank 2 for olivia.johnson@example.com.
+Test the deletion against a temporary customer copy by running this transaction:
+-- Delete only ranked duplicates from a temporary copy, then undo the test.
+DROP TABLE IF EXISTS customer_dedupe_working;
+CREATE TEMP TABLE customer_dedupe_working AS TABLE customers;
+BEGIN;
+WITH ranked AS (
+    SELECT
+        customer_id,
+        ROW_NUMBER() OVER (
+            PARTITION BY lower(trim(email))
+            ORDER BY signup_date, customer_id
+        ) AS duplicate_rank
+    FROM customer_dedupe_working
+)
+DELETE FROM customer_dedupe_working AS c
+USING ranked AS r
+WHERE c.customer_id = r.customer_id
+  AND r.duplicate_rank > 1
+RETURNING c.customer_id, c.email;
+ROLLBACK;
+Why is this deletion safe?
+The temporary table isolates the exercise from the original customers table.
+RETURNING shows the exact row selected for deletion before the transaction ends.
+ROLLBACK discards the deletion and restores the temporary copy.
+The original customers and their related orders remain unchanged.
+Confirm that the returned row contains customer 7.
+Rerun the ranking query against customers.
+You should still see all eight original customers. The repeated normalized email proves that the rollback preserved the source data.
+Wrong customer selected for deletion?
+Use the same normalized email expression in both ranking queries.
+Order by signup_date before customer_id.
+Keep the deletion target on the temporary table.
+Need help reviewing the retention rule? Help me debug my reversible duplicate-customer deletion.
+Take a screenshot of the ranked Olivia Johnson customer records.
+Why does the retention rule keep customer 3, and how does the transaction protect the source?
+Your raw staging data is preserved, and your duplicate rule is both deterministic and reversible. Next, you will decide how missing values and inconsistent business labels should behave in analysis.
+
+## Step 8: Apply Missing-Value and Category Rules
+Apply Missing-Value and Category Rules
+Your staging table now preserves the raw text defects, and your duplicate rule can select a retained customer deterministically. The next decisions concern values that are absent or labelled inconsistently.
+Missing data does not always mean zero or unknown text. You will separate true nulls from empty strings, apply business rules, and prove how normalized categories repair fragmented reports.
+In this step, get ready to:
+Measure true nulls and empty strings separately.
+Apply missing-value rules without inventing business facts.
+Standardize business labels and reconcile grouped reports.
+What are we doing in this step?
+Separate nulls from empty strings
+A NULL means the database has no value. An empty string is a known text value with zero characters, so equality checks and grouped reports treat it differently.
+Append this missing-value profile to data_quality_lab.sql by running the query below:
+-- Measure each missing representation before applying a rule.
+SELECT
+    COUNT(*) FILTER (WHERE city_raw IS NULL) AS null_city_count,
+    COUNT(*) FILTER (WHERE city_raw = '') AS empty_city_count,
+    COUNT(*) FILTER (
+        WHERE NULLIF(trim(city_raw), '') IS NULL
+    ) AS normalized_missing_city_count
+FROM wireless_sales_raw;
+Why are there three counts?
+IS NULL counts only true null values.
+city_raw = '' counts only zero-length strings.
+NULLIF(trim(city_raw), '') converts blank text and whitespace-only text into a null for consistent missing-value checks.
+The FILTER clauses calculate all three measures in one summary row.
+Save data_quality_lab.sql.
+Execute only the missing-value profile.
+You should see one true null city and one empty city. The normalized missing count should equal 2.
+Missing counts do not match?
+Keep the empty string inside single quotes with no space between them.
+Apply TRIM() before NULLIF().
+Run the profile against wireless_sales_raw instead of the original customer table.
+Need help comparing the three conditions? Help me debug my NULL and empty-string counts.
+Apply business rules to missing values
+Replacement is appropriate when the business meaning is known, such as displaying an online order as unassigned. Unknown customer cities should remain null because a label cannot recover the missing location.
+When should a missing value change?
+Use COALESCE() when a report needs a readable display label. Keep the analytical column null when a missing value represents an unknown fact.
+Use CASE when the replacement depends on a business condition. This makes the decision visible to reviewers instead of hiding it inside a blanket default.
+Write a query that produces clean analytical labels plus a separate city display label. Preserve unknown cities as null, and preserve a null region when the normalized channel is online.
+✔️ I'll try it first
+Normalize product names, categories, regions, cities, and sales channels with TRIM() plus case functions.
+Convert blank cities to null with NULLIF().
+Create a separate city display value with COALESCE().
+Use CASE to keep online store regions null.
+Order the result by raw_record_id.
+ⓧ Let me check my work
+-- Apply explicit label and missing-value rules.
+SELECT
+    raw_record_id,
+    initcap(lower(trim(product_name_raw))) AS product_name_clean,
+    initcap(lower(trim(product_category_raw))) AS product_category_clean,
+    CASE
+        WHEN NULLIF(trim(city_raw), '') IS NULL THEN NULL
+        ELSE initcap(lower(trim(city_raw)))
+    END AS city_clean,
+    COALESCE(NULLIF(trim(city_raw), ''), 'Unknown city') AS city_display,
+    initcap(lower(trim(sales_channel_raw))) AS sales_channel_clean,
+    CASE
+        WHEN lower(trim(sales_channel_raw)) = 'online' THEN NULL
+        ELSE initcap(lower(trim(store_region_raw)))
+    END AS store_region_clean
+FROM wireless_sales_raw
+ORDER BY raw_record_id;
+Records 7 and 10 should have a null city_clean plus an Unknown city display label. Records 6 and 13 should retain a null region because they represent online orders.
+Unexpected replacement values?
+Keep city_clean and city_display as separate output columns.
+Compare the normalized channel with the lowercase literal 'online'.
+Place the online branch before the ELSE branch.
+Want help tracing one row through the rule? Help me trace my missing-value business rules.
+Repair fragmented category reports
+A grouped report treats Store,  store , and STORE as separate labels. Standardization changes the grouping key so equivalent business activity reconciles into one category.
+Measure the fragmented sales-channel groups by running this query:
+-- Show the report before label standardization.
+SELECT sales_channel_raw, COUNT(*) AS record_count
+FROM wireless_sales_raw
+GROUP BY sales_channel_raw
+ORDER BY sales_channel_raw;
+What does the raw report reveal?
+You should see four raw groups:  store  with one row, Store with ten rows, ONLINE with one row, and Online with one row.
+Repair the grouped report by running this normalized version:
+-- Group by a canonical channel label.
+SELECT
+    initcap(lower(trim(sales_channel_raw))) AS sales_channel_clean,
+    COUNT(*) AS record_count
+FROM wireless_sales_raw
+GROUP BY initcap(lower(trim(sales_channel_raw)))
+ORDER BY sales_channel_clean;
+Why does the cleaned report have two groups?
+The normalized expression becomes the shared grouping key.
+Equivalent store labels combine into Store with 11 rows.
+Equivalent online labels combine into Online with 2 rows.
+The two cleaned counts reconcile to all thirteen raw records.
+Repeat the comparison for product names, product categories, cities, and store regions.
+Explain which raw labels collapse after normalization.
+Cleaned groups still fragmented?
+Use the identical normalization expression in the SELECT and GROUP BY clauses.
+Check for hidden outer spaces when a raw group still looks duplicated.
+Reconcile the cleaned counts to 13.
+Still seeing more than two cleaned channels? Help me debug my normalized category grouping.
+Take a screenshot of the normalized sales-channel groups.
+Which missing values should remain NULL, and where is a display replacement appropriate?
+Your missing-value rules preserve unknown facts, while your normalized labels produce stable business groups. Next, you will convert raw text safely and investigate records that fail or stretch the business rules.
+
+## Step 9: Convert Types and Investigate Anomalies
+Convert Types and Investigate Anomalies
+Your label rules now turn equivalent text into stable reporting groups without replacing unknown facts. The remaining raw columns still look like text even when the business expects dates, quantities, and prices.
+You will test an unsafe conversion, validate inputs before casting, and classify anomalies by business meaning. This separates malformed values from unusual transactions that may still be legitimate.
+In this step, get ready to:
+Inspect raw column types and observe an unsafe conversion failure.
+Convert valid dates and numbers without aborting the query.
+Classify invalid values and investigate suspicious transactions.
+What are we doing in this step?
+Test an unsafe conversion
+A data type defines which values a column can store and which operations PostgreSQL can perform. The staging table deliberately stores dates and numbers as text because raw files often arrive without enforced types.
+Confirm the three raw column types by running this query:
+-- Inspect the stored types before conversion.
+SELECT
+    pg_typeof(order_date_raw) AS order_date_type,
+    pg_typeof(quantity_raw) AS quantity_type,
+    pg_typeof(unit_price_raw) AS unit_price_type
+FROM wireless_sales_raw
+LIMIT 1;
+What should you see?
+All three output values should identify the source columns as text. PostgreSQL cannot apply date or numeric business rules reliably until those strings are validated and converted.
+Before you run the next query, do you think every raw date, quantity, and price can be converted successfully?
+Attempt direct conversions with both cast syntaxes by running this query:
+-- Deliberately unsafe: one invalid value aborts the statement.
+SELECT
+    raw_record_id,
+    CAST(trim(order_date_raw) AS date) AS order_date_attempt,
+    trim(quantity_raw)::integer AS quantity_attempt,
+    CAST(trim(unit_price_raw) AS numeric(10, 2)) AS unit_price_attempt
+FROM wireless_sales_raw
+ORDER BY raw_record_id;
+Why does the direct conversion fail?
+CAST(expression AS type) uses the SQL-standard conversion form.
+expression::type uses PostgreSQL's shorter conversion form.
+The invalid date and the word used as a quantity cannot satisfy their target types.
+PostgreSQL rejects the statement instead of silently inventing converted values.
+Unsafe query did not fail?
+Confirm that the query reads from wireless_sales_raw.
+Keep the direct casts in place because this failure is the intended result.
+Run the complete statement so every raw value participates in the test.
+Did the statement unexpectedly succeed? Help me verify the designed conversion failure.
+Validate before converting
+The PostgreSQL 18 function pg_input_is_valid(text, text) checks whether text is valid input for a named type. A CASE expression can cast valid text and return null for malformed input.
+Convert each valid value safely by running this query:
+-- Convert only text that the target type accepts.
+SELECT
+    raw_record_id,
+    CASE
+        WHEN pg_input_is_valid(trim(order_date_raw), 'date')
+        THEN CAST(trim(order_date_raw) AS date)
+    END AS order_date_clean,
+    CASE
+        WHEN pg_input_is_valid(trim(quantity_raw), 'integer')
+        THEN trim(quantity_raw)::integer
+    END AS quantity_clean,
+    CASE
+        WHEN pg_input_is_valid(trim(unit_price_raw), 'numeric(10,2)')
+        THEN CAST(trim(unit_price_raw) AS numeric(10, 2))
+    END AS unit_price_clean
+FROM wireless_sales_raw
+ORDER BY raw_record_id;
+How does validation protect the query?
+pg_input_is_valid tests the same target type used by the following cast.
+CASE prevents invalid text from reaching the cast.
+A null clean value now records a failed conversion instead of aborting the result.
+Negative numbers still convert successfully because type validity and business validity are separate checks.
+Save data_quality_lab.sql.
+Execute only the safe-conversion query.
+Record 10 should have a null clean quantity. Record 11 should have a null clean date, while records 12 and 13 should still show converted negative values.
+Safe conversion still aborting?
+Use the exact type text 'numeric(10,2)' when validating the price.
+Place each cast inside its matching CASE branch.
+Check that every source value is trimmed before validation.
+Still seeing a conversion error? Help me debug my guarded type conversions.
+Classify errors and suspicious activity
+A successful cast proves only that text matches a type. Business rules still need to reject negative prices, impossible quantities, and invalid dates while routing unusual but possible activity for review.
+Classify every raw record by running this quality-status query:
+-- Separate conversion failures, business-rule errors, and review cases.
+WITH typed AS (
+    SELECT raw_record_id,
+        CASE WHEN pg_input_is_valid(trim(order_date_raw), 'date') THEN trim(order_date_raw)::date END AS order_date_clean,
+        CASE WHEN pg_input_is_valid(trim(quantity_raw), 'integer') THEN trim(quantity_raw)::integer END AS quantity_clean,
+        CASE WHEN pg_input_is_valid(trim(unit_price_raw), 'numeric(10,2)') THEN trim(unit_price_raw)::numeric(10, 2) END AS unit_price_clean
+    FROM wireless_sales_raw
+)
+SELECT
+    raw_record_id,
+    order_date_clean,
+    quantity_clean,
+    unit_price_clean,
+    CASE
+        WHEN order_date_clean IS NULL OR quantity_clean IS NULL OR unit_price_clean IS NULL THEN 'Conversion error'
+        WHEN quantity_clean <= 0 THEN 'Impossible quantity'
+        WHEN unit_price_clean < 0 THEN 'Negative price'
+        WHEN quantity_clean >= 10 THEN 'Review bulk quantity'
+        ELSE 'Accepted'
+    END AS quality_status
+FROM typed
+ORDER BY raw_record_id;
+Which records need action?
+Records 10 and 11 should be conversion errors.
+Record 12 should have a negative-price error.
+Record 13 should have an impossible-quantity error.
+Record 6 should be marked for bulk-quantity review instead of automatic rejection.
+Measure the positive, convertible quantities by running this aggregate query:
+-- Investigate the distribution before judging the high quantity.
+WITH valid_quantities AS (
+    SELECT trim(quantity_raw)::integer AS quantity_clean
+    FROM wireless_sales_raw
+    WHERE pg_input_is_valid(trim(quantity_raw), 'integer')
+      AND trim(quantity_raw)::integer > 0
+)
+SELECT
+    COUNT(*) AS valid_quantity_rows,
+    AVG(quantity_clean) AS average_quantity,
+    MAX(quantity_clean) AS maximum_quantity
+FROM valid_quantities;
+Is the maximum definitely wrong?
+You should see 11 valid positive quantity rows, an average of about 2.09, and a maximum of 12.
+The quantity of 12 is unusual relative to the other rows, but it could represent a legitimate bulk sale. Keep it with a review flag until business evidence confirms an error.
+Quality status looks wrong?
+Check conversion failures before evaluating numeric thresholds.
+Place the impossible-quantity rule before the bulk-review rule.
+Keep the review case separate from definite errors.
+Need help explaining one status? Help me trace my anomaly-classification rules.
+Take a screenshot of the quality-status results.
+Which anomalies are definite errors, and which one requires business review?
+You can now convert valid inputs without hiding malformed text, and your anomaly rules distinguish rejection from review. Next, you will combine these decisions into cleaned and exception views, then validate the final dataset.
+
+## Step 10: Build and Validate the Cleaned Dataset
+Build and Validate the Cleaned Dataset
+Your conversion checks now separate malformed text, definite business-rule errors, and a legitimate-looking outlier that needs review. Those decisions are ready to become a reusable dataset instead of remaining isolated queries.
+You will build layered SQL views over the preserved staging table. The final checks will reconcile every raw record to either the clean dataset or a documented exception.
+In this step, get ready to:
+Build a normalized view that applies text, duplicate, missing-value, and conversion rules.
+Separate analysis-ready rows from documented exceptions.
+Validate the cleaned dataset through a practical reporting challenge.
+What are we doing in this step?
+Build the normalization layer
+A SQL view stores a query definition instead of copying another set of rows. This keeps wireless_sales_raw unchanged while exposing repeatable cleaning logic.
+Append the normalized-view definition to data_quality_lab.sql by running this code:
+-- Build a reusable normalization layer over the preserved raw table.
+DROP VIEW IF EXISTS wireless_sales_exceptions, wireless_sales_clean, wireless_sales_normalized;
+CREATE VIEW wireless_sales_normalized AS
+SELECT
+    raw_record_id,
+    source_customer_id,
+    MIN(source_customer_id) OVER (
+        PARTITION BY lower(trim(customer_email_raw))
+    ) AS customer_id_clean,
+    lower(trim(customer_email_raw)) AS email_clean,
+    NULLIF(initcap(lower(trim(city_raw))), '') AS city_clean,
+    initcap(lower(trim(product_name_raw))) AS product_name_clean,
+    initcap(lower(trim(product_category_raw))) AS product_category_clean,
+    CASE WHEN lower(trim(sales_channel_raw)) = 'online' THEN NULL
+        ELSE NULLIF(initcap(lower(trim(store_region_raw))), '') END AS store_region_clean,
+    initcap(lower(trim(sales_channel_raw))) AS sales_channel_clean,
+    CASE WHEN pg_input_is_valid(trim(order_date_raw), 'date')
+        THEN trim(order_date_raw)::date END AS order_date_clean,
+    CASE WHEN pg_input_is_valid(trim(quantity_raw), 'integer')
+        THEN trim(quantity_raw)::integer END AS quantity_clean,
+    CASE WHEN pg_input_is_valid(trim(unit_price_raw), 'numeric(10,2)')
+        THEN trim(unit_price_raw)::numeric(10, 2) END AS unit_price_clean
+FROM wireless_sales_raw;
+How are the cleaning rules combined?
+The windowed MIN() maps duplicate normalized emails to the earliest available customer ID.
+NULLIF() preserves missing cities and regions as null analytical values.
+The text functions create canonical labels for grouping.
+pg_input_is_valid guards every typed conversion.
+Save data_quality_lab.sql.
+Execute the normalized-view definition.
+Confirm its row count by running this query:
+-- Normalization changes values without dropping source rows.
+SELECT COUNT(*) AS normalized_record_count
+FROM wireless_sales_normalized;
+You should see 13 normalized records. Customer source IDs 3 and 7 should both map to clean customer ID 3 wherever their normalized email appears.
+Normalization view not created?
+Drop the dependent views before recreating the normalization layer.
+Use the normalized email inside the window partition.
+Keep all source columns in wireless_sales_raw unchanged.
+Need help locating a failed expression? Help me debug the normalization view.
+Separate clean rows from exceptions
+The clean view accepts rows that pass both conversion and business rules. A separate exception view retains rejected records with a reason, so no source row disappears without an audit trail.
+Create the analysis-ready view by running this definition:
+-- Keep valid rows and flag unusual positive quantities for review.
+CREATE VIEW wireless_sales_clean AS
+SELECT
+    raw_record_id,
+    source_customer_id,
+    customer_id_clean,
+    email_clean,
+    city_clean,
+    product_name_clean,
+    product_category_clean,
+    store_region_clean,
+    sales_channel_clean,
+    order_date_clean,
+    quantity_clean,
+    unit_price_clean,
+    quantity_clean * unit_price_clean AS line_revenue,
+    quantity_clean >= 10 AS review_required
+FROM wireless_sales_normalized
+WHERE order_date_clean IS NOT NULL
+  AND order_date_clean <= CURRENT_DATE
+  AND quantity_clean > 0
+  AND unit_price_clean >= 0;
+What qualifies as clean?
+The filter rejects failed conversions, future dates, nonpositive quantities, and negative prices.
+The revenue calculation now uses typed numeric values.
+The review flag keeps the quantity of 12 visible instead of treating it as a confirmed error.
+The cleaned result remains at one row per accepted raw order line.
+Create the rejected-record audit view by running this definition:
+-- Preserve every rejected row with one actionable reason.
+CREATE VIEW wireless_sales_exceptions AS
+SELECT
+    n.*,
+    CASE
+        WHEN order_date_clean IS NULL THEN 'Invalid date'
+        WHEN order_date_clean > CURRENT_DATE THEN 'Future date'
+        WHEN quantity_clean IS NULL THEN 'Invalid quantity format'
+        WHEN quantity_clean <= 0 THEN 'Impossible quantity'
+        WHEN unit_price_clean IS NULL THEN 'Invalid price format'
+        WHEN unit_price_clean < 0 THEN 'Negative price'
+    END AS rejection_reason
+FROM wireless_sales_normalized AS n
+WHERE order_date_clean IS NULL
+   OR order_date_clean > CURRENT_DATE
+   OR quantity_clean IS NULL
+   OR quantity_clean <= 0
+   OR unit_price_clean IS NULL
+   OR unit_price_clean < 0;
+What belongs in the exception view?
+Records 10 and 11 document conversion failures.
+Records 12 and 13 document business-rule failures.
+Each rejected record remains traceable through raw_record_id.
+The exception reason records why the clean view excluded the row.
+Confirm the clean and exception counts by running this reconciliation query:
+-- Every raw row must reconcile to one final outcome.
+SELECT
+    (SELECT COUNT(*) FROM wireless_sales_raw) AS raw_count,
+    (SELECT COUNT(*) FROM wireless_sales_clean) AS clean_count,
+    (SELECT COUNT(*) FROM wireless_sales_exceptions) AS exception_count;
+You should see 13 raw rows, 9 clean rows, and 4 exception rows. The clean and exception counts should add back to the raw count.
+Raw records do not reconcile?
+Create wireless_sales_normalized before either dependent view.
+Run each complete CREATE VIEW statement separately if one view is missing.
+Compare the clean and exception filters for gaps or overlaps.
+Counts do not reconcile? Help me debug the clean-to-exception reconciliation.
+Validate the dataset through a business report
+A cleaned dataset is ready only when its row counts, labels, identities, types, and exclusions withstand independent checks. The final challenge turns those checks into a report a retail analyst could defend.
+Compare every raw record with its clean or exception outcome by running this query:
+-- Compare raw values with the final disposition of each record.
+SELECT
+    r.raw_record_id,
+    r.quantity_raw,
+    r.unit_price_raw,
+    c.quantity_clean,
+    c.unit_price_clean,
+    c.review_required,
+    e.rejection_reason
+FROM wireless_sales_raw AS r
+LEFT JOIN wireless_sales_clean AS c USING (raw_record_id)
+LEFT JOIN wireless_sales_exceptions AS e USING (raw_record_id)
+ORDER BY r.raw_record_id;
+What proves the audit trail is complete?
+All thirteen raw IDs should appear exactly once. Each row should have clean typed values or a rejection reason.
+Record 6 should remain clean with review_required set to true. Records 10 through 13 should show rejection reasons.
+Build a channel-and-category sales report from wireless_sales_clean. Return units, revenue, and the number of review records for each group.
+✔️ I'll try it first
+Group by the clean sales-channel and product-category labels.
+Calculate units with SUM(quantity_clean).
+Calculate revenue with SUM(line_revenue).
+Count flagged rows with an aggregate FILTER clause.
+Order by channel and category.
+ⓧ Let me check my work
+-- Final challenge: report only validated rows while exposing review work.
+SELECT
+    sales_channel_clean,
+    product_category_clean,
+    SUM(quantity_clean) AS units_sold,
+    SUM(line_revenue) AS gross_revenue,
+    COUNT(*) FILTER (WHERE review_required) AS review_record_count
+FROM wireless_sales_clean
+GROUP BY sales_channel_clean, product_category_clean
+ORDER BY sales_channel_clean, product_category_clean;
+You should see five groups. Online Accessories should show 12 units, 420.00 in revenue, and one review record.
+Store groups should show Accessories at 3 units and 85.00, Smartphones at 2 units and 1298.00, Tablets at 3 units and 1797.00, plus Wearables at 1 unit and 299.00.
+Confirm that no clean channel remains outside Online or Store.
+Confirm that no clean row has a null typed date, quantity, or price.
+Confirm that every normalized email maps to one customer_id_clean.
+Explain why the report excludes four errors but retains the reviewed bulk quantity.
+Final report does not match?
+Query wireless_sales_clean instead of the raw table.
+Group by both clean label columns.
+Sum line_revenue instead of raw text prices.
+Need help reconciling one group? Help me debug my final cleaned sales report.
+Take a screenshot of the cleaned channel-and-category report.
+How did your rules identify, correct, document, and validate the quality issues?
+
+## Secret mission
+Complete a 15-Minute SQL Interview Sprint
+Three interview prompts stand between you and a completed wireless retail assessment. Solve all three in 15 minutes, validate their result grains, then explain one answer in under 90 seconds.
+Could you turn three unfamiliar prompts into defensible SQL before a 15-minute timer expires?
+You have already used every pattern this sprint can require. This mission tests whether you can choose the output grain without copying a completed example.
+It also tests whether you can defend each decision under interview pressure.
+In this secret mission, get ready to:
+Complete three SQL interview prompts within 15 minutes.
+Validate each answer at its requested result grain.
+Explain one answer aloud in under 90 seconds.
+How should you think under time pressure?
+Start each question by naming what one result row represents. That grain guides every later choice.
+Choose the tables needed to produce that row. Use the join type that preserves the required records.
+Finish with a validation check. A defensible answer includes proof that its row count or totals make sense.
+Prepare the timed assessment file
+The assessment file separates the three timed prompts from your explanation notes. Its comments keep the sprint structured without supplying the answers.
+Return to the pgAdmin Query Tool from earlier.
+Start a blank query in that Query Tool.
+Create 04_timed_assessment.sql by pasting this scaffold:
+-- 15-minute SQL interview sprint
+
+-- Beginner, 4 minutes:
+-- Return the three most expensive active products, highest price first.
+-- Add a deterministic tie-breaker.
+
+
+-- Intermediate, 5 minutes:
+-- Return every customer and lifetime spend.
+-- Customers without orders must show zero.
+
+
+-- Advanced, 6 minutes:
+-- Return each representative's highest-value order.
+-- Keep exactly one order per representative with a deterministic tie-breaker.
+
+
+-- Explanation prompt:
+-- State the business question, output grain, join choice, filters,
+-- edge cases, and one validation query for one answer.
+What does this scaffold do?
+The beginner section tests filtering, sorting, limiting, and deterministic ordering.
+The intermediate section tests whether your join preserves every customer.
+The advanced section tests staged aggregation and deterministic row selection.
+The final section gives your spoken explanation a repeatable structure.
+Save the query beside your three existing SQL files with the filename 04_timed_assessment.sql.
+Confirm pgAdmin shows 04_timed_assessment.sql as the current query file.
+Cannot confirm the new file?
+Check that the filename ends with .sql.
+Check that you saved beside 01_schema.sql, 02_seed.sql, and 03_interview_queries.sql.
+Keep the Query Tool connected to wireless_retail.
+Help me check my assessment file setup.
+Complete the 15-minute sprint
+Each time box measures a different interview skill. Keep moving when a time box ends so the sprint reflects a real screening exercise.
+Start a 15-minute timer on a nearby device.
+Write the beginner answer beneath its prompt during the first four minutes.
+Use list_price DESC for the main ordering.
+Use the product primary key as the final tie-breaker.
+Select only the completed beginner query.
+Before you execute it, which three products do you expect to occupy the result?
+Execute the selected beginner query.
+You should see exactly three active products. The prices should descend from Orbit X Phone to Pulse Tablet to Nova Lite Phone.
+Strong start. Your first answer now produces a stable top-three result.
+The intermediate result has a customer grain. Customers without matching orders still need a numeric lifetime spend.
+Write the intermediate answer beneath its prompt during the next five minutes.
+Select only the completed intermediate query.
+Before you execute it, how many customer rows should survive the join?
+Execute the selected intermediate query.
+You should see eight customer rows. Sophia Lee should remain in the result with a lifetime spend of 0.
+The advanced result has a representative grain. Tied order totals still need exactly one winner through a deterministic tie-breaker.
+Write the advanced answer beneath its prompt during the final six minutes.
+Use the order primary key to resolve tied order values deterministically.
+Select only the completed advanced query.
+Before you execute it, should any representative appear more than once?
+Execute the selected advanced query.
+You should see five representative rows. Each sales representative should appear exactly once.
+Noah Kim should remain present without a matching order. That row proves your query preserves representatives with no sales.
+Timer finished with an incomplete answer?
+Check the intended output grain before changing any syntax.
+Inspect the join direction if a customer or representative disappears.
+Add a final unique column to the ordering if tied rows produce unstable results.
+Run each logical stage separately if the advanced answer returns duplicate representatives.
+Help me diagnose my timed SQL answer.
+Validate and explain one answer
+A correct result becomes interview-ready when you can explain why it is correct. Use the same six-part framework for any analyst question.
+Six-part explanation framework
+Business question: State the decision the result supports.
+Output grain: Define what one result row represents.
+Join choice: Name which records the query must preserve.
+Filters: Identify the rows that qualify for analysis.
+Edge cases: Flag missing matches, zero values, or tied results.
+Validation query: Describe an independent check for the row count or totals.
+Choose one of your three completed answers.
+Add a note beneath the explanation prompt for each part of the framework.
+Add one validation query beneath your explanation notes.
+Select only the validation query.
+Before you execute the validation query, what mismatch would prove that your chosen answer has the wrong grain?
+Execute the selected validation query.
+A row-count validation should reconcile to 3 beginner rows, 8 unique customer rows, or 5 unique representative rows.
+Start a 90-second timer.
+Explain your chosen answer aloud using the six-part framework.
+Confirm the timer remains below 90 seconds when your explanation ends.
+Save 04_timed_assessment.sql.
+Before the final check, which answer is most likely to reveal a hidden grain mistake?
+Run all three saved answers one final time.
+You should see three active products, eight customers, and five unique representatives across the three result sets. Each result should follow its required deterministic ordering.
+You completed the full interview loop. Your file now holds three independent answers with validation evidence and explanation notes.
+✔️ Awesome, I've got everything!
+Your 04_timed_assessment.sql file now contains three completed answers, a validation query, and your explanation notes.
+ⓧ I'd like to double check the full code
+Your SQL can differ in syntax because this is an independent sprint. The finished file must contain these sections in order.
+The -- 15-minute SQL interview sprint heading appears first.
+The beginner prompt is followed by a completed query that returns three active products in deterministic price order.
+The intermediate prompt is followed by a completed query that returns every customer with lifetime spend.
+The advanced prompt is followed by a completed query that retains exactly one highest-value order per representative.
+The explanation prompt is followed by your six-part notes and one validation query.
+Take a screenshot of one completed sprint result in the Data Output panel.
+How did you define the grain and validate one of your sprint answers?
+
+## Mission accomplished
+Nice Work!
+You did it! You built a wireless retail interview lab in PostgreSQL that turns relational data into defensible sales answers under interview pressure.
+You've learned how to:
+Built a normalized relational database for wireless retail data. Linked every business entity with primary keys plus foreign keys.
+Wrote reusable SQL queries for customer lookups. Defined sales summaries with aggregates at the correct result grain. Applied GROUP BY plus HAVING to preserve that grain.
+Built join reports that preserve unmatched customers, products, orders, or representatives. Used CTEs plus window functions for monthly comparisons. Ranked representatives without collapsing their result rows. Exposed duplicate emails through data-quality checks.
+Completed the optional Secret Mission by solving three unfamiliar SQL prompts in 15 minutes. Validated every result at its requested grain. Explained one answer in under 90 seconds.
+Ready to quiz yourself?
+
+## Before you go
+Clean Up Your Resources
+Everything you created lives on your Mac with no ongoing software or cloud charges. Choose whether to keep your practice environment, pause your work, or delete its data and files.
+Resources you used:
+Local PostgreSQL database wireless_retail managed in pgAdmin.
+Four reusable SQL files named 01_schema.sql, 02_seed.sql, 03_interview_queries.sql, and 04_timed_assessment.sql.
+Keep everything running
+No action needed. Choose this if you want to repeat the queries or practise more interview questions.
+Keep pgAdmin connected to the wireless_retail database.
+Retain the populated database for future interview practice.
+Keep all four SQL files as reusable examples and assessment notes.
+Pause - I'll come back to this later
+Close pgAdmin to step away from the project while preserving your work. Your local database and SQL files remain available without generating usage charges.
+Close pgAdmin.
+Keep the wireless_retail database on your local PostgreSQL server.
+Retain 01_schema.sql, 02_seed.sql, 03_interview_queries.sql, and 04_timed_assessment.sql in their current saved locations.
+Delete - I don't want to use this again
+Deleting these resources is permanent. The steps below identify each project item before removal.
+pgAdmin asks for confirmation before it deletes the database.
+Close the Query Tool tab connected to wireless_retail.
+Return to pgAdmin's Object Explorer.
+Find wireless_retail under your connected PostgreSQL server.
+Use the database's context menu to disconnect wireless_retail.
+Use the database's context menu to delete wireless_retail.
+Confirm the database deletion when pgAdmin asks.
+You should no longer see wireless_retail under your connected PostgreSQL server.
+The four SQL files remain wherever you saved them, so Finder lets you locate them without assuming a folder.
+Use Finder to locate 01_schema.sql, 02_seed.sql, 03_interview_queries.sql, and 04_timed_assessment.sql by their exact names.
+Move the four matching files to the Trash.
+Check the Trash for unrelated files you want to keep.
+Empty the Trash.
+Search for the four exact filenames again.
+You should see no matching project files in Finder. That clears the project-specific data while leaving PostgreSQL and pgAdmin installed for future practice.
+What were the key tools and concepts you learnt in this project?
+How long did it take you to complete this project?
+Thanks for doing this project!

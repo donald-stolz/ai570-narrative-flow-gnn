@@ -1,0 +1,1310 @@
+# Manage AlmaLinux with Foreman
+
+## Intro
+30 Second Summary
+A computer can appear healthy until temporary files fill the same space its essential software relies on. A routine workload can then threaten the whole machine.
+In this project, you will build a disposable Red Hat Enterprise Linux 9 storage lab in Microsoft Azure. You will use Ansible to automate security patching plus a STIG-informed storage fix for /tmp.
+What You'll Build
+You will demo a single playbook turning /tmp into a dedicated hardened filesystem that returns automatically after a reboot.
+By the end of this project, you'll have:
+A live RHEL 9 server in Azure that you can reach over SSH to inspect its operating-system disk plus its empty data disk.
+A repeatable Ansible playbook that installs available security errata. It also changes /tmp from an ordinary directory into a separate LVM-backed XFS filesystem.
+A Tier 2 runbook with before-and-after evidence. Its reboot check proves the hardened filesystem returns with the expected permissions plus restrictive mount options.
+Secret Mission: Grow the live /tmp logical volume from 8 GiB to 12 GiB through Ansible. Prove that XFS expanded while the hardened mount options stayed active.
+Are there any prerequisites?
+You need VS Code on a Mac supported by the current Homebrew release.
+Your Azure account must permit a virtual machine plus a managed disk within a $10 pay-as-you-go budget.
+
+## Step 1: Before We Start
+Before We Start
+This checkpoint locks in the purpose of your disposable Azure RHEL lab before the hands-on work begins. You are connecting safe patching plus a STIG-informed /tmp storage remediation to the evidence expected from a Tier 2 Linux administrator.
+What are we doing in this project?
+
+## Step 2: Set Up Your Mac
+Set Up Your Mac
+Your Mac currently has VS Code. It needs a trusted package manager plus Azure command-line access before it can build the lab.
+In this step, you'll set up Homebrew plus Azure CLI. You'll authenticate to Microsoft Azure before preparing the three project files.
+In this step, get ready to:
+Install Homebrew on your Mac.
+Install Azure CLI 2.93.0 or later.
+Prepare the three supplied project files in VS Code.
+What are we doing in this step?
+Install Homebrew
+Homebrew manages command-line tools on your Mac. Checking for it first avoids replacing a working installation.
+Press Cmd+Space to open Spotlight.
+Type Terminal into Spotlight.
+Press Enter to open macOS Terminal.
+Check whether Homebrew is available by running:
+brew --version
+What does this command do?
+The command asks Homebrew to print its installed version. A version response proves that Terminal can find the brew command.
+✔️ I see Homebrew version information
+Homebrew is ready. Your Mac can now install Azure CLI through a trusted package manager.
+ⓧ The brew command is unavailable
+The Homebrew installer displays its planned changes before installation. It can request your Mac password to prepare its installation location.
+Start the official Homebrew installer by running:
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+What does this command do?
+The command downloads Homebrew's official installation script over HTTPS. Bash runs the script after the download succeeds.
+Review the changes listed by the installer.
+Confirm the installation when Terminal requests permission.
+Follow any shell configuration instruction printed at the end of the installer.
+Verify the completed installation by running:
+brew --version
+What should I see?
+Homebrew prints version information when the installation is available in your shell. That response confirms the package manager is ready.
+Homebrew still unavailable?
+Close Terminal after the installer finishes. Open a fresh Terminal window so your shell loads any new path configuration.
+If the installer printed a shell configuration command, run that exact command before checking the version again.
+Ask for help with making Homebrew available in Terminal.
+Install Azure CLI and sign in
+Azure CLI lets your Mac create and manage the disposable lab. This project requires version 2.93.0 or later.
+Check whether Azure CLI is already installed by running:
+az version
+What does this command do?
+The command prints Azure CLI version information. Use the reported version to choose the matching path below.
+✔️ I see version 2.93.0 or higher
+Azure CLI already meets the project requirement. You can continue to Azure authentication.
+ⓧ I see an older version
+Your current Azure CLI needs an upgrade before it creates the lab. Homebrew can upgrade only the Azure CLI formula.
+Upgrade Azure CLI through Homebrew by running:
+brew upgrade azure-cli
+What does this command do?
+Homebrew checks the installed Azure CLI formula. It replaces an outdated release with the current available release.
+Confirm the upgraded version by running:
+az version
+What should I see?
+Azure CLI prints a version of 2.93.0 or later. That version is ready for the provisioning script.
+Upgrade did not complete?
+Check that Homebrew remains available in the same Terminal window. A network interruption can also prevent the package download from finishing.
+Ask for help with upgrading Azure CLI through Homebrew.
+ⓧ The az command is unavailable
+Azure CLI is not installed in your current shell. Homebrew can fetch the current formula plus its dependencies.
+Install Azure CLI through Homebrew by running:
+brew update && brew install azure-cli
+What does this command do?
+The first command refreshes Homebrew's package definitions.
+The second command installs the Azure CLI formula.
+Confirm the installed version by running:
+az version
+What should I see?
+Azure CLI prints a version of 2.93.0 or later. That output confirms Terminal can find the installation.
+Azure CLI still unavailable?
+Open a fresh Terminal window after Homebrew completes the installation. This gives your shell another chance to load the command path.
+Ask for help with finding the Azure CLI installation.
+Azure authentication opens in your browser. Your password stays in the browser sign-in flow instead of entering the project files.
+Start Azure browser authentication by running:
+az login
+What happens during sign-in?
+Azure CLI starts browser authorization for your user account. User authentication requires multifactor authentication when your organization requests it.
+After browser approval, Azure CLI receives permission to work with the Azure subscriptions available to your account.
+Complete the sign-in flow in your browser.
+Approve multifactor authentication when your account requests it.
+Return to Terminal after the browser confirms authentication.
+Azure CLI prints information for the account or subscription it can access. That confirms your Mac is authenticated for the lab.
+Browser sign-in did not complete?
+Confirm that the browser uses the Azure account with permission to create a VM plus a managed disk. Complete every multifactor authentication request before returning to Terminal.
+Ask for help with completing Azure CLI browser authentication.
+What confirms that Azure CLI can access your Azure account?
+Create the project files
+The lab uses one provisioning script plus one Ansible playbook. A runbook keeps the safety checks plus evidence beside the automation.
+Press Cmd+Space to open Spotlight.
+Type VS Code into Spotlight.
+Press Enter to open VS Code.
+Why use one project folder?
+The folder keeps the provisioning script beside its playbook plus evidence. VS Code also treats an opened folder as one workspace.
+Select File from the VS Code menu bar.
+Select Open Folder....
+Choose your Desktop in the folder picker.
+Choose New Folder.
+Enter rhel-stig-storage-lab as the folder name.
+Confirm the new folder name.
+Select Open.
+Select Yes, I trust the authors if VS Code displays the Workspace Trust dialog.
+The Explorer sidebar should now show rhel-stig-storage-lab as the open folder.
+Select New File... in the Explorer sidebar.
+Enter provision.sh as the file name.
+Select New File... again.
+Enter hardening.yml as the file name.
+Select New File... again.
+Enter runbook.md as the file name.
+You should see all three file names under rhel-stig-storage-lab in the Explorer sidebar.
+Select provision.sh in the Explorer sidebar.
+Add the script settings plus resource-creation commands by pasting this first chunk:
+#!/usr/bin/env bash
+set -euo pipefail
+
+RESOURCE_GROUP="nw-rhel-stig-rg"
+REGION="eastus"
+VM_NAME="nw-rhel-stig-vm"
+USERNAME="azureuser"
+IMAGE="RedHat:RHEL:9-lvm-gen2:latest"
+SIZE="Standard_B2s_v2"
+DATA_DISK="nw-rhel-stig-data"
+
+az group create \
+  --name "$RESOURCE_GROUP" \
+  --location "$REGION"
+
+az vm create \
+  --resource-group "$RESOURCE_GROUP" \
+  --name "$VM_NAME" \
+  --image "$IMAGE" \
+  --size "$SIZE" \
+  --admin-username "$USERNAME" \
+  --generate-ssh-keys \
+  --public-ip-sku Standard
+What does this part do?
+The strict Bash settings stop the script when a command fails or a required variable is missing.
+The named variables keep the Azure resource names plus region consistent.
+The Azure commands create the resource group plus RHEL virtual machine.
+Append the data-disk plus connection-details logic by pasting this second chunk below the existing code:
+az vm disk attach \
+  --resource-group "$RESOURCE_GROUP" \
+  --vm-name "$VM_NAME" \
+  --name "$DATA_DISK" \
+  --new \
+  --size-gb 32 \
+  --sku Standard_LRS
+
+IP_ADDRESS="$(az vm show \
+  --show-details \
+  --resource-group "$RESOURCE_GROUP" \
+  --name "$VM_NAME" \
+  --query publicIps \
+  --output tsv)"
+
+cat > .lab.env <<EOF
+export RESOURCE_GROUP="$RESOURCE_GROUP"
+export REGION="$REGION"
+export VM_NAME="$VM_NAME"
+export USERNAME="$USERNAME"
+export IP_ADDRESS="$IP_ADDRESS"
+EOF
+
+printf '\nLab connection:\n  source .lab.env\n  ssh %s@%s\n' "$USERNAME" "$IP_ADDRESS"
+What does this part do?
+The disk command attaches a new 32 GiB Standard HDD data disk.
+The public-IP query records the VM address after provisioning.
+The environment file stores the non-secret connection values needed by later commands.
+Save provision.sh with Cmd+S.
+The saved script now defines nw-rhel-stig-rg plus the VM and separate data disk that the next step creates.
+Provisioning script looks incomplete?
+Check that the second chunk begins directly below the VM creation command. Preserve each trailing backslash because Bash uses it to continue the same command.
+Ask for help with checking the provisioning script structure.
+Select hardening.yml in the Explorer sidebar.
+Add the local play plus security-update task by pasting this first chunk:
+---
+- name: Patch and apply the STIG-informed storage fix
+  hosts: localhost
+  connection: local
+  become: true
+  gather_facts: true
+
+  tasks:
+    - name: Install available security-related RPM updates
+      ansible.builtin.dnf:
+        name: "*"
+        security: true
+        state: latest
+What does this part do?
+The play runs locally on the RHEL VM with elevated privileges. The DNF task installs available security-related RPM updates.
+Append the storage desired state by pasting this second chunk below the security-update task:
+- name: Create a separate hardened filesystem for temporary data
+      ansible.builtin.include_role:
+        name: redhat.rhel_system_roles.storage
+      vars:
+        storage_pools:
+          - name: vg_stig
+            type: lvm
+            disks:
+              - /dev/disk/azure/scsi1/lun0
+            volumes:
+              - name: lv_tmp
+                size: "8 GiB"
+                fs_type: xfs
+                mount_point: /tmp
+                mount_options: "rw,nosuid,nodev,noexec,relatime"
+                mount_user: root
+                mount_group: root
+                mount_mode: "1777"
+                state: present
+What does this part do?
+The storage role expresses the required LVM layout as desired state. It creates vg_stig plus the lv_tmp logical volume on Azure LUN 0.
+The volume uses XFS at /tmp. Its mount options restrict device files plus set-user-ID behavior and executable binaries.
+Save hardening.yml with Cmd+S.
+The saved playbook now contains one patching task plus one storage-remediation task.
+YAML indentation looks uneven?
+Keep the storage task aligned with the security-update task. Preserve the nested indentation under storage_pools because YAML uses spacing to represent structure.
+Ask for help with checking the playbook indentation.
+Select runbook.md in the Explorer sidebar.
+Add the ticket summary plus scope by pasting this first chunk:
+# RHEL 9 STIG-Informed Storage Remediation Runbook
+
+## Ticket Summary
+
+Separate `/tmp` from the root filesystem on the disposable Azure RHEL lab, apply restrictive mount options, and install available security errata through Ansible.
+
+## Scope
+
+- Host: `nw-rhel-stig-vm`
+- Operating system: Red Hat Enterprise Linux 9
+- Data disk: Azure LUN 0
+- Volume group: `vg_stig`
+- Logical volume: `lv_tmp`
+- Mount point: `/tmp`
+- Filesystem: XFS
+- Mount options: `rw,nosuid,nodev,noexec,relatime`
+
+This is a STIG-informed training change. It does not establish full DISA STIG compliance.
+What does this section record?
+The opening identifies the exact host plus storage target. It also limits the compliance claim to a STIG-informed training change.
+Append the baseline evidence plus safety gate by pasting this second chunk:
+## Pre-Change Evidence
+
+```bash
+findmnt --mountpoint /tmp
+lsblk
+sudo pvs
+sudo vgs
+sudo lvs
+sudo dnf updateinfo list updates security
+```
+
+Expected finding: `/tmp` is not a separate mounted filesystem before remediation.
+
+## Safety Checks
+
+```bash
+ls -l /dev/disk/azure/scsi1/lun0
+readlink -f /dev/disk/azure/scsi1/lun0
+lsblk -f
+```
+
+Do not continue unless Azure LUN 0 is the new empty data disk. Never substitute the OS disk.
+
+## Change
+
+```bash
+ansible-playbook --syntax-check -i "localhost," -c local hardening.yml
+ansible-playbook -i "localhost," -c local hardening.yml
+```
+What does this section record?
+The baseline commands capture the storage gap before remediation. The safety gate requires positive identification of the empty data disk before the playbook can format it.
+Save the first half of runbook.md with Cmd+S.
+You should now see headings for the ticket summary plus pre-change evidence and safety checks in the saved Markdown file.
+Append the post-change plus reboot evidence by pasting this third chunk:
+## Post-Change Evidence
+
+```bash
+findmnt --mountpoint /tmp
+stat -c '%a %U %G %n' /tmp
+sudo pvs
+sudo vgs
+sudo lvs vg_stig
+df -hT /tmp
+touch /tmp/tier2-check && rm /tmp/tier2-check
+```
+
+Expected result: `/tmp` is mounted from the `vg_stig` logical volume, reports XFS, includes `nosuid`, `nodev`, and `noexec`, and has mode `1777`.
+
+## Reboot Test
+
+```bash
+sudo reboot
+```
+
+Reconnect and repeat the post-change evidence commands.
+What does this section record?
+The post-change commands verify the mount source plus filesystem and permissions. The reboot section requires the same evidence after the server starts again.
+Append the rollback plus production and cleanup guidance by pasting this final chunk:
+## Rollback Warning
+
+Do not remove a mounted filesystem or delete its logical volume. A production rollback requires a maintenance window, data migration, removal of the persistent mount, and top-to-bottom removal of the filesystem, logical volume, volume group, and physical-volume metadata. This disposable lab should normally be rolled back by deleting its Azure resource group.
+
+## Production Mapping
+
+In a production fleet, test the playbook against a nonproduction inventory first, coordinate patch content through the organization's approved content-management process, capture a change record, schedule the reboot, and retain before-and-after evidence.
+
+## Cleanup Decision
+
+Delete the resource group after saving the runbook evidence:
+
+```bash
+az group delete --name nw-rhel-stig-rg
+```
+What does this section record?
+The rollback warning prevents destructive changes to a mounted filesystem. The final sections connect the lab to production change control plus Azure cleanup.
+Save the completed runbook.md with Cmd+S.
+Your Explorer sidebar should now list three saved files. The runbook should end with the Azure resource-group cleanup command.
+✔️ Awesome, I've got everything!
+Great work. Double check that all three files are saved before you make the provisioning script executable.
+ⓧ I'd like to double check the full code
+Compare each saved file with the complete references below. Every resource name plus storage setting must match exactly.
+#!/usr/bin/env bash
+set -euo pipefail
+
+RESOURCE_GROUP="nw-rhel-stig-rg"
+REGION="eastus"
+VM_NAME="nw-rhel-stig-vm"
+USERNAME="azureuser"
+IMAGE="RedHat:RHEL:9-lvm-gen2:latest"
+SIZE="Standard_B2s_v2"
+DATA_DISK="nw-rhel-stig-data"
+
+az group create \
+  --name "$RESOURCE_GROUP" \
+  --location "$REGION"
+
+az vm create \
+  --resource-group "$RESOURCE_GROUP" \
+  --name "$VM_NAME" \
+  --image "$IMAGE" \
+  --size "$SIZE" \
+  --admin-username "$USERNAME" \
+  --generate-ssh-keys \
+  --public-ip-sku Standard
+
+az vm disk attach \
+  --resource-group "$RESOURCE_GROUP" \
+  --vm-name "$VM_NAME" \
+  --name "$DATA_DISK" \
+  --new \
+  --size-gb 32 \
+  --sku Standard_LRS
+
+IP_ADDRESS="$(az vm show \
+  --show-details \
+  --resource-group "$RESOURCE_GROUP" \
+  --name "$VM_NAME" \
+  --query publicIps \
+  --output tsv)"
+
+cat > .lab.env <<EOF
+export RESOURCE_GROUP="$RESOURCE_GROUP"
+export REGION="$REGION"
+export VM_NAME="$VM_NAME"
+export USERNAME="$USERNAME"
+export IP_ADDRESS="$IP_ADDRESS"
+EOF
+
+printf '\nLab connection:\n  source .lab.env\n  ssh %s@%s\n' "$USERNAME" "$IP_ADDRESS"
+Provisioning file purpose
+This complete script creates the Azure resource group plus RHEL VM and separate data disk. It finishes by saving the connection values in .lab.env.
+---
+- name: Patch and apply the STIG-informed storage fix
+  hosts: localhost
+  connection: local
+  become: true
+  gather_facts: true
+
+  tasks:
+    - name: Install available security-related RPM updates
+      ansible.builtin.dnf:
+        name: "*"
+        security: true
+        state: latest
+
+    - name: Create a separate hardened filesystem for temporary data
+      ansible.builtin.include_role:
+        name: redhat.rhel_system_roles.storage
+      vars:
+        storage_pools:
+          - name: vg_stig
+            type: lvm
+            disks:
+              - /dev/disk/azure/scsi1/lun0
+            volumes:
+              - name: lv_tmp
+                size: "8 GiB"
+                fs_type: xfs
+                mount_point: /tmp
+                mount_options: "rw,nosuid,nodev,noexec,relatime"
+                mount_user: root
+                mount_group: root
+                mount_mode: "1777"
+                state: present
+Hardening file purpose
+This complete playbook applies available security-related RPM updates. It also creates the dedicated hardened filesystem for /tmp.
+# RHEL 9 STIG-Informed Storage Remediation Runbook
+
+## Ticket Summary
+
+Separate `/tmp` from the root filesystem on the disposable Azure RHEL lab, apply restrictive mount options, and install available security errata through Ansible.
+
+## Scope
+
+- Host: `nw-rhel-stig-vm`
+- Operating system: Red Hat Enterprise Linux 9
+- Data disk: Azure LUN 0
+- Volume group: `vg_stig`
+- Logical volume: `lv_tmp`
+- Mount point: `/tmp`
+- Filesystem: XFS
+- Mount options: `rw,nosuid,nodev,noexec,relatime`
+
+This is a STIG-informed training change. It does not establish full DISA STIG compliance.
+
+## Pre-Change Evidence
+
+```bash
+findmnt --mountpoint /tmp
+lsblk
+sudo pvs
+sudo vgs
+sudo lvs
+sudo dnf updateinfo list updates security
+```
+
+Expected finding: `/tmp` is not a separate mounted filesystem before remediation.
+
+## Safety Checks
+
+```bash
+ls -l /dev/disk/azure/scsi1/lun0
+readlink -f /dev/disk/azure/scsi1/lun0
+lsblk -f
+```
+
+Do not continue unless Azure LUN 0 is the new empty data disk. Never substitute the OS disk.
+
+## Change
+
+```bash
+ansible-playbook --syntax-check -i "localhost," -c local hardening.yml
+ansible-playbook -i "localhost," -c local hardening.yml
+```
+
+## Post-Change Evidence
+
+```bash
+findmnt --mountpoint /tmp
+stat -c '%a %U %G %n' /tmp
+sudo pvs
+sudo vgs
+sudo lvs vg_stig
+df -hT /tmp
+touch /tmp/tier2-check && rm /tmp/tier2-check
+```
+
+Expected result: `/tmp` is mounted from the `vg_stig` logical volume, reports XFS, includes `nosuid`, `nodev`, and `noexec`, and has mode `1777`.
+
+## Reboot Test
+
+```bash
+sudo reboot
+```
+
+Reconnect and repeat the post-change evidence commands.
+
+## Rollback Warning
+
+Do not remove a mounted filesystem or delete its logical volume. A production rollback requires a maintenance window, data migration, removal of the persistent mount, and top-to-bottom removal of the filesystem, logical volume, volume group, and physical-volume metadata. This disposable lab should normally be rolled back by deleting its Azure resource group.
+
+## Production Mapping
+
+In a production fleet, test the playbook against a nonproduction inventory first, coordinate patch content through the organization's approved content-management process, capture a change record, schedule the reboot, and retain before-and-after evidence.
+
+## Cleanup Decision
+
+Delete the resource group after saving the runbook evidence:
+
+```bash
+az group delete --name nw-rhel-stig-rg
+```
+Runbook file purpose
+This complete runbook records the planned finding plus the safety gate and verification evidence. It also documents rollback boundaries plus cleanup.
+A shell script needs execute permission before macOS can launch it directly. The next command adds that permission to provision.sh.
+Select Terminal from the VS Code menu bar.
+Select New Terminal.
+Make the provisioning script executable by running:
+chmod +x provision.sh
+What does this command do?
+The command adds execute permission to provision.sh. This lets the next step launch the script directly from the project folder.
+The command normally returns without output. Your provisioning script is now executable.
+Permission command failed?
+Confirm that the VS Code terminal opened inside rhel-stig-storage-lab. The Explorer sidebar must show provision.sh in that same folder.
+Ask for help with making the provisioning script executable.
+Before you run the final check, do you expect both tools to print version information from the same Terminal command?
+Verify Homebrew plus Azure CLI by running:
+brew --version && az version
+What does this command prove?
+The first version check must succeed before the second one runs. Seeing both responses proves that Homebrew plus Azure CLI are available in the same shell.
+You should see Homebrew version information followed by Azure CLI version information. Confirm that Azure CLI reports 2.93.0 or later.
+Take a screenshot of your completed Mac setup
+Your Mac is authenticated to Azure. Next up, you'll run the provisioning script to create the RHEL VM plus its empty data disk.
+
+## Step 3: Build the Azure RHEL Lab
+Build the Azure RHEL Lab
+Your Mac is now authenticated to Microsoft Azure. The next goal is a live Red Hat Enterprise Linux 9 server you can reach over SSH.
+The storage fix needs a visible server plus a separate empty managed disk. This keeps the exercise away from the operating-system disk.
+In this step, get ready to:
+Review the fixed resource values in provision.sh.
+Create the Azure lab from the provisioning script.
+Prove the VM's identity plus block-device inventory over SSH.
+What are we doing in this step?
+Review the provisioning plan
+A provisioning script makes cloud setup repeatable. This one uses Azure CLI to fix every resource value before Azure creates anything.
+Select provision.sh in the VS Code Explorer sidebar.
+Confirm the resource group is nw-rhel-stig-rg in eastus.
+Confirm the VM name is nw-rhel-stig-vm.
+Confirm the administrator is azureuser.
+Confirm the image is RedHat:RHEL:9-lvm-gen2:latest.
+Confirm the VM size is Standard_B2s_v2.
+Confirm the script attaches a 32 GiB Standard_LRS disk named nw-rhel-stig-data.
+Confirm the script writes the public IP into .lab.env.
+Why use a separate data disk?
+The storage role later formats the device assigned to the new volume group. A separate empty disk gives that destructive action a controlled target.
+The operating-system disk stays outside the storage change. Positive disk identification becomes your safety gate before remediation.
+Choose the tab that matches your script review.
+✔️ Awesome, I've got everything!
+Keep provision.sh unchanged when every value matches.
+ⓧ I'd like to double check the full code
+Compare your complete provision.sh file with this reference.
+#!/usr/bin/env bash
+set -euo pipefail
+
+RESOURCE_GROUP="nw-rhel-stig-rg"
+REGION="eastus"
+VM_NAME="nw-rhel-stig-vm"
+USERNAME="azureuser"
+IMAGE="RedHat:RHEL:9-lvm-gen2:latest"
+SIZE="Standard_B2s_v2"
+DATA_DISK="nw-rhel-stig-data"
+
+az group create \
+  --name "$RESOURCE_GROUP" \
+  --location "$REGION"
+
+az vm create \
+  --resource-group "$RESOURCE_GROUP" \
+  --name "$VM_NAME" \
+  --image "$IMAGE" \
+  --size "$SIZE" \
+  --admin-username "$USERNAME" \
+  --generate-ssh-keys \
+  --public-ip-sku Standard
+
+az vm disk attach \
+  --resource-group "$RESOURCE_GROUP" \
+  --vm-name "$VM_NAME" \
+  --name "$DATA_DISK" \
+  --new \
+  --size-gb 32 \
+  --sku Standard_LRS
+
+IP_ADDRESS="$(az vm show \
+  --show-details \
+  --resource-group "$RESOURCE_GROUP" \
+  --name "$VM_NAME" \
+  --query publicIps \
+  --output tsv)"
+
+cat > .lab.env <<EOF
+export RESOURCE_GROUP="$RESOURCE_GROUP"
+export REGION="$REGION"
+export VM_NAME="$VM_NAME"
+export USERNAME="$USERNAME"
+export IP_ADDRESS="$IP_ADDRESS"
+EOF
+
+printf '\nLab connection:\n  source .lab.env\n  ssh %s@%s\n' "$USERNAME" "$IP_ADDRESS"
+What does this script create?
+The variable block fixes every project-specific resource value.
+The az group create command creates nw-rhel-stig-rg in eastus.
+The az vm create command creates the RHEL VM.
+Azure adds the public IP for remote access.
+Azure adds the network interface for the VM.
+Azure adds the virtual network for connectivity.
+Azure adds the network security group for traffic rules.
+Azure adds the operating-system disk for RHEL.
+The az vm disk attach command adds the empty data disk.
+The final query stores the public IP in .lab.env.
+Provision the Azure resources
+This action creates billable Azure resources. Your $10 guardrail keeps this disposable lab within the budget you chose.
+Check your budget first
+The RHEL pay-as-you-go VM incurs infrastructure plus software charges while allocated. The managed disks can continue to incur storage charges after VM deallocation.
+Read any cost estimate Azure displays during provisioning.
+Stop the deployment when the estimate exceeds $10.
+Azure can spend a few minutes creating the VM plus its network resources. A quiet terminal during that work does not mean the script has stalled.
+Return to the macOS Terminal where you made provision.sh executable.
+Apply the reviewed provisioning plan by running:
+./provision.sh
+What does this command do?
+The command executes the existing provisioning script from your rhel-stig-storage-lab folder. Each Azure command receives the values you just reviewed.
+The script stops when a provisioning command fails. This prevents later commands from continuing with incomplete cloud resources.
+Wait for the script to return to the terminal prompt.
+Confirm .lab.env appears in the VS Code Explorer sidebar.
+The terminal should end with Lab connection: followed by the source command plus the SSH destination. The new environment file now holds the resource names plus public IP needed for remote access.
+Azure Resource Checkpoint
+Resource group nw-rhel-stig-rg exists in eastus.
+VM nw-rhel-stig-vm runs from RedHat:RHEL:9-lvm-gen2:latest.
+The VM uses size Standard_B2s_v2.
+The VM administrator is azureuser.
+The resource group contains the public IP.
+The resource group contains the network interface.
+The resource group contains the virtual network.
+The resource group contains the network security group.
+The resource group contains the operating-system disk.
+Managed disk nw-rhel-stig-data provides 32 GiB of empty Standard_LRS storage.
+The .lab.env file contains the public IP plus connection values.
+Provisioning stopped early?
+Read the final Azure message to identify which creation command stopped.
+Confirm your Azure account can create resources in eastus.
+Keep Standard_B2s_v2 unchanged until you have confirmed an approved alternative.
+Ask for help with the failed provisioning command before continuing.
+Take a screenshot of the completed provisioning output.
+Verify the VM over SSH
+Remote verification proves that the public IP reaches the intended RHEL host. The same check also exposes the block-device inventory needed for the next safety gate.
+Compare the address in any first-connection host-key prompt with the public IP printed by the script.
+Approve the host key only when it references that address.
+Before you connect, do you expect the block-device list to show one disk or separate operating-system plus data disks?
+Load the lab values plus run the remote verification by entering:
+source .lab.env && ssh "$USERNAME@$IP_ADDRESS" 'cat /etc/redhat-release && lsblk'
+What does this command verify?
+The source .lab.env section loads the resource names plus connection values into your current terminal.
+The ssh section connects to the public IP as azureuser.
+The cat /etc/redhat-release section prints the installed RHEL release.
+The lsblk section lists the VM's block devices.
+You should see a release line naming Red Hat Enterprise Linux 9. Below it, the block-device table should show operating-system storage plus a separate disk of about 32 GiB.
+Your Azure foundation is working. You now have a reachable RHEL server plus the separate disk needed for a safe storage exercise.
+Can't reach the VM?
+Confirm the provisioning script reached its Lab connection: output.
+Confirm .lab.env contains a non-empty IP_ADDRESS value.
+Compare the SSH destination with the public IP printed after provisioning.
+Ask for help diagnosing the connection without changing the VM or network values.
+Take a screenshot of the RHEL release and disk list.
+Your RHEL lab is live plus reachable from your Mac. Next, you'll identify the empty Azure disk and capture the planned /tmp storage finding.
+
+## Step 4: Find the Storage Gap
+Find the Storage Gap
+Your Azure VM is running. You can reach its Red Hat Enterprise Linux server through SSH.
+A busy temporary workload can pressure the operating system when temporary data shares the root filesystem. In this step, you will prepare the VM for Ansible automation. You will then gather evidence before changing its LVM storage layout.
+In this step, get ready to:
+Prepare the VM with the playbook, runbook, and pinned RHEL automation packages.
+Positively identify Azure LUN 0 as the empty 32 GiB data disk.
+Capture baseline evidence showing how /tmp currently uses storage.
+What are we doing in this step?
+Copy the files and install the tools
+The VM needs its own copies of hardening.yml and runbook.md. A separate local terminal lets you transfer them while your existing SSH connection stays open.
+Select Terminal from the VS Code menu bar.
+Select New Terminal to start a local shell in the open rhel-stig-storage-lab workspace.
+Load the saved lab values into this terminal by running:
+source .lab.env
+Why source the environment?
+The command loads USERNAME and IP_ADDRESS from .lab.env. The transfer command can now target the correct VM without retyping its connection details.
+Copy both project files to the VM user's home directory by running:
+scp hardening.yml runbook.md "$USERNAME@$IP_ADDRESS":~
+What does SCP do?
+The scp command transfers both files through the existing SSH connection. The destination symbol places them in /home/azureuser on the VM.
+You should see one transfer line for each file. Both lines should reach 100%.
+Files did not transfer?
+Confirm the local terminal starts inside the rhel-stig-storage-lab workspace. Both file names must be visible in the VS Code Explorer sidebar.
+Confirm USERNAME and IP_ADDRESS were loaded from .lab.env.
+Ask for help with the transfer error.
+The automation packages come from the VM's RHEL repositories. Package metadata can take a minute to load during the first installation.
+Switch back to the terminal that remains connected to nw-rhel-stig-vm through SSH.
+Install the pinned automation packages by running:
+sudo dnf install ansible-core-2.14.18-5.el9 rhel-system-roles-2.4.2-0.1.el9 lvm2-2.03.33-6.el9
+What gets installed?
+Ansible Core 2.14.18-5.el9 runs the local playbook.
+RHEL System Roles 2.4.2-0.1.el9 provides the storage role used by hardening.yml.
+LVM2 2.03.33-6.el9 provides the physical-volume, volume-group, and logical-volume tools.
+Enter y if DNF asks you to confirm the installation.
+Verify the installed package releases by running:
+rpm -q ansible-core rhel-system-roles lvm2
+What does the version check prove?
+The query reads the installed RPM records. It confirms the exact package release before the playbook depends on these tools.
+You should see ansible-core-2.14.18-5.el9.x86_64, rhel-system-roles-2.4.2-0.1.el9.noarch, and lvm2-2.03.33-6.el9.x86_64. The VM now has the exact automation toolchain for this lab.
+Pinned package unavailable?
+Stop if DNF cannot find one of the pinned releases. Do not replace it with an unverified package version.
+Confirm the VM still has repository access. A RHEL pay-as-you-go image normally receives packages through Azure RHUI.
+Ask for help checking the RHEL repositories.
+Prove which disk is safe
+The storage role can format the device listed in storage_pools[].disks. This check deserves extra care because selecting the operating-system disk would destroy the VM.
+This is the fiddly part of the lab. You will match the disk size, its SCSI LUN, its mount state, and its filesystem state before proceeding.
+List the VM's SCSI disks with their LUN coordinates by running:
+lsblk -o NAME,HCTL,SIZE,MOUNTPOINT | grep -i "sd"
+How do you read this output?
+The HCTL column ends with the SCSI LUN number. The row whose mount tree contains / belongs to the operating-system disk.
+The new data disk should have a size of 32G. Its top-level row should have no mount point.
+Display the stable Azure SCSI links by running:
+ls -l /dev/disk/azure/scsi1
+Why use the Azure LUN link?
+Linux device names can change across restarts. The /dev/disk/azure/scsi1/lun0 link consistently identifies the managed disk attached at Azure LUN 0.
+List filesystem identifiers on the VM by running:
+sudo blkid
+What does this filesystem check prove?
+The command reports devices that already contain recognizable filesystem metadata. The device targeted by the LUN 0 link should not appear with a filesystem identifier.
+Match the target of lun0 to the 32G disk in the block-device list.
+Confirm the target device differs from the disk whose partition holds /.
+Confirm the target device has no mounted child partitions.
+Confirm the target device has no filesystem identifier in the filesystem report.
+Stop immediately if any of those checks fail.
+Disk evidence does not line up?
+Do not guess from a device name such as sdc. Compare the LUN link with the HCTL value and the 32G size.
+Leave the playbook untouched if LUN 0 points to the root disk or a device with filesystem metadata.
+Ask for help interpreting the disk map.
+Show that Azure LUN 0 is the empty data disk
+Capture the storage baseline
+A baseline gives you evidence from before the remediation. It also makes the storage limitation visible instead of assuming it exists.
+Before you run the check, do you think /tmp already has its own mounted filesystem?
+Test for a dedicated /tmp mount by running:
+findmnt --mountpoint /tmp
+What does this check test?
+The command searches the active mount table for a filesystem mounted directly at /tmp. A returned mount would identify its source, type, and options.
+You should return to the shell prompt without a separate /tmp mount in the output. That planned shortfall proves /tmp is currently an ordinary directory on the root filesystem.
+Collect the remaining block-device, LVM, and security-update evidence by running:
+lsblk
+sudo pvs
+sudo vgs
+sudo lvs
+sudo dnf updateinfo list updates security
+What does the baseline contain?
+The block-device report preserves the disk layout before the storage role changes LUN 0.
+The pvs, vgs, and lvs reports show the existing LVM state.
+The security-update report lists available security errata before the playbook applies them.
+The operating-system image can already contain its own LVM objects. Your new 32G disk should not appear as a physical volume. The planned vg_stig volume group and lv_tmp logical volume should also be absent.
+Open the VM copy of runbook.md in Vim by running:
+vi runbook.md
+Why record the live output?
+The supplied runbook already names the required pre-change commands. Adding the live output turns that checklist into evidence from this specific VM.
+Press / to start a search in Vim.
+Search for Expected finding.
+Press o to create a new line below the finding.
+Add a heading named Recorded Baseline Evidence.
+Paste the block-device, security-errata, PV, VG, and LV output beneath the heading.
+Add a sentence stating that the /tmp check returned no separate mount.
+Press Esc to leave insert mode.
+Type :wq and press Enter to save the evidence.
+Baseline result looks different?
+Stop if the check returns a separate filesystem mounted at /tmp. Record that result because this lab expects the mount to be absent before remediation.
+Stop if vg_stig or lv_tmp already exists. Those names belong to the storage change in the next step.
+Ask for help interpreting an unexpected baseline.
+What storage gap did the baseline prove?
+You found the planned storage gap. You also captured the safety evidence needed to change the empty data disk with confidence. Next, you will apply the repeatable patch and storage remediation through Ansible.
+
+## Step 5: Patch and Separate `/tmp` with Ansible
+Patch and Separate `/tmp` with Ansible
+Your baseline proved that /tmp shares the root filesystem. A busy temporary workload could consume space needed by RHEL.
+Now you'll use Ansible to install the available security errata through repeatable desired state.
+The storage role from RHEL System Roles creates LVM storage on the verified data disk. It mounts an XFS logical volume at /tmp with restrictive options.
+In this step, get ready to:
+Review how each playbook field contributes to patching or storage remediation.
+Validate the playbook syntax before changing the server.
+Apply the playbook to create the dedicated /tmp filesystem.
+What are we doing in this step?
+Read the playbook from top to bottom
+The playbook has one task for security updates. Its second task describes the complete storage layout that Ansible must maintain.
+Read the play-level settings in the reference below.
+Match the first task to the security errata goal.
+Match the second task to the dedicated /tmp goal.
+Compare the role variables with the verified Azure LUN 0 data disk.
+How does the playbook map to the change?
+The hosts: localhost setting runs the play against the VM itself.
+The become: true setting gives the tasks the privileges required for package updates and storage changes.
+The ansible.builtin.dnf task installs available security-related RPM updates.
+The /dev/disk/azure/scsi1/lun0 value targets the empty data disk that you verified earlier.
+The vg_stig pool becomes the LVM volume group.
+The lv_tmp volume becomes the 8 GiB XFS logical volume.
+The rw,nosuid,nodev,noexec,relatime string defines the persistent mount options.
+The ownership fields assign root as the mount owner.
+The 1777 mode preserves the shared temporary-directory permission pattern.
+✔️ Awesome, I've got everything!
+Great. You can connect each field in hardening.yml to a specific patching or storage outcome.
+ⓧ I'd like to double check the full code
+Here is the complete hardening.yml file on the VM. Compare every line with your copy.
+---
+- name: Patch and apply the STIG-informed storage fix
+  hosts: localhost
+  connection: local
+  become: true
+  gather_facts: true
+
+  tasks:
+    - name: Install available security-related RPM updates
+      ansible.builtin.dnf:
+        name: "*"
+        security: true
+        state: latest
+
+    - name: Create a separate hardened filesystem for temporary data
+      ansible.builtin.include_role:
+        name: redhat.rhel_system_roles.storage
+      vars:
+        storage_pools:
+          - name: vg_stig
+            type: lvm
+            disks:
+              - /dev/disk/azure/scsi1/lun0
+            volumes:
+              - name: lv_tmp
+                size: "8 GiB"
+                fs_type: xfs
+                mount_point: /tmp
+                mount_options: "rw,nosuid,nodev,noexec,relatime"
+                mount_user: root
+                mount_group: root
+                mount_mode: "1777"
+                state: present
+How should the full file read?
+The first task updates security-related RPM packages. The second task passes the verified disk and complete filesystem state to the storage role.
+The role owns the LVM layout and persistent mount. Repeated playbook runs can therefore compare the server with the same desired state.
+Why use the storage role?
+The RHEL storage system role expresses the final layout as desired state. This reduces the risk created by a sequence of one-off storage commands.
+The role creates the volume group when it is absent. It resizes the logical volume when the requested size changes.
+The role also creates the filesystem and manages its persistent mount. One playbook therefore holds the complete storage intent.
+Check the playbook syntax
+A syntax check parses the playbook without applying its tasks. This gives you a safe checkpoint before Ansible touches packages or storage.
+Validate hardening.yml from your existing SSH session by running this command:
+ansible-playbook --syntax-check -i "localhost," -c local hardening.yml
+What does this command check?
+The --syntax-check flag parses the playbook without running its tasks.
+The -i "localhost," argument provides a one-host local inventory.
+The -c local argument keeps execution on the RHEL VM.
+The final argument selects hardening.yml for validation.
+The check should finish without reporting a syntax problem. That result confirms Ansible can parse the playbook before the storage change begins.
+Syntax check did not pass?
+Compare the indentation in your tasks and vars sections with the full-file reference.
+Confirm the role name is redhat.rhel_system_roles.storage.
+Confirm every nested volume field remains beneath volumes.
+Help me diagnose my Ansible syntax check.
+Apply and verify the storage fix
+This run installs available security updates before building the dedicated filesystem. The storage role applies the layout only to the disk path declared in hardening.yml.
+Protect the verified disk
+The playbook initializes the previously verified Azure LUN 0 data disk for LVM. The disk is the empty 32 GiB data disk from your safety check.
+Mounting the new filesystem hides any files already beneath /tmp. This new disposable VM provides the safe environment required for the change.
+The first run can take several minutes while RHEL applies security updates. A quiet task during that work does not mean the SSH session has failed.
+Apply the patching and storage desired state by running this command:
+ansible-playbook -i "localhost," -c local hardening.yml
+What does this playbook run do?
+Ansible installs available security-related RPM updates through the DNF task.
+The storage role initializes the verified data disk for vg_stig.
+The role creates lv_tmp with a desired size of 8 GiB.
+The role formats the logical volume as XFS.
+The role persistently mounts the filesystem at /tmp with the declared permissions and options.
+Ansible should complete the patching task and the storage-role task successfully. The recap should confirm that the server changed during this first application.
+Playbook run stopped?
+Read the failed task name to identify whether the package task or storage task stopped.
+Stop immediately if a storage message references any device other than /dev/disk/azure/scsi1/lun0.
+Confirm the installed role path contains the redhat.rhel_system_roles.storage role.
+Help me troubleshoot the failed playbook task.
+Before you inspect the result, which new filesystem source do you expect /tmp to use?
+Collect the post-change mount and LVM evidence by running these commands:
+findmnt --mountpoint /tmp
+stat -c '%a %U %G %n' /tmp
+sudo pvs
+sudo vgs
+sudo lvs vg_stig
+df -hT /tmp
+What does this evidence prove?
+The findmnt result identifies the dedicated source and active mount options for /tmp.
+The stat result reports the mount-point mode and ownership.
+The pvs result identifies the physical volume beneath the storage layout.
+The vgs result identifies vg_stig as the volume group.
+The lvs result identifies lv_tmp as the logical volume.
+The df result confirms that the mounted filesystem uses XFS.
+You should see /tmp backed by vg_stig and lv_tmp. Its mount options should include nosuid, nodev, and noexec.
+The permission check should report mode 1777 with owner root and group root. The LVM output should identify an 8 GiB logical volume.
+Take a screenshot of the dedicated `/tmp` mount and LVM evidence.
+Dedicated mount missing?
+Confirm the first playbook run completed the storage-role task.
+Check that the declared mount point remains /tmp.
+Check that the logical volume name remains lv_tmp.
+Help me verify the dedicated mount.
+Idempotency means repeated runs keep the server at the declared state without recreating storage that already matches.
+Before you run the playbook again, do you expect the existing volume group and logical volume to require another storage change?
+Test the playbook's desired-state behavior by running it a second time:
+ansible-playbook -i "localhost," -c local hardening.yml
+What does the second run test?
+The second run compares the live server with the same playbook. Matching storage should remain in place without unnecessary recreation or resizing.
+The update task also checks for any remaining applicable security errata. The recap records whether Ansible needed to make another change.
+The second recap should show no unnecessary storage changes. That result demonstrates repeatable desired-state automation for the dedicated /tmp filesystem.
+Storage changes on every run?
+Review the storage task that Ansible reports as changed.
+Compare the live mount options with rw,nosuid,nodev,noexec,relatime.
+Compare the logical-volume size with 8 GiB.
+Help me investigate repeated storage changes.
+What did the second playbook run prove about the storage configuration?
+That is the storage remediation complete. Next, you'll reboot the VM and prove the hardened /tmp mount returns automatically.
+
+## Step 6: Prove the Fix Survives a Reboot
+Prove the Fix Survives a Reboot
+The Ansible playbook applied security errata to your RHEL server. It also placed /tmp on a dedicated XFS logical volume.
+A storage change becomes operational evidence only after the server boots cleanly. This step proves the filesystem returns automatically with its permissions and restrictive options intact.
+In this step, get ready to:
+Confirm the hardened /tmp mount returns after a VM reboot.
+Validate the filesystem with a harmless file test and storage checks.
+Complete the Tier 2 runbook with reboot-tested evidence.
+What are we doing in this step?
+Test automatic recovery
+A remote reboot briefly closes your SSH session. That interruption is expected while the VM restarts from its persistent configuration.
+Restart the connected RHEL VM by running this command:
+sudo reboot
+What does this command do?
+The command asks RHEL to restart immediately. Your SSH connection closes as the operating system shuts down.
+The restart can take a few minutes. A short connection failure during that time means the VM is still starting.
+Wait a few minutes for the VM to restart.
+Reconnect through SSH by repeating the connection command from earlier.
+Before you run the checks, do you expect the dedicated mount to return with the same source and permissions?
+Check the returning mount and its permissions by running:
+findmnt --mountpoint /tmp
+stat -c '%a %U %G %n' /tmp
+What do these checks prove?
+The findmnt output identifies the filesystem mounted at /tmp. It also displays the active mount options.
+The stat output displays the mode and ownership of /tmp.
+You should see a source associated with vg_stig and lv_tmp. The options should include nosuid, nodev, and noexec.
+The permission check should report 1777 root root /tmp. That output proves the hardened mount returned from persistent configuration.
+Unable to reconnect or missing the mount?
+If SSH cannot connect yet, wait another minute before repeating the earlier connection command. The operating system may still be starting.
+If the mount is missing, stop before changing the storage. Compare hardening.yml with the desired state you applied in the previous step.
+Use your visible output when you ask for help diagnosing the persistent mount.
+Take a screenshot of the rebooted `/tmp` evidence.
+Validate the rebooted storage stack
+Restrictive mount options still allow ordinary temporary-file operations. A harmless create-and-remove test confirms that applications can use the hardened filesystem.
+Create and remove the harmless test file by running:
+touch /tmp/tier2-check && rm /tmp/tier2-check
+What does this test prove?
+The touch command confirms that a normal user can create a temporary file.
+The rm command removes the file immediately after creation succeeds.
+You should return to the prompt without an error. The test file should no longer exist in /tmp.
+Inspect the surviving filesystem and LVM state by running:
+sudo pvs
+sudo vgs
+sudo lvs vg_stig
+df -hT /tmp
+What does this evidence cover?
+The pvs output confirms that the verified data disk remains an LVM physical volume.
+The vgs output confirms that vg_stig is active after the reboot.
+The lvs output confirms that lv_tmp remains available at 8 GiB.
+The df output confirms that /tmp uses XFS.
+You should see the physical volume assigned to vg_stig. You should also see the active lv_tmp logical volume at 8 GiB.
+That is the hard part proven. Your storage stack has survived a reboot without losing its mount or usable capacity.
+Did a storage check fail?
+A failed file test can indicate incorrect ownership or permissions on /tmp. Compare the earlier permission output with the required root ownership and mode 1777.
+If the volume group is inactive, avoid creating or formatting storage. Ask for help interpreting the rebooted LVM evidence.
+Finish the Tier 2 runbook
+Reboot evidence becomes useful when another administrator can reproduce the checks. Your runbook ties the baseline finding to the applied change and the verified result.
+Keep the compliance claim precise
+This exercise demonstrates one STIG-informed storage remediation. Full DISA STIG compliance requires assessment against the complete applicable profile.
+The production mapping records the need for an approved fleet process. Red Hat Satellite can support remote compliance audits across multiple systems.
+Switch back to runbook.md in VS Code.
+Update the runbook with your post-change evidence and reboot result.
+✔️ Awesome, I've got everything!
+Your runbook now records the baseline finding, safety checks, change commands, reboot evidence, rollback warning, production mapping, compliance limitation, and cleanup decision.
+ⓧ I'd like to double check the full code
+Compare your runbook.md with this complete reference.
+# RHEL 9 STIG-Informed Storage Remediation Runbook
+
+## Ticket Summary
+
+Separate `/tmp` from the root filesystem on the disposable Azure RHEL lab, apply restrictive mount options, and install available security errata through Ansible.
+
+## Scope
+
+- Host: `nw-rhel-stig-vm`
+- Operating system: Red Hat Enterprise Linux 9
+- Data disk: Azure LUN 0
+- Volume group: `vg_stig`
+- Logical volume: `lv_tmp`
+- Mount point: `/tmp`
+- Filesystem: XFS
+- Mount options: `rw,nosuid,nodev,noexec,relatime`
+
+This is a STIG-informed training change. It does not establish full DISA STIG compliance.
+
+## Pre-Change Evidence
+
+```bash
+findmnt --mountpoint /tmp
+lsblk
+sudo pvs
+sudo vgs
+sudo lvs
+sudo dnf updateinfo list updates security
+```
+
+Expected finding: `/tmp` is not a separate mounted filesystem before remediation.
+
+## Safety Checks
+
+```bash
+ls -l /dev/disk/azure/scsi1/lun0
+readlink -f /dev/disk/azure/scsi1/lun0
+lsblk -f
+```
+
+Do not continue unless Azure LUN 0 is the new empty data disk. Never substitute the OS disk.
+
+## Change
+
+```bash
+ansible-playbook --syntax-check -i "localhost," -c local hardening.yml
+ansible-playbook -i "localhost," -c local hardening.yml
+```
+
+## Post-Change Evidence
+
+```bash
+findmnt --mountpoint /tmp
+stat -c '%a %U %G %n' /tmp
+sudo pvs
+sudo vgs
+sudo lvs vg_stig
+df -hT /tmp
+touch /tmp/tier2-check && rm /tmp/tier2-check
+```
+
+Expected result: `/tmp` is mounted from the `vg_stig` logical volume, reports XFS, includes `nosuid`, `nodev`, and `noexec`, and has mode `1777`.
+
+## Reboot Test
+
+```bash
+sudo reboot
+```
+
+Reconnect and repeat the post-change evidence commands.
+
+## Rollback Warning
+
+Do not remove a mounted filesystem or delete its logical volume. A production rollback requires a maintenance window, data migration, removal of the persistent mount, and top-to-bottom removal of the filesystem, logical volume, volume group, and physical-volume metadata. This disposable lab should normally be rolled back by deleting its Azure resource group.
+
+## Production Mapping
+
+In a production fleet, test the playbook against a nonproduction inventory first, coordinate patch content through the organization's approved content-management process, capture a change record, schedule the reboot, and retain before-and-after evidence.
+
+## Cleanup Decision
+
+Delete the resource group after saving the runbook evidence:
+
+```bash
+az group delete --name nw-rhel-stig-rg
+```
+Save runbook.md.
+Before the final check, which details would convince another administrator that the hardened mount survived intact?
+Run the final reboot verification with these commands:
+findmnt --mountpoint /tmp
+stat -c '%a %U %G %n' /tmp
+What does the final check confirm?
+The first command confirms that the dedicated logical volume remains mounted at /tmp with its restrictive options. The second confirms root ownership and mode 1777.
+You should see the vg_stig logical volume mounted at /tmp. Its options should still include nosuid, nodev, and noexec.
+The permission output should remain 1777 root root /tmp. Your completed runbook now contains reboot-tested operational evidence.
+Does the final evidence differ?
+A changed source or missing option means the persistent state needs investigation before handover. Keep the current storage intact while you compare the output with hardening.yml.
+Use the final command output when you ask for help comparing the hardened mount evidence.
+What proves the storage fix survived the reboot?
+
+## Secret mission
+Grow the Hardened Volume
+Your hardened `/tmp` filesystem is working at 8 GiB. In this mission, you will increase its desired size to 12 GiB through Ansible and prove that the live XFS filesystem grows without losing its security settings.
+Your hardened /tmp filesystem now survives a reboot. How would you expand it when temporary workloads outgrow 8 GiB?
+This mission uses Ansible desired state to grow the existing LVM logical volume. The mounted XFS filesystem stays available with its existing security settings.
+In this secret mission, get ready to:
+Confirm that vg_stig has enough free space for the expansion.
+Increase the desired size of lv_tmp from 8 GiB to 12 GiB.
+Prove that the logical volume grew while the hardened mount remained active.
+Why use desired state for live growth?
+The RHEL storage system role compares the requested size with the existing logical volume. It expands the logical volume when the requested size is larger.
+The role also grows the existing filesystem. This keeps the persistent mount under the same playbook that created it.
+A production resize still needs capacity checks plus current backups. Your disposable lab provides a safe place to practise that workflow.
+Confirm free space and capture the baseline
+The requested increase needs 4 GiB of free capacity inside vg_stig. The baseline gives you evidence that the logical volume was smaller before the change.
+Before you run the check, consider whether the 32 GiB data disk leaves enough room after the existing 8 GiB allocation.
+Check the free capacity and capture the current storage state by running these commands:
+vgs vg_stig
+sudo lvs vg_stig && df -hT /tmp
+findmnt --mountpoint /tmp
+What do these checks prove?
+The vgs vg_stig command reports the volume group's total capacity plus its unallocated space.
+The logical-volume report records the current size of lv_tmp.
+The filesystem report records the capacity currently available through /tmp.
+The mount report records the active source plus the restrictive mount options.
+You should see more than 4 GiB free in vg_stig. The logical volume should still report 8 GiB before the resize.
+Stop if the capacity check fails
+Do not continue when the volume group has less than 4 GiB free. The playbook must never be used to substitute another disk for the verified Azure LUN 0 device.
+Return to runbook.md from earlier.
+Add a Secret Mission resize evidence section.
+Paste the current logical-volume output under a pre-resize label.
+Paste the current filesystem output below the logical-volume evidence.
+Paste the current mount output below the filesystem evidence.
+Increase the desired volume size
+The playbook already describes the disk layout plus the hardened mount. You only need to increase the storage value that controls the capacity of lv_tmp.
+In hardening.yml, find this line inside the lv_tmp volume definition:
+size: "8 GiB"
+What does this value control?
+The size field declares the desired logical-volume capacity. The storage role compares this value with the live LVM state.
+Replace the current size line with this larger desired value:
+size: "12 GiB"
+What changes after this edit?
+The new desired state asks the role to add 4 GiB to lv_tmp. The surrounding filesystem plus mount settings remain unchanged.
+The task label should describe the new purpose when you review the playbook later. Updating that label does not change the storage operation.
+In hardening.yml, find the current storage task label:
+- name: Create a separate hardened filesystem for temporary data
+Why update the task label?
+Ansible prints task labels while a playbook runs. A precise label makes the resize operation easier to recognise in the terminal recap.
+Replace the current task label with this resize-specific label:
+- name: Grow the separate hardened filesystem for temporary data
+What stays the same?
+The task still uses the same storage role. Only its human-readable description changes.
+Save hardening.yml.
+Validate the completed playbook by running this syntax check:
+ansible-playbook --syntax-check -i "localhost," -c local hardening.yml
+What does this command check?
+The syntax check parses the playbook without applying the resize. A successful result confirms that the YAML structure remains valid.
+Syntax check failing?
+Confirm that the new size line remains aligned with fs_type.
+Confirm that both double quotes remain around 12 GiB.
+Confirm that you are running the command from the folder containing hardening.yml.
+Help me diagnose my playbook syntax failure.
+Before you apply the playbook, consider whether the storage role expands the existing filesystem or rebuilds the disk layout.
+Apply the larger desired state by running this command:
+ansible-playbook -i "localhost," -c local hardening.yml
+What happens during the resize?
+The security-update task checks for any remaining security-related RPM updates. The storage role then expands the existing logical volume to match the requested size.
+The role grows the live XFS filesystem on that logical volume. The same persistent mount definition keeps /tmp attached with its restrictive options.
+The successful recap should contain no failed task. Your VM remains available throughout the live growth.
+Resize task failing?
+Recheck the free-space result from vg_stig.
+Confirm that the playbook still points to /dev/disk/azure/scsi1/lun0.
+Confirm that only the verified Azure LUN 0 disk remains listed under disks.
+Help me debug the failed LVM and XFS growth.
+Prove the live filesystem grew
+The playbook recap confirms that Ansible finished. Storage evidence now needs to prove that both layers reached the larger capacity.
+Before you check, consider whether the logical volume and mounted filesystem should report the same new target size.
+Compare the logical volume with the live filesystem by running:
+sudo lvs vg_stig && df -hT /tmp
+What should the size reports show?
+The logical-volume report should show lv_tmp at 12 GiB. The filesystem report should show the larger XFS capacity mounted at /tmp.
+Confirm that the hardened mount remains active by running:
+findmnt --mountpoint /tmp
+What should the mount report retain?
+The source should still point to the logical volume in vg_stig. The options should still include nosuid, nodev, and noexec.
+The playbook also retains the configured root ownership plus mode 1777. Those values remain part of the same desired-state definition.
+You completed the live growth. The logical volume and XFS filesystem now provide 12 GiB while the hardened /tmp mount remains active.
+Return to the Secret Mission resize evidence section in runbook.md.
+Paste the new logical-volume output under a post-resize label.
+Paste the new filesystem output below the logical-volume evidence.
+Paste the new mount output below the filesystem evidence.
+Save runbook.md.
+✔️ Awesome, I've got everything!
+Your playbook now declares a 12 GiB logical volume. Your runbook records evidence from before and after the live XFS growth.
+Confirm that you saved hardening.yml.
+Confirm that you saved runbook.md.
+ⓧ I'd like to double check the full code
+Compare your complete hardening.yml file with this final Secret Mission version.
+---
+- name: Patch and apply the STIG-informed storage fix
+  hosts: localhost
+  connection: local
+  become: true
+  gather_facts: true
+
+  tasks:
+    - name: Install available security-related RPM updates
+      ansible.builtin.dnf:
+        name: "*"
+        security: true
+        state: latest
+
+    - name: Grow the separate hardened filesystem for temporary data
+      ansible.builtin.include_role:
+        name: redhat.rhel_system_roles.storage
+      vars:
+        storage_pools:
+          - name: vg_stig
+            type: lvm
+            disks:
+              - /dev/disk/azure/scsi1/lun0
+            volumes:
+              - name: lv_tmp
+                size: "12 GiB"
+                fs_type: xfs
+                mount_point: /tmp
+                mount_options: "rw,nosuid,nodev,noexec,relatime"
+                mount_user: root
+                mount_group: root
+                mount_mode: "1777"
+                state: present
+What should you compare?
+Confirm that the storage task label describes growth.
+Confirm that lv_tmp requests 12 GiB.
+Confirm that the Azure LUN 0 path remains unchanged.
+Confirm that the filesystem plus mount options still match the reboot-tested configuration.
+Take a screenshot showing the 12 GiB logical volume and the larger XFS `/tmp` filesystem.
+How did the Ansible size change grow `/tmp` while preserving its mount settings?
+
+## Mission accomplished
+Nice Work!
+You did it. Your disposable Azure RHEL 9 operations lab now turns a storage finding into a repeatable Ansible fix.
+You've learned how to:
+Build a disposable Azure lab where a RHEL 9 VM uses a positively identified 32 GiB data disk for safe storage practice.
+Use Ansible desired state to apply security errata. Create an LVM-backed XFS filesystem for /tmp with restrictive mount options. Set mode 1777 through the same playbook.
+Produce a Tier 2 runbook with baseline evidence through reboot verification. Include disk safety checks plus rollback guidance for a practical handover.
+Secret Mission: Grow the live logical volume from 8 GiB to 12 GiB through Ansible. Confirm that XFS expands with it while the persistent mount retains its restrictive options.
+Ready to quiz yourself?
+
+## Before you go
+Clean Up Your Resources
+Your resources in Microsoft Azure can continue to incur charges while they remain allocated. Decide whether to keep them running, pause the virtual machine, or delete the resource group.
+Cost warning
+The PAYG RHEL virtual machine carries an infrastructure fee. It also carries a software fee while allocated.
+The 32 GiB managed disk can continue to incur storage charges after the VM is deallocated.
+Choose Pause or Delete if you have finished the lab.
+Delete the resource group immediately if Azure shows an estimate above your $10 budget.
+Resources you used:
+Azure resource group nw-rhel-stig-rg in eastus.
+RHEL 9 VM nw-rhel-stig-vm.
+Public IP used for the SSH connection.
+Network interface attached to the VM.
+Virtual network used by the lab.
+Network security group protecting the VM.
+Operating-system disk for the RHEL 9 VM.
+32 GiB Standard_LRS data disk nw-rhel-stig-data.
+Keep everything running
+No action needed. Choose this if you are continuing the lab immediately.
+Leave nw-rhel-stig-rg allocated in Azure.
+Keep your completed runbook.md evidence available for future reference.
+Expect the VM infrastructure fee to continue.
+Expect the RHEL software fee to continue.
+Expect managed-disk storage charges to continue.
+Pause - I'll come back to this later
+Deallocate the VM to stop allocated-core charges. Your disks remain in Azure for the next session.
+End your current SSH connection.
+Switch back to the macOS Terminal session from earlier where .lab.env is loaded.
+Deallocate nw-rhel-stig-vm by running this command:
+az vm deallocate --resource-group "$RESOURCE_GROUP" --name "$VM_NAME"
+What does this command do?
+The az vm deallocate command releases the VM's compute allocation.
+The --resource-group "$RESOURCE_GROUP" argument targets the resource group loaded from .lab.env.
+The --name "$VM_NAME" argument targets nw-rhel-stig-vm.
+Wait for the command to return to the terminal prompt.
+The VM reaches Stopped (Deallocated). Managed-disk storage charges can remain.
+Deallocation blocked?
+Confirm that Azure CLI remains signed in within the macOS Terminal session from earlier.
+Confirm that your Azure account can manage nw-rhel-stig-rg.
+Help me diagnose why Azure rejected the VM deallocation command.
+Delete - I don't want to use this again
+Deleting the resource group is irreversible. Your runbook can outlive the lab when you save it outside the VM first.
+Azure removes several linked resources during this cleanup. A busy terminal while deletion runs is expected.
+Save a copy of the completed runbook.md evidence outside the VM.
+End your current SSH connection.
+Switch back to the macOS Terminal session from earlier where .lab.env is loaded.
+Prepare to confirm nw-rhel-stig-rg when Azure prompts you.
+Delete the entire resource group by running this command:
+az group delete --name "$RESOURCE_GROUP"
+What does this command do?
+The az group delete command permanently deletes the selected resource group.
+This single deletion removes every Azure resource listed above. The deletion cannot be reversed.
+Wait for the deletion command to return to the terminal prompt.
+Check whether the resource group still exists by running this command:
+az group exists --name "$RESOURCE_GROUP"
+What does this command do?
+The az group exists command checks whether the named resource group remains in your Azure account.
+You'll see false after Azure finishes deleting nw-rhel-stig-rg. Your billable lab resources are now removed.
+Still seeing the resource group?
+Wait for the deletion request to finish before running the existence check again.
+Confirm that the Terminal session still contains the correct RESOURCE_GROUP value from .lab.env.
+Help me work out why my Azure resource group still exists.
+What were the key tools and concepts you learnt in this project?
+How long did it take you to complete this project?
+Thanks for doing this project!

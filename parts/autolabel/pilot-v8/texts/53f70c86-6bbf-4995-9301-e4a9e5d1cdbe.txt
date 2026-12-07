@@ -1,0 +1,2232 @@
+# Launch a Telecom Status Dashboard
+
+## Intro
+30 Second Summary
+Service issues become business questions the moment customers lose access. Leaders need a clear view of what is affected before they can decide what to do next.
+In this project, you will build a simulated telecom service-status dashboard for mobile, fixed broadband, and enterprise connectivity. A public deployment with AWS Amplify gives you evidence in Amazon CloudWatch for an architecture recommendation.
+What You'll Build
+You will open a public HTTPS dashboard that shows three telecom services, one simulated incident, and a timestamp you can refresh in front of a stakeholder.
+By the end of this project, you'll have:
+A public telecom dashboard where you can view three service cards and refresh the timestamp in your browser.
+An architecture decision brief that turns observations about requests, responsiveness, and caching into a Pilot only recommendation using the AWS Well-Architected pillars.
+Secret Mission: Add a commercial impact calculator that converts affected customers and a fictional revenue assumption into an estimated impact per minute.
+Are there any prerequisites?
+You need a Windows 10 or Windows 11 device with internet access, an email address or supported social login, a phone for verification if requested, and access to a payment card if AWS requests one.
+No coding experience is required because the guide covers Visual Studio Code setup and AWS account access from the start.
+
+## Step 1: Before We Start
+Before We Start
+Before the hands-on work begins, lock in what your simulated telecom service-status dashboard will show. Connect it to the leadership decision that architecture-decision-brief.md will support.
+What are we doing in this project?
+
+## Step 2: Set Up Your AWS Workspace
+Set Up Your AWS Workspace
+Your dashboard starts as files on Windows. Visual Studio Code gives you a place to create them in the next step.
+Publishing later requires protected access to the AWS Management Console. You will add multi-factor authentication before checking AWS Amplify access.
+In this step, get ready to:
+Verify that Visual Studio Code is available from PowerShell.
+Prepare access to the AWS Management Console.
+Confirm secure access to AWS Amplify.
+What are we doing in this step?
+Verify Visual Studio Code in PowerShell
+PowerShell can confirm whether Windows can find your editor from a terminal session. A version response proves the command-line connection is ready.
+Press the Windows key to open Windows search.
+Type PowerShell.
+Press Enter to open PowerShell.
+Check whether Windows can find Visual Studio Code by running this command:
+code --version
+What does this command do?
+This command asks Visual Studio Code to print its installed version details. A response confirms that PowerShell can reach the editor through PATH.
+You will either see version details or learn that the command is unavailable. Choose the tab that matches your result.
+✔️ I see version details
+Your editor is ready for the dashboard files. PowerShell can now reach Visual Studio Code.
+ⓧ The command is not recognized
+The missing command means Visual Studio Code needs the Windows User setup installer. This installer is recommended for most Windows users.
+The installer uses a setup wizard. Keep its default options with Add to PATH selected.
+Open the official Visual Studio Code Windows setup guide.
+Choose the User setup installer from the guide.
+Run the downloaded installer.
+Keep the default installation options.
+Select Add to PATH when the installer offers that option.
+Complete the installation.
+Why reopen PowerShell?
+PowerShell reads PATH when a new session starts. Reopening it lets the terminal pick up the installer change.
+Close the PowerShell window from your first check.
+Press the Windows key to open Windows search.
+Type PowerShell.
+Press Enter to open a new PowerShell window.
+Check the installation again by running this command:
+code --version
+What does this command do?
+This second check tests the updated PATH in a fresh PowerShell session. Version details confirm that the installer change worked.
+You should now see Visual Studio Code version details in PowerShell.
+Command still unavailable?
+Rerun the User setup installer. Confirm that Add to PATH is selected before the installation finishes.
+Help me troubleshoot why PowerShell cannot find Visual Studio Code after User setup.
+Sign in to the AWS Management Console
+The AWS Management Console is the browser workspace for your cloud account. Microsoft Edge gives you access to its signup flow or its existing sign-in flow.
+Press the Windows key to open Windows search.
+Type Microsoft Edge.
+Press Enter to open Microsoft Edge.
+Search for AWS Management Console from the address bar.
+Select the official AWS result for the AWS Management Console.
+✔️ I already have AWS access
+Your existing account gives you the access this project needs. Reusing it avoids creating another cloud account.
+Sign in with your existing AWS account.
+Confirm that the AWS Management Console home page loads.
+You should see the AWS Management Console without an access error.
+ⓧ I need AWS access
+The new AWS signup includes AWS Amplify in its Free Tier service catalog. Keep the account on the free signup option throughout this project.
+Return to the Microsoft Edge address bar.
+Search for Sign up for AWS (new).
+Select the official AWS signup result.
+Remain on the Free Tier option.
+Choose email or a supported social login.
+Complete the requested login verification.
+Enter your contact details when requested.
+Payment verification can feel like a purchase step. It verifies the account while you remain on the Free Tier signup path.
+Complete payment verification if AWS requests it.
+Complete phone verification if AWS requests it.
+Sign in to the AWS Management Console after account provisioning finishes.
+You should see the AWS Management Console home page, which proves your account is ready.
+Secure access to AWS Amplify
+Multi-factor authentication requires a second proof when you sign in. This extra check protects access if someone learns your password.
+AWS keeps this control under AWS Settings, so the route can take a moment to spot. Register one supported method before checking AWS Amplify.
+Open AWS Settings from the account menu.
+Find Manage security and sign-in.
+Select Register device.
+Register an authenticator or security key.
+Complete the registration prompts.
+You should see the registered method in your security settings. Your AWS access now has multi-factor authentication protection.
+Return to the AWS Management Console in Microsoft Edge.
+Type AWS Amplify into the console search field.
+Select the AWS Amplify result.
+You should see AWS Amplify open without an access error. Opening this page does not create an app or deploy a resource.
+What did this check prove?
+Your account can reach the managed hosting service used later in the project. You have confirmed access without creating the telecom dashboard app.
+Press the Windows key to open Windows search.
+Type PowerShell.
+Press Enter to open a new PowerShell window.
+Before you run the final editor check, do you expect PowerShell to print version details?
+Confirm the editor connection by running this command:
+code --version
+What does this command do?
+This final command checks Visual Studio Code from a fresh PowerShell window. Version details prove that the editor remains available through PATH.
+You should see Visual Studio Code version details in PowerShell.
+Switch back to Microsoft Edge.
+Return to AWS Amplify in the AWS Management Console.
+You should see AWS Amplify without an access error. Together, these checks prove that your editor and protected AWS workspace are ready.
+Take a screenshot of the AWS Amplify landing page without account details.
+How did you verify that Visual Studio Code is available from PowerShell?
+That clears the setup hurdle: your secure workspace can now support the project. Next, you will build the local telecom service-status dashboard.
+
+## Step 3: Build the Local Telecom Dashboard
+Build the Local Telecom Dashboard
+Your secure AWS workspace is ready. Now you need a dashboard that turns simulated telecom status data into something a stakeholder can read.
+You will build a static web application with HTML, CSS, and JavaScript in Visual Studio Code. The browser address will also reveal the reach of a file stored on your Windows computer.
+In this step, get ready to:
+Create the telecom-status-dashboard folder with three project files.
+Build the dashboard structure, design, and timestamp interaction.
+Test the dashboard in Microsoft Edge and inspect its local address.
+What are we doing in this step?
+Create the project files
+The project keeps its structure, design, and interaction in separate files. This makes each part easier to update without mixing responsibilities.
+Keep the simulation safe
+Every telecom value in this dashboard is simulated. Keep customer names, production identifiers, credentials, internal addresses, and live incident data out of these files.
+Press the Windows key to open Windows search.
+You should see the Windows search field, which gives you a direct route to your Documents folder.
+Type Documents into Windows search.
+Press Enter to open the folder in Windows Explorer.
+Use the new-folder control above the Windows Explorer file list.
+Enter telecom-status-dashboard as the folder name.
+You should see the new telecom-status-dashboard folder inside Documents.
+Press the Windows key to return to Windows search.
+The search field is ready for the editor you installed in the previous step.
+Type Visual Studio Code into Windows search.
+Press Enter to open Visual Studio Code.
+Use the folder-opening command in Visual Studio Code's top menu.
+Select the telecom-status-dashboard folder inside Documents.
+You should see telecom-status-dashboard at the top of the left sidebar, which proves Visual Studio Code opened the correct folder.
+Use the new-file control at the top of the left sidebar.
+Enter index.html as the first file name.
+The empty index.html file should open in an editor tab.
+Use the new-file control again.
+Enter styles.css as the second file name.
+The left sidebar should now list index.html and styles.css.
+Use the new-file control once more.
+Enter app.js as the third file name.
+You should now see all three project files in the telecom-status-dashboard folder.
+Build and style the dashboard
+The page starts with a small browser-ready shell. You will add each visible section in short slices so every change has an immediate result.
+Select index.html in the Visual Studio Code sidebar.
+Create the browser-ready page shell by pasting this code into the empty file:
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Telecom Service Status</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+  </main>
+
+  <footer>
+    <p>Simulation data for cloud architecture learning. No live network data is used.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
+What does this code do?
+This shell gives the browser a complete HTML document. It also connects the page to styles.css and app.js.
+Save index.html.
+Return to Windows Explorer.
+Right-click index.html inside the telecom-status-dashboard folder.
+Choose Microsoft Edge from the available apps.
+You should see the simulation notice near the bottom of an otherwise plain page, which proves Microsoft Edge loaded index.html.
+Page did not open?
+Confirm that the file ends in .html and sits inside telecom-status-dashboard. Help me open this local HTML file in Microsoft Edge.
+Switch back to index.html in Visual Studio Code.
+Add the dashboard header immediately below the <body> line:
+<header class="hero">
+    <div>
+      <p class="eyebrow">SIMULATED OPERATIONS VIEW</p>
+      <h1>Telecom Service Status</h1>
+      <p class="subtitle">A stakeholder view of availability, incidents, and customer impact.</p>
+    </div>
+    <div class="update-panel">
+      <span>Last refreshed</span>
+      <strong id="updated-at">Waiting for refresh</strong>
+      <button id="refresh-time" type="button">Refresh timestamp</button>
+    </div>
+  </header>
+What does this header show?
+The header states the dashboard's purpose. Its IDs give JavaScript precise targets for the timestamp and button.
+Save index.html.
+Switch back to the local page in Microsoft Edge.
+Refresh the page.
+You should see the Telecom Service Status heading with a Last refreshed panel and a Refresh timestamp button.
+Header missing?
+Check that the header sits between <body> and <main>. Help me place the dashboard header correctly.
+Switch back to index.html.
+Add the service totals between the opening and closing <main> tags:
+<section class="summary-grid" aria-label="Service summary">
+      <article class="summary-card">
+        <span>Services monitored</span>
+        <strong>3</strong>
+      </article>
+      <article class="summary-card">
+        <span>Operational</span>
+        <strong>2</strong>
+      </article>
+      <article class="summary-card warning-card">
+        <span>Active incidents</span>
+        <strong>1</strong>
+      </article>
+    </section>
+What does this summary show?
+The three summary cards turn the simulated service data into totals a stakeholder can scan quickly.
+Save index.html.
+Switch back to Microsoft Edge.
+Refresh the page.
+You should see totals for three monitored services, two operational services, and one active incident.
+Summary totals missing?
+Confirm that the summary section is inside <main>. Help me find a misplaced HTML section.
+Switch back to index.html.
+Add the service portfolio shell below the summary section:
+<section class="services" aria-labelledby="services-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">SERVICE PORTFOLIO</p>
+          <h2 id="services-heading">Current network health</h2>
+        </div>
+        <span class="simulation-badge">Simulation data</span>
+      </div>
+
+      <div class="service-grid">
+      </div>
+    </section>
+What does this section do?
+This section introduces the service portfolio. The empty service-grid container creates a precise location for the service cards.
+Save index.html.
+Switch back to Microsoft Edge.
+Refresh the page.
+You should see Current network health with a Simulation data label beneath the summary totals.
+Portfolio heading missing?
+Check that the services section follows the summary section. Help me check the service section nesting.
+Switch back to index.html.
+Add the Mobile Core and Fixed Broadband cards inside <div class="service-grid">:
+<article class="service-card operational">
+          <div class="card-top">
+            <h3>Mobile Core</h3>
+            <span class="status operational-status">Operational</span>
+          </div>
+          <dl>
+            <div><dt>Availability</dt><dd>99.99%</dd></div>
+            <div><dt>Active incidents</dt><dd>0</dd></div>
+            <div><dt>Customer impact</dt><dd>None</dd></div>
+          </dl>
+        </article>
+
+        <article class="service-card degraded">
+          <div class="card-top">
+            <h3>Fixed Broadband</h3>
+            <span class="status degraded-status">Degraded</span>
+          </div>
+          <dl>
+            <div><dt>Availability</dt><dd>97.82%</dd></div>
+            <div><dt>Active incidents</dt><dd>1</dd></div>
+            <div><dt>Customer impact</dt><dd>Regional</dd></div>
+          </dl>
+        </article>
+What do these cards represent?
+Each card groups a service status with availability, incident count, and customer impact. Fixed Broadband carries the simulated degraded state.
+Save index.html.
+Switch back to Microsoft Edge.
+Refresh the page.
+You should see Mobile Core marked Operational and Fixed Broadband marked Degraded.
+Service cards missing?
+Confirm that both article elements sit inside service-grid. Help me repair the service-card nesting.
+Switch back to index.html.
+Add the Enterprise MPLS card below the Fixed Broadband card:
+<article class="service-card operational">
+          <div class="card-top">
+            <h3>Enterprise MPLS</h3>
+            <span class="status operational-status">Operational</span>
+          </div>
+          <dl>
+            <div><dt>Availability</dt><dd>99.95%</dd></div>
+            <div><dt>Active incidents</dt><dd>0</dd></div>
+            <div><dt>Customer impact</dt><dd>None</dd></div>
+          </dl>
+        </article>
+What does the third card add?
+Enterprise MPLS completes the three-service portfolio. Its operational state also matches the summary count of two operational services.
+Save index.html.
+Switch back to Microsoft Edge.
+Refresh the page.
+You should see all three telecom services under Current network health.
+Third card out of place?
+Check that Enterprise MPLS appears before the closing tag for service-grid. Help me position the Enterprise MPLS card.
+Switch back to index.html.
+Add the simulated incident panel below the services section:
+<section class="incident-panel" aria-labelledby="incident-heading">
+      <div>
+        <p class="eyebrow">ACTIVE INCIDENT</p>
+        <h2 id="incident-heading">Regional authentication delays</h2>
+      </div>
+      <div class="incident-details">
+        <span>Priority: P2</span>
+        <span>Simulated subscribers affected: 1,250</span>
+        <span>Next update: 30 minutes</span>
+      </div>
+    </section>
+What does the incident panel show?
+The panel connects technical severity to simulated subscriber impact and update timing. This gives the dashboard a stakeholder-facing incident summary.
+Save index.html.
+Switch back to Microsoft Edge.
+Refresh the page.
+You should see Regional authentication delays with P2 priority, 1,250 simulated subscribers affected, and a 30-minute update time.
+Incident panel missing?
+Confirm that the incident section sits below the services section and above </main>. Help me place the incident panel correctly.
+The dashboard now contains all its information. CSS turns that plain document into a responsive operations view with clear status colours and spacing.
+Select styles.css in the Visual Studio Code sidebar.
+Create the page foundation by pasting this code into the empty file:
+:root {
+  color-scheme: dark;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: #07111f;
+  color: #eaf2ff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top right, rgba(18, 118, 255, 0.22), transparent 35%),
+    #07111f;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.hero,
+main,
+footer {
+  width: min(1120px, calc(100% - 32px));
+  margin-inline: auto;
+}
+What does this CSS do?
+These rules establish the dark colour palette and consistent sizing. They also keep the page content centred within the browser window.
+Save styles.css.
+Switch back to Microsoft Edge.
+Refresh the page.
+You should see a dark navy background with light text and centred page content.
+Still seeing a white page?
+Check that styles.css is saved beside index.html. Help me check why the stylesheet is not loading.
+Switch back to styles.css.
+Append the hero layout and heading reset after one blank line:
+.hero {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  align-items: flex-end;
+  padding: 56px 0 32px;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: #79b8ff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+What changes in the hero?
+The hero places the dashboard title beside the update panel. The eyebrow rule gives section labels a consistent visual language.
+Save styles.css.
+Switch back to Microsoft Edge.
+Refresh the page.
+You should see the hero content spread across the top with blue uppercase labels.
+Hero still stacked?
+Check that the selector begins with .hero and includes display: flex. Help me compare the hero CSS.
+Switch back to styles.css.
+Append the headline and update-panel styling after one blank line:
+h1 {
+  margin-bottom: 12px;
+  font-size: clamp(2.2rem, 7vw, 4.8rem);
+  line-height: 0.95;
+}
+
+.subtitle {
+  max-width: 650px;
+  margin-bottom: 0;
+  color: #a9bad0;
+  font-size: 1.08rem;
+}
+
+.update-panel {
+  min-width: 235px;
+  padding: 18px;
+  border: 1px solid #244261;
+  border-radius: 16px;
+  background: rgba(12, 30, 51, 0.86);
+}
+What does this styling emphasize?
+The large headline establishes hierarchy. The update panel becomes a separate card for the refresh state.
+Save styles.css.
+Switch back to Microsoft Edge.
+Refresh the page.
+You should see a larger Telecom Service Status heading and a bordered update panel.
+Update panel has no border?
+Confirm that the selector includes the leading full stop in .update-panel. Help me check this class selector.
+Switch back to styles.css.
+Append the update text and button rules after one blank line:
+.update-panel span,
+.update-panel strong {
+  display: block;
+}
+
+.update-panel span {
+  color: #8ca4bf;
+  font-size: 0.82rem;
+}
+
+.update-panel strong {
+  margin: 6px 0 14px;
+}
+
+button {
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 14px;
+  background: #2b88ff;
+  color: white;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+button:hover,
+button:focus-visible {
+  background: #58a2ff;
+}
+What does this block style?
+The timestamp labels stack cleanly inside their panel. The button gains a blue interactive treatment with a visible hover and keyboard-focus state.
+Save styles.css.
+Switch back to Microsoft Edge.
+Refresh the page.
+You should see a blue Refresh timestamp button beneath the current refresh state.
+Button still looks plain?
+Check that the button rule appears after the update-panel rules. Help me find a CSS syntax problem near the button rules.
+Switch back to styles.css.
+Append the grid and shared card surfaces after one blank line:
+.summary-grid,
+.service-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.summary-card,
+.service-card,
+.incident-panel {
+  border: 1px solid #1f3c5b;
+  background: rgba(10, 27, 46, 0.9);
+}
+
+.summary-card {
+  padding: 18px;
+  border-radius: 14px;
+}
+What does the grid do?
+The summary and service areas use three equal columns on wide screens. Shared borders and backgrounds visually connect related dashboard panels.
+Save styles.css.
+Switch back to Microsoft Edge.
+Refresh the page.
+You should see the summary cards and service cards arranged across three columns with dark panel backgrounds.
+Cards still run down the page?
+Confirm that both .summary-grid and .service-grid share the grid rule. Help me check the grid selectors.
+Switch back to styles.css.
+Append the summary typography and service-heading layout after one blank line:
+.summary-card span,
+.summary-card strong {
+  display: block;
+}
+
+.summary-card span {
+  color: #8ca4bf;
+}
+
+.summary-card strong {
+  margin-top: 8px;
+  font-size: 2rem;
+}
+
+.warning-card strong {
+  color: #ffbb55;
+}
+
+.services {
+  padding: 48px 0 24px;
+}
+
+.section-heading,
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+What does this block clarify?
+The larger totals make the summary easier to scan. The active-incident count gains an amber warning colour.
+Save styles.css.
+Switch back to Microsoft Edge.
+Refresh the page.
+You should see larger summary numbers and an amber active-incident total.
+Incident total has no colour?
+Check that the third summary card still has the warning-card class in index.html. Help me match this HTML class to its CSS selector.
+Switch back to styles.css.
+Append the section-heading and badge rules after one blank line:
+.section-heading {
+  margin-bottom: 18px;
+}
+
+.section-heading h2,
+.card-top h3 {
+  margin-bottom: 0;
+}
+
+.simulation-badge,
+.status {
+  border-radius: 999px;
+  padding: 7px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.simulation-badge {
+  background: #193653;
+  color: #9bcaff;
+}
+What do the badges communicate?
+Rounded badges separate short status labels from the surrounding text. The simulation badge keeps the training context visible.
+Save styles.css.
+Switch back to Microsoft Edge.
+Refresh the page.
+You should see the Simulation data label displayed as a rounded blue badge.
+Badge remains plain text?
+Confirm that simulation-badge is spelled the same way in both files. Help me compare the badge class names.
+Switch back to styles.css.
+Append the service-card status rules after one blank line:
+.service-card {
+  padding: 20px;
+  border-radius: 16px;
+  border-top-width: 4px;
+}
+
+.service-card.operational {
+  border-top-color: #34d399;
+}
+
+.service-card.degraded {
+  border-top-color: #f59e0b;
+}
+
+.operational-status {
+  background: rgba(52, 211, 153, 0.14);
+  color: #6ee7b7;
+}
+
+.degraded-status {
+  background: rgba(245, 158, 11, 0.14);
+  color: #fbbf24;
+}
+
+dl {
+  margin: 22px 0 0;
+}
+How do the service states differ?
+Operational services use green accents. The degraded Fixed Broadband service uses amber accents so the exception stands out.
+Save styles.css.
+Switch back to Microsoft Edge.
+Refresh the page.
+You should see green accents on Mobile Core and Enterprise MPLS with amber accents on Fixed Broadband.
+All cards use the same colour?
+Check the operational and degraded classes on each service card. Help me match the status classes to the CSS.
+Switch back to styles.css.
+Append the service detail and incident-panel layout after one blank line:
+dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 0;
+  border-bottom: 1px solid #193653;
+}
+
+dt {
+  color: #8ca4bf;
+}
+
+dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+}
+
+.incident-panel {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 18px 0 36px;
+  padding: 24px;
+  border-left: 5px solid #f59e0b;
+  border-radius: 16px;
+}
+What does this layout improve?
+Each service label sits opposite its value for quick comparison. The incident panel uses an amber edge to carry the warning state into the larger summary.
+Save styles.css.
+Switch back to Microsoft Edge.
+Refresh the page.
+You should see aligned service details and a bordered incident panel with an amber left edge.
+Service values are not aligned?
+Check that the selector is dl div and includes the flex rules. Help me inspect the service detail layout.
+Switch back to styles.css.
+Append the incident-detail and footer rules after one blank line:
+.incident-panel h2 {
+  margin-bottom: 0;
+}
+
+.incident-details {
+  display: grid;
+  gap: 8px;
+  color: #c7d5e6;
+  text-align: right;
+}
+
+footer {
+  padding: 16px 0 36px;
+  color: #7389a2;
+  font-size: 0.9rem;
+}
+What does this block finish?
+The incident metadata forms a compact vertical list. The footer receives a quieter colour so it remains visible without competing with the dashboard.
+Save styles.css.
+Switch back to Microsoft Edge.
+Refresh the page.
+You should see the P2 details aligned on the right and a muted simulation notice at the bottom.
+Incident details remain inline?
+Confirm that the three spans remain inside incident-details in index.html. Help me compare the incident markup and CSS.
+Switch back to styles.css.
+Append the responsive layout rules after one blank line:
+@media (max-width: 760px) {
+  .hero,
+  .incident-panel {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .summary-grid,
+  .service-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .incident-details {
+    text-align: left;
+  }
+}
+What happens on a narrow screen?
+The media query stacks the hero, incident panel, and cards when the browser is narrow. The content remains readable without horizontal crowding.
+Save styles.css.
+Switch back to Microsoft Edge.
+Narrow the browser window below 760 pixels.
+You should see the service cards move into one column and the incident details align left.
+Cards do not stack?
+Check that the media query closes with its final brace. Help me inspect the responsive CSS block.
+The page now looks like a dashboard. JavaScript adds the live interaction that updates the displayed time.
+Select app.js in the Visual Studio Code sidebar.
+Add the timestamp interaction by pasting this code into the empty file:
+const updatedAt = document.querySelector("#updated-at");
+const refreshButton = document.querySelector("#refresh-time");
+
+function showCurrentTime() {
+  const formatter = new Intl.DateTimeFormat("en-GB", {
+    dateStyle: "medium",
+    timeStyle: "short"
+  });
+
+  updatedAt.textContent = formatter.format(new Date());
+}
+
+refreshButton.addEventListener("click", showCurrentTime);
+showCurrentTime();
+What does this code do?
+The updatedAt and refreshButton constants connect JavaScript to the matching HTML elements.
+The showCurrentTime() function formats the current date and time for display.
+The click listener runs the function whenever the learner selects Refresh timestamp.
+Save app.js.
+Switch back to Microsoft Edge.
+Refresh the page.
+You should see a formatted date and time in the update panel instead of Waiting for refresh.
+Timestamp still says Waiting for refresh?
+Confirm that app.js is saved beside index.html. Check that the IDs remain updated-at and refresh-time.
+Help me find why the timestamp script is not updating.
+Use the reference below to compare your three completed files. Each file should match exactly before you perform the final local test.
+✔️ Awesome, I've got everything!
+Great. Double-check that all three files are saved in the telecom-status-dashboard folder.
+ⓧ I'd like to double check the full code
+Compare your completed index.html with this reference.
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Telecom Service Status</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="hero">
+    <div>
+      <p class="eyebrow">SIMULATED OPERATIONS VIEW</p>
+      <h1>Telecom Service Status</h1>
+      <p class="subtitle">A stakeholder view of availability, incidents, and customer impact.</p>
+    </div>
+    <div class="update-panel">
+      <span>Last refreshed</span>
+      <strong id="updated-at">Waiting for refresh</strong>
+      <button id="refresh-time" type="button">Refresh timestamp</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="summary-grid" aria-label="Service summary">
+      <article class="summary-card">
+        <span>Services monitored</span>
+        <strong>3</strong>
+      </article>
+      <article class="summary-card">
+        <span>Operational</span>
+        <strong>2</strong>
+      </article>
+      <article class="summary-card warning-card">
+        <span>Active incidents</span>
+        <strong>1</strong>
+      </article>
+    </section>
+
+    <section class="services" aria-labelledby="services-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">SERVICE PORTFOLIO</p>
+          <h2 id="services-heading">Current network health</h2>
+        </div>
+        <span class="simulation-badge">Simulation data</span>
+      </div>
+
+      <div class="service-grid">
+        <article class="service-card operational">
+          <div class="card-top">
+            <h3>Mobile Core</h3>
+            <span class="status operational-status">Operational</span>
+          </div>
+          <dl>
+            <div><dt>Availability</dt><dd>99.99%</dd></div>
+            <div><dt>Active incidents</dt><dd>0</dd></div>
+            <div><dt>Customer impact</dt><dd>None</dd></div>
+          </dl>
+        </article>
+
+        <article class="service-card degraded">
+          <div class="card-top">
+            <h3>Fixed Broadband</h3>
+            <span class="status degraded-status">Degraded</span>
+          </div>
+          <dl>
+            <div><dt>Availability</dt><dd>97.82%</dd></div>
+            <div><dt>Active incidents</dt><dd>1</dd></div>
+            <div><dt>Customer impact</dt><dd>Regional</dd></div>
+          </dl>
+        </article>
+
+        <article class="service-card operational">
+          <div class="card-top">
+            <h3>Enterprise MPLS</h3>
+            <span class="status operational-status">Operational</span>
+          </div>
+          <dl>
+            <div><dt>Availability</dt><dd>99.95%</dd></div>
+            <div><dt>Active incidents</dt><dd>0</dd></div>
+            <div><dt>Customer impact</dt><dd>None</dd></div>
+          </dl>
+        </article>
+      </div>
+    </section>
+
+    <section class="incident-panel" aria-labelledby="incident-heading">
+      <div>
+        <p class="eyebrow">ACTIVE INCIDENT</p>
+        <h2 id="incident-heading">Regional authentication delays</h2>
+      </div>
+      <div class="incident-details">
+        <span>Priority: P2</span>
+        <span>Simulated subscribers affected: 1,250</span>
+        <span>Next update: 30 minutes</span>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Simulation data for cloud architecture learning. No live network data is used.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
+Compare your completed styles.css with this reference.
+:root {
+  color-scheme: dark;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: #07111f;
+  color: #eaf2ff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top right, rgba(18, 118, 255, 0.22), transparent 35%),
+    #07111f;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.hero,
+main,
+footer {
+  width: min(1120px, calc(100% - 32px));
+  margin-inline: auto;
+}
+
+.hero {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  align-items: flex-end;
+  padding: 56px 0 32px;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: #79b8ff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: 12px;
+  font-size: clamp(2.2rem, 7vw, 4.8rem);
+  line-height: 0.95;
+}
+
+.subtitle {
+  max-width: 650px;
+  margin-bottom: 0;
+  color: #a9bad0;
+  font-size: 1.08rem;
+}
+
+.update-panel {
+  min-width: 235px;
+  padding: 18px;
+  border: 1px solid #244261;
+  border-radius: 16px;
+  background: rgba(12, 30, 51, 0.86);
+}
+
+.update-panel span,
+.update-panel strong {
+  display: block;
+}
+
+.update-panel span {
+  color: #8ca4bf;
+  font-size: 0.82rem;
+}
+
+.update-panel strong {
+  margin: 6px 0 14px;
+}
+
+button {
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 14px;
+  background: #2b88ff;
+  color: white;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+button:hover,
+button:focus-visible {
+  background: #58a2ff;
+}
+
+.summary-grid,
+.service-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.summary-card,
+.service-card,
+.incident-panel {
+  border: 1px solid #1f3c5b;
+  background: rgba(10, 27, 46, 0.9);
+}
+
+.summary-card {
+  padding: 18px;
+  border-radius: 14px;
+}
+
+.summary-card span,
+.summary-card strong {
+  display: block;
+}
+
+.summary-card span {
+  color: #8ca4bf;
+}
+
+.summary-card strong {
+  margin-top: 8px;
+  font-size: 2rem;
+}
+
+.warning-card strong {
+  color: #ffbb55;
+}
+
+.services {
+  padding: 48px 0 24px;
+}
+
+.section-heading,
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.section-heading {
+  margin-bottom: 18px;
+}
+
+.section-heading h2,
+.card-top h3 {
+  margin-bottom: 0;
+}
+
+.simulation-badge,
+.status {
+  border-radius: 999px;
+  padding: 7px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.simulation-badge {
+  background: #193653;
+  color: #9bcaff;
+}
+
+.service-card {
+  padding: 20px;
+  border-radius: 16px;
+  border-top-width: 4px;
+}
+
+.service-card.operational {
+  border-top-color: #34d399;
+}
+
+.service-card.degraded {
+  border-top-color: #f59e0b;
+}
+
+.operational-status {
+  background: rgba(52, 211, 153, 0.14);
+  color: #6ee7b7;
+}
+
+.degraded-status {
+  background: rgba(245, 158, 11, 0.14);
+  color: #fbbf24;
+}
+
+dl {
+  margin: 22px 0 0;
+}
+
+dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 0;
+  border-bottom: 1px solid #193653;
+}
+
+dt {
+  color: #8ca4bf;
+}
+
+dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+}
+
+.incident-panel {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 18px 0 36px;
+  padding: 24px;
+  border-left: 5px solid #f59e0b;
+  border-radius: 16px;
+}
+
+.incident-panel h2 {
+  margin-bottom: 0;
+}
+
+.incident-details {
+  display: grid;
+  gap: 8px;
+  color: #c7d5e6;
+  text-align: right;
+}
+
+footer {
+  padding: 16px 0 36px;
+  color: #7389a2;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 760px) {
+  .hero,
+  .incident-panel {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .summary-grid,
+  .service-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .incident-details {
+    text-align: left;
+  }
+}
+Compare your completed app.js with this reference.
+const updatedAt = document.querySelector("#updated-at");
+const refreshButton = document.querySelector("#refresh-time");
+
+function showCurrentTime() {
+  const formatter = new Intl.DateTimeFormat("en-GB", {
+    dateStyle: "medium",
+    timeStyle: "short"
+  });
+
+  updatedAt.textContent = formatter.format(new Date());
+}
+
+refreshButton.addEventListener("click", showCurrentTime);
+showCurrentTime();
+Test the dashboard and inspect its address
+The final check proves that the dashboard renders its simulated service state and responds to input. It also reveals where the page currently lives.
+Before you test the button, what do you expect the displayed time to do? Hold that prediction for the next click.
+Switch back to the dashboard in Microsoft Edge.
+Select Refresh timestamp.
+You should see the displayed time update, which proves refreshButton triggers showCurrentTime().
+Before you inspect the address, do you expect this page to have a public web address or a local file address? Keep your answer in mind while you check.
+Select the Microsoft Edge address bar.
+Read the beginning of the current address.
+You should see an address beginning with file:///. You should also see Mobile Core, Fixed Broadband, Enterprise MPLS, and the Regional authentication delays incident.
+What does the local address prove?
+The file:/// address points to a file on your Windows computer. Stakeholders on other devices cannot reach this local copy.
+Timestamp does not change?
+Refresh the browser once to load the latest saved JavaScript. Check that the button ID remains refresh-time.
+Help me debug the Refresh timestamp interaction.
+Take a screenshot of the working local telecom dashboard.
+What limitation does the local file address reveal?
+That is your first working telecom dashboard. Next, you will package these files so the same dashboard can move beyond your Windows computer.
+
+## Step 4: Publish the Dashboard with AWS Amplify
+Publish the Dashboard with AWS Amplify
+Your telecom dashboard now works in Microsoft Edge from your Windows Documents folder. Its file:/// address keeps it tied to your laptop.
+AWS Amplify turns those files into a public HTTPS workload without a server or Git repository. Stakeholders can then open the same dashboard from an internet-connected browser.
+In this step, get ready to:
+Package the dashboard files inside telecom-status-dashboard.zip.
+Deploy the archive as the telecom-service-status AWS Amplify app.
+Verify the published dashboard at its dashboard URL.
+What are we doing in this step?
+Package the dashboard files
+A deployment archive bundles the three dashboard files for manual upload. AWS Amplify reads the archive's top level as the website's starting point.
+Open Windows Explorer from the folder icon on the Windows taskbar.
+Select Documents in the left navigation.
+Open telecom-status-dashboard.
+Select index.html, styles.css, and app.js.
+Create a ZIP archive from the selected files with Windows Explorer's built-in ZIP action.
+Name the archive telecom-status-dashboard.zip.
+Open telecom-status-dashboard.zip.
+You should see index.html, styles.css, and app.js immediately when the archive opens. This proves the files are at the archive's top level.
+Files inside another folder?
+Deleting the first ZIP only removes the faulty package. Your three source files remain safe inside telecom-status-dashboard.
+Close telecom-status-dashboard.zip.
+Delete only telecom-status-dashboard.zip.
+Reselect the three source files inside telecom-status-dashboard.
+Recreate telecom-status-dashboard.zip with Windows Explorer's built-in ZIP action.
+Help me package these dashboard files at the top level of a ZIP archive in Windows Explorer.
+Take a screenshot of the three files at the top level of telecom-status-dashboard.zip.
+Deploy with AWS Amplify
+Managed static hosting places the dashboard behind a content delivery network. AWS Amplify handles the public delivery layer for these static files.
+Plan selection can feel high-stakes because paid options sit nearby. This deployment stays on Amplify Basic at $0 /mo.
+Switch back to AWS Amplify in Microsoft Edge.
+Confirm that the account plan shows Basic.
+Choose Upload code.
+Choose Upload file.
+Select telecom-status-dashboard.zip from the Windows Documents telecom-status-dashboard folder.
+Enter telecom-service-status in App name.
+Enter ./ in Root directory.
+Leave all optional environment variables empty.
+These settings tell AWS Amplify to publish the three files from the archive's top level.
+The first deployment can take a few moments while AWS Amplify publishes the files. A short wait here is normal.
+Keep Pro and Pro Plus unselected.
+Choose Create and Deploy.
+Keep the deployment page open until the deployment completes.
+That is the local-only barrier cleared. AWS Amplify now hosts telecom-service-status at a public dashboard URL.
+Deployment did not finish?
+Confirm that the uploaded file is named telecom-status-dashboard.zip.
+Confirm that telecom-service-status appears in App name.
+Confirm that ./ appears in Root directory.
+Confirm that all optional environment variables remain empty.
+Help me diagnose my AWS Amplify manual ZIP deployment.
+Copy the dashboard URL from the completed deployment.
+Record the dashboard URL here: your public HTTPS dashboard URL.
+Verify the public dashboard
+The dashboard URL gives stakeholders a cloud endpoint they can reach from an internet-connected browser. Its HTTPS address confirms that AWS Amplify is serving the deployed version.
+Before you open the dashboard URL, do you expect the cloud version to match the local dashboard?
+Open your public HTTPS dashboard URL in a new Microsoft Edge tab.
+You should see an HTTPS address in Microsoft Edge with the Mobile Core, Fixed Broadband, and Enterprise MPLS service cards. Fixed Broadband should still show the simulated Degraded status.
+Dashboard missing files or styling?
+Switch back to the telecom-service-status app in AWS Amplify.
+Check that ./ appears in Root directory.
+Reopen telecom-status-dashboard.zip in Windows Explorer.
+Recreate the archive if the three files appear inside another folder.
+Create a new deployment with the corrected archive.
+Help me fix a deployed AWS Amplify dashboard with missing content or styling.
+Take a screenshot of the deployed dashboard showing its HTTPS address and three service cards.
+How did publishing change who can access the dashboard?
+Your dashboard is now a public HTTPS workload that stakeholders can open beyond your laptop. Next, you will use Amazon CloudWatch to inspect its requests, responsiveness, and cache behavior.
+
+## Step 5: Observe the Dashboard in Amazon CloudWatch
+Observe the Dashboard in Amazon CloudWatch
+Your AWS Amplify deployment now gives stakeholders a public HTTPS dashboard. Next, you will use Amazon CloudWatch to inspect the cloud metrics behind each page load.
+A visual check proves the page loads. Operational evidence reveals what happens behind it.
+In this step, get ready to:
+Generate controlled traffic from the dashboard URL.
+Find the automatically published Amplify metrics in the correct AWS Region.
+Inspect the three dashboard metrics in CloudWatch.
+What are we doing in this step?
+Generate controlled dashboard traffic
+CloudWatch can only graph activity that reaches the public endpoint. A few deliberate page loads create a small signal you can trace.
+Switch back to the dashboard URL from earlier in Microsoft Edge.
+Refresh the page five times.
+Choose Refresh timestamp once.
+You will see the dashboard reload during each refresh. The timestamp remains populated after you use the button.
+That gives CloudWatch a controlled set of public requests to measure.
+Find the Amplify metrics
+Amazon CloudWatch organizes service measurements by namespace. The AWS/AmplifyGen3 namespace holds current Amplify Gen 3 metrics for the app's AWS Region.
+Keep the monitoring scope small
+Viewing automatically published metrics in the CloudWatch console is free. You can complete this check without creating extra monitoring resources.
+Keep telecom-service-status on Amplify Basic.
+Inspect the metrics without creating alarms, custom dashboards, metric streams, or Logs Insights queries.
+Leave extra logging disabled.
+Return to AWS Amplify in your existing AWS Management Console session.
+Record the AWS Region selected while telecom-service-status is open: the AWS Region for telecom-service-status.
+Use the AWS Management Console search to open Amazon CloudWatch.
+Select the AWS Region for telecom-service-status from the console region selector.
+Choose Metrics in the CloudWatch navigation.
+Choose All metrics.
+Choose AWS/AmplifyGen3.
+Choose AppName, EnvironmentName.
+You should see metric rows grouped by app plus environment. This confirms that CloudWatch found the automatically published Amplify measurements.
+Graph and interpret the three signals
+Each metric answers a different operational question.
+What do these metrics reveal?
+WebRequests counts requests sent to the Amplify endpoint during a period.
+WebLatency measures time to first byte in milliseconds. The console can graph its p50 plus p99 percentiles.
+WebCacheHitRate shows the percentage of requests served from the cache.
+Before you select the metrics, which graph do you expect to react most clearly to five page refreshes?
+Find the rows whose AppName value identifies telecom-service-status.
+Select WebRequests for telecom-service-status.
+Select WebLatency for telecom-service-status.
+Select WebCacheHitRate for telecom-service-status.
+CloudWatch draws a graph for each selected metric. At least one graph should contain plotted data for telecom-service-status.
+The newest metric period can take up to three minutes to complete. A blank newest point during that window does not mean your deployment failed.
+Wait up to three minutes if the newest metric period is empty.
+Refresh the metrics view after the wait.
+You should now see plotted activity on at least one graph. This confirms that the public dashboard is producing observable cloud evidence.
+Graphs still empty?
+Confirm that CloudWatch uses the same AWS Region as telecom-service-status.
+Confirm that the selected rows belong to telecom-service-status.
+Refresh the dashboard URL five more times before checking the graphs again.
+Help me diagnose empty Amplify metrics in CloudWatch.
+Record one traffic observation here: your WebRequests observation.
+Record one responsiveness observation here: your WebLatency observation.
+Record one caching observation here: your WebCacheHitRate observation.
+That is your first observability win. The public dashboard now has operational evidence behind it.
+Take a screenshot showing at least one metric graph with data for telecom-service-status.
+What did each of the three graphs show?
+Your dashboard now has evidence for demand, responsiveness, plus caching. Next, you will turn those observations into a pilot recommendation for cloud leadership.
+
+## Step 6: Write the Architecture Decision Brief
+Write the Architecture Decision Brief
+Your CloudWatch metrics show that the dashboard is reachable and producing operational evidence. Cloud leadership needs a recommendation that explains the value and trade-offs behind that evidence.
+In this step, you will turn the metrics you inspected in Amazon CloudWatch into an architecture decision brief. The brief uses the six AWS Well-Architected pillars to connect technical choices with business value and production risk.
+In this step, get ready to:
+Create architecture-decision-brief.md with the complete assessment structure.
+Replace the three metric prompts with your CloudWatch observations.
+Confirm that the completed brief supports the Pilot only recommendation.
+What are we doing in this step?
+Build the brief structure
+An architecture decision brief turns technical evidence into a recommendation that stakeholders can act on. This one starts with the decision before explaining the supporting value and architecture.
+Switch back to Visual Studio Code and the telecom-status-dashboard folder from earlier.
+You should see index.html, styles.css, and app.js in the folder sidebar.
+Select the new-file control beside the telecom-status-dashboard folder in the sidebar.
+Enter architecture-decision-brief.md as the file name.
+You should see an empty architecture-decision-brief.md tab and a matching file in the sidebar.
+Add the recommendation and architecture sections at the top of architecture-decision-brief.md by pasting this content:
+# Telecom Service Status Dashboard: Architecture Decision Brief
+
+## Executive recommendation
+
+Pilot only. Use the dashboard to demonstrate stakeholder visibility and cloud delivery, but do not treat this version as a production telecom operations system.
+
+## Business value
+
+- Gives non-technical stakeholders one browser-based view of simulated service health and customer impact.
+- Replaces a laptop-only file with a public HTTPS endpoint.
+- Creates measurable evidence for demand, responsiveness, and cache behavior.
+- Provides a small foundation for later incident automation, authentication, and FinOps analysis.
+
+## Current architecture
+
+User browser -> AWS Amplify managed delivery -> Static HTML, CSS, and JavaScript
+
+The design has no application server or database. Deployment uses a manually uploaded ZIP archive.
+What does this content establish?
+The executive recommendation puts Pilot only at the top so decision-makers see the conclusion first.
+The business-value section connects the dashboard with stakeholder visibility and measurable evidence.
+The architecture section shows that AWS Amplify delivers static browser files without an application server or database.
+Save architecture-decision-brief.md from Visual Studio Code's top-left file menu.
+Select the preview control in the top-right corner of the editor.
+You should see a rendered title followed by the Executive recommendation, Business value, and Current architecture sections.
+Preview missing the first sections?
+Check that the file name ends with .md.
+Check that the first line begins with # Telecom Service Status Dashboard: Architecture Decision Brief.
+Ask for help if the Markdown preview still looks empty: Help me find why my Visual Studio Code Markdown preview is not rendering the headings in architecture-decision-brief.md.
+Return to the editor view of architecture-decision-brief.md.
+Continue directly below the Current architecture section by pasting the CloudWatch observations and first three pillars:
+## CloudWatch observations
+
+- Requests: Replace this sentence with what you observed for WebRequests.
+- Responsiveness: Replace this sentence with what you observed for WebLatency.
+- Caching: Replace this sentence with what you observed for WebCacheHitRate.
+
+## AWS Well-Architected assessment
+
+### Operational Excellence
+
+The deployment is easy to understand and repeat manually, but it has no source-control review, automated test, alert, or formal release approval. A production version should use an automated deployment pipeline and named operational ownership.
+
+### Security
+
+The dashboard uses HTTPS and contains simulation data only. It is publicly reachable and has no user authentication, role separation, or confidential-data controls. A production version must define who may publish and who may view incident information.
+
+### Reliability
+
+Managed hosting removes the need to operate a web server. The current design still depends on manual content updates and has no tested recovery objective, incident-update workflow, or data source of record.
+How does this section support the decision?
+The CloudWatch observation prompts reserve one evidence point for traffic.
+The prompts also reserve evidence points for responsiveness and caching.
+Operational Excellence, Security, and Reliability identify the controls missing from a production service.
+Save architecture-decision-brief.md from Visual Studio Code's top-left file menu.
+Select the preview control in the top-right corner of the editor.
+You should see a CloudWatch observations list followed by the Operational Excellence, Security, and Reliability headings.
+New headings missing from the preview?
+Check that you pasted the new content below the final Current architecture paragraph.
+Check that every pillar heading starts with three hash characters.
+Ask for help if the sections appear as plain text: Help me fix the Markdown heading structure in architecture-decision-brief.md without changing its wording.
+Return to the editor view of architecture-decision-brief.md.
+Complete the brief below the Reliability section by pasting the remaining assessment:
+### Performance Efficiency
+
+Static files are lightweight and suitable for cached delivery. WebLatency and WebCacheHitRate provide initial evidence, but a production decision would require agreed performance targets and representative traffic tests.
+
+### Cost Optimization
+
+The pilot uses AWS Amplify Basic at $0 per month within its allowances. The design avoids a dedicated server. Production planning must include traffic forecasts, operational support, logging, alerting, identity, and any paid-plan requirements.
+
+### Sustainability
+
+A small static workload avoids continuously running application compute. Future versions should continue minimizing page size, unnecessary refreshes, duplicate data, and idle resources.
+
+## Key risks
+
+- Public access could expose sensitive incident information if real data is added.
+- Manual ZIP deployment can create inconsistent releases and weak change traceability.
+- Simulated availability values do not prove production service reliability.
+- No alerting or accountable incident workflow exists.
+
+## Production-readiness decision
+
+Pilot only. Proceed to a second project that adds source control, an event-driven incident update, authenticated access, monitoring thresholds, and an explicit cost model before considering production use.
+What completes the assessment?
+Performance Efficiency connects the latency and cache metrics with future testing needs.
+Cost Optimization and Sustainability explain the benefits of a small static workload.
+Key risks explain why the final decision remains Pilot only.
+Save architecture-decision-brief.md from Visual Studio Code's top-left file menu.
+Select the preview control in the top-right corner of the editor.
+You should see all six pillar headings followed by Key risks and Production-readiness decision.
+Brief ending in the wrong place?
+Check that Performance Efficiency begins directly after the Reliability paragraph.
+Check that Production-readiness decision is the final section in the file.
+Ask for help if the section order differs: Help me compare the section order in architecture-decision-brief.md with the required AWS Well-Architected assessment structure.
+Compare your saved template with the full reference before replacing the observation prompts.
+✔️ Awesome, I've got everything!
+Your template now contains every required section for the architecture decision brief.
+ⓧ I'd like to double check the full code
+# Telecom Service Status Dashboard: Architecture Decision Brief
+
+## Executive recommendation
+
+Pilot only. Use the dashboard to demonstrate stakeholder visibility and cloud delivery, but do not treat this version as a production telecom operations system.
+
+## Business value
+
+- Gives non-technical stakeholders one browser-based view of simulated service health and customer impact.
+- Replaces a laptop-only file with a public HTTPS endpoint.
+- Creates measurable evidence for demand, responsiveness, and cache behavior.
+- Provides a small foundation for later incident automation, authentication, and FinOps analysis.
+
+## Current architecture
+
+User browser -> AWS Amplify managed delivery -> Static HTML, CSS, and JavaScript
+
+The design has no application server or database. Deployment uses a manually uploaded ZIP archive.
+
+## CloudWatch observations
+
+- Requests: Replace this sentence with what you observed for WebRequests.
+- Responsiveness: Replace this sentence with what you observed for WebLatency.
+- Caching: Replace this sentence with what you observed for WebCacheHitRate.
+
+## AWS Well-Architected assessment
+
+### Operational Excellence
+
+The deployment is easy to understand and repeat manually, but it has no source-control review, automated test, alert, or formal release approval. A production version should use an automated deployment pipeline and named operational ownership.
+
+### Security
+
+The dashboard uses HTTPS and contains simulation data only. It is publicly reachable and has no user authentication, role separation, or confidential-data controls. A production version must define who may publish and who may view incident information.
+
+### Reliability
+
+Managed hosting removes the need to operate a web server. The current design still depends on manual content updates and has no tested recovery objective, incident-update workflow, or data source of record.
+
+### Performance Efficiency
+
+Static files are lightweight and suitable for cached delivery. WebLatency and WebCacheHitRate provide initial evidence, but a production decision would require agreed performance targets and representative traffic tests.
+
+### Cost Optimization
+
+The pilot uses AWS Amplify Basic at $0 per month within its allowances. The design avoids a dedicated server. Production planning must include traffic forecasts, operational support, logging, alerting, identity, and any paid-plan requirements.
+
+### Sustainability
+
+A small static workload avoids continuously running application compute. Future versions should continue minimizing page size, unnecessary refreshes, duplicate data, and idle resources.
+
+## Key risks
+
+- Public access could expose sensitive incident information if real data is added.
+- Manual ZIP deployment can create inconsistent releases and weak change traceability.
+- Simulated availability values do not prove production service reliability.
+- No alerting or accountable incident workflow exists.
+
+## Production-readiness decision
+
+Pilot only. Proceed to a second project that adds source control, an event-driven incident update, authenticated access, monitoring thresholds, and an explicit cost model before considering production use.
+Replace the CloudWatch prompts
+A useful metric observation states what you saw without inventing a target or claiming more than the graph proves. Your three observations should cover demand, responsiveness, and cache behavior.
+Return to the editor view of architecture-decision-brief.md.
+Scroll to the ## CloudWatch observations section.
+Find these three prompt lines:
+- Requests: Replace this sentence with what you observed for WebRequests.
+- Responsiveness: Replace this sentence with what you observed for WebLatency.
+- Caching: Replace this sentence with what you observed for WebCacheHitRate.
+Why replace these prompts?
+Each prompt marks the evidence that belongs in the finished brief.
+Replacing them connects the recommendation with the graphs you inspected for telecom-service-status.
+Replace the sentence after - Requests: with one sentence describing what you observed for WebRequests.
+Save architecture-decision-brief.md from Visual Studio Code's top-left file menu.
+Select the preview control in the top-right corner of the editor.
+You should see your traffic observation beside the Requests label in the rendered list.
+Return to the editor view of architecture-decision-brief.md.
+Replace the sentence after - Responsiveness: with one sentence describing what you observed for WebLatency.
+Save architecture-decision-brief.md from Visual Studio Code's top-left file menu.
+Select the preview control in the top-right corner of the editor.
+You should see your latency observation beside the Responsiveness label in the rendered list.
+Return to the editor view of architecture-decision-brief.md.
+Replace the sentence after - Caching: with one sentence describing what you observed for WebCacheHitRate.
+Save architecture-decision-brief.md from Visual Studio Code's top-left file menu.
+Select the preview control in the top-right corner of the editor.
+You should see your cache observation beside the Caching label. The three original replacement prompts should now be gone.
+Still see a replacement prompt?
+Return to the editor and replace only the sentence after the matching observation label.
+Keep the hyphen and label at the beginning of each observation line.
+Ask for help if the evidence is difficult to phrase: Help me turn my WebRequests, WebLatency, and WebCacheHitRate observations into three concise factual sentences without inventing targets.
+Review the recommendation
+A steering committee needs to understand the value created and the responsibilities handled by AWS. It also needs a clear view of the remaining risk and the changes required before production.
+Before you review the finished brief, how many AWS Well-Architected pillar headings do you expect to find?
+Read the rendered brief from top to bottom.
+Confirm that Business value explains what the dashboard provides to stakeholders.
+Confirm that Current architecture explains what AWS Amplify manages.
+Confirm that Key risks explains what remains unresolved.
+Confirm that Production-readiness decision explains what must change before production.
+Confirm that the recommendation remains Pilot only.
+Count the pillar headings under AWS Well-Architected assessment.
+You should find all six AWS Well-Architected pillar headings.
+You should find three completed CloudWatch observations.
+You should find Pilot only in the Executive recommendation and Production-readiness decision sections.
+Strong finish. Your dashboard now comes with a portfolio-ready recommendation that connects cloud evidence to a business decision.
+Take a screenshot of the rendered production-readiness decision.
+Why does the brief recommend Pilot only?
+
+## Secret mission
+Add a Commercial Impact Calculator
+Your dashboard shows how many customers a simulated incident affects. Extend it with a calculator that combines this number with a fictional revenue assumption to estimate commercial impact per minute. Then publish the update to the existing dashboard URL.
+Technical incident data becomes more useful to leadership when it connects service disruption to a clear commercial assumption.
+In this secret mission, you will extend the dashboard with HTML, CSS, and JavaScript. You will publish the updated ZIP archive through AWS Amplify.
+In this secret mission, get ready to:
+Add a Commercial Impact calculator to the dashboard.
+Style the calculator for desktop and narrow screens.
+Make the default assumptions return $100.00 per minute.
+Publish the updated archive to the existing dashboard URL.
+How does the estimate work?
+The calculator multiplies affected customers by fictional dollars per customer per minute. The default calculation is 1250 × 0.08 = 100.
+The dashboard labels the inputs as training assumptions. This keeps the estimate transparent for anyone reviewing the result.
+Add the calculator interface
+The interface gives stakeholders two visible assumptions. It also provides a button that turns those assumptions into an estimated impact per minute.
+Switch back to index.html in Visual Studio Code.
+Find the closing </section> for the incident-panel section.
+Insert the calculator immediately after that closing tag by adding this code:
+<section class="impact-panel" aria-labelledby="impact-heading">
+      <div>
+        <p class="eyebrow">COMMERCIAL IMPACT</p>
+        <h2 id="impact-heading">Estimate impact per minute</h2>
+        <p>Use fictional training assumptions only.</p>
+      </div>
+      <div class="impact-form">
+        <label for="affected-customers">Affected customers</label>
+        <input id="affected-customers" type="number" min="0" value="1250">
+
+        <label for="revenue-per-customer">Fictional dollars per customer per minute</label>
+        <input id="revenue-per-customer" type="number" min="0" step="0.01" value="0.08">
+
+        <button id="calculate-impact" type="button">Calculate impact</button>
+        <strong id="impact-result" aria-live="polite">$0.00 per minute</strong>
+      </div>
+    </section>
+What does this code do?
+The impact-panel section groups the calculator with its training-assumption label.
+The two inputs begin with 1250 affected customers and a fictional rate of 0.08.
+The impact-result element gives JavaScript a visible place to display the estimate.
+Save index.html.
+Return to the local index.html page from earlier in Microsoft Edge.
+Refresh the local dashboard.
+You should see the Commercial Impact section below the incident panel. Its fields work as visible inputs even though the calculator has not been connected yet.
+Calculator section missing?
+Check that the new section sits before the closing </main> tag. Confirm that you saved index.html before refreshing the local page.
+Ask for help if the browser still shows the previous structure: help me find why my new impact-panel section is missing from index.html
+Style the calculator
+The new markup currently uses basic browser styling. The next rules connect it to the dashboard layout while preserving the existing incident design.
+Switch back to styles.css in Visual Studio Code.
+Find the shared selector that begins with .summary-card.
+Add .impact-panel to that selector so the complete block reads:
+.summary-card,
+.service-card,
+.incident-panel,
+.impact-panel {
+  border: 1px solid #1f3c5b;
+  background: rgba(10, 27, 46, 0.9);
+}
+Why share these styles?
+The calculator receives the same border and dark background as the dashboard cards. This makes the new section part of the existing visual system.
+Find the existing .incident-panel layout block.
+Replace that block with this shared panel layout:
+.incident-panel,
+.impact-panel {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 18px 0 36px;
+  padding: 24px;
+  border-radius: 16px;
+}
+
+.incident-panel {
+  border-left: 5px solid #f59e0b;
+}
+What does this layout do?
+Both panels use a flexible two-column layout with matching spacing. The incident panel keeps its orange border as a separate status signal.
+Save styles.css.
+Refresh the local dashboard in Microsoft Edge.
+You should see the calculator content arranged across a dashboard panel. The inputs still retain their basic appearance.
+Find the selector that currently targets .incident-panel h2.
+Extend the heading rule so it reads:
+.incident-panel h2,
+.impact-panel h2 {
+  margin-bottom: 0;
+}
+Why update the heading rule?
+The calculator heading now follows the incident heading's spacing. Both panels keep their titles aligned with the surrounding content.
+Find the closing brace for the .incident-details block.
+Add the calculator-specific styles immediately after that block:
+.impact-panel {
+  align-items: flex-start;
+  border-left: 5px solid #2b88ff;
+}
+
+.impact-form {
+  display: grid;
+  gap: 10px;
+  min-width: min(100%, 360px);
+}
+
+.impact-form label {
+  color: #a9bad0;
+  font-size: 0.88rem;
+}
+
+.impact-form input {
+  width: 100%;
+  border: 1px solid #315273;
+  border-radius: 10px;
+  padding: 10px;
+  background: #07111f;
+  color: #eaf2ff;
+}
+
+#impact-result {
+  color: #79b8ff;
+  font-size: 1.25rem;
+}
+What do these styles control?
+The blue edge distinguishes the commercial estimate from the orange incident panel.
+The grid keeps every label close to its input.
+The result uses a larger blue style so the estimate becomes the panel's focal point.
+Save styles.css.
+Refresh the local dashboard in Microsoft Edge.
+You should see dark input fields inside a blue-edged calculator panel. The result should appear in blue below the button.
+Find the @media (max-width: 760px) section near the bottom of styles.css.
+Update its opening rule so the calculator joins the narrow-screen layout:
+@media (max-width: 760px) {
+  .hero,
+  .incident-panel,
+  .impact-panel {
+    align-items: stretch;
+    flex-direction: column;
+  }
+How does the responsive rule help?
+The calculator switches from columns to a vertical layout below 760px. This keeps its labels and fields readable on narrow screens.
+Save styles.css.
+Narrow the Microsoft Edge window until the service cards form one column.
+You should see the Commercial Impact heading stack above the form. That visible change proves the new panel follows the dashboard's responsive behavior.
+Calculate impact and publish the update
+The interface now needs a calculation workflow. JavaScript reads both fields as numbers before multiplying them.
+Switch back to app.js in Visual Studio Code.
+Find the refreshButton declaration near the top of the file.
+Add these calculator element references immediately below it:
+const affectedCustomers = document.querySelector("#affected-customers");
+const revenuePerCustomer = document.querySelector("#revenue-per-customer");
+const impactButton = document.querySelector("#calculate-impact");
+const impactResult = document.querySelector("#impact-result");
+What do these references hold?
+Each constant points to one calculator element in index.html. The calculation can now read the fields or update the result without searching the page again.
+Find the closing brace for showCurrentTime().
+Add the commercial-impact function immediately below it:
+function calculateImpact() {
+  const customers = Number(affectedCustomers.value);
+  const revenueRate = Number(revenuePerCustomer.value);
+  const impactPerMinute = customers * revenueRate;
+  const currency = new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD"
+  });
+
+  impactResult.textContent = `${currency.format(impactPerMinute)} per minute`;
+}
+What does the calculation do?
+The Number() conversions turn both input values into numbers.
+The multiplication produces the fictional impact for one minute.
+The currency formatter displays the result as US dollars with two decimal places.
+Save app.js.
+Refresh the local dashboard in Microsoft Edge.
+Press Ctrl+Shift+J to open the Console tool.
+Confirm that the new function loaded by running this expression:
+typeof calculateImpact
+What should the Console show?
+You should see "function". This proves Microsoft Edge loaded the new calculateImpact() function without a syntax error.
+Return to the bottom of app.js.
+Replace the existing listener and initial function call with these four lines:
+refreshButton.addEventListener("click", showCurrentTime);
+impactButton.addEventListener("click", calculateImpact);
+showCurrentTime();
+calculateImpact();
+How does the calculator start?
+The click listener runs calculateImpact() whenever the calculator button is selected. The final call also calculates the default values as soon as the page loads.
+Save app.js.
+Refresh the local dashboard in Microsoft Edge.
+Before you test the calculator, what result do you expect from 1250 customers at 0.08 fictional dollars per customer per minute?
+Enter 1250 in the Affected customers field.
+Enter 0.08 in the Fictional dollars per customer per minute field.
+Select Calculate impact.
+You should see $100.00 per minute. That result proves the fields and calculation are connected.
+Result staying at zero?
+Confirm that impactButton uses #calculate-impact. Confirm that the event listener calls calculateImpact without parentheses.
+Ask for help with the calculator logic: help me debug why calculateImpact does not display $100.00 per minute
+Your three updated files should now match the complete calculator version. Use the reference tab if you want to compare every line before creating the archive.
+✔️ My calculator works
+Great work. Your local dashboard now translates a simulated customer impact into a visible commercial estimate.
+ⓧ I'd like to double check the full code
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Telecom Service Status</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="hero">
+    <div>
+      <p class="eyebrow">SIMULATED OPERATIONS VIEW</p>
+      <h1>Telecom Service Status</h1>
+      <p class="subtitle">A stakeholder view of availability, incidents, and customer impact.</p>
+    </div>
+    <div class="update-panel">
+      <span>Last refreshed</span>
+      <strong id="updated-at">Waiting for refresh</strong>
+      <button id="refresh-time" type="button">Refresh timestamp</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="summary-grid" aria-label="Service summary">
+      <article class="summary-card">
+        <span>Services monitored</span>
+        <strong>3</strong>
+      </article>
+      <article class="summary-card">
+        <span>Operational</span>
+        <strong>2</strong>
+      </article>
+      <article class="summary-card warning-card">
+        <span>Active incidents</span>
+        <strong>1</strong>
+      </article>
+    </section>
+
+    <section class="services" aria-labelledby="services-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">SERVICE PORTFOLIO</p>
+          <h2 id="services-heading">Current network health</h2>
+        </div>
+        <span class="simulation-badge">Simulation data</span>
+      </div>
+
+      <div class="service-grid">
+        <article class="service-card operational">
+          <div class="card-top">
+            <h3>Mobile Core</h3>
+            <span class="status operational-status">Operational</span>
+          </div>
+          <dl>
+            <div><dt>Availability</dt><dd>99.99%</dd></div>
+            <div><dt>Active incidents</dt><dd>0</dd></div>
+            <div><dt>Customer impact</dt><dd>None</dd></div>
+          </dl>
+        </article>
+
+        <article class="service-card degraded">
+          <div class="card-top">
+            <h3>Fixed Broadband</h3>
+            <span class="status degraded-status">Degraded</span>
+          </div>
+          <dl>
+            <div><dt>Availability</dt><dd>97.82%</dd></div>
+            <div><dt>Active incidents</dt><dd>1</dd></div>
+            <div><dt>Customer impact</dt><dd>Regional</dd></div>
+          </dl>
+        </article>
+
+        <article class="service-card operational">
+          <div class="card-top">
+            <h3>Enterprise MPLS</h3>
+            <span class="status operational-status">Operational</span>
+          </div>
+          <dl>
+            <div><dt>Availability</dt><dd>99.95%</dd></div>
+            <div><dt>Active incidents</dt><dd>0</dd></div>
+            <div><dt>Customer impact</dt><dd>None</dd></div>
+          </dl>
+        </article>
+      </div>
+    </section>
+
+    <section class="incident-panel" aria-labelledby="incident-heading">
+      <div>
+        <p class="eyebrow">ACTIVE INCIDENT</p>
+        <h2 id="incident-heading">Regional authentication delays</h2>
+      </div>
+      <div class="incident-details">
+        <span>Priority: P2</span>
+        <span>Simulated subscribers affected: 1,250</span>
+        <span>Next update: 30 minutes</span>
+      </div>
+    </section>
+
+    <section class="impact-panel" aria-labelledby="impact-heading">
+      <div>
+        <p class="eyebrow">COMMERCIAL IMPACT</p>
+        <h2 id="impact-heading">Estimate impact per minute</h2>
+        <p>Use fictional training assumptions only.</p>
+      </div>
+      <div class="impact-form">
+        <label for="affected-customers">Affected customers</label>
+        <input id="affected-customers" type="number" min="0" value="1250">
+
+        <label for="revenue-per-customer">Fictional dollars per customer per minute</label>
+        <input id="revenue-per-customer" type="number" min="0" step="0.01" value="0.08">
+
+        <button id="calculate-impact" type="button">Calculate impact</button>
+        <strong id="impact-result" aria-live="polite">$0.00 per minute</strong>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Simulation data for cloud architecture learning. No live network data is used.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
+What should match in index.html?
+The calculator sits after the incident panel. Its four interactive elements use the exact IDs referenced by app.js.
+:root {
+  color-scheme: dark;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: #07111f;
+  color: #eaf2ff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top right, rgba(18, 118, 255, 0.22), transparent 35%),
+    #07111f;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.hero,
+main,
+footer {
+  width: min(1120px, calc(100% - 32px));
+  margin-inline: auto;
+}
+
+.hero {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  align-items: flex-end;
+  padding: 56px 0 32px;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: #79b8ff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: 12px;
+  font-size: clamp(2.2rem, 7vw, 4.8rem);
+  line-height: 0.95;
+}
+
+.subtitle {
+  max-width: 650px;
+  margin-bottom: 0;
+  color: #a9bad0;
+  font-size: 1.08rem;
+}
+
+.update-panel {
+  min-width: 235px;
+  padding: 18px;
+  border: 1px solid #244261;
+  border-radius: 16px;
+  background: rgba(12, 30, 51, 0.86);
+}
+
+.update-panel span,
+.update-panel strong {
+  display: block;
+}
+
+.update-panel span {
+  color: #8ca4bf;
+  font-size: 0.82rem;
+}
+
+.update-panel strong {
+  margin: 6px 0 14px;
+}
+
+button {
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 14px;
+  background: #2b88ff;
+  color: white;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+button:hover,
+button:focus-visible {
+  background: #58a2ff;
+}
+
+.summary-grid,
+.service-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.summary-card,
+.service-card,
+.incident-panel,
+.impact-panel {
+  border: 1px solid #1f3c5b;
+  background: rgba(10, 27, 46, 0.9);
+}
+
+.summary-card {
+  padding: 18px;
+  border-radius: 14px;
+}
+
+.summary-card span,
+.summary-card strong {
+  display: block;
+}
+
+.summary-card span {
+  color: #8ca4bf;
+}
+
+.summary-card strong {
+  margin-top: 8px;
+  font-size: 2rem;
+}
+
+.warning-card strong {
+  color: #ffbb55;
+}
+
+.services {
+  padding: 48px 0 24px;
+}
+
+.section-heading,
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.section-heading {
+  margin-bottom: 18px;
+}
+
+.section-heading h2,
+.card-top h3 {
+  margin-bottom: 0;
+}
+
+.simulation-badge,
+.status {
+  border-radius: 999px;
+  padding: 7px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.simulation-badge {
+  background: #193653;
+  color: #9bcaff;
+}
+
+.service-card {
+  padding: 20px;
+  border-radius: 16px;
+  border-top-width: 4px;
+}
+
+.service-card.operational {
+  border-top-color: #34d399;
+}
+
+.service-card.degraded {
+  border-top-color: #f59e0b;
+}
+
+.operational-status {
+  background: rgba(52, 211, 153, 0.14);
+  color: #6ee7b7;
+}
+
+.degraded-status {
+  background: rgba(245, 158, 11, 0.14);
+  color: #fbbf24;
+}
+
+dl {
+  margin: 22px 0 0;
+}
+
+dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 0;
+  border-bottom: 1px solid #193653;
+}
+
+dt {
+  color: #8ca4bf;
+}
+
+dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+}
+
+.incident-panel,
+.impact-panel {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 18px 0 36px;
+  padding: 24px;
+  border-radius: 16px;
+}
+
+.incident-panel {
+  border-left: 5px solid #f59e0b;
+}
+
+.incident-panel h2,
+.impact-panel h2 {
+  margin-bottom: 0;
+}
+
+.incident-details {
+  display: grid;
+  gap: 8px;
+  color: #c7d5e6;
+  text-align: right;
+}
+
+.impact-panel {
+  align-items: flex-start;
+  border-left: 5px solid #2b88ff;
+}
+
+.impact-form {
+  display: grid;
+  gap: 10px;
+  min-width: min(100%, 360px);
+}
+
+.impact-form label {
+  color: #a9bad0;
+  font-size: 0.88rem;
+}
+
+.impact-form input {
+  width: 100%;
+  border: 1px solid #315273;
+  border-radius: 10px;
+  padding: 10px;
+  background: #07111f;
+  color: #eaf2ff;
+}
+
+#impact-result {
+  color: #79b8ff;
+  font-size: 1.25rem;
+}
+
+footer {
+  padding: 16px 0 36px;
+  color: #7389a2;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 760px) {
+  .hero,
+  .incident-panel,
+  .impact-panel {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .summary-grid,
+  .service-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .incident-details {
+    text-align: left;
+  }
+}
+What should match in styles.css?
+The calculator shares the dashboard panel layout. Its dedicated rules style the form and preserve a stacked layout below 760px.
+const updatedAt = document.querySelector("#updated-at");
+const refreshButton = document.querySelector("#refresh-time");
+const affectedCustomers = document.querySelector("#affected-customers");
+const revenuePerCustomer = document.querySelector("#revenue-per-customer");
+const impactButton = document.querySelector("#calculate-impact");
+const impactResult = document.querySelector("#impact-result");
+
+function showCurrentTime() {
+  const formatter = new Intl.DateTimeFormat("en-GB", {
+    dateStyle: "medium",
+    timeStyle: "short"
+  });
+
+  updatedAt.textContent = formatter.format(new Date());
+}
+
+function calculateImpact() {
+  const customers = Number(affectedCustomers.value);
+  const revenueRate = Number(revenuePerCustomer.value);
+  const impactPerMinute = customers * revenueRate;
+  const currency = new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD"
+  });
+
+  impactResult.textContent = `${currency.format(impactPerMinute)} per minute`;
+}
+
+refreshButton.addEventListener("click", showCurrentTime);
+impactButton.addEventListener("click", calculateImpact);
+showCurrentTime();
+calculateImpact();
+What should match in app.js?
+The timestamp behavior remains intact. The calculator reads both assumptions before formatting their product as a per-minute currency estimate.
+The local result is ready for release. Replacing the old archive is safe because the source files remain inside telecom-status-dashboard.
+Navigate to the telecom-status-dashboard folder in File Explorer.
+Select the existing telecom-status-dashboard.zip archive.
+Delete the selected archive.
+Select index.html, styles.css, and app.js.
+Use File Explorer's built-in ZIP action.
+Name the new archive telecom-status-dashboard.zip.
+Open telecom-status-dashboard.zip.
+You should see index.html, styles.css, and app.js at the archive's top level. This proves the updated files are ready for a manual deployment.
+Files inside another folder?
+Recreate the archive by selecting the three files themselves. Selecting the parent folder places an extra directory level inside the ZIP archive.
+Ask for help with the archive structure: help me create a ZIP with the three dashboard files at its top level
+A new manual deployment updates the existing app while keeping its dashboard URL. The app remains on Amplify Basic throughout this release.
+Return to the telecom-service-status app in the AWS Amplify console.
+Confirm that the app remains on Basic.
+Use the control in the app for creating a new manual deployment.
+Upload telecom-status-dashboard.zip.
+Use the page's deployment control to submit the uploaded archive.
+Keep the deployment page open until AWS Amplify reports that the deployment has finished.
+Before you reopen the dashboard URL, do you expect the public page to show the original incident dashboard or the new calculator?
+Open the dashboard URL in Microsoft Edge.
+Confirm that the address uses HTTPS.
+Enter 1250 in the Affected customers field.
+Enter 0.08 in the Fictional dollars per customer per minute field.
+Select Calculate impact.
+You should see $100.00 per minute on the public dashboard. That is the release complete: the existing AWS Amplify app now serves the Commercial Impact calculator.
+Keep the assumptions fictional
+Use fictional values when demonstrating the public calculator. Keep customer names and live operational data outside the dashboard.
+Public calculator still missing?
+Confirm that the new manual deployment finished before refreshing the dashboard URL. Open the uploaded archive again if the old page remains visible.
+Check that the updated files sit at the archive's top level. Confirm that you uploaded the newly recreated telecom-status-dashboard.zip.
+Ask for help with the deployment: help me work out why my Amplify manual deployment still shows the old dashboard
+Take a screenshot of the deployed Commercial Impact calculator showing $100.00 per minute.
+How does the calculator turn incident data into a commercial estimate?
+
+## Mission accomplished
+Nice Work!
+You did it! Your responsive telecom service-status dashboard now presents simulated operational data in a clear stakeholder view.
+You took the dashboard from a local file to a public HTTPS workload. You supported its Pilot only recommendation with real cloud metrics.
+You learned how to:
+Build a responsive telecom dashboard with HTML, CSS, and JavaScript that displays service health plus incident impact.
+Publish a public HTTPS workload through AWS Amplify to overcome the local file:/// limitation.
+Connect cloud evidence to an architecture recommendation using WebRequests, WebLatency, and WebCacheHitRate from Amazon CloudWatch plus the six AWS Well-Architected pillars.
+Secret Mission: Add a commercial impact calculator that translates affected customers plus a fictional revenue assumption into an estimated impact per minute.
+Ready to quiz yourself?
+
+## Before you go
+Clean Up Your Resources
+Your telecom-service-status app is expected to cost $0 while it remains on AWS Amplify Basic. Decide whether to keep the public dashboard available, pause your work, or delete the cloud app plus its local files.
+Cost warning
+Paid Amplify plans can add charges. Amazon CloudWatch alarms can also add charges.
+Extra log delivery can create separate costs. Existing AWS account usage can reduce your available free-tier headroom.
+This project created none of those additional resources.
+Resources you used:
+The telecom-service-status AWS Amplify Basic app plus its public dashboard URL.
+The telecom-status-dashboard folder containing index.html, styles.css, app.js, and architecture-decision-brief.md.
+The telecom-status-dashboard.zip deployment archive.
+Keep everything running
+No action is needed. Choose this option if you want the dashboard URL to remain available.
+Leave the telecom-service-status app deployed on AWS Amplify Basic.
+Keep the telecom-status-dashboard folder in your Windows Documents folder.
+Keep telecom-status-dashboard.zip for a future manual deployment.
+Continue viewing the automatically published WebRequests, WebLatency, and WebCacheHitRate metrics when you want to review the app's cloud activity.
+Pause - I'll come back to this later
+Pause your project activity without deleting the deployment. The public dashboard remains available because no process needs to run on your Windows device.
+Stop sharing the dashboard URL while you are away from the project.
+Close the AWS Management Console browser tab.
+Keep the telecom-status-dashboard folder for your next update.
+Keep telecom-status-dashboard.zip as the archive for the current deployment.
+Delete - I don't want to use this again
+Deleting the AWS Amplify app is permanent. Your local files can rebuild the dashboard, so remove them only when you are sure you no longer need them.
+Return to the telecom-service-status app in AWS Amplify.
+Choose App settings in the app navigation.
+Choose General settings.
+Choose Delete app.
+Enter delete in the confirmation window.
+Choose Delete app again.
+Permanently delete the telecom-status-dashboard folder from your Documents folder using Windows Explorer.
+Permanently delete telecom-status-dashboard.zip using Windows Explorer.
+The dashboard URL no longer provides the site after the app is deleted. You created no CloudWatch alarms or custom dashboards, so there is no separate CloudWatch resource to delete.
+What were the key tools and concepts you learnt in this project?
+How long did it take you to complete this project?
+Thanks for doing this project!

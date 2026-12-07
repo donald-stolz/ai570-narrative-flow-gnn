@@ -1,0 +1,1472 @@
+# Ship an Appointment AI Copilot
+
+## Intro
+30 Second Summary
+A simple booking question can depend on a payment record plus a separate recharge or support case. Users wait while an operator joins those clues.
+In this project, you will spend eight weeks building and shipping the appointment copilot inside Saarthiq. It checks operational records before returning a grounded action or human handoff.
+What You'll Build
+You enter an appointment request in Saarthiq to watch the appointment copilot stream a grounded next action backed by supporting record IDs.
+By the end of this project, you'll have:
+A live appointment path for everyday requests with answers arriving piece by piece. Each completed request records token usage plus its stopping reason.
+A grounded workflow powered by RAG that turns open-ended requests into validated actions. You can inspect supporting record IDs before an unsupported case reaches a human.
+A release evidence trail across public repositories showing the eval gate for every prompt version. Celery traces plus monitoring signals prove queued execution. A rollback record proves the feature can be disabled safely.
+Secret Mission: Run a canary comparison between two prompt versions on the same sanitized cases. Use a predeclared quality gate to recommend keep or rollback.
+Are there any prerequisites?
+You need senior-level experience with Python 3.11+, Django, React, and PostgreSQL.
+You also need credentials for the Anthropic Claude API plus Voyage AI.
+Access to GitHub plus the Saarthiq codebase is required.
+
+## Step 1: Before We Start
+Before We Start
+This checkpoint commits you to the workflow your appointment copilot will improve and the evidence that makes it safe enough to ship over eight weeks. The appointment copilot is the Saarthiq AI feature that turns an appointment request into a grounded action or human handoff.
+What are we doing in this project?
+
+## Step 2: Week 1: Stream a Useful Appointment Summary
+Week 1: Stream a Useful Appointment Summary
+The appointment workflow is now defined. Its safety evidence standard is written down.
+A raw model call is still incomplete as product evidence. This week creates the smallest visible appointment experience. It also exposes probabilistic output before you add reliability layers.
+In this step, get ready to:
+Explain why model output can vary between valid calls.
+Build a streaming appointment summary demo over three synthetic cases.
+Publish the Week 1 repository with its complete evidence package.
+What are we doing in this step?
+Learn the minimum model concept
+A large language model generates likely next tokens from the context it receives. Its inference output is probabilistic.
+Two valid calls can produce differently worded answers. Product evals measure whether those answers still satisfy the behavior users need.
+Session 1 takes place on Wednesday, December 2. Keep it to 25 minutes by stopping when the video finishes explaining next-word prediction.
+Watch Intro to Large Language Models from the opening question about what a large language model really is.
+Stop after the explanation of next-word prediction.
+Write exactly five sentences in your Week 1 notes.
+Use one sentence to define inference in your own words.
+Use two sentences to explain probabilistic output.
+Use two sentences to explain why evals are necessary.
+Complete the session note from Step 0 during the final five minutes.
+Good start. Your five sentences now explain why a plausible answer still needs evidence before it can drive an appointment workflow.
+Why do probabilistic outputs need evals?
+Build the streaming demo
+Streaming uses server-sent events to expose partial output while a message is generated. The final message carries the stop reason plus the usage data needed for diagnostics.
+Session 2 takes place on Friday, December 4. Its 45-minute goal is one appointment request that becomes visible before the full response finishes.
+This session uses a live API credential, so keep the value outside your repository. Your code reads it from the documented environment variable.
+Use your existing GitHub workflow to create a public repository named saarthiq-ai-week-01-streaming.
+Work in its local checkout with your confirmed Python 3.11+ environment.
+Confirm the repository uses Anthropic Python SDK 2.16.0.
+Read Create a Message to identify the required request fields.
+Read Streaming with SDKs to follow the documented stream lifecycle.
+What must the API loop prove?
+The Messages API receives the conversation state required for the call.
+The stream exposes partial text before the final message completes.
+The final message supplies the termination reason plus usage telemetry.
+Configure your local environment to expose ANTHROPIC_API_KEY through your existing secret-management method.
+Confirm no source file contains the credential value.
+Open the message stream with client.messages.stream(...).
+Render each partial text update from stream.text_stream.
+Collect the final message object after the stream completes.
+Record stop_reason for the completed request.
+Record the input token count for the completed request.
+Record the output token count for the completed request.
+Use this exact synthetic request for the first visible run:
+Summarize this appointment request for a Saarthiq operator.
+Keep the summary factual.
+Mention the requested date.
+Mention the requested time.
+Mention the requested service.
+Call out any unresolved detail.
+
+Appointment request:
+Please move my dental appointment from Tuesday at 10:00 to Friday after 15:00. My appointment reference is APT-1042.
+Why start with this request?
+The fixed appointment reference makes the run traceable.
+The afternoon window gives the model an unresolved detail to surface.
+The synthetic record keeps the public evidence safe to share.
+Before you trigger the demo, do you expect the summary to appear all at once or in several partial updates?
+Trigger the demo once with the synthetic appointment request.
+You should see the summary arrive incrementally. After completion, you should see the recorded stop reason plus both token counts.
+That is your first visible appointment copilot result. The terminal now proves the request reached the model through a streaming path.
+Stream or telemetry missing?
+If the text appears only after completion, confirm your rendering loop consumes stream.text_stream while the stream is active.
+If authentication fails, confirm the local process can read ANTHROPIC_API_KEY. Keep the credential value out of your source files.
+If the counts are missing, confirm you collect the final message after streaming finishes.
+Help me diagnose my streaming appointment demo.
+Complete the session note from Step 0 during the final five minutes.
+Expose the free-form format gap
+Session 3 takes place on Saturday, December 5. The next build expands the first request into three Saarthiq-style scenarios.
+Each scenario uses the same streaming path. This keeps the comparison focused on how the model formats different appointment situations.
+Send each of these synthetic appointment requests to the demo as a separate case:
+Case 1: Appointment scheduling
+Schedule a physiotherapy appointment for customer CUST-220 on December 18 after 14:00. The customer prefers the Central Clinic.
+
+Case 2: Failed recharge linked to an appointment
+Customer CUST-318 cannot confirm appointment APT-2088 because recharge TXN-7741 failed. Check what the operator should communicate next.
+
+Case 3: Support ticket asking for status
+Support ticket TKT-940 asks whether appointment APT-3110 is confirmed. The available record says the appointment is still awaiting provider approval.
+What do these cases cover?
+Case 1 covers a direct scheduling request.
+Case 2 connects a failed recharge to an appointment outcome.
+Case 3 asks for status through a support ticket.
+Request free-form JSON for each case by appending this prompt text:
+Return the result as JSON.
+Include the appointment identifier when one is present.
+Include the customer identifier when one is present.
+Include a short summary.
+Include the next action.
+Include any unresolved detail.
+
+Appointment request:
+[[APPOINTMENT_REQUEST="paste one synthetic appointment request here"]]
+What does this prompt specify?
+The prompt names useful fields in plain language. It does not supply a formal schema that constrains the response structure.
+Before you run the three cases, do you think every response will use exactly the same keys and value types?
+Run each synthetic case as a separate streamed request.
+Save every raw response before parsing or cleaning it.
+Compare the keys used across the three responses.
+Compare how missing values appear across the three responses.
+Repeat the support-ticket case up to three times if the first pass has an identical structure.
+Capture the first structural difference you observe.
+You should capture at least one inconsistency such as changed keys, omitted fields, null values, extra prose, or code fences.
+This shortfall is intentional. Free-form JSON leaves application structure to probabilistic generation.
+Add fixture coverage for all three synthetic cases.
+Test that each case completes its stream.
+Test that each case records a stop reason.
+Test that each case records both token counts.
+Run the complete Week 1 test suite.
+You should see every Week 1 test pass. The saved raw output should still preserve the intended format inconsistency.
+Tests failing on one case?
+Keep the Week 1 tests focused on streaming completion plus telemetry. A test that requires identical JSON shapes would hide the format gap you are documenting.
+Confirm every fixture uses synthetic identifiers. Confirm each fixture reaches the same logging path.
+Help me isolate the failing Week 1 fixture.
+What format inconsistency did you capture?
+Complete the session note from Step 0 during the final five minutes.
+Publish the Week 1 evidence
+Session 4 takes place on Sunday, December 6. Its 30-minute goal is a public artifact that another engineer can inspect.
+Screenshots can accidentally capture credentials. Keep terminal history containing secret values outside the frame.
+Before the final demo, do you expect every case to stream successfully while still showing the free-form format gap?
+Run the final demo across all three synthetic cases.
+You should see three incremental responses. Each completed response should show its stop reason plus both token counts.
+Run the complete Week 1 test suite again.
+You should see every test pass, which proves the repository preserves its streaming and telemetry behavior.
+Capture a screenshot or GIF showing streamed output plus final telemetry.
+Check that the frame contains only synthetic records.
+Add the evidence file to saarthiq-ai-week-01-streaming.
+Write exactly five README lines by following the plan below.
+Five-line README plan
+Line 1 names the streaming appointment copilot demo.
+Line 2 explains that appointment text arrives incrementally.
+Line 3 names the three synthetic scenario types.
+Line 4 summarizes the recorded runtime evidence.
+Line 5 links the screenshot or GIF.
+Preview the rendered README in GitHub.
+You should see exactly five lines. The final line should open the screenshot or GIF.
+Add this resume bullet to the repository:
+Built a streaming Claude appointment summarizer over 3 Saarthiq-style scenarios, capturing stop reasons and per-request token usage for production diagnostics.
+What does this bullet prove?
+The bullet names the user-facing behavior. It also quantifies scenario coverage plus production diagnostics.
+Commit the completed Week 1 evidence through your existing Git workflow.
+Push the commit to the public repository.
+Confirm the public repository shows the five-line README.
+Confirm the public repository shows the screenshot or GIF.
+Confirm the public repository reports passing tests.
+Complete the session note from Step 0 during the final five minutes.
+Week 1 is shipped. Your public repository now proves that the appointment copilot can stream visible output while preserving the diagnostics needed for later reliability work.
+Upload your Week 1 streaming demo evidence.
+✔️ Awesome, I've got everything!
+Your Week 1 repository contains the complete streaming demo plus its public evidence package.
+ⓧ I'd like to double check the full code
+Public Week 1 repository containing the streaming appointment copilot demo, three synthetic Saarthiq-style cases, recorded stop reasons and token usage, tests, five-line README, screenshot or GIF, resume bullet, and session note.
+Your streaming path is visible, tested, and documented. Next up, you will turn its fragile free-form output into reliable appointment actions.
+
+## Step 3: Week 2: Extract Reliable Appointment Actions
+Week 2: Extract Reliable Appointment Actions
+Your Week 1 stream turns three Saarthiq-style requests into visible appointment summaries. It also records the stop reason plus input and output token usage.
+Free-form output can change shape between valid calls. Downstream appointment code needs a contract it can validate before it acts.
+In this step, get ready to:
+Replace free-form JSON with a validated appointment-action contract.
+Add four read-only client tools for trusted Saarthiq-style lookups.
+Prove explicit human handoff across the full fixture matrix.
+What are we doing in this step?
+Learn the tool-use contract
+The Messages API lets Claude request a tool operation. Your application remains responsible for validating that request plus executing the operation.
+Block out Monday, December 7 for the 25-minute learning session.
+Read How tool use works in Anthropic's tool-use guide.
+Read When Claude uses tools in the same guide.
+Read When required parameters are missing in the same guide.
+Complete the session note from Week 1 during the final five minutes.
+You should now be able to trace a request from a tool decision through application execution to a grounded result.
+What is the tool-use contract?
+Claude returns stop_reason: "tool_use" when it needs your application to execute a tool.
+The application validates each tool_use request before touching trusted Saarthiq-style records.
+The application returns the operation result as tool_result.
+The setting strict: true validates custom tool names plus their inputs against the declared schema.
+A missing required parameter or trusted record leads to a human handoff.
+How do client tools keep appointment actions grounded?
+Build and test the appointment contract
+Session 2 replaces the inconsistent Week 1 output with a schema-conformant action. The first valid fixture gives you a short feedback loop before you add the four tools.
+Block out Wednesday, December 9 for the 45-minute build session.
+Create a new public GitHub repository named saarthiq-ai-week-02-tools using your Week 1 repository pattern.
+Define a compact appointment-action schema that downstream code can validate before acting.
+Use Anthropic's Structured outputs guide as the implementation reference.
+Replace the Week 1 prompted JSON with output_config.format.
+Set the format type to type: "json_schema".
+Exercise one valid appointment fixture against the new schema.
+You should see one parsed appointment action that matches the declared schema, which proves downstream code receives a predictable contract.
+Why structured outputs?
+Structured outputs constrain the response to your JSON schema. This removes the formatting inconsistency captured in Week 1.
+A response can still fall outside the schema when its stop reason is refusal or max_tokens. Your application must treat those outcomes explicitly.
+Schema response not parsing?
+Confirm the schema is supplied through output_config.format.
+Inspect stop_reason before assuming the response contains a valid action.
+Compare the fixture output with every required field in your appointment-action schema.
+Ask for help with the failing contract: help me diagnose why my structured appointment action does not match its JSON schema
+Implement the read-only appointment-availability tool.
+Exercise the appointment-availability tool with a known appointment fixture.
+You should see the action use the trusted availability fixture instead of relying on generated appointment details.
+Implement the read-only transaction-lookup tool.
+Implement the read-only support-ticket-lookup tool.
+Exercise each new tool with its matching fixture.
+You should see each request select the documented tool for its record type, which proves the lookups remain distinct.
+Implement the read-only recharge-status-lookup tool.
+Apply strict: true wherever invalid arguments would break the workflow.
+Exercise malformed arguments against every strict tool.
+You should see invalid tool inputs rejected before any lookup runs, which proves the tool boundary protects the workflow.
+Complete the session note from Week 1 during the final five minutes.
+Session 3 completes the tool-use loop before testing every identifier condition. Explicit terminal outcomes keep uncertainty visible to the operator.
+Block out Friday, December 11 for the 45-minute build session.
+Implement application-side execution for each tool_use request.
+Return each execution result as tool_result.
+Exercise a valid tool request through the complete round trip.
+You should see Claude request one documented tool before the application returns its trusted result. The final response should contain a validated appointment action.
+Where does trust live?
+Claude chooses from the tools you document. Your application controls authorization plus validation at the execution boundary.
+The returned tool result supplies the trusted record context. That boundary keeps generated text from becoming business state by itself.
+Require a human handoff when a required parameter is missing.
+Add a fixture with a missing required parameter.
+Exercise the missing-parameter fixture.
+You should see an explicit human handoff instead of an invented identifier.
+Require a human handoff when no trusted appointment record exists.
+Add a fixture with contradictory identifiers.
+Exercise the contradictory-identifier fixture.
+You should see the workflow stop when the supplied identifiers cannot support one trusted action.
+Add a fixture with a nonexistent appointment identifier.
+Exercise the complete fixture suite.
+Complete the session note from Week 1 during the final five minutes.
+You should see valid input produce an appointment action. Missing or untrusted data should produce a human handoff.
+Seeing the wrong terminal outcome?
+Check that every fixture contains only the record data intended for that case.
+Confirm the workflow checks required parameters before executing a lookup.
+Confirm a missing trusted record cannot fall through to action generation.
+Ask for help tracing the case: help me find why my appointment workflow acts instead of handing off
+Take a screenshot of one validated action and one human handoff.
+Ship the Week 2 evidence
+Session 4 turns the working contract into public evidence. Keep the demo focused on one successful action plus one handoff so the reliability improvement is easy to inspect.
+Block out Sunday, December 13 for the 30-minute shipping session.
+Capture one successful appointment action for the demo evidence.
+Capture one explicit human handoff for the demo evidence.
+Add the screenshot or GIF to saarthiq-ai-week-02-tools.
+Replace the repository README with this five-line summary:
+# Saarthiq AI Week 02 Tools
+Validated appointment actions replace Week 1 free-form output.
+Four read-only tools check appointment, transaction, support-ticket, and recharge-status fixtures.
+Fixture tests cover valid, missing, contradictory, and nonexistent identifiers.
+Demo evidence pairs a successful action with an explicit human handoff.
+What does this README prove?
+The five lines name the Week 1 reliability gap plus the Week 2 contract. They also connect the fixture coverage to visible demo evidence.
+Add the quantified resume bullet below to the repository:
+Engineered schema-conformant appointment actions and 4 read-only client tools with explicit missing-data handoffs across synthetic Saarthiq records.
+Why quantify the work?
+The bullet names the four-tool scope plus the safety outcome. A reviewer can connect both claims to your fixtures and demo evidence.
+Push the final Week 2 evidence to the public repository.
+Complete the session note from Week 1 during the final five minutes.
+Before you run the final fixture suite, which cases do you expect to finish with an appointment action?
+Execute the Week 2 fixture suite with the same test runner you used during Session 3.
+You should see every response match the appointment-action schema. The missing-appointment case should end in a human handoff instead of an invented action.
+Return to the public saarthiq-ai-week-02-tools repository to confirm the final evidence.
+You should see the five-line README plus demo evidence. The passing fixture suite plus resume bullet plus session note should also be available.
+✔️ My Week 2 evidence is complete
+That reliability gap is closed. Your appointment copilot now returns validated actions or stops for a human when trusted data is missing.
+ⓧ I'd like to double check the evidence
+Confirm saarthiq-ai-week-01-streaming remains public with its Week 1 evidence.
+Confirm saarthiq-ai-week-02-tools is public.
+Confirm the Week 2 repository contains validated appointment copilot actions.
+Confirm the repository contains four read-only Saarthiq-style tools.
+Confirm strict tool validation protects operations with breakable arguments.
+Confirm missing required parameters or trusted records produce an explicit human handoff.
+Confirm fixture tests cover valid input plus missing input plus contradictory identifiers plus nonexistent identifiers.
+Confirm the five-line README plus demo evidence plus resume bullet plus session note are committed.
+Your appointment copilot now has a reliable application contract plus a trusted lookup boundary. Next, you will measure how different retrieval strategies behave on Saarthiq-style records.
+
+## Step 4: Week 3: Benchmark Retrieval in PostgreSQL
+Week 3: Benchmark Retrieval in PostgreSQL
+Week 2 gave the appointment copilot schema-conformant actions. Its read-only tools can resolve requests that contain known identifiers.
+Semantically phrased questions may hide the relevant record behind different wording. This week measures exact and approximate vector search in PostgreSQL with pgvector before you choose an index for Saarthiq-style records.
+In this step, get ready to:
+Generate fixed-dimensional vectors for appointment, transaction, support-ticket, and recharge-status records.
+Benchmark exact search against separate HNSW and IVFFlat runs.
+Publish recall, query-time, query-plan, test, and repository evidence.
+What are we doing in this step?
+Learn how pgvector balances speed and recall
+Exact nearest-neighbor search compares the query with every candidate. It provides perfect recall at a cost that can grow with the dataset.
+Approximate indexes search a smaller candidate space. The benchmark reveals how much recall each index trades for query speed.
+Read the Indexing section in the pgvector README for version 0.8.7.
+Read the HNSW section in the same source.
+Read the IVFFlat section in the same source.
+Record why exact search is the reference result for recall.
+Record how HNSW trades additional memory and build time for its speed-recall performance.
+Record why IVFFlat needs data before the index is created.
+How do the index types differ?
+HNSW builds a multilayer graph. It offers better speed-recall query performance than IVFFlat while using more memory and taking longer to build.
+IVFFlat groups vectors into lists. It builds faster and uses less memory while delivering lower query performance than HNSW.
+Your benchmark depends on version 0.8.7 so the SQL behavior matches the assigned source. Confirm the extension state before creating any benchmark data.
+Check the installed vector extension version with the query documented in the Upgrading section.
+✔️ I see version 0.8.7
+Your PostgreSQL environment has pgvector 0.8.7. That gives the benchmark a version-pinned foundation.
+ⓧ I see an older version
+An older extension can produce evidence that does not match the assigned source. Upgrade it before building the dataset.
+Return to the pgvector installation instructions for version 0.8.7.
+Install version 0.8.7 with the same installation method used by your existing PostgreSQL environment.
+Apply the documented extension update statement in the benchmark database.
+Repeat the documented version check until it returns 0.8.7.
+ⓧ The extension is missing
+The PostgreSQL server is available without the vector extension. Add the extension before creating the benchmark database objects.
+Follow the platform-specific method in the pgvector installation instructions for version 0.8.7.
+Enable the vector extension in the benchmark database with the command from the Getting Started section.
+Run the documented version check until it returns 0.8.7.
+How do HNSW and IVFFlat make different tradeoffs?
+Build and challenge the benchmark
+A useful benchmark keeps the dataset and query shape constant while changing one search method at a time. Exact results become the reference set for measuring approximate recall.
+Use your established GitHub repository workflow to create the public repository saarthiq-ai-week-03-pgvector.
+Generate fixed-dimensional synthetic vectors for appointment, transaction, support-ticket, and recharge-status records.
+Run the generator to confirm that every record type appears in the generated data.
+You should see generated records from all four Saarthiq-style categories. This proves the benchmark covers the operational data used by the appointment copilot.
+Enable the vector extension in the benchmark database with the documented pgvector command.
+Load the generated records into a vector column with one consistent dimension.
+Run an exact nearest-neighbor query over the initial dataset.
+Record the returned record IDs and query time as the baseline.
+The exact result IDs are now your reference set. Every approximate result is measured against this same set.
+Why keep the exact baseline?
+Approximate indexes can return different neighbors because they search only part of the candidate space. Comparing their IDs with exact results turns that difference into measurable recall.
+Add tests that reject vectors with inconsistent dimensions.
+Add tests that confirm all four Saarthiq-style record types are present.
+Run the tests to confirm the generated dataset satisfies both conditions.
+You should see the dataset tests pass. That removes malformed input as an explanation for later benchmark differences.
+Before you inspect the first approximate query plan, do you think PostgreSQL will prefer an index for a small table?
+Create the HNSW index in an isolated benchmark run with the documented L2-distance command.
+Inspect the HNSW query with query-plan analysis while keeping the query shape identical to the exact baseline.
+You may see PostgreSQL choose a table scan because scanning a small table can be cheaper than using the index. If it chooses HNSW, the small dataset still gives too little scale for a meaningful comparison.
+This shortfall is intentional
+The first dataset exposes how the PostgreSQL planner makes cost-based choices. A created index does not guarantee an indexed query plan.
+The query needs an ordered distance result with a limit for index use. Dataset size can still make the table scan cheaper.
+Reset the benchmark database to the loaded pre-index state.
+Create the IVFFlat index after the initial data is present with the documented L2-distance command.
+Inspect the IVFFlat query with query-plan analysis while keeping the query shape identical to the exact baseline.
+The IVFFlat plan gives you a second small-dataset observation. Keep the plan even when it uses a table scan because planner behavior is part of the benchmark evidence.
+Increase the generated row count while preserving the same record categories and vector dimension.
+Regenerate the dataset to confirm the larger row count appears in the output.
+Reload the larger dataset into a clean benchmark database.
+Repeat the exact nearest-neighbor benchmark.
+Repeat the HNSW benchmark in its own clean run.
+Repeat the IVFFlat benchmark in its own clean run.
+You now have three comparable runs over the same larger dataset. Their result IDs, timings, and plans show the effect of changing only the search method.
+Calculate HNSW recall against the exact result IDs.
+Calculate IVFFlat recall against the exact result IDs.
+Save a table comparing exact search, HNSW, and IVFFlat recall with query time.
+Save query-plan evidence from the exact search.
+Save query-plan evidence from the HNSW run.
+Save query-plan evidence from the IVFFlat run.
+Run the full benchmark tests against the larger dataset.
+You should see a comparison table with all three search methods. You should also have query plans that explain whether PostgreSQL scanned the table or used an approximate index.
+Are the benchmark results hard to compare?
+Confirm that every run uses the same generated vectors and nearest-neighbor query shape. A changed dataset makes recall and query time incomparable.
+Check that IVFFlat was created after loading data. Check that each approximate index was measured in a separate clean run.
+Ask for help with the evidence you already have: help me compare my exact, HNSW, and IVFFlat query plans.
+Take a screenshot of your benchmark comparison and query-plan evidence.
+Publish the benchmark evidence
+The benchmark becomes useful evidence when another engineer can reproduce it and inspect the planner's decision. Session 4 packages the generated data, SQL, tests, results, and interpretation into the public repository.
+Reserve the final five minutes of the 30-minute session for the session note.
+Run the complete test suite one final time.
+Save the final benchmark output in the repository.
+Save one query-plan screenshot as demo evidence.
+Replace the repository README content with this five-line text:
+# Week 3: pgvector Benchmark
+I generated fixed-dimensional Saarthiq-style vectors for appointments, transactions, support tickets, and recharge statuses.
+I compared exact nearest-neighbor search with separate HNSW and IVFFlat runs.
+The benchmark records recall, query time, and query-plan evidence.
+The repository includes generated data, SQL, tests, demo evidence, and reproducible benchmark results.
+What does this README establish?
+The first line names the weekly deliverable.
+The next two lines identify the dataset and three search methods.
+The final two lines point reviewers to the measurements and reproducible evidence.
+Save the five-line README.
+Confirm that the README contains exactly five non-empty lines.
+Add this resume bullet to the repository evidence:
+Benchmarked exact, HNSW, and IVFFlat search in pgvector 0.8.7 on synthetic Saarthiq records, documenting recall and query-plan tradeoffs.
+What does this bullet prove?
+The bullet names the three measured search methods and the version used. It also identifies recall and query-plan analysis as the engineering evidence.
+Save the resume bullet with the repository evidence.
+Publish the latest repository changes with the same workflow used for Weeks 1 and 2.
+Use the final five minutes to complete this session note:
+1. Today I changed:
+2. Proof it works:
+3. Still broken or uncertain:
+4. Exact first action next session:
+5. Commit, screenshot, or source link:
+Why finish with a session note?
+The session note captures the dataset size and query shape behind the evidence. It also preserves the next benchmark change without relying on memory.
+Complete all five session-note lines with the final dataset size and query shape.
+Save the session note in the public repository.
+Before the final check, which artifact would reveal an accidental mismatch between the exact and approximate runs?
+Open the public saarthiq-ai-week-03-pgvector repository in a signed-out browser window.
+Confirm that the generated Saarthiq-style vectors are visible.
+Confirm that the pgvector 0.8.7 SQL is visible.
+Confirm that the exact, HNSW, and IVFFlat results are visible.
+Confirm that the recall and query-time table is visible.
+Confirm that the query-plan evidence and tests are visible.
+Confirm that the five-line README, demo evidence, resume bullet, and session note are visible.
+You should be able to inspect every benchmark artifact without repository access. That proves the Week 3 evidence is public and complete.
+✔️ My repository matches
+Strong work. saarthiq-ai-week-03-pgvector is public and contains pgvector 0.8.7 SQL, generated Saarthiq-style vectors, exact search, HNSW and IVFFlat benchmark results, recall and query-time table, query-plan evidence, tests, five-line README, demo evidence, resume bullet, and session note.
+ⓧ I need to double check
+Compare the repository against this complete artifact checkpoint.
+Generated Saarthiq-style appointment, transaction, support-ticket, and recharge-status vectors.
+pgvector 0.8.7 SQL with exact search plus separate HNSW and IVFFlat runs.
+Recall, query-time, and query-plan evidence from the same dataset and query shape.
+Tests, five-line README, demo evidence, resume bullet, and session note.
+Your benchmark now explains when exact search, HNSW, and IVFFlat earn their place. Next, you will use those measured retrieval choices to ground appointment copilot replies in Saarthiq-style context.
+
+## Step 5: Week 4: Ground Replies with Saarthiq Context
+Week 4: Ground Replies with Saarthiq Context
+Your Week 3 benchmark proved how PostgreSQL with pgvector retrieves similar Saarthiq records. You also captured recall results that reveal what each search method returns.
+Vector similarity only produces candidates. This week adds RAG so the appointment copilot can ground each status claim in supplied records.
+The core build runs from Monday, December 21 through Wednesday, December 23. Thursday, December 24 is a light shipping session for public evidence.
+In this step, get ready to:
+Learn how retrieval quality differs from final-answer quality.
+Build document retrieval with voyage-4 over Saarthiq-style policies and operational records.
+Prove that every response contains supporting record IDs or an explicit not-found handoff.
+What are we doing in this step?
+Learn the minimum RAG loop
+A RAG pipeline has two quality boundaries. Retrieval must find useful evidence before generation can produce a faithful answer.
+Set aside 25 minutes on Monday, December 21.
+Open the Retrieval Augmented Generation notebook.
+Read the Level 1 - Basic RAG section.
+Read the Eval Setup section.
+Why split retrieval from answering?
+Retrieval quality asks whether the right records were returned. Answer quality asks whether the response used those records faithfully.
+Separate evals show which layer caused a failure. That distinction stops a prompt change from hiding a retrieval miss.
+How can retrieval succeed while the final answer still fail?
+Reserve the final five minutes for the session note.
+Complete all five lines using this template:
+1. Today I changed:
+2. Proof it works:
+3. Still broken or uncertain:
+4. Exact first action next session:
+5. Commit, screenshot, or source link:
+How the session note helps
+The session note records the smallest useful handoff to your next session. Its fourth line makes Tuesday's first action explicit.
+Save the completed session note in the same planning location you used for Week 3.
+You should finish Monday with a written distinction between retrieval quality and answer quality. That gives Tuesday's build two separate targets.
+Build the retrieval path
+An embedding represents text as a vector for similarity search. Voyage AI uses different input roles for stored documents and incoming queries.
+Why use two input types?
+Stored policies and operational records use input_type="document". Appointment questions use input_type="query".
+These roles tune the vectors for asymmetric retrieval. The stored evidence and the user's question serve different purposes.
+Set aside 45 minutes on Tuesday, December 22.
+Return to GitHub from your earlier weeks.
+Use the repository creation control in the top navigation to start a new repository.
+Enter saarthiq-ai-week-04-rag as the repository name.
+Choose the public visibility option.
+Submit the repository form.
+Check the new repository page for its name and public visibility.
+You should see saarthiq-ai-week-04-rag displayed as a public repository. This confirms the Week 4 evidence has its own destination.
+Reuse the Week 3 schema through an isolated local copy or the existing synthetic schema.
+Run the exact nearest-neighbor baseline from Week 3 against the reused records.
+You should receive record IDs from the synthetic appointment, transaction, support-ticket, or recharge-status data. This proves the Week 3 evidence remains accessible to the new prototype.
+Configure a one-record document embedding call with voyage-4 and input_type="document".
+Run the one-record document embedding call.
+You should receive one fixed-dimensional vector for the stored record. This proves the current model replaced the cookbook's legacy voyage-2 model.
+Expand the document corpus to include synthetic Saarthiq-style policies and operational records.
+Run the full document embedding pass.
+You should receive one document vector per stored record. Record IDs must remain attached so later answers can cite their evidence.
+Configure the appointment-question embedding call with voyage-4 and input_type="query".
+Add retrieval of a small candidate set from the embedded records.
+Run one natural-language appointment question through the retrieval path.
+You should see a ranked candidate set containing record IDs and supporting text. This proves the retriever can connect natural language to Saarthiq-style evidence.
+Getting irrelevant record IDs?
+Confirm that stored records use input_type="document". Confirm that the appointment question uses input_type="query".
+Compare the returned IDs with the expected fixture before changing the answer prompt. This keeps retrieval failures visible.
+Help me diagnose weak Voyage retrieval over my synthetic Saarthiq-style records.
+Use the final five minutes to update all five lines of the session note.
+Ground, test, and ship the prototype
+A grounded answer treats retrieved records as evidence. The user request stays separate from that evidence inside the prompt.
+The final-answer run uses paid Anthropic Claude API credits. The five-case scope protects your personal $5 learning budget.
+Set aside 45 minutes on Wednesday, December 23.
+Add a grounded answer prompt that distinguishes supplied context from the user request.
+Require each supported status claim to include its record ID.
+Run one appointment question whose answer exists in the retrieved records.
+You should see an answer whose status claims include supporting record IDs. This proves generation is using attributable evidence.
+Add an explicit not-found handoff for questions without supporting evidence.
+Run one appointment question whose answer is absent from the stored records.
+You should see a not-found handoff with no invented status. The missing evidence now produces a controlled outcome.
+Five cases to cover
+An appointment scheduling request.
+A failed recharge linked to an appointment.
+A support ticket asking for status.
+A transaction status request.
+A request whose answer is absent from the supplied records.
+Create one fixture for each of the five cases.
+Write retrieval tests that check the expected record IDs.
+Run the retrieval tests.
+You should see all five retrieval checks pass against their expected supporting records. The absent-evidence case should return no trustworthy answer source.
+Write final-answer tests that check supporting IDs or the explicit handoff.
+Run the final-answer tests.
+You should see supported cases satisfy the grounding contract. You should see the absent-evidence case satisfy the handoff contract.
+Answers missing supporting IDs?
+Check that the prompt requires record IDs for every status claim. Verify that each retrieved record still carries its original ID into the supplied context.
+Keep the not-found handoff available when no record supports the requested status. This prevents the answer layer from filling an evidence gap.
+Help me trace why my grounded answers omit record IDs.
+Use the final five minutes to update all five lines of the session note.
+Thursday's 30-minute session turns the working prototype into public evidence. Each artifact should prove a specific part of the grounding contract.
+Set aside 30 minutes on Thursday, December 24.
+Run one supported case from the passing suite.
+Capture the grounded response with its supporting record IDs.
+Run the absent-evidence case from the passing suite.
+Capture the explicit not-found handoff.
+Remove private Saarthiq data or credentials from the captured evidence.
+Take a screenshot or GIF showing one grounded response and one not-found handoff.
+You now have visible proof of both safe outcomes. One response acts on evidence while the other stops when evidence is missing.
+Write the five-line repository README by pasting this content:
+# Saarthiq Appointment Copilot RAG
+Uses `voyage-4` to embed Saarthiq-style policies and operational records.
+Retrieves supporting records for natural-language appointment questions.
+Returns grounded answers with record IDs or an explicit not-found handoff.
+Tests retrieval and final-answer quality separately across five representative cases.
+What does this README prove?
+The README names the embedding model and the evidence sources. It also states the response contract.
+The final line makes the two test boundaries visible. A reviewer can tell that retrieval and generation were checked separately.
+Save the repository README.
+Count the rendered lines to confirm there are exactly five.
+✔️ Awesome, I've got everything!
+Great. Your repository README has five lines and names the complete Week 4 outcome.
+ⓧ I'd like to double check the full code
+Compare your complete repository README with this reference:
+# Saarthiq Appointment Copilot RAG
+Uses `voyage-4` to embed Saarthiq-style policies and operational records.
+Retrieves supporting records for natural-language appointment questions.
+Returns grounded answers with record IDs or an explicit not-found handoff.
+Tests retrieval and final-answer quality separately across five representative cases.
+Save the resume bullet with the repository evidence by pasting this text:
+Built a grounded RAG prototype over Saarthiq-style records with separate retrieval and answer checks across 5 representative cases.
+Why this resume bullet works
+The bullet names the product behavior and the evaluation boundary. Its five-case count is backed by the fixture suite you ran.
+Complete Thursday's session note with the five-line template from Monday.
+Use the same GitHub workflow as Week 3 to publish the prototype and its evidence.
+Before the final check, which missing artifact would make the grounding claim hardest to verify?
+Return to the public saarthiq-ai-week-04-rag repository to verify the completed evidence set.
+What should I see?
+A RAG prototype using voyage-4 with document and query input types.
+Five representative cases covered by retrieval tests and final-answer tests.
+A grounded response with supporting record IDs.
+An explicit not-found handoff plus the README, demo evidence, resume bullet, and session note.
+That is the grounding layer secured: the appointment copilot now answers from evidence or hands the request to a human. Next, the ML buffer weekend tests when a classical transaction classifier fits the problem better than an LLM.
+
+## Step 6: ML Buffer Weekend: Build a Transaction Classifier
+ML Buffer Weekend: Build a Transaction Classifier
+Week 4 left you with an appointment copilot that grounds its answers in Saarthiq-style records. Its supporting record IDs prove which evidence shaped each response.
+A labeled prediction problem can often use supervised learning without an LLM. This buffer weekend gives you enough classical ML practice to recognize that fit while avoiding data leakage.
+In this step, get ready to:
+Create a synthetic transaction dataset with labeled success or failure outcomes.
+Train a leakage-safe classifier pipeline on a separate training partition.
+Publish held-out metrics with a visible train-versus-test comparison.
+What are we doing in this step?
+Build the leakage-safe baseline
+Saturday, December 26 is a focused 60-minute block. You will create the synthetic transaction data before fitting a small classifier.
+The classifier uses scikit-learn version 1.9.1. A pipeline keeps preprocessing attached to the estimator throughout evaluation.
+Read Fitting and predicting: estimator basics in the assigned Getting Started guide.
+Read Pipelines: chaining pre-processors and estimators in the assigned Getting Started guide.
+Read Model evaluation in the assigned Getting Started guide.
+What Makes This Supervised Learning?
+Each synthetic transaction has a known success or failure outcome. Those labels give the classifier a target to learn from.
+Held-out rows represent unseen transactions. Their results reveal how well the learned pattern generalizes.
+Create a public GitHub repository named saarthiq-ai-ml-buffer by reusing your established repository workflow.
+You should see an empty public repository named saarthiq-ai-ml-buffer. This gives the ML buffer its own evidence trail.
+Generate a synthetic Kaggle-style transaction CSV inside saarthiq-ai-ml-buffer.
+Add a known success or failure outcome to every synthetic transaction.
+Run your classifier notebook or script far enough to display a preview of the loaded transactions.
+You should see synthetic transaction rows with their outcome labels. This confirms the prediction target is available before training begins.
+Create separate training rows and held-out test rows before fitting any preprocessing.
+Fit one small classifier pipeline using only the training rows.
+Run the baseline pipeline to produce separate training and held-out test results.
+You should see one training result followed by one held-out test result. The separate results prove your notebook or script can compare known rows with unseen rows.
+Why Split Before Fitting?
+A train/test split prevents held-out rows from influencing training. Fitting preprocessing before this split can leak information from those rows.
+A pipeline learns its preprocessing from the training rows during fitting. Evaluation applies that learned transformation to the held-out rows.
+Why must the transaction data be split before fitting?
+Measure held-out classifier quality
+Sunday, December 27 is another focused 60-minute block. This session turns the fitted classifier into evidence you can interpret.
+Training performance shows how closely the classifier fits known rows. Held-out metrics reveal whether that performance carries over to unseen transactions.
+Read Precision, recall and F-measures in the assigned Metrics and scoring guide.
+Read Data leakage in the assigned Common pitfalls guide.
+Extend the evaluation section to calculate held-out precision plus recall.
+Add a visible train-versus-test performance comparison to the notebook or script output.
+Before you run the completed classifier, do you expect its training performance to match its held-out performance?
+Run the classifier notebook or script from top to bottom.
+You should see held-out precision plus recall beside a visible train-versus-test performance comparison. This proves the evaluation uses unseen transactions.
+That is the core ML result complete. Your classifier now has evidence beyond its training performance.
+Do the Metrics Look Suspicious?
+If the held-out metrics look implausibly strong, confirm the split occurs before any fitting. Confirm the test rows never pass through fit or fit_transform.
+Use help me audit the classifier for data leakage if you want a second pair of eyes on the evaluation order.
+Write one overfitting observation based on the gap between training performance and held-out performance.
+Explain one transaction problem where unsupervised learning fits because target labels are unavailable.
+Run the classifier notebook or script again to render the metrics with both observations.
+You should see the held-out metrics beside your train-versus-test comparison. Your overfitting observation should explain what the performance gap suggests.
+Take a screenshot of the completed classifier evaluation.
+Publish the ML buffer evidence
+A reproducible result gives another person enough evidence to inspect your data assumptions. Your final work packages that evidence inside the public repository.
+What Must the Repository Prove?
+The dataset contains synthetic transaction outcomes.
+The train/test split happens before fitting.
+The classifier runs reproducibly from top to bottom.
+The output compares training performance with held-out test performance.
+The evaluation reports held-out precision plus recall.
+The conclusion records one overfitting observation.
+Write a short README for saarthiq-ai-ml-buffer using the completed evidence.
+Add the resume bullet below to the short README:
+Trained and evaluated a classical transaction classifier with leakage-safe preprocessing and held-out precision and recall on a synthetic Saarthiq dataset.
+Why Does This Bullet Work?
+The bullet names the classifier and its synthetic Saarthiq dataset. It highlights leakage-safe preprocessing plus held-out metrics as the engineering evidence.
+Save the short README.
+Preview the rendered README in the repository view.
+You should see the dataset summary followed by the evaluation evidence. The resume bullet gives the repository a concise statement of what the classifier proves.
+The session note records the next improvement you would test. Its final line points back to the evidence from this weekend.
+Complete the session note using this five-line template:
+1. Today I changed:
+2. Proof it works:
+3. Still broken or uncertain:
+4. Exact first action next session:
+5. Commit, screenshot, or source link:
+What Does the Session Note Capture?
+The first three lines record the change with its evidence. The last two lines make the next action concrete.
+Save the completed session note in saarthiq-ai-ml-buffer.
+Identify data or features or model choice as the next improvement area.
+You should see all five session note lines completed. The next improvement area should follow directly from the classifier results.
+Before the final run, which gap do you expect to see between training performance and held-out performance?
+Run the classifier notebook or script from top to bottom one final time.
+You should see held-out precision plus recall with a visible train-versus-test performance comparison. This is the required proof that the classifier evaluates unseen transactions.
+Publish the completed changes to the public saarthiq-ai-ml-buffer repository through your established workflow.
+Visit the public repository URL to verify the final ML buffer evidence.
+You should see the synthetic transaction CSV plus the reproducible classifier notebook or script. The repository should also show the evaluation evidence and its supporting documentation.
+What Should You See?
+A public repository named saarthiq-ai-ml-buffer.
+A synthetic transaction CSV with labeled outcomes.
+A reproducible leakage-safe classifier notebook or script.
+A visible train-versus-test comparison.
+Held-out precision plus recall.
+A short README with the resume bullet.
+A completed session note.
+What evidence makes this transaction classifier trustworthy?
+Your ML buffer now shows when a labeled prediction problem fits classical machine learning. Next up, you will return to the appointment copilot to build a bounded tool workflow.
+
+## Step 7: Week 5: Turn the Pipeline into a Controlled Workflow
+Week 5: Turn the Pipeline into a Controlled Workflow
+The ML buffer proved that you can match the method to the problem. Its leakage-safe scikit-learn pipeline gave you measured evidence outside the LLM workflow.
+Your Week 1 through Week 4 evidence remains available. The appointment copilot can already extract actions, use read-only tools, retrieve records, and ground its answers.
+A fixed chain cannot decide when a status lookup adds value. An unconstrained agent introduces more freedom than this appointment path needs.
+This week, you will build a bounded controlled workflow with explicit stopping rules. The lighter holiday schedule reuses the Week 2 tools plus the Week 4 grounding work.
+In this step, get ready to:
+Learn where a controlled workflow adds value without introducing unnecessary agent complexity.
+Build a bounded Messages API loop over the four read-only tools.
+Prove safe stopping across six scenario traces before publishing the Week 5 evidence.
+What are we doing in this step?
+Learn where a controlled workflow fits
+Workflows follow predefined code paths. Agents dynamically direct their tool use.
+The appointment copilot needs limited choice within fixed boundaries. This design preserves useful tool selection while keeping every stopping decision inspectable.
+Reserve 25 minutes on Monday, December 28, for the learning session.
+Return to Anthropic's assigned Building effective agents source from the project plan.
+Read the What are agents? section.
+Read the When (and when not) to use agents section.
+Read the Building block: The augmented LLM section.
+Keep the learning session inside this assigned source.
+Use the final five minutes to complete the session note.
+Why Use a Controlled Workflow?
+The appointment copilot has a small set of known tools. Its terminal outcomes are defined before execution begins.
+A direct API loop keeps prompts, tool requests, tool results, and stop conditions visible in your code. Maximum turns keep the model's choices inside the product contract.
+How does a bounded workflow limit appointment copilot risk?
+Build the bounded appointment workflow
+Wednesday's 45-minute session establishes the control loop. The new repository reuses proven components instead of rebuilding the earlier layers.
+Reserve 45 minutes on Wednesday, December 30, for the workflow build.
+Create a public GitHub repository named saarthiq-ai-week-05-workflow by using your established repository workflow.
+You should see an empty public repository named saarthiq-ai-week-05-workflow. This gives the Week 5 evidence its own reviewable home.
+Bring the four read-only tool implementations from saarthiq-ai-week-02-tools into the new repository.
+Run the reused fixture tests through the existing Week 2 test process.
+You should see the tool fixtures pass. This proves that the four read-only lookups still honor their established contracts.
+Reused Tool Fixtures Failing?
+Compare the copied tool inputs with the fixtures in saarthiq-ai-week-02-tools. A renamed field can break the inherited contract.
+Confirm that every copied tool remains read-only. Check the returned result shapes against the original fixtures.
+Help me compare my reused tool contract with the Week 2 fixtures.
+Bring the grounded RAG component from saarthiq-ai-week-04-rag into the new repository.
+Implement the direct Messages API loop around the reused appointment-action contract.
+Run one status case that requires a read-only lookup.
+You should see the appointment copilot select one documented tool. The workflow should finish with an answer outcome supported by record IDs.
+What Happens in the Loop?
+A tool_use response asks the application to run one documented operation.
+The application executes the read-only operation before returning a tool_result.
+The next model turn uses the trusted result to continue toward a terminal outcome.
+The maximum-turn limit stops the loop when no terminal outcome arrives in time.
+Set one explicit maximum-turn limit in the workflow.
+Add the terminal outcomes answer, request-more-information, and human-handoff.
+Run one case with a missing required parameter.
+You should see the workflow stop with request-more-information. It should stop before attempting an unsupported lookup.
+Run one case whose identifier has no trusted matching record.
+You should see the workflow stop with human-handoff instead of inventing an appointment action. That is the control boundary working as intended.
+Workflow Missing Its Stop Condition?
+Check the outcome after every model turn. A terminal outcome should exit the loop before another request begins.
+Check the turn counter at the same boundary. The workflow should stop when it reaches the configured limit.
+Help me debug the stopping logic in my bounded workflow.
+Use the final five minutes to record the first unnecessary tool call in the session note.
+Test and publish the workflow evidence
+Thursday's 45-minute session proves when a single call is enough. It also proves when a tool lookup adds value.
+Trace instrumentation can feel fiddly because each field belongs to a different workflow boundary. Capture each value at the moment the loop produces it.
+Reserve 45 minutes on Thursday, December 31, for scenario testing.
+Add six appointment copilot scenarios drawn from the existing synthetic Saarthiq-style cases.
+Instrument every trace with tool names, arguments, result sizes, turns, and terminal outcomes.
+Before you run the scenarios, which cases do you expect to finish without a tool call?
+Run all six scenarios through the bounded workflow.
+You should see six complete decision paths. Direct cases should finish without a lookup while status cases should use only the documented read-only tools.
+Missing Trace Fields?
+Capture the tool request before execution. Record the result size after the read-only operation finishes.
+Record the terminal outcome when the loop exits. This keeps a partial trace from looking complete.
+Help me find the missing fields in my workflow traces.
+Add workflow tests for documented tool selection.
+Add workflow tests for the maximum-turn limit plus safe handoff behavior.
+Before you run the tests, do you expect every ambiguous or write-capable action to reach a handoff?
+Run the complete workflow test suite through the repository's established test entry point.
+You should see passing checks for documented tool use, bounded turns, and safe handoff behavior.
+Public evidence needs one careful pass because private Saarthiq data must stay out. Keep every published record synthetic or sanitized.
+Create a compact diagram showing the path from request to terminal outcome.
+Capture sanitized demo evidence showing the passing suite plus all six trace outcomes.
+You should see all three terminal outcomes represented across the evidence. The traces should also reveal where tool use added value.
+Take a screenshot of the passing workflow suite and six trace outcomes.
+Use the final five minutes to complete Thursday's session note.
+Sunday's 30-minute session packages the result as the Week 5 portfolio repository. Its final five minutes belong to the session note.
+Reserve 30 minutes on Sunday, January 3, for publishing the repository.
+Publish the six sanitized traces, passing tests, compact workflow diagram, and demo evidence through your established GitHub workflow.
+You should see each evidence item from the public repository page. This makes the workflow's behavior reviewable without exposing Saarthiq data.
+Write the five-line README.md with this text:
+# Saarthiq Appointment Copilot Workflow
+This repository implements a bounded appointment workflow over four read-only tools.
+It stops with answer, request-more-information, or human-handoff.
+Six scenario traces expose each workflow decision.
+Tests enforce the workflow contract.
+Why This README Works
+The README names the workflow boundary before showing its evidence. Each line maps to a capability demonstrated by the public repository.
+Publish README.md through your established GitHub workflow.
+You should see the five-line README rendered on the public repository page.
+Add this quantified resume bullet to the repository:
+Built a bounded appointment workflow with 4 read-only tools, 3 terminal outcomes, and a six-case trace suite covering tool choice and safe handoff.
+What This Bullet Proves
+The bullet quantifies the tools, outcomes, and evidence. It describes observable engineering work from this week.
+Publish the resume bullet through your established GitHub workflow.
+You should see the resume bullet beside the repository evidence. Its claims now trace directly to the tests plus the six scenarios.
+Complete the session note with the first unnecessary tool call recorded under line 3 by using this template:
+1. Today I changed:
+2. Proof it works:
+3. Still broken or uncertain:
+4. Exact first action next session:
+5. Commit, screenshot, or source link:
+Why Keep the Session Note
+The session note preserves the next concrete action while the trace details are fresh. It also connects the week's work to visible evidence.
+Publish the completed session note through your established GitHub workflow.
+You should see the latest session note in the public repository. The repository now tells the same story as the six traces.
+Before the final run, which scenarios should stop directly? Which scenarios should require a tool?
+Run the six-scenario suite through the repository's established test entry point.
+Inspect the terminal outcome recorded for every scenario.
+You should see only documented tools across the six traces. Every workflow should stop within the maximum-turn limit while ambiguous or write-capable actions end in human-handoff.
+Compare the public repository with this evidence checkpoint.
+✔️ My evidence matches
+Your Week 1 through Week 4 evidence and ML buffer evidence remain available.
+Public Week 5 repository containing the bounded appointment copilot workflow, four read-only tools, maximum-turn limit, answer/request-more-information/human-handoff outcomes, six scenario traces, workflow diagram, tests, five-line README, demo evidence, resume bullet, and session note.
+ⓧ I need to double check
+Compare your evidence with the complete project checkpoint below.
+Public ML buffer repository containing a synthetic transaction CSV, reproducible leakage-safe classifier notebook or script, train/test comparison, held-out precision and recall, short README, resume bullet, and session note.
+Public Week 1 repository containing the streaming appointment copilot demo, three synthetic Saarthiq-style cases, recorded stop reasons and token usage, tests, five-line README, screenshot or GIF, resume bullet, and session note.
+Public Week 2 repository containing validated appointment copilot actions, four read-only Saarthiq-style tools, strict tool validation, explicit human handoff behavior, fixture tests, five-line README, demo evidence, resume bullet, and session note.
+Public Week 3 repository containing pgvector 0.8.7 SQL, generated Saarthiq-style vectors, exact search, HNSW and IVFFlat benchmark results, recall and query-time table, query-plan evidence, tests, five-line README, demo evidence, resume bullet, and session note.
+Public Week 4 repository containing the appointment copilot RAG prototype with voyage-4 document and query embeddings, grounded responses with supporting record IDs, explicit not-found handoff, five representative cases, retrieval tests, answer tests, five-line README, demo evidence, resume bullet, and session note.
+Public Week 5 repository containing the bounded appointment copilot workflow, four read-only tools, maximum-turn limit, answer/request-more-information/human-handoff outcomes, six scenario traces, workflow diagram, tests, five-line README, demo evidence, resume bullet, and session note.
+Your bounded workflow now shows when the appointment copilot can answer directly, when it should use a read-only tool, and when it must stop. Next, you will turn these traces into the golden eval set that guards future prompt changes.
+
+## Step 8: Week 6: Build the Hireable Eval Suite
+Week 6: Build the Hireable Eval Suite
+Your Week 5 appointment copilot already chooses among four read-only tools. Its six traces now give you concrete behavior to measure.
+Prompt changes can fix one case while breaking another. This week turns observed failures into a versioned product eval loop before more prompt changes reach the workflow.
+In this step, get ready to:
+Learn how product-specific evaluations divide behavior between deterministic checks and human-reviewed rubrics.
+Create the prompt registry plus the golden eval set from your Week 5 traces.
+Compare two prompt versions through pass rate, latency, token usage, estimated cost per case, and failure categories.
+What are we doing in this step?
+Define the measurement plan
+A useful eval measures the behavior that users need from the appointment copilot. Your cases will test tool choice, grounded actions, valid outputs, and safe handoffs.
+Block 25 minutes on Monday, January 4, for the learning session.
+Read The Types Of Evaluation in Your AI Product Needs Evals.
+Read Level 1: Unit Tests in the same article.
+Read the opening of Level 2: Human & Model Eval in the same article.
+Return to the six scenario traces in saarthiq-ai-week-05-workflow.
+Inspect each trace for the first behavior that could cause an incorrect appointment outcome.
+Classify each first failure under tool choice, grounding, schema validity, or handoff quality.
+How should each behavior be graded?
+Use deterministic assertions for exact tool names, terminal outcomes, output structure, and forbidden leakage.
+Use binary rubrics for groundedness or handoff quality when a valid result can use different wording.
+Validate any model-graded rubric against human labels before trusting its scores.
+Create the session note during the final five minutes of every session with this template:
+1. Today I changed:
+2. Proof it works:
+3. Still broken or uncertain:
+4. Exact first action next session:
+5. Commit, screenshot, or source link:
+Why keep the session note?
+The session note preserves one result plus one unresolved issue from each work block. Its fourth line gives your next session a concrete starting point.
+For Week 6, the final note names the highest-frequency unresolved failure.
+How will you decide which eval checks should be deterministic?
+Build the golden eval set and compare prompts
+The golden eval set is the versioned set of representative cases that every prompt must face. The prompt registry keeps each appointment copilot system prompt tied to the results it produced.
+Block 45 minutes on Wednesday, January 6, for the first build session.
+Create the public saarthiq-ai-week-06-evals repository through your existing GitHub workflow.
+Copy the sanitized Week 5 workflow plus its six scenario traces into saarthiq-ai-week-06-evals.
+Run the existing workflow tests through the same test entry point used in Week 5.
+You should see the existing workflow tests pass from the Week 6 repository. This proves the copied baseline still matches the behavior you traced.
+Create the prompt registry as a versioned directory inside saarthiq-ai-week-06-evals.
+Store two appointment copilot system prompt versions in the prompt registry.
+Inspect the repository history to confirm each prompt version has a distinct immutable identifier.
+You should see two prompt versions with separate identifiers in the prompt registry. Those identifiers connect every later score to the exact prompt that produced it.
+Create the golden eval set as a versioned artifact from the six Week 5 traces.
+Add representative cases until appointment, transaction, support-ticket, and recharge-status behavior is covered.
+Load the golden eval set through your eval harness to check that every case can be read.
+You should see every golden eval set case load without a missing field. This confirms the cases are ready for executable checks.
+Record the expected tool, appointment action, grounding evidence, and handoff outcome for every case.
+Add exact checks for tool choice plus the answer, request-more-information, and human-handoff terminal outcomes.
+Run the exact checks against the known Week 5 traces.
+You should see each known trace match its expected tool plus terminal outcome. Any mismatch now points to the case definition or the baseline evidence.
+Add deterministic assertions for action structure plus forbidden leakage.
+Add binary rubrics for groundedness plus handoff quality.
+Run the complete golden eval set against the first prompt version.
+You should see a result for every case. Each result now combines exact application checks with reviewed product behavior.
+Why version both artifacts?
+Prompt versioning identifies the instructions that produced a result. Golden eval set versioning identifies the cases used to judge it.
+Together, those identifiers make a score reproducible after either artifact changes.
+Friday's session keeps the model settings, tool definitions, and golden eval set fixed. Only the selected prompt version changes.
+Block 45 minutes on Friday, January 8, for the comparison session.
+Read Define your success criteria in Define success criteria and build evaluations.
+Read Build evaluations on the same page.
+Configure both runs with the same golden eval set version, model ID, and tool definitions.
+Assign one prompt registry version to each run.
+Before you run the comparison, do you expect the second prompt version to improve every golden eval set case?
+Run the complete golden eval set against the first prompt version.
+Run the same golden eval set against the second prompt version.
+Generate the machine-readable eval report from both runs.
+You should see both prompt versions represented in the machine-readable eval report. The report should contain pass rate, latency, token usage, estimated cost per case, and failure categories.
+How do you estimate cost per case?
+Use each case's recorded input tokens plus output tokens with the official rate for the model used in that run. Keep the model ID in the machine-readable eval report so the estimate remains auditable.
+For claude-haiku-5-5 prompts up to 100,000 tokens, the recorded rates are $0.10 / MTok for input plus $0.50 / MTok for output.
+Manually inspect every failed trace from both prompt versions.
+Manually inspect a sample of passing traces from both prompt versions.
+Assign the first upstream failure in each failed trace to the failure taxonomy.
+The failure taxonomy should show which behavior regressed first. This prevents one downstream symptom from being counted as several unrelated failures.
+Save the manual inspection evidence beside the machine-readable eval report.
+Recalculate the comparison summary after applying the reviewed labels.
+You should see reviewed pass rates plus named failure categories for both prompt versions. That comparison exposes regressions that a few successful demos could hide.
+Publish the Week 6 evidence
+The final session turns your measurements into public evidence. The repository needs enough context for someone else to connect each result to a prompt version plus a golden eval set version.
+Public evidence needs a deliberate privacy pass. Your sanitized cases preserve the engineering proof without exposing private Saarthiq data.
+Block 30 minutes on Sunday, January 10, for the shipping session.
+Review the golden eval set, traces, report, and screenshots for private Saarthiq fields.
+Capture a sanitized screenshot of the prompt-version comparison as the demo evidence.
+Write the five-line README by pasting this text into the repository's README:
+# Saarthiq AI Week 06 Evals
+This repository contains the versioned golden eval set for the appointment copilot.
+It compares two prompt versions with deterministic assertions and binary rubrics.
+The machine-readable eval report tracks pass rate, latency, token usage, estimated cost per case, and failure categories.
+The evidence includes sanitized comparison output and manual trace inspection.
+What does the README establish?
+The first two lines identify the repository plus the behavior being evaluated.
+The third line explains how exact checks work alongside judgment-based rubrics.
+The final two lines point readers to the measurable report plus its review evidence.
+Add the Week 6 resume bullet to the repository with this text:
+Built a versioned LLM eval suite covering tool choice, groundedness, schema validity, handoff behavior, latency, and cost across representative Saarthiq scenarios.
+Why does this resume bullet work?
+The bullet names the measured appointment copilot behaviors plus the operational metrics. It describes an executable evaluation system with representative Saarthiq scenarios.
+Before the final run, do you expect the current prompt version to keep the same pass rate after every artifact is frozen?
+Run the golden eval set against the current prompt version with the final comparison configuration.
+You should see a machine-readable eval report containing pass rate, failure categories, latency, token usage, and estimated cost per case. Every result should identify its prompt version plus golden eval set version.
+Complete the Sunday session note with the template from the first substep.
+Name the highest-frequency unresolved failure on the third line of the session note.
+Push saarthiq-ai-week-06-evals through your existing GitHub publishing workflow.
+Confirm the public repository contains the golden eval set, prompt registry, prompt-version comparison, machine-readable eval report, deterministic assertions, rubrics, failure taxonomy, manual inspection evidence, README, demo evidence, resume bullet, and session note.
+That's the measurement loop in place. Your public Week 6 evidence now shows how the appointment copilot is tested before a prompt change moves forward.
+Take a screenshot of the prompt-version comparison report.
+Your eval suite can now catch behavior regressions before release. Next, you'll move the evaluated workflow into an asynchronous Celery task with retries plus rate-limit handling.
+
+## Step 9: Week 7: Make the Feature Asynchronous and Rate-Limit Aware
+Week 7: Make the Feature Asynchronous and Rate-Limit Aware
+Your golden eval set now measures whether the appointment copilot chooses the correct tools. It also catches unsafe actions before they reach users.
+The current workflow still performs model work inside the request path. A slow provider call can block that path. A transient provider failure can also leave the user without a result.
+This week moves the evaluated workflow into a Celery task queue. You will add idempotency so a retry cannot create a duplicate appointment action.
+In this step, get ready to:
+Wrap the bounded appointment copilot workflow in a transaction-safe asynchronous task.
+Protect provider calls with controlled retries plus a dedicated rate-limited queue.
+Publish sanitized Week 7 evidence in saarthiq-ai-week-07-async.
+What are we doing in this step?
+Learn the Celery transaction boundary
+Celery workers process jobs outside the web request. Its Django integration can delay enqueueing until the database transaction commits.
+Reserve 25 minutes for Session 1 on Monday January 11.
+Check the installed Celery release by running this command in your Python environment:
+celery --version
+What does this command do?
+The celery --version command prints the installed Celery release. The result tells you whether the environment matches this week's 5.7.0 pin.
+✔️ I see version 5.7.0
+Good. Celery 5.7.0 is ready to carry the evaluated workflow outside the web request.
+ⓧ I see an older version
+Return to the Python 3.11+ environment used for the earlier repositories.
+Update the environment package selection to celery==5.7.0.
+Apply the dependency installation process used by that environment.
+Run the version check above again.
+Continue when the output reports 5.7.0.
+ⓧ Command not found
+Return to the Python 3.11+ environment used for the earlier repositories.
+Install celery==5.7.0 through that environment's package process.
+Run the version check above again.
+Continue when the command reports 5.7.0.
+Read First steps with Django through the sections Using Celery with Django, Using the @shared_task decorator, plus Trigger tasks at the end of the database transaction.
+Paste this self-test into your Session 1 notes:
+Idempotency: What key identifies the same appointment job?
+My answer:
+
+Transaction boundary: Why can immediate enqueue fail inside a Django transaction?
+My answer:
+
+Retry policy: Which provider failures are safe to retry?
+My answer:
+
+Rate limits: Why does a dedicated queue matter for a provider-wide limit?
+My answer:
+
+Prompt caching: Which prompt sections must remain identical for a cache hit?
+My answer:
+What should these answers establish?
+The questions connect each reliability control to a concrete failure mode. Your answers become the design checklist for Sessions 2 and 3.
+Complete every My answer: line in your own words.
+Build the idempotent task
+An asynchronous task needs a stable identity before retries are safe. The same appointment job must resolve to one business effect across repeated deliveries.
+Why use direct Celery integration?
+The bounded workflow already exposes its tool calls plus terminal outcomes. Direct Celery integration keeps those traces visible while adding asynchronous execution.
+The exact app module plus broker configuration belong to the Saarthiq environment. Use the real paths from that environment in private integration work. Keep the public repository sanitized.
+Reserve 45 minutes for Session 2 on Wednesday January 13.
+Create a public GitHub repository named saarthiq-ai-week-07-async.
+You should see the empty public repository under the exact Week 7 name. This gives the asynchronous evidence its own versioned home.
+Reuse the sanitized bounded workflow from saarthiq-ai-week-05-workflow inside the Week 7 repository.
+Connect asynchronous jobs to the existing prompt registry.
+Use the golden eval set as the appointment copilot quality baseline.
+Record celery==5.7.0 in the Week 7 dependency declaration.
+Execute the six Week 5 scenarios through the Week 6 test workflow.
+You should see the same expected tools plus terminal outcomes from Week 6. This proves the copied workflow retains its evaluated behavior before queueing changes begin.
+Configure the Celery application with from celery import Celery.
+Load Django settings through app.config_from_object('django.conf:settings', namespace='CELERY').
+Run the Saarthiq environment's existing Django configuration check.
+The check should load the Celery application without a configuration failure. This confirms the worker can read settings through the CELERY_ prefix.
+Expose the appointment copilot task with from celery import shared_task plus @shared_task.
+Define one stable idempotency key for each appointment job.
+Persist one structured job record for each task.
+What belongs in the job record?
+The prompt version identifies the system instructions used by the task.
+The model ID identifies the model used for the provider call.
+The request ID connects the user request to downstream evidence.
+The task ID connects the queue delivery to the worker trace.
+The terminal outcome records answer, request-more-information, or human-handoff.
+Add a test that delivers the same appointment job twice.
+Execute the duplicate-delivery test through the repository's test workflow.
+You should see one terminal outcome plus one appointment action for the shared idempotency key. The second delivery should reuse or reject the completed effect.
+Move the enqueue point to delay_on_commit() after the relevant database transaction.
+Add a test that withholds the task until the transaction commits.
+Execute the transaction-boundary test through the repository's test workflow.
+You should see no queued task before commit. The worker should receive the job after the record becomes readable.
+Why queue after commit?
+A worker can begin immediately after enqueueing. delay_on_commit() keeps that worker from reading a record that the database transaction has not committed.
+The method does not return a task ID. Create or capture the task identity through your job record when that trace is required.
+Seeing duplicate actions?
+Check whether the idempotency key changes between deliveries. Confirm the duplicate check occurs before the bounded workflow creates any business effect.
+Verify that both test deliveries use the same synthetic appointment request. Different request data can produce different keys.
+Ask for help by sharing sanitized task state plus the failing assertion. Help me trace why my Celery task creates duplicate appointment actions during a retry.
+How does the asynchronous task prevent duplicate appointment actions?
+Add rate-limit controls and ship the evidence
+Retries need boundaries because permanent failures cannot recover through repetition. Rate limits also need queue isolation so delayed provider work does not occupy unrelated worker capacity.
+Reserve 45 minutes for Session 3 on Friday January 15.
+Before you test the retry path, do you expect one transient provider failure to create another appointment action?
+Configure transient-failure retries with autoretry_for, retry_backoff, retry_backoff_max, retry_jitter, plus max_retries.
+Add a fixture that produces one transient provider failure before succeeding.
+Execute the transient-failure fixture through the repository's test workflow.
+You should see one delayed retry followed by a successful terminal outcome. The job record should still contain one appointment action.
+Create a dedicated queue for rate-limited appointment copilot tasks.
+Route the asynchronous task to that dedicated queue.
+Submit one synthetic appointment job through the queue.
+You should see the job enter the dedicated queue. The worker trace should show that queue as the source of the task.
+Why use a dedicated queue?
+Celery's rate_limit applies separately to each worker instance. A dedicated queue provides one place to control provider-bound work across the selected workers.
+Queue isolation also protects unrelated jobs from provider backoff delays. The rest of Saarthiq can keep processing work.
+Set an explicit provider timeout for each appointment copilot call.
+Handle HTTP 429 responses with retry-after when that header is present.
+Before you execute the rate-limit fixture, which recorded value should control the retry delay?
+Execute a synthetic 429 fixture that includes retry-after.
+Inspect the retry record produced by the task.
+Execute a spend-cap fixture without retry-after.
+The first fixture should schedule its retry from the provider header. The spend-cap fixture should stop blind retries because repeating it cannot restore access.
+Retry timing looks wrong?
+Check whether the task reads retry-after before applying its fallback backoff. Confirm your fixture preserves the header value through the provider error wrapper.
+Verify that permanent validation failures bypass the transient retry policy. A broad exception class can retry failures that need human correction.
+Use a sanitized retry trace when asking for help. Help me separate retryable provider failures from terminal failures in my Celery task.
+Stable system instructions repeat across appointment jobs. Prompt caching can reduce repeated input processing when that prefix remains identical.
+Apply cache_control to the stable instructions loaded from the prompt registry.
+Log cache_creation_input_tokens, cache_read_input_tokens, plus input_tokens for every provider response.
+Submit the same sanitized appointment case twice through the asynchronous path.
+The first job should record cache creation usage. The repeated job should record cache read usage when the stable prefix is unchanged.
+Reserve 30 minutes for Session 4 on Sunday January 17.
+Before the final run, do you expect the simulated provider failure to change the job's final business effect?
+Submit one sanitized appointment job.
+Observe the Celery worker process the job.
+Simulate one transient provider failure.
+Wait for the controlled retry.
+Submit the same job again.
+Inspect the recorded terminal outcome.
+You should see the retry succeed without creating a duplicate appointment action. The trace should connect the request ID, task ID, prompt version, model ID, plus terminal outcome.
+That is the hard reliability loop complete. The appointment copilot now survives a transient provider failure while preserving one business effect.
+Capture sanitized evidence of the successful task plus controlled retry.
+Capture queue metrics showing the dedicated rate-limited queue.
+Exclude API keys plus private Saarthiq data from every image.
+Execute the retry tests through the Week 7 test workflow.
+Execute the duplicate-suppression tests through the Week 7 test workflow.
+You should see both test groups pass. The queue evidence should show the submitted job plus its completed processing state.
+Paste this five-line README into saarthiq-ai-week-07-async.
+# Asynchronous Saarthiq Appointment Copilot
+Queues the bounded appointment workflow through transaction-safe Celery execution.
+Retries transient provider failures with backoff, jitter, timeouts, plus rate-limit handling.
+Suppresses duplicate appointment actions while recording request, task, prompt, model, plus outcome evidence.
+Includes retry tests, duplicate-suppression tests, queue metrics, prompt caching telemetry, plus a sanitized demo.
+What does this README prove?
+The README names the operational failure modes covered by the repository. It also points reviewers toward the tests plus sanitized evidence.
+Add this quantified resume bullet to the repository:
+Productionized an evaluated AI workflow as an idempotent Celery task with transaction-safe enqueueing, backoff, queue isolation, prompt caching, and rate-limit handling.
+Why keep the resume bullet with the evidence?
+The repository gives every claim a traceable artifact. Tests plus queue evidence support the reliability controls named in the bullet.
+Complete the final five minutes with this session note:
+1. Today I changed:
+2. Proof it works:
+3. Still broken or uncertain:
+4. Exact first action next session:
+5. Task ID, prompt version, or source link:
+What belongs in the session note?
+Record the task ID plus prompt version from the final sanitized run. Use the uncertainty line for the first operational risk that Week 8 must verify.
+Publish the completed saarthiq-ai-week-07-async repository publicly.
+✔️ My Week 7 evidence is complete
+Your public repository now shows transaction-safe asynchronous execution. It also proves controlled retries plus duplicate suppression.
+ⓧ I'd like to double check the evidence
+Confirm saarthiq-ai-week-07-async is public.
+Confirm the repository contains the idempotent Celery appointment copilot task.
+Confirm enqueueing occurs after the relevant database transaction commits.
+Confirm retry tests cover a transient provider failure.
+Confirm duplicate-suppression tests prove one appointment action.
+Confirm the appointment copilot task uses a dedicated rate-limited queue.
+Confirm 429 handling honors retry-after when present.
+Confirm prompt caching telemetry records cache creation plus cache reads.
+The operational core is covered. Finish by checking the evidence that explains it to another engineer.
+Confirm the asynchronous jobs load prompts from the prompt registry.
+Confirm the golden eval set remains the appointment copilot quality baseline.
+Confirm queue metrics evidence plus the sanitized demo are included.
+Confirm the five-line README plus resume bullet are committed.
+Confirm the final session note records a task ID plus prompt version.
+Take a screenshot of the successful retry and duplicate-suppression evidence.
+Your appointment copilot can now leave the web request safely. Next week, you will connect this asynchronous path to Saarthiq's safest available environment plus prove its monitoring and rollback controls.
+
+## Step 10: Week 8: Integrate, Observe, and Ship
+Week 8: Integrate, Observe, and Ship
+Week 7 moved the appointment copilot into an idempotent Celery task. It now handles retries without creating duplicate appointment actions.
+That task is still invisible to Saarthiq users. A queued feature becomes a release when users can trigger it.
+Operators also need observability when the probabilistic workflow fails. The team needs a fast disable path when the release falls below its quality gate.
+In This Step, Get Ready To:
+Define the release signals that make the appointment copilot observable.
+Integrate one user action with the Week 7 asynchronous task.
+Publish sanitized release evidence in saarthiq-ai-week-08-ship.
+What are we doing in this step?
+Learn the Release Signals
+A successful web response cannot prove that asynchronous model work completed. Monitoring must connect the user request to the worker task.
+Provider rate limits add another operational boundary. The release needs evidence that delayed retries remain controlled.
+Reserve 25 minutes on Monday 18 January 2027 for this learning session.
+Read Introduction in the Celery Monitoring and Management Guide.
+Read Management Command-line Utilities in the Celery guide.
+Read Events in the Celery guide.
+Read About rate limits in the Anthropic Rate Limits documentation.
+Read Rate limits in the Anthropic documentation.
+Read Response headers in the Anthropic documentation.
+Create your Week 8 release notes from this template:
+# Week 8 Release Notes
+Release gate: [[RELEASE_GATE="the exact evidence that blocks release"]]
+Correlation chain: [[CORRELATION_CHAIN="the IDs connecting the user request to the model call"]]
+First rollback action: [[FIRST_ROLLBACK_ACTION="the first action that disables the feature"]]
+Retry timing: [[RETRY_TIMING="how retry timing is chosen for a rate-limited response"]]
+Failure feedback loop: [[FAILURE_DESTINATION="where a new production failure becomes an eval case"]]
+What Do These Notes Capture?
+The release gate defines the evidence that must pass before exposure increases.
+The correlation chain identifies the values that join the web request to its model call.
+The rollback action records the fastest safe response to a regression.
+The feedback loop turns an observed failure into a new case in the golden eval set.
+Complete each release-note field using the assigned source sections.
+Save the Week 8 release notes with your private Saarthiq integration notes.
+Verify that every field contains one concrete answer.
+You should have a release gate plus a correlation chain. You should also have a first rollback action plus a destination for newly observed failures.
+Unsure What Belongs in the Correlation Chain?
+Start with the identifiers already recorded by the Week 7 task. Follow one sanitized request from the product action to the terminal outcome.
+Ask for help mapping the evidence if a link is missing: help me map my Saarthiq request correlation chain
+Integrate the Safest Available Path
+The integration needs one narrow user action. That action must enqueue the Week 7 task after the related database transaction commits.
+The status surface reads the saved task result. The original web request returns without waiting for model inference.
+Reserve 45 minutes on Wednesday 20 January 2027 for the integration session.
+Choose the tab that matches your available Saarthiq environment.
+Production Access Is Ready
+Production changes deserve a careful first move. The existing feature-control mechanism limits exposure while you prove the path.
+Disable the narrow appointment copilot path through the existing feature-control mechanism.
+You should see that the appointment copilot path is unavailable while the rest of Saarthiq remains usable.
+Connect one existing Saarthiq user action to the Week 7 post-commit enqueue path.
+Connect one existing Saarthiq status surface to the stored task result.
+Enable the narrow path for the smallest safe internal audience through the existing feature-control mechanism.
+Before you trigger the path, do you expect the web request to wait for the model response?
+Trigger the enabled path with one sanitized appointment request.
+You should regain control of the product before inference finishes. The status surface should display the saved result after the worker completes.
+Production Access Is Deferred
+A staging or local product release still proves the full integration loop. Production becomes a recovery-period task for 25 to 31 January 2027.
+Select the safest staging or local Saarthiq environment available to you.
+Connect one Saarthiq user action to the Week 7 post-commit enqueue path.
+Connect one Saarthiq status surface to the stored task result.
+Before you trigger the path, do you expect the product to remain responsive while the worker processes the request?
+Trigger the integrated path with one sanitized appointment request.
+You should regain control of the product before inference finishes. The status surface should display the saved result after the worker completes.
+Follow the request ID from the user action to the Celery task.
+Follow the task ID from the worker to the stored terminal outcome.
+Confirm that the stored prompt version exists as an immutable entry in the prompt registry.
+The linked identifiers should form one trace from the user action to the displayed result. This proves that the product surface is reading the outcome of the queued workflow.
+Status Surface Stays Incomplete?
+Check whether the user action enqueued work after the database transaction committed. A worker cannot read data that has not committed.
+Compare the request ID on the product side with the request ID recorded by the task. A mismatch points to broken correlation rather than failed inference.
+Use the recorded identifiers when asking for help: help me trace my incomplete appointment copilot result
+Harden the Release With Evals and Failure Drills
+The golden eval set now becomes a release gate. The release prompt must meet the predeclared threshold before the appointment copilot reaches users.
+Reserve 45 minutes on Friday 22 January 2027 for the hardening session.
+Before you run the gate, do you expect the release prompt to preserve the quality measured in Week 6?
+Run the golden eval set against the exact prompt version selected for release.
+You should see the release prompt meet the predeclared quality threshold. The report should identify the prompt version plus the eval-set version.
+Release Gate Failed?
+Keep the appointment copilot disabled for wider exposure. Inspect the first upstream failure in each failed trace before changing the prompt.
+Compare every prompt adjustment against the same golden eval set: help me diagnose my failed release gate
+Submit one sanitized appointment request through the integrated product path.
+Trace that request from the product action to the terminal outcome.
+You should find one continuous trace. Each recorded prompt version should resolve to the immutable prompt used by the asynchronous job.
+Signals the Release Must Expose
+Performance signals include latency plus queue depth.
+Usage signals include input tokens plus output tokens.
+Cache signals include cache reads plus cache writes.
+Reliability signals include retries plus success and failure counts.
+Outcome signals include the terminal outcome plus the human-handoff state.
+Correlation signals include request ID plus task ID.
+Version signals include prompt version plus model ID.
+Compare the successful trace with the required release signals.
+Capture sanitized monitoring evidence for the successful trace.
+Your evidence should connect the product action to its queue activity. It should also show the resulting terminal outcome without exposing private Saarthiq data.
+The happy path is only half of the release proof. The next six drills show whether the appointment copilot stops safely under pressure.
+Exercise the disable path.
+Exercise the rollback path.
+Exercise the provider-timeout path.
+Exercise the HTTP 429 path with retry-after present.
+Exercise the missing-record path.
+Exercise the human-handoff path.
+What Should the Failure Drills Prove?
+Disable plus rollback should remove user exposure without requiring a database migration or deploy reversal.
+Timeout plus HTTP 429 should follow the Week 7 retry policy without creating a duplicate appointment action.
+Missing evidence should end in a human handoff. The appointment copilot should never invent a status.
+Publish the Ship Evidence
+The final repository is public proof of the release process. Every artifact must be sanitized before it leaves the private Saarthiq environment.
+Reserve 30 minutes on Sunday 24 January 2027 for the shipping session.
+Keep the final five minutes for the session note.
+Create saarthiq-ai-week-08-ship as a public repository through the same GitHub flow used for Weeks 1 through 7.
+Load the repository URL in a private browsing window.
+You should see the public repository without relying on your signed-in session. This proves the portfolio evidence is accessible.
+Publish the sanitized appointment copilot architecture.
+Publish the sanitized final demo.
+Refresh the public repository page.
+You should see both the architecture evidence and the final demo. Neither artifact should contain private records or credentials.
+Publish the sanitized monitoring evidence.
+Publish the golden eval set gate results.
+Refresh the public repository page.
+You should see the monitoring evidence beside the versioned eval result. Together they prove operational health plus measured quality.
+Publish the sanitized rollback evidence.
+Replace the repository README with these five lines:
+# Saarthiq Appointment Copilot Release
+One Saarthiq user action enqueues an appointment copilot job after commit.
+A status surface displays the stored result without waiting for model inference.
+The golden eval set gates the immutable release prompt.
+Monitoring plus rollback evidence show how the narrow path is operated safely.
+What Does the README Prove?
+The five lines describe the user trigger plus the asynchronous boundary. They also identify the quality gate plus the operational evidence.
+Save the five-line README.
+Count the rendered README lines below its heading.
+You should see exactly four descriptive lines beneath the heading. The README should describe the shipped path without exposing implementation secrets.
+README Has More Than Five Lines?
+Remove extra blank lines from the source. Keep the heading plus the four supplied evidence lines.
+Ask for help preserving the five-line limit: help me check my five-line Week 8 README
+The launch note ties the release decision to measured evidence. It also records what the team does when the narrow path needs recovery.
+Create the one-page launch note from this template:
+# Saarthiq Appointment Copilot Launch Note
+
+## Release
+Environment: [[SAFE_ENVIRONMENT="the selected production, staging, or local product environment"]]
+User path: one appointment action enqueues the Week 7 task after commit.
+Release prompt: [[PROMPT_VERSION="the immutable release prompt version"]]
+Model: [[MODEL_ID="the recorded model ID"]]
+Eval set: [[EVAL_SET_VERSION="the golden eval set version"]]
+
+## Quality Gate
+Pass criteria: [[PASS_CRITERIA="the predeclared release threshold"]]
+Result: [[GATE_RESULT="the measured release-gate result"]]
+
+## Operations
+Monitoring covers latency, token usage, cache usage, retries, queue depth, terminal outcomes, request correlation, success, and failure.
+Cost per successful case: [[COST_PER_SUCCESSFUL_CASE="the measured cost in USD"]]
+
+## Known Limits
+[[KNOWN_LIMITS="the known limits observed before release"]]
+
+## Recovery Actions
+First rollback action: [[ROLLBACK_ACTION="the action that disables the user-facing path"]]
+Recovery task: [[RECOVERY_TASK="the first recovery action for 25 to 31 January 2027"]]
+Why Record These Fields?
+The version fields identify the exact prompt plus model evaluated for release. The measured gate result makes the ship decision auditable.
+The cost field uses your observed successful cases. The recovery fields keep the contingency period focused on a concrete first action.
+Complete every launch-note variable with measured Week 8 evidence.
+Save the launch note in the public repository.
+Confirm that the launch note contains no private Saarthiq data.
+You should see the chosen environment plus the immutable release versions. You should also see the measured cost per successful case plus the first recovery action.
+Missing a Cost Measurement?
+Use the token usage recorded by the release-gate run. Divide the measured total cost by the number of successful completed cases.
+Keep the result tied to the exact prompt plus model version: help me calculate cost per successful case
+The final resume bullet summarizes the production evidence. Use the exact result supported by this week's repository.
+Add this final resume bullet to the repository evidence:
+Shipped an appointment AI workflow in Saarthiq with grounded tool use, async Celery execution, rate-limit handling, prompt versioning, monitoring, and a product-specific eval gate across representative operational cases.
+What Does the Resume Bullet Show?
+The bullet connects the user-facing workflow to its production controls. Each claim is backed by evidence published in the weekly repositories.
+Save the final resume bullet with the Week 8 evidence.
+Confirm that each claim links to a sanitized artifact.
+You should be able to trace every claim to the final demo or the monitoring evidence. The eval report plus rollback drill should support the remaining release claims.
+The session note closes the eight-week build. Its final action becomes the first post-launch check.
+Complete the final session note with this five-line template:
+1. Today I changed: [[TODAY_CHANGE="the final release change"]]
+2. Proof it works: [[PROOF_IT_WORKS="the strongest sanitized evidence"]]
+3. Still broken or uncertain: [[OPEN_UNCERTAINTY="the highest-priority known limit"]]
+4. Exact first action next session: [[POST_LAUNCH_CHECK="the first post-launch check"]]
+5. Commit, screenshot, or source link: [[EVIDENCE_LINK="the final evidence reference"]]
+Why Keep the Final Session Note?
+The note preserves the current release state. It also turns the contingency period into a specific post-launch check.
+Save the completed session note in saarthiq-ai-week-08-ship.
+Push the final repository update through the same GitHub flow used earlier.
+Confirm that the public repository shows the latest session note.
+Before the final verification, do you expect the user-facing path plus the monitoring trace to identify the same request?
+Trigger the appointment copilot through the selected safe Saarthiq environment.
+Follow the request correlation into the Celery task.
+Follow the stored terminal outcome into the status surface.
+Compare the release prompt version with the passing golden eval set report.
+Confirm that the existing feature-control mechanism can disable the path.
+Open the public saarthiq-ai-week-08-ship repository.
+You should see the product return without waiting for inference. The status surface should later display the grounded action or human handoff produced by the worker.
+The trace should show latency plus usage plus cache activity plus retries plus queue depth. It should also show the terminal outcome plus prompt version plus model ID plus request correlation.
+The public repository should contain sanitized architecture plus the final demo plus monitoring evidence plus eval results. It should also contain rollback evidence plus the launch note plus the five-line README plus the final resume bullet plus the session note.
+Take a screenshot of the sanitized appointment copilot result and monitoring evidence.
+What evidence proves the appointment copilot is safe enough to ship?
+You shipped the complete release loop. Saarthiq now has one observable appointment copilot path with a measured gate plus a tested rollback.
+
+## Secret mission
+Add a Canary Prompt Rollout
+Compare two immutable prompt versions on a sanitized sample under fixed runtime controls. Use a predeclared quality gate to recommend keep or rollback. Prove the appointment copilot can return to the released prompt safely.
+The appointment copilot is live behind a safe release path. A prompt change can still shift groundedness or human handoff behavior.
+A canary rollout sends the same sanitized cases through two immutable prompt versions. It keeps the model fixed.
+The comparison also keeps the read-only tools fixed. This isolates the effect of the candidate prompt.
+In this secret mission, get ready to:
+Add a second immutable prompt version beside the released version.
+Route a small sanitized sample through both prompt versions under fixed controls.
+Produce a gate-based report covering quality plus operational evidence.
+Exercise the existing rollback path through the feature-control mechanism.
+Why use a canary prompt rollout?
+A full prompt replacement exposes every request to a probabilistic change. A canary limits that exposure to a small sanitized sample.
+Paired cases reveal whether the candidate preserves the released behavior. A predeclared gate keeps the decision tied to evidence.
+Define the comparison before seeing results
+A quality gate is credible when its rules exist before the scores. Start by fixing the prompt versions plus the evidence that judges them.
+Switch back to the prompt registry from Week 7.
+Identify the currently released appointment copilot prompt as version A.
+The prompt registry should show version A as immutable. Current asynchronous jobs should reference it.
+Create version B with one prompt-only change tied to a known limit in the Week 8 launch note.
+Calculate one content hash for each prompt version with the same method.
+Confirm the prompt registry lists both immutable versions.
+You should see two immutable prompt entries. Each entry should have a distinct hash.
+Create a canary report inside the sanitized Week 8 evidence in saarthiq-ai-week-08-ship.
+Record both prompt hashes in the canary report.
+The canary report should now identify the exact prompt inputs under comparison.
+Return to the golden eval set from Week 6.
+Record its current version in the canary report.
+The report should now identify the exact golden eval set version that judges both prompts.
+Choose a small sanitized sample spanning the golden eval set's four record categories.
+Add the predeclared decision rule to the canary report by pasting this text:
+## Canary Decision Rule
+
+Keep prompt version B only if it meets the existing golden eval set release gate.
+Keep prompt version B only if every required human handoff remains a human handoff.
+Roll back prompt version B if either condition fails.
+Use pass rate as the quality result.
+Use handoff rate as the safety result.
+Use latency as an operational comparison.
+Use token usage as an efficiency comparison.
+Use cost per successful case as the cost comparison.
+How the decision rule protects the comparison
+The existing release gate supplies the quality threshold. The required-handoff condition protects the safety behavior established in Week 2.
+The operational metrics explain tradeoffs after the gate decides eligibility. The recommendation stays tied to criteria written before scores existed.
+Save the canary report.
+Confirm the decision rule appears before every result field.
+The report should show a frozen decision rule before any comparison scores are added.
+Decision rule added too late?
+Create a fresh canary report if the current report already contains comparison scores.
+Place the decision rule above the empty results section.
+Need help separating the gate from the results? Help me structure a predeclared canary decision rule.
+Run the paired canary comparison
+A paired comparison sends matching cases through both prompt versions. Fixed runtime controls make the prompt version the meaningful difference.
+In the safest available Saarthiq environment from Week 8, configure canary arm A with prompt version A.
+Configure canary arm B with prompt version B.
+Confirm both arms use the current Week 8 model ID.
+Confirm both arms expose the same four read-only tools from Week 5.
+The run manifest should differ at the prompt version plus its hash. Every other runtime control should match.
+Before you run the paired sample, do you expect prompt version B to meet the gate?
+Run every selected sanitized case through arm A.
+Run every selected sanitized case through arm B.
+Good work. Every sanitized case should now have a paired result.
+Add both arms' pass rates to the canary report.
+Add both arms' human handoff rates to the canary report.
+The report should now show each arm's quality outcome. It should also show each arm's handoff behavior.
+Add both arms' latency results to the canary report.
+Add both arms' token usage to the canary report.
+The report should now expose the operational difference between the two prompt versions.
+Add both arms' cost per successful case to the canary report.
+Apply the predeclared quality gate without changing it.
+The gate should produce one recommendation from the paired evidence. The result can be keep or rollback.
+Record the gate's recommendation as keep or rollback.
+How to read the handoff rate
+A lower handoff rate can hide cases where prompt version B invented an action. Inspect the case-level outcomes before accepting that change.
+A valid improvement preserves every required handoff. The pass rate captures that requirement through the predeclared gate.
+Exercise the rollback path
+A keep-or-rollback recommendation becomes operational evidence when the rollback path has been exercised. The next request must prove that the released prompt can take control again.
+This rollback is contained to the sanitized canary sample, so the proven appointment copilot path remains available.
+Before you exercise rollback, which prompt version should the next structured log identify?
+Use the existing feature-control mechanism to return the canary sample to prompt version A.
+Run one sanitized case through the appointment copilot.
+Return to the structured logs from Week 8.
+Locate the request correlation value for the new canary case.
+You should see prompt version A on the new request. The request correlation value should connect the log to the canary case.
+Check the existing appointment copilot status surface for the completed case.
+You should see the case complete through the released prompt path. This proves rollback works without replacing the wider release.
+Save sanitized rollback evidence in saarthiq-ai-week-08-ship.
+Add the completed canary report to saarthiq-ai-week-08-ship.
+Confirm the report names both prompt hashes.
+Confirm the report names the golden eval set version.
+Confirm the report preserves the predeclared quality threshold.
+Confirm the report states the keep-or-rollback recommendation.
+Confirm the report includes the rollback exercise.
+That's the rollout control proved. Your canary can recommend a prompt version without weakening the proven main path.
+Canary evidence not lining up?
+Match the sanitized case identifiers across arms A and B.
+Confirm the model ID matches across both arms.
+Confirm the read-only tool definitions match across both arms.
+Trace the rollback request through its request correlation value.
+Need another set of eyes? Help me diagnose my canary comparison.
+Take a screenshot of the sanitized canary report showing the gate, recommendation, and rollback evidence.
+What made the canary gate recommend keep or rollback, and how did you verify rollback?
+
+## Mission accomplished
+Nice Work!
+You did it. You shipped a live appointment copilot path in Saarthiq's safest available environment. It returns a grounded action or hands the case to a human.
+You've learned how to:
+Use streaming to deliver incremental appointment responses with recorded stop reasons and token usage. Convert requests into schema-validated actions through four read-only tools. Route missing or untrusted records to a human handoff.
+Benchmark exact search, HNSW, and IVFFlat in pgvector using recall, query time, and query plans. Ground appointment replies in supporting record IDs through RAG.
+Run the appointment copilot asynchronously through an idempotent Celery task with controlled retries and rate-limit handling. Gate releases with the golden eval set, monitoring evidence, and a tested rollback path.
+Secret Mission: Compare two prompt versions on the same sanitized cases while holding the model and tools fixed. Use a predeclared quality threshold to recommend keep or rollback. Exercise rollback to prove the decision path works.
+Ready to quiz yourself?
+
+## Before you go
+Clean Up Your Resources
+Choose whether to keep the appointment copilot live, pause its workers, or remove the learning resources entirely. Active model calls can continue to consume paid Anthropic Claude API credits.
+Cost warning
+The Claude API has no free tier. The minimum self-serve credit purchase is $5 USD.
+Voyage 4 includes the first 200 million embedding tokens at no charge per account. Usage beyond that allowance is billed.
+Repeated canary comparisons and golden eval set runs can create more cost than individual demos. Token logs show when your $5 learning budget is close to its limit.
+Resources you used:
+The live appointment copilot path in the safest available Saarthiq environment. This includes its feature-control, release gate, monitoring, rollback path, and canary routing.
+Celery workers, test queues, and the dedicated rate-limited queue that execute the appointment copilot asynchronously.
+Synthetic PostgreSQL databases with pgvector indexes. These include the HNSW and IVFFlat benchmark indexes.
+Learning-only Anthropic and Voyage AI API keys used by the demos, eval runs, and canary comparison.
+The prompt registry and golden eval set copies retained in Saarthiq or the evidence repositories.
+The nine public GitHub repositories: saarthiq-ai-week-01-streaming, saarthiq-ai-week-02-tools, saarthiq-ai-week-03-pgvector, saarthiq-ai-week-04-rag, saarthiq-ai-ml-buffer, saarthiq-ai-week-05-workflow, saarthiq-ai-week-06-evals, saarthiq-ai-week-07-async, and saarthiq-ai-week-08-ship.
+Keep everything running
+No action is needed. Choose this option if the appointment copilot remains in active use or you want to keep gathering canary evidence.
+Your user-facing appointment copilot path stays available through the existing feature-control.
+Your canary comparison continues routing its sanitized sample through both prompt versions.
+Your Celery workers and dedicated rate-limited queue remain available for asynchronous jobs.
+Your repositories, prompt registry, golden eval set, monitoring evidence, and rollback evidence remain available.
+The Claude API can keep consuming paid credits when traffic or evals call the model.
+Pause - I'll come back to this later
+This option stops model traffic while preserving the prompts, eval evidence, databases, and repositories needed to resume later.
+Return to saarthiq-ai-week-08-ship.
+Use the launch note to identify the existing feature-control for the appointment copilot.
+Disable the user-facing appointment copilot path with the feature-control recorded in the launch note.
+Apply the canary report's exercised rollback to stop routing sanitized samples to prompt version B.
+Stop the Celery workers with the environment-specific shutdown method recorded in your Week 7 evidence or Week 8 launch note.
+Confirm the queue metrics show no active appointment copilot tasks.
+Retain the synthetic databases, prompt registry, golden eval set, canary report, and public repositories.
+You should see no new worker activity or canary requests. This proves the paid execution path is paused while your evidence remains available.
+Delete - I don't want to use this again
+Deletion is permanent, which makes this option worth taking slowly. The first actions preserve the evidence you need before the live path is removed.
+Preserve your proof
+Save the final resume bullet from saarthiq-ai-week-08-ship outside the repository.
+Save the sanitized final demo and launch note outside the repository.
+You should now have a separate copy of the final resume bullet, sanitized demo, and launch note. These files preserve the outcome after repository deletion.
+Disable the live path
+Return to the launch note in saarthiq-ai-week-08-ship.
+Use the existing feature-control to disable the user-facing appointment copilot path.
+Apply the canary report's exercised rollback to stop routing sanitized samples through prompt version B.
+Check the Week 8 status surface to confirm the appointment copilot is disabled.
+You should see the disabled state on the existing status surface. This proves users can no longer enqueue new appointment copilot work.
+Remove runtime resources
+Stop the Celery workers with the shutdown method recorded for the safest available Saarthiq environment.
+Delete every test queue named in the sanitized Week 7 architecture evidence.
+Confirm the queue monitoring evidence no longer shows active appointment copilot work.
+You should see no active workers or queued test jobs. This proves the asynchronous runtime has stopped.
+Use the exact index name in the saarthiq-ai-week-03-pgvector SQL to drop the HNSW benchmark index.
+Use the exact index name in the same SQL to drop the IVFFlat benchmark index.
+Confirm the PostgreSQL catalog no longer lists either benchmark index.
+You should no longer find the HNSW or IVFFlat benchmark indexes. This proves the unused vector indexes have been removed.
+Delete each synthetic PostgreSQL database identified in the Week 3 benchmark configuration or Week 4 local-copy configuration.
+Confirm the database list no longer includes the deleted synthetic databases.
+You should no longer see the synthetic benchmark or retrieval databases. This proves their stored vectors and records are gone.
+Remove prompts and eval data
+Remove the prompt registry from the actual integration path recorded during Week 7.
+Remove the golden eval set from any separate Saarthiq integration path recorded during Week 7.
+Confirm the disabled Saarthiq path no longer loads either learning artifact.
+You should see no remaining learning-only prompt registry or golden eval set at the recorded integration paths. This proves the retained copies have been removed from Saarthiq.
+Revoke learning credentials
+Revoke the learning-only Anthropic API key from Anthropic's API key management page.
+Revoke the learning-only Voyage AI API key from Voyage AI's API key management page.
+Confirm neither learning-only key remains active on its provider's key management page.
+Keep credential values out of screenshots and cleanup notes. The inactive key state is enough to prove revocation.
+Delete the public repositories
+Delete the nine repositories listed under Resources you used through each GitHub repository's deletion flow.
+Check each saved repository URL after deletion.
+You should find that none of the nine repository URLs still exposes the project contents. This proves the public evidence has been removed.
+What were the key tools and concepts you learnt in this project?
+How long did it take you to complete this project?
+Thanks for doing this project!

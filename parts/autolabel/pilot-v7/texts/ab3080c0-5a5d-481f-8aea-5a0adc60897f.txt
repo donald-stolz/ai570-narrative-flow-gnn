@@ -1,0 +1,1842 @@
+# Learn Fundamental Cloud Skills
+
+## Intro
+30 Second Summary
+A web app can work on your computer and fail as soon as it goes online. This often happens when people skip a local test, reuse one release label, or change cloud settings without recording them.
+In this project, you will build a Cloud Release Dashboard, a small web page that identifies the deployed release and displays its health, service, revision, and configuration. You will copy supplied application and configuration templates into project files, test the app in a Docker container, publish a Linux AMD64 v1 image to Artifact Registry, deploy it to Cloud Run with Terraform, and save the repeatable workflow in README.md.
+What You'll Build
+Open your public Cloud Run URL and you'll see a healthy Cloud Release Dashboard showing Version 1: infrastructure online beside the service, revision, and configuration serving that release.
+Dashboard release workflow
+By the end of this project, you'll have:
+A local release check where you open the dashboard, confirm its local-not-set runtime values, and check that /health returns healthy JSON.
+A published release image built for Linux AMD64 and stored with the v1 tag after you review and apply its Terraform plan.
+A repeatable public deployment where you open the Cloud Run URL, confirm the live runtime values, read recent request logs, and reuse the saved Terraform files and README.md workflow.
+Secret Mission: Publish a Linux AMD64 v2 image, update the Terraform image tag, and prove that Cloud Run created a new revision while the public dashboard stayed healthy.
+Are there any prerequisites?
+Have permission to install applications on macOS, Windows with WSL 2, or Ubuntu 24.04 or 26.04 running on an x86-64 computer with KVM virtualization and at least 4 GB of memory.
+Use a billing-enabled Google Cloud project with permission to enable APIs and create resources.
+
+## Step 1: Before We Start
+Before We Start
+Cloud releases become hard to trust when nobody can show which version is running or how it reached the cloud. Before the hands-on work begins, commit to building the Cloud Release Dashboard, a web page that traces one container from a local check to a repeatable Google Cloud deployment.
+What are we doing in this project?
+
+## Step 2: Install and Verify the macOS Toolchain
+Install and Verify the macOS Toolchain
+Install and Verify the Toolchain
+A cloud project can fail before the first deployment when a command is missing, the installed version is wrong, or a background engine is not running.
+People often install each program and move on without checking its version or confirming that every command works from the same terminal. This leaves problems hidden until the first build or deployment.
+Your local toolchain is the set of programs that builds and deploys the dashboard. You will install Terraform for infrastructure, the Google Cloud CLI for cloud access, Docker Desktop for containers, and VS Code for editing project files.
+In this step, get ready to:
+Install Terraform 1.16.5 and the current Google Cloud CLI.
+Install Docker Desktop and start its container engine.
+Verify that all three command-line tools work from one terminal.
+What are we doing in this step?
+Install the command-line tools
+Terraform >= 1.16.5.
+Google Cloud CLI 587.0.0.
+Docker Desktop 4.94.0, which includes the Docker CLI.
+A code editor such as VS Code.
+Check which tools you already have by running:
+terraform version
+gcloud version
+docker --version
+I need to install the tools
+macOS
+Open the Terraform 1.16.5 downloads page.
+Download the Darwin archive that matches your Apple silicon or Intel processor.
+Open the downloaded archive to extract the terraform executable into your Downloads folder.
+Press Cmd+Space to open Spotlight.
+Type Terminal and press Enter.
+Move Terraform into your shell path by running these commands:
+sudo mkdir -p /usr/local/bin
+sudo mv ~/Downloads/terraform /usr/local/bin/
+Enter your computer password if macOS requests authorization.
+Install the current Google Cloud CLI by running this command:
+curl https://sdk.cloud.google.com | bash
+Choose your home directory when the installer asks where to place google-cloud-sdk.
+Enter Y when the installer offers to add the CLI to your PATH.
+Restart your shell by running this command:
+exec -l $SHELL
+Download Docker Desktop from the official macOS installation page.
+Install Docker Desktop by moving Docker.app into the Applications folder.
+Download and install VS Code from the official VS Code download page.
+Verify the toolchain
+Version output proves that your terminal resolves each installed command. At this point, Docker only needs to confirm that its command-line client is available.
+Before you run these checks, which output do you expect to identify the installed version of each tool?
+Check the complete toolchain from your terminal by running:
+terraform version
+gcloud version
+docker --version
+What do these checks prove?
+Confirm the Terraform output shows Terraform v1.16.5 or a newer 1.x version.
+Confirm the Google Cloud CLI prints its installed version.
+Confirm Docker Desktop prints the installed Docker CLI version.
+Terraform may also say your version is out of date. The Google Cloud CLI may say updates are available. Both notices are expected and safe to ignore.
+Windows
+Docker Desktop uses WSL 2 to run the Linux containers in this project. Check the official Windows requirements before installing it.
+Open the Terraform 1.16.5 downloads page.
+Download the Windows archive that matches your processor.
+Extract terraform.exe into C:\Tools\Terraform.
+Press the Windows key to open Search.
+Type Edit environment variables for your account and press Enter.
+Select Path under your user variables.
+Click Edit.
+Click New.
+Enter C:\Tools\Terraform.
+Click OK on each open settings window.
+Press the Windows key to open Search.
+Type PowerShell and press Enter.
+Download and start the official Google Cloud CLI installer by running:
+(New-Object Net.WebClient).DownloadFile("https://dl.google.com/dl/cloudsdk/channels/rapid/GoogleCloudSDKInstaller.exe", "$env:Temp\GoogleCloudSDKInstaller.exe")
+& $env:Temp\GoogleCloudSDKInstaller.exe
+Keep Install Bundled Python selected in the Google Cloud CLI installer.
+Complete the installer without starting its configuration flow.
+Download Docker Desktop from the official Windows installation page.
+Choose the recommended per-user installation with the WSL 2 backend.
+Download and install VS Code from the official VS Code download page.
+A command still unavailable?
+Open a new PowerShell window after updating Path. Confirm that WSL 2 and hardware virtualization meet Docker's requirements.
+Still stuck? Help me install the toolchain on Windows.
+Linux
+This path supports Ubuntu 24.04 or 26.04 on an x86-64 computer. Docker Desktop for Linux requires KVM virtualization and at least 4 GB of memory.
+Press the system search key to open your application launcher.
+Type Terminal and press Enter.
+Download and install Terraform 1.16.5 by running these commands:
+curl -O https://releases.hashicorp.com/terraform/1.16.5/terraform_1.16.5_linux_amd64.zip
+unzip terraform_1.16.5_linux_amd64.zip
+sudo mv terraform /usr/local/bin/
+Install the current Google Cloud CLI by running this command:
+curl https://sdk.cloud.google.com | bash
+Choose your home directory when the installer asks where to place google-cloud-sdk.
+Enter Y when the installer offers to add the CLI to your PATH.
+Restart your shell by running this command:
+exec -l $SHELL
+Open the official Ubuntu installation page.
+Set up Docker's package repository by running these commands:
+sudo apt update
+sudo apt install ca-certificates curl
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo \"${UBUNTU_CODENAME:-$VERSION_CODENAME}\") stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+Download docker-desktop-amd64.deb into your Downloads folder from the official Ubuntu installation page.
+Install the downloaded package by running these commands:
+cd ~/Downloads
+sudo apt-get update
+sudo apt install ./docker-desktop-amd64.deb
+Download and install VS Code from the official VS Code download page.
+An installation did not finish?
+Confirm that your computer is x86-64 and KVM is available. Docker Desktop for Linux does not support nested virtualization.
+Still stuck? Help me install the toolchain on Ubuntu.
+I already have these tools
+Keep your existing installs if Terraform shows 1.16.5 or newer and the other two commands print a version. You also need VS Code. The checks in Verify the toolchain confirm each command before you start Docker's engine.
+✔️ All three checks work
+That setup hurdle is cleared. Your terminal can now find every command required for the local-to-cloud workflow.
+ⓧ Terraform is older than 1.16.5
+This project needs Terraform 1.16.5 or newer. Download it from the official Terraform 1.16.5 release page.
+Replace the older Terraform executable using the installation path for your operating system above.
+Open a new terminal after replacing the executable.
+Run the three verification commands again.
+ⓧ A command is missing
+A missing command means its installation did not finish or its folder is absent from your shell path. Return to your operating system tab above and repeat the installation for that tool.
+Open a new terminal after the installation completes.
+Repeat the Docker Desktop installation if the docker command is missing.
+Run the three verification commands again.
+A command is still missing?
+Check the installer output for a path instruction. On Windows, confirm that C:\Tools\Terraform remains in your user Path.
+Still stuck? Help me restore a missing toolchain command.
+Take a screenshot of your successful toolchain checks.
+Start the Docker engine
+Docker Desktop must finish starting before the command-line client can reach its engine. The first launch can take two or three minutes while Docker prepares its virtual machine.
+macOS
+Press Cmd+Space to open Spotlight.
+Type Docker Desktop and press Enter.
+Review the Docker Subscription Service Agreement if it appears.
+Click Accept to continue.
+Wait until the bottom-left corner of Docker Desktop shows Engine running.
+Windows
+Press the Windows key to open Search.
+Type Docker Desktop and press Enter.
+Review the Docker Subscription Service Agreement if it appears.
+Click Accept to continue.
+Wait until the bottom-left corner of Docker Desktop shows Engine running.
+Linux
+Start Docker Desktop by running this command:
+systemctl --user start docker-desktop
+Review the Docker Subscription Service Agreement if it appears.
+Click Accept to continue.
+Wait until the bottom-left corner of Docker Desktop shows Engine running.
+Docker Desktop window with Engine running shown in the bottom status bar.
+Docker Desktop not starting?
+Keep Docker Desktop open while the engine initializes. On Windows, confirm that the WSL 2 backend is selected. On Linux, confirm that the desktop-linux context is active.
+Still stuck? Help me start the Docker Desktop engine.
+Take a screenshot of Docker Desktop showing Engine running.
+Your computer now has the complete local toolchain for the release dashboard. Next, you'll connect that toolchain to your billing-enabled Google Cloud project.
+
+## Step 3: Connect Your Mac to Google Cloud
+Connect Your Mac to Google Cloud
+Connect Your Computer to Google Cloud
+A working cloud command can still change the wrong project when your terminal uses an unexpected account or default project. This happens when people sign in without checking the active settings or assume one login covers every tool.
+The Google Cloud CLI stores the account and project used by its commands. Terraform uses Application Default Credentials, a separate local login that lets its Google provider reach your project.
+In this step, get ready to:
+Initialize the Google Cloud CLI with your intended account and billing-enabled project.
+Create Application Default Credentials for Terraform.
+Enable the Service Usage API and verify your active configuration.
+What are we doing in this step?
+Initialize the Google Cloud CLI
+The CLI stores your active identity plus your target project in its local configuration. This keeps later commands pointed at the project you intend to use.
+The initialization flow opens a browser for sign-in. It also asks you to choose the billing-enabled project for this demo.
+I have a billing-enabled project
+Use that project when gcloud init asks you to choose one. Your account needs permission to enable APIs and create resources in it.
+Record the Project ID shown for that project here: your GCP project ID. You will use this value during Google Cloud CLI initialization and in Terraform.
+I have a billing account, need to set up a project
+Create a dedicated project linked to your existing Cloud Billing account.
+Open the Manage resources page.
+Click Create Project.
+Enter Release Dashboard Lab in the Project name field.
+Select your active account in the Billing account field.
+A new project name Release Dashboard Lab
+Select the appropriate parent in the Location field if Google Cloud shows it.
+Click Create.
+Record the Project ID shown under the project name here: your GCP project ID. You will use this value during Google Cloud CLI initialization and in Terraform.
+I need to set up a billing account and project
+This setup enables paid services. This project is expected to stay within Google Cloud's free allowances.
+Open the Manage billing accounts page.
+Click Create account.
+Enter Release Dashboard Billing in the Name field.
+Select your organization if Google Cloud shows an organization list.
+Click Continue.
+Select the Google payments profile that pays for this account.
+Complete the payment-profile fields shown for your country if Google asks you to create a profile.
+Click Submit and enable billing.
+Your billing account is ready. Now create the project that uses it.
+Open the Manage resources page.
+Click Create Project.
+Enter Release Dashboard Lab in the Project name field.
+Select Release Dashboard Billing in the Billing account field.
+Select the appropriate parent in the Location field if Google Cloud shows it.
+Click Create.
+Record the Project ID shown under the project name here: your GCP project ID. You will use this value during Google Cloud CLI initialization and in Terraform.
+Switch back to the terminal from the previous step.
+Start the Google Cloud CLI initialization by running this command:
+gcloud init
+What does this command configure?
+This command authorizes the Google Cloud CLI. It also sets the default configuration that later commands use.
+This is my first time using gcloud
+Complete the browser sign-in with the Google Cloud account you intend to use.
+Allow the requested access if your browser asks for authorization.
+Return to your terminal after the browser confirms the sign-in.
+Enter the number next to your billing-enabled project when gcloud shows Pick cloud project to use.
+Choose Enter a project ID if your project is not listed.
+Enter your GCP project ID when gcloud asks for the value.
+I've used gcloud on this computer before
+Choose Re-initialize this configuration [default] with new settings when gcloud asks you to pick a configuration.
+Choose the Google account you intend to use.
+Enter your Google account password if gcloud requests it.
+Choose Sign in with a new Google Account if your intended account is not listed.
+Enter the number next to your billing-enabled project when gcloud shows Pick cloud project to use.
+Choose Enter a project ID if your project is not listed.
+Enter your GCP project ID when gcloud asks for the value.
+Seeing a red Compute Engine error?
+If you see a red ERROR about the Compute Engine API and Not setting default zone/region, that's expected. This project doesn't use Compute Engine. Look for The Google Cloud CLI is configured and ready to use! at the end.
+That first connection is in place. Your terminal now knows which account and project to use.
+Terminal confirming gcloud init finished with the chosen account and default project.
+Having trouble with initialization?
+Check your terminal for browser sign-in instructions if the browser does not open automatically.
+Confirm that your chosen account has access to the billing-enabled project if the project is missing.
+Still stuck? Help me complete Google Cloud CLI initialization.
+Create credentials for Terraform
+Your active CLI account authorizes commands that you run with `gcloud`. Terraform's Google provider reads a separate local credential source.
+This authorization stays on your workstation. You do not need to download or paste a service account key into the project.
+Create workstation credentials for Terraform by running this command:
+gcloud auth application-default login
+What does this command set up?
+This command creates Application Default Credentials on your computer. Terraform's Google provider discovers them automatically during later infrastructure operations.
+Complete the browser sign-in with the same Google Cloud account.
+Approve the requested authorization.
+Return to your terminal after the browser confirms the authorization.
+Your terminal shows Credentials saved to file and a Quota project line naming your project. Terraform now has an authenticated path to Google Cloud, billed to that project.
+Terminal showing Application Default Credentials saved and the quota project set to your project.
+Credentials not created?
+Confirm that the browser sign-in completed before returning to your terminal.
+Check that you used the same account that has access to your selected project.
+Need a hand? Help me diagnose my Application Default Credentials login.
+Enable Service Usage and verify the connection
+The Service Usage API prepares the project to accept API enablement requests. Terraform later uses this capability when it enables the services needed by the dashboard.
+This action changes API availability only. It does not create application infrastructure.
+Enable the Service Usage API in your selected project by running this command:
+gcloud services enable serviceusage.googleapis.com
+Why enable this API?
+The project needs Service Usage before tools can enable other Google Cloud APIs. This clears the way for the Terraform-managed services in later steps.
+The command returns to the prompt with no error. You may see Operation ... finished successfully, or nothing if the API was already enabled.
+Seeing a permissions problem?
+Confirm that you selected the billing-enabled project during initialization.
+Ask the project owner for permission to enable APIs if your account cannot complete the command.
+Need help reading the result? Help me troubleshoot Service Usage API enablement.
+Before you check, picture the account and project you expect the commands to report.
+Check the active identity and selected project by running these commands:
+gcloud auth list
+gcloud config list
+What should you check?
+The account list identifies your intended Google Cloud account as active.
+The configuration lists your billing-enabled project under core.project.
+Your computer is now connected to the correct Google Cloud project. The CLI and Terraform both have the local authentication they need.
+Terminal showing the active Google Cloud account and the selected project under core.
+Take a screenshot of your terminal showing the active Google Cloud account and selected project.
+How do the two authentication steps support different tools?
+Your cloud connection is ready. Next up, you'll package the release dashboard as a local Docker image and see it running in your browser.
+
+## Step 4: Run the Release Dashboard in Docker
+Run the Release Dashboard in Docker
+Your terminal now reaches the intended project with credentials for both the Google Cloud CLI and Terraform. Building cloud infrastructure before testing the application locally can mix code problems with deployment problems.
+People create this confusion when they push an image before running the exact container on their computer. This project supplies the dashboard code and Docker configuration, which you will save in the release-dashboard folder before opening the page and /health response in your browser.
+In this step, get ready to:
+Create the application file and its container configuration.
+Package the release dashboard as a local Docker image.
+Run the container and inspect its local runtime metadata.
+What are we doing in this step?
+Create the application and container files
+The dashboard uses only Python standard-library modules inside the container. The official python:3.14.8-slim-trixie image supplies the runtime, so your computer does not need a separate Python installation.
+You will assemble the three project files in VS Code. Keeping them together lets Docker send the correct files into the build.
+Move to your Desktop, create the release-dashboard folder and move into it  by running this commands:
+cd ~/Desktop
+mkdir release-dashboard
+cd release-dashboard
+macOS
+Press Cmd+Space to open Spotlight.
+Type VS Code.
+Press Enter to open VS Code.
+Click File in the menu bar.
+Select Open Folder.
+Select Desktop in the folder picker.
+Select the release-dashboard folder.
+Click Open.
+Windows
+Press the Windows key to open Search.
+Type VS Code.
+Press Enter to open VS Code.
+Click File in the menu bar.
+Select Open Folder.
+Select Desktop in the folder picker.
+Select the release-dashboard folder.
+Click Select Folder.
+Linux
+Press the system search key to open your application launcher.
+Type Visual Studio Code.
+Press Enter to open VS Code.
+Click File in the menu bar.
+Select Open Folder.
+Select Desktop in the folder picker.
+Select the release-dashboard folder.
+Click Open.
+VS Code may ask whether you trust the authors of the files in this folder.
+Click Yes, I trust the authors if the workspace trust prompt appears.
+VS Code now shows release-dashboard in the Explorer view. Every file you create below belongs inside this folder.
+Select the Explorer view in the Activity Bar.
+Click the New File button.
+Enter app.py.
+Press Enter.
+Add the release settings by pasting this code into app.py:
+import http.server
+import json
+import os
+
+RELEASE_MESSAGE = "Version 1: infrastructure online"
+
+
+def runtime_metadata():
+    return {
+        "service": os.getenv("K_SERVICE", "local-not-set"),
+        "revision": os.getenv("K_REVISION", "local-not-set"),
+        "configuration": os.getenv("K_CONFIGURATION", "local-not-set"),
+        "release_message": RELEASE_MESSAGE,
+    }
+What do these settings do?
+The imports provide an HTTP server, JSON encoding, and environment variable access.
+RELEASE_MESSAGE identifies the release displayed by the dashboard.
+runtime_metadata() reads K_SERVICE, K_REVISION, and K_CONFIGURATION from the runtime environment.
+Add the dashboard page by pasting this code below the existing code, after two blank lines:
+def dashboard_html(metadata):
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cloud Release Dashboard</title>
+  <style>
+    :root {{ color-scheme: dark; font-family: Inter, system-ui, sans-serif; }}
+    body {{ margin: 0; min-height: 100vh; display: grid; place-items: center; background: #07111f; color: #e8f0ff; }}
+    main {{ width: min(760px, 88vw); padding: 2rem; border: 1px solid #254466; border-radius: 18px; background: #0d1b2d; box-shadow: 0 18px 60px #0008; }}
+    h1 {{ margin-top: 0; color: #7dd3fc; }}
+    .status {{ display: inline-block; margin-bottom: 1rem; padding: .35rem .7rem; border-radius: 999px; background: #123f32; color: #86efac; }}
+    dl {{ display: grid; grid-template-columns: 9rem 1fr; gap: .8rem; }}
+    dt {{ color: #94a3b8; }}
+    dd {{ margin: 0; overflow-wrap: anywhere; font-family: ui-monospace, monospace; }}
+    footer {{ margin-top: 1.5rem; color: #94a3b8; }}
+  </style>
+</head>
+<body>
+  <main>
+    <span class="status">healthy</span>
+    <h1>Cloud Release Dashboard</h1>
+    <p>{metadata['release_message']}</p>
+    <dl>
+      <dt>Service</dt><dd>{metadata['service']}</dd>
+      <dt>Revision</dt><dd>{metadata['revision']}</dd>
+      <dt>Configuration</dt><dd>{metadata['configuration']}</dd>
+    </dl>
+    <footer>Docker image delivered through Artifact Registry and Terraform.</footer>
+  </main>
+</body>
+</html>"""
+How is the page built?
+dashboard_html() turns that metadata into the styled dashboard page.
+The double braces {{ }} keep the CSS braces literal inside the Python f-string.
+Add the web server by pasting this code at the end of app.py, after two blank lines:
+class DashboardHandler(http.server.BaseHTTPRequestHandler):
+    def send_body(self, status_code, content_type, body):
+        encoded_body = body.encode("utf-8")
+        self.send_response(status_code)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(encoded_body)))
+        self.end_headers()
+        self.wfile.write(encoded_body)
+
+    def do_GET(self):
+        if self.path == "/health":
+            self.send_body(
+                200,
+                "application/json",
+                json.dumps({"status": "healthy"}),
+            )
+            return
+
+        if self.path == "/":
+            self.send_body(
+                200,
+                "text/html; charset=utf-8",
+                dashboard_html(runtime_metadata()),
+            )
+            return
+
+        self.send_error(404, "Not Found")
+
+
+if __name__ == "__main__":
+    port = int(os.getenv("PORT", "8080"))
+    server = http.server.ThreadingHTTPServer(("0.0.0.0", port), DashboardHandler)
+    print(f"Listening on 0.0.0.0:{port}", flush=True)
+    server.serve_forever()
+How does the server respond?
+DashboardHandler serves the page at /.
+DashboardHandler also serves the health response at /health.
+The last block starts the server on the port in PORT, or 8080 when PORT is not set.
+Save app.py with Cmd+S or Ctrl+S.
+A Docker image needs a recipe that defines its runtime and startup command. The Dockerfile provides that recipe.
+Click the New File button in the Explorer view.
+Enter Dockerfile.
+Press Enter.
+Add the container recipe by pasting this code:
+FROM python:3.14.8-slim-trixie
+
+WORKDIR /app
+COPY app.py .
+
+EXPOSE 8080
+CMD ["python", "app.py"]
+What does this container recipe do?
+FROM selects the official Python base image that runs the application.
+WORKDIR sets /app as the container's application folder.
+COPY places app.py inside that folder.
+EXPOSE 8080 documents the port used by the web server.
+CMD starts the dashboard when the container launches.
+Save Dockerfile with Cmd+S or Ctrl+S.
+Confirm the Explorer view lists app.py and Dockerfile.
+Does Dockerfile have an extension?
+The filename must be exactly Dockerfile. Remove any extension that your operating system or editor added.
+Still stuck? Help me check why Docker cannot find my Dockerfile.
+Docker sends files from the selected project folder into the build context. A .dockerignore file keeps unrelated project data out of that context.
+Click the New File button in the Explorer view.
+Enter .dockerignore.
+Press Enter.
+Define the excluded files by pasting this content:
+.git
+.gitignore
+infra
+README.md
+__pycache__
+What stays out of the image build?
+The ignore rules exclude Git data, infrastructure files, documentation, and Python cache files. Docker only needs the application file and container recipe for this image.
+Save .dockerignore with Cmd+S or Ctrl+S.
+Confirm the Explorer view lists app.py, Dockerfile, and .dockerignore at the same level.
+VS Code Explorer listing app.py, Dockerfile, and .dockerignore in release-dashboard.
+Is .dockerignore missing from Explorer?
+Check that the filename starts with a single period. Confirm the file does not have a hidden text extension.
+Need another pair of eyes? Help me check my .dockerignore filename and contents.
+✔️ Awesome, I've got everything!
+Your selected project folder now contains all three saved files. You are ready to build the local image.
+ⓧ I'd like to double check the full code
+Compare each saved file with the complete references below.
+import http.server
+import json
+import os
+
+RELEASE_MESSAGE = "Version 1: infrastructure online"
+
+
+def runtime_metadata():
+    return {
+        "service": os.getenv("K_SERVICE", "local-not-set"),
+        "revision": os.getenv("K_REVISION", "local-not-set"),
+        "configuration": os.getenv("K_CONFIGURATION", "local-not-set"),
+        "release_message": RELEASE_MESSAGE,
+    }
+
+
+def dashboard_html(metadata):
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cloud Release Dashboard</title>
+  <style>
+    :root {{ color-scheme: dark; font-family: Inter, system-ui, sans-serif; }}
+    body {{ margin: 0; min-height: 100vh; display: grid; place-items: center; background: #07111f; color: #e8f0ff; }}
+    main {{ width: min(760px, 88vw); padding: 2rem; border: 1px solid #254466; border-radius: 18px; background: #0d1b2d; box-shadow: 0 18px 60px #0008; }}
+    h1 {{ margin-top: 0; color: #7dd3fc; }}
+    .status {{ display: inline-block; margin-bottom: 1rem; padding: .35rem .7rem; border-radius: 999px; background: #123f32; color: #86efac; }}
+    dl {{ display: grid; grid-template-columns: 9rem 1fr; gap: .8rem; }}
+    dt {{ color: #94a3b8; }}
+    dd {{ margin: 0; overflow-wrap: anywhere; font-family: ui-monospace, monospace; }}
+    footer {{ margin-top: 1.5rem; color: #94a3b8; }}
+  </style>
+</head>
+<body>
+  <main>
+    <span class="status">healthy</span>
+    <h1>Cloud Release Dashboard</h1>
+    <p>{metadata['release_message']}</p>
+    <dl>
+      <dt>Service</dt><dd>{metadata['service']}</dd>
+      <dt>Revision</dt><dd>{metadata['revision']}</dd>
+      <dt>Configuration</dt><dd>{metadata['configuration']}</dd>
+    </dl>
+    <footer>Docker image delivered through Artifact Registry and Terraform.</footer>
+  </main>
+</body>
+</html>"""
+
+
+class DashboardHandler(http.server.BaseHTTPRequestHandler):
+    def send_body(self, status_code, content_type, body):
+        encoded_body = body.encode("utf-8")
+        self.send_response(status_code)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(encoded_body)))
+        self.end_headers()
+        self.wfile.write(encoded_body)
+
+    def do_GET(self):
+        if self.path == "/health":
+            self.send_body(
+                200,
+                "application/json",
+                json.dumps({"status": "healthy"}),
+            )
+            return
+
+        if self.path == "/":
+            self.send_body(
+                200,
+                "text/html; charset=utf-8",
+                dashboard_html(runtime_metadata()),
+            )
+            return
+
+        self.send_error(404, "Not Found")
+
+
+if __name__ == "__main__":
+    port = int(os.getenv("PORT", "8080"))
+    server = http.server.ThreadingHTTPServer(("0.0.0.0", port), DashboardHandler)
+    print(f"Listening on 0.0.0.0:{port}", flush=True)
+    server.serve_forever()
+FROM python:3.14.8-slim-trixie
+
+WORKDIR /app
+COPY app.py .
+
+EXPOSE 8080
+CMD ["python", "app.py"]
+.git
+.gitignore
+infra
+README.md
+__pycache__
+What role does each project file play in the image build?
+Build the local image
+The source files describe the dashboard, but Docker still needs to turn them into a reusable image. Building the image packages the Python runtime and your application under one local tag.
+Click Terminal in the VS Code menu bar.
+Select New Terminal.
+The integrated terminal starts in the folder currently open in VS Code. This is the folder that contains your three project files.
+Build the local dashboard image by running this command:
+docker build --tag release-dashboard:local .
+What does this build command do?
+docker build reads the container recipe from the current folder.
+--tag release-dashboard:local gives the finished image a local name and tag.
+. sends the current folder as the build context.
+Wait for the image build to finish.
+The final build output should report a successful image build with the release-dashboard:local tag. The first build may pause while Docker downloads the Python base image layers.
+VS Code terminal showing a finished Docker build tagged release-dashboard:local.
+Good progress. Your dashboard is now packaged into the same image format that you will publish to Google Cloud.
+Did the image build fail?
+Confirm the terminal is using the same folder shown in the VS Code Explorer view.
+Check that the filename is exactly Dockerfile.
+Confirm app.py sits beside Dockerfile.
+Still blocked? Help me diagnose why my release-dashboard Docker image does not build.
+Run and inspect the local container
+A container is a running instance of the image you just built. Publishing port 8080 lets your browser reach the dashboard through your computer's loopback address.
+Before you run the container, what runtime details do you think a local computer can supply to this dashboard?
+Start the local dashboard container by running this command:
+docker run --rm --detach --name release-dashboard-local --publish 127.0.0.1:8080:8080 release-dashboard:local
+What does this run command do?
+--rm removes the container when it stops, so you can run this command again later.
+--detach keeps the container running in the background.
+--name release-dashboard-local gives the container a name that later commands can use.
+--publish 127.0.0.1:8080:8080 maps your computer's local port to the container's port.
+release-dashboard:local selects the image you built in the previous substep.
+You should see a long container ID printed in your terminal.
+Seeing port is already allocated?
+Another app on your computer is already using port 8080. Close that app and run the command again, or change 127.0.0.1:8080:8080 to 127.0.0.1:8081:8080 and use port 8081 in the URLs below. If Docker then says the name is already in use, run docker rm release-dashboard-local first.
+Still stuck? Help me free port 8080 for the dashboard.
+Open http://localhost:8080 in your browser.
+You should see the dark Cloud Release Dashboard with a healthy badge. The page should display Version 1: infrastructure online.
+The service, revision, and configuration values each display local-not-set. This intended shortfall proves that the container works while cloud runtime metadata is absent.
+Local Cloud Release Dashboard with healthy badge, Version 1 message, and local-not-set values.
+Open http://localhost:8080/health in your browser.
+You should see {"status": "healthy"} as the health response. This confirms that the same server handles both the dashboard and its health endpoint.
+Browser at localhost:8080/health showing the healthy JSON status response.
+That is your first complete release check. The local container serves the dashboard and exposes a working health endpoint from one image.
+Take a screenshot of the local release dashboard showing its runtime metadata.
+Why does the local dashboard display local-not-set for its runtime metadata?
+The detached container continues using local resources after you close the browser tab. Stop it now so the project ends this test with a clean local runtime.
+Stop the local dashboard container by running this command:
+docker stop release-dashboard-local
+What does this stop command do?
+The command stops the running container named release-dashboard-local. The reusable release-dashboard:local image remains available on your computer.
+The command can take about 10 seconds to return. The terminal then prints the container name, and the local dashboard URL stops responding.
+Could Docker not stop the container?
+Check that the container name in your command matches release-dashboard-local exactly. A different name points Docker at a container that does not exist.
+Need help checking the local state? Help me find out why Docker cannot stop release-dashboard-local.
+Your local baseline is complete. Next, you will use Terraform to provision Artifact Registry and publish a cloud-compatible version of this image.
+
+## Step 5: Provision Artifact Registry and Publish the Image
+Provision Artifact Registry and Publish the Image
+Your release dashboard now runs in a Docker container on your computer. A local image cannot be deployed by a cloud service that has no way to retrieve it.
+People get stuck when they build the image successfully and assume that makes it available outside their computer. Artifact Registry is Google Cloud's private store for container images, so Terraform will create a repository there before Docker publishes the Linux AMD64 v1 image.
+In this step, get ready to:
+Create a separate Terraform root for the image repository.
+Provision the repository from a reviewed Terraform plan.
+Publish the Linux AMD64 v1 image to Artifact Registry.
+What are we doing in this step?
+Create the registry Terraform root
+A Terraform root is a folder with its own configuration files and its own state, the file where Terraform records what it has created. This root owns the APIs plus the repository that must exist before you publish an image.
+Switch back to the project in VS Code from earlier.
+Create the folder path infra/registry inside the project using the Explorer sidebar.
+Terraform creates local state plus downloaded provider files. A project-level .gitignore keeps those generated files out of version control.
+Create .gitignore beside app.py by pasting this content:
+.DS_Store
+Thumbs.db
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+**/tfplan
+What does this file protect?
+The .DS_Store and Thumbs.db patterns exclude desktop metadata from macOS and Windows.
+The .terraform pattern excludes downloaded provider files.
+The state patterns exclude Terraform's local infrastructure records.
+The tfplan pattern excludes the saved plans you will create.
+Save .gitignore.
+You should see .gitignore beside the dashboard files in the Explorer sidebar.
+The first Terraform file requires Terraform 1.16.5 or a newer 1.x release. It also pins the Google provider to 8.5.0 so future releases cannot silently change this root.
+Create infra/registry/versions.tf by pasting this configuration:
+terraform {
+  required_version = ">= 1.16.5, < 2.0.0"
+
+  required_providers {
+    google = {
+      source  = "hashicorp/google"
+      version = "= 8.5.0"
+    }
+  }
+}
+What does this version file do?
+The Terraform constraint requires Terraform 1.16.5 or a newer 1.x release, which you verified earlier.
+The hashicorp/google declaration tells Terraform which provider manages Google Cloud resources.
+The exact provider constraint keeps planning behavior consistent.
+Save infra/registry/versions.tf.
+You should see versions.tf inside the infra/registry folder.
+Input variables keep the project ID specific to your account. The region stays reusable across the registry and the Cloud Run service.
+Create infra/registry/variables.tf by pasting these variable declarations:
+variable "project_id" {
+  description = "The Google Cloud project ID used for the portfolio deployment."
+  type        = string
+}
+
+variable "region" {
+  description = "The region shared by Artifact Registry and Cloud Run."
+  type        = string
+  default     = "us-central1"
+}
+What do these variables control?
+The project_id variable selects the billing-enabled Google Cloud project.
+The region variable keeps the repository in us-central1 by default.
+Save infra/registry/variables.tf.
+You should now see both versions.tf and variables.tf in the registry folder.
+The provider connects every resource in this root to one project. It also applies the selected region to regional resources.
+Create infra/registry/providers.tf by pasting this provider configuration:
+provider "google" {
+  project = var.project_id
+  region  = var.region
+}
+How does Terraform connect?
+The provider reads project_id from this root's variable values.
+The provider uses the Application Default Credentials you created earlier.
+Save infra/registry/providers.tf.
+The Explorer sidebar should now list three Terraform configuration files inside infra/registry.
+The main resource graph enables the Artifact Registry API plus the Cloud Run API. It then creates the Docker repository after Artifact Registry becomes available.
+Create infra/registry/main.tf by pasting these resources:
+resource "google_project_service" "artifact_registry" {
+  project            = var.project_id
+  service            = "artifactregistry.googleapis.com"
+  disable_on_destroy = false
+}
+
+resource "google_project_service" "cloud_run" {
+  project            = var.project_id
+  service            = "run.googleapis.com"
+  disable_on_destroy = false
+}
+
+resource "google_artifact_registry_repository" "app" {
+  project       = var.project_id
+  location      = var.region
+  repository_id = "release-dashboard"
+  description   = "Docker images for the cloud release dashboard"
+  format        = "DOCKER"
+
+  depends_on = [google_project_service.artifact_registry]
+}
+What does this resource graph create?
+The two google_project_service resources enable the APIs needed by this deployment.
+The disable_on_destroy setting leaves those APIs enabled during cleanup.
+The repository resource creates a private Docker repository named release-dashboard.
+The dependency waits for the Artifact Registry API before creating the repository.
+Save infra/registry/main.tf.
+You should see main.tf alongside the three supporting Terraform files.
+Outputs expose stable repository values after Terraform applies the root. The image output adds the immutable v1 tag that Docker will publish.
+Create infra/registry/outputs.tf by pasting these outputs:
+output "repository_uri" {
+  description = "Artifact Registry repository URI."
+  value       = google_artifact_registry_repository.app.registry_uri
+}
+
+output "image_uri" {
+  description = "Version 1 image URI."
+  value       = "${google_artifact_registry_repository.app.registry_uri}/release-dashboard:v1"
+}
+Why expose two URIs?
+The repository_uri output identifies the repository without a specific image.
+The image_uri output identifies the exact release image that Cloud Run will deploy.
+Save infra/registry/outputs.tf.
+The registry folder should now contain five .tf files.
+The final file supplies concrete values for this root. Your selected project ID directs every planned resource to the correct billing-enabled project.
+Create infra/registry/terraform.tfvars by pasting this template:
+project_id = "[[YOUR_GCP_PROJECT_ID="your GCP project ID"]]"
+region     = "us-central1"
+What does this values file do?
+The project_id value selects the project where Terraform creates the repository.
+The region places the repository near the Cloud Run service you will deploy next.
+Confirm that project_id contains your GCP project ID.
+Save infra/registry/terraform.tfvars.
+Your registry root now targets the same project selected by the Google Cloud CLI.
+VS Code Explorer showing .gitignore in the root and six Terraform files in infra/registry.
+Seeing a missing or misplaced file?
+Check that .gitignore sits beside app.py in the project root.
+Check that all six registry files sit inside infra/registry.
+Check every filename for the exact .tf or .tfvars ending shown above.
+Still stuck? Help me check the file layout for my registry Terraform root.
+✔️ Awesome, I've got everything!
+Confirm that every new file is saved in VS Code.
+Confirm that your saved terraform.tfvars contains your real Google Cloud project ID.
+ⓧ I'd like to double check the full code
+The reference copy of terraform.tfvars uses the Project ID you recorded in Step 2: your GCP project ID. Confirm that your saved copy shows the same value.
+Compare each project file with the cumulative reference below.
+.git
+.gitignore
+infra
+README.md
+__pycache__
+.DS_Store
+Thumbs.db
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+**/tfplan
+FROM python:3.14.8-slim-trixie
+
+WORKDIR /app
+COPY app.py .
+
+EXPOSE 8080
+CMD ["python", "app.py"]
+import http.server
+import json
+import os
+
+RELEASE_MESSAGE = "Version 1: infrastructure online"
+
+
+def runtime_metadata():
+    return {
+        "service": os.getenv("K_SERVICE", "local-not-set"),
+        "revision": os.getenv("K_REVISION", "local-not-set"),
+        "configuration": os.getenv("K_CONFIGURATION", "local-not-set"),
+        "release_message": RELEASE_MESSAGE,
+    }
+
+
+def dashboard_html(metadata):
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cloud Release Dashboard</title>
+  <style>
+    :root {{ color-scheme: dark; font-family: Inter, system-ui, sans-serif; }}
+    body {{ margin: 0; min-height: 100vh; display: grid; place-items: center; background: #07111f; color: #e8f0ff; }}
+    main {{ width: min(760px, 88vw); padding: 2rem; border: 1px solid #254466; border-radius: 18px; background: #0d1b2d; box-shadow: 0 18px 60px #0008; }}
+    h1 {{ margin-top: 0; color: #7dd3fc; }}
+    .status {{ display: inline-block; margin-bottom: 1rem; padding: .35rem .7rem; border-radius: 999px; background: #123f32; color: #86efac; }}
+    dl {{ display: grid; grid-template-columns: 9rem 1fr; gap: .8rem; }}
+    dt {{ color: #94a3b8; }}
+    dd {{ margin: 0; overflow-wrap: anywhere; font-family: ui-monospace, monospace; }}
+    footer {{ margin-top: 1.5rem; color: #94a3b8; }}
+  </style>
+</head>
+<body>
+  <main>
+    <span class="status">healthy</span>
+    <h1>Cloud Release Dashboard</h1>
+    <p>{metadata['release_message']}</p>
+    <dl>
+      <dt>Service</dt><dd>{metadata['service']}</dd>
+      <dt>Revision</dt><dd>{metadata['revision']}</dd>
+      <dt>Configuration</dt><dd>{metadata['configuration']}</dd>
+    </dl>
+    <footer>Docker image delivered through Artifact Registry and Terraform.</footer>
+  </main>
+</body>
+</html>"""
+
+
+class DashboardHandler(http.server.BaseHTTPRequestHandler):
+    def send_body(self, status_code, content_type, body):
+        encoded_body = body.encode("utf-8")
+        self.send_response(status_code)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(encoded_body)))
+        self.end_headers()
+        self.wfile.write(encoded_body)
+
+    def do_GET(self):
+        if self.path == "/health":
+            self.send_body(
+                200,
+                "application/json",
+                json.dumps({"status": "healthy"}),
+            )
+            return
+
+        if self.path == "/":
+            self.send_body(
+                200,
+                "text/html; charset=utf-8",
+                dashboard_html(runtime_metadata()),
+            )
+            return
+
+        self.send_error(404, "Not Found")
+
+
+if __name__ == "__main__":
+    port = int(os.getenv("PORT", "8080"))
+    server = http.server.ThreadingHTTPServer(("0.0.0.0", port), DashboardHandler)
+    print(f"Listening on 0.0.0.0:{port}", flush=True)
+    server.serve_forever()
+resource "google_project_service" "artifact_registry" {
+  project            = var.project_id
+  service            = "artifactregistry.googleapis.com"
+  disable_on_destroy = false
+}
+
+resource "google_project_service" "cloud_run" {
+  project            = var.project_id
+  service            = "run.googleapis.com"
+  disable_on_destroy = false
+}
+
+resource "google_artifact_registry_repository" "app" {
+  project       = var.project_id
+  location      = var.region
+  repository_id = "release-dashboard"
+  description   = "Docker images for the cloud release dashboard"
+  format        = "DOCKER"
+
+  depends_on = [google_project_service.artifact_registry]
+}
+output "repository_uri" {
+  description = "Artifact Registry repository URI."
+  value       = google_artifact_registry_repository.app.registry_uri
+}
+
+output "image_uri" {
+  description = "Version 1 image URI."
+  value       = "${google_artifact_registry_repository.app.registry_uri}/release-dashboard:v1"
+}
+provider "google" {
+  project = var.project_id
+  region  = var.region
+}
+project_id = "[[YOUR_GCP_PROJECT_ID="your GCP project ID"]]"
+region     = "us-central1"
+variable "project_id" {
+  description = "The Google Cloud project ID used for the portfolio deployment."
+  type        = string
+}
+
+variable "region" {
+  description = "The region shared by Artifact Registry and Cloud Run."
+  type        = string
+  default     = "us-central1"
+}
+terraform {
+  required_version = ">= 1.16.5, < 2.0.0"
+
+  required_providers {
+    google = {
+      source  = "hashicorp/google"
+      version = "= 8.5.0"
+    }
+  }
+}
+Review and apply the registry plan
+Terraform turns the configuration into a reviewable plan before it changes Google Cloud. This gives you a clear checkpoint for the APIs plus the repository.
+Prepare the registry root for planning by running these commands in the project terminal:
+terraform -chdir=infra/registry init
+terraform -chdir=infra/registry fmt
+terraform -chdir=infra/registry validate
+What do these commands check?
+The initialization command downloads the pinned Google provider for this root.
+The formatting command applies Terraform's canonical layout to the configuration.
+The validation command checks the root for syntax plus internal consistency.
+You should see provider installation output followed by Success! The configuration is valid. Terraform also adds a .terraform folder and a .terraform.lock.hcl file to infra/registry. Your .gitignore keeps the .terraform downloads out of Git, while the lock file records the exact provider version.
+Initialization or validation failed?
+Check that the terminal is running from the folder containing app.py.
+Check that all six Terraform files are inside infra/registry.
+Install Terraform 1.16.5 or newer from Step 1 if init reports Unsupported Terraform Core version.
+Check each file against the full-code reference for missing braces or quotation marks.
+Need a second pair of eyes? Help me diagnose my Terraform registry initialization or validation failure.
+Before you create the plan, how many Google Cloud resources do you expect Terraform to propose?
+Create a saved registry plan by running this command:
+terraform -chdir=infra/registry plan -out=tfplan
+Why save the plan?
+The command evaluates the configuration against the selected project. It saves the reviewed result as tfplan for the apply command.
+The plan should propose two API service resources plus one Artifact Registry repository. Review the project ID and region before you continue.
+Terraform plan adding two Google Cloud API services and one Artifact Registry repository.
+Does the plan target the wrong project?
+Return to infra/registry/terraform.tfvars.
+Replace the project value with the ID of your selected billing-enabled project.
+Save the file before creating the plan again.
+Still unsure? Help me verify which Google Cloud project this Terraform plan targets.
+Applying this plan creates real resources in your billing-enabled project. This tutorial image is expected to stay within the published free storage allowance.
+The API resources can take a few minutes to become available. A short pause during this apply is expected.
+Apply the reviewed saved plan by running this command:
+terraform -chdir=infra/registry apply tfplan
+What happens during apply?
+Terraform enables the Artifact Registry API.
+Terraform enables the Cloud Run API.
+Terraform creates the private release-dashboard Docker repository in us-central1.
+That is the infrastructure layer complete. Terraform now manages the repository that stores your release images.
+Terraform apply complete with the release-dashboard Artifact Registry repository created.
+Apply blocked by project permissions?
+Confirm that the active account can enable services in the selected Google Cloud project.
+Confirm that the active account can create Artifact Registry repositories.
+Ask the project owner to grant the required project permissions if either action is blocked.
+Need help interpreting the failure? Help me understand which Google Cloud permission blocked my Terraform apply.
+Authenticate Docker and publish the image
+The empty repository is ready for a container image. Docker first needs permission to send images to the regional Artifact Registry hostname.
+Configure Docker authentication for the repository hostname by running this command:
+gcloud auth configure-docker us-central1-docker.pkg.dev
+What does this authentication command do?
+The Google Cloud CLI configures Docker to use its credential helper for us-central1-docker.pkg.dev. Docker can then request short-lived credentials when it pushes the image.
+The command shows the credHelpers entry it will add and asks Do you want to continue (Y/n)?. Type Y and press Enter. You should see Docker configuration file updated.
+Docker authentication failed?
+Confirm that the Google Cloud CLI still uses the account from the previous step.
+Confirm that the active project matches the project in terraform.tfvars.
+Confirm that Docker Desktop is still running.
+Still blocked? Help me diagnose my Artifact Registry Docker authentication failure.
+Cloud Run requires a Linux AMD64 image or a compatible multi-architecture image. The explicit platform target produces the same deployable format from Apple silicon, Intel, AMD, and Windows hosts.
+The first cloud build usually finishes in under a minute, but it can take a few minutes on a slow connection while Docker uploads the image layers.
+Build the v1 image for Linux AMD64 by running these commands:
+macOS
+IMAGE_URI="$(terraform -chdir=infra/registry output -raw image_uri)"
+echo "$IMAGE_URI"
+docker buildx build --platform linux/amd64 --tag "$IMAGE_URI" --push .
+Windows
+$IMAGE_URI = terraform -chdir=infra/registry output -raw image_uri
+$IMAGE_URI
+docker buildx build --platform linux/amd64 --tag $IMAGE_URI --push .
+Linux
+IMAGE_URI="$(terraform -chdir=infra/registry output -raw image_uri)"
+echo "$IMAGE_URI"
+docker buildx build --platform linux/amd64 --tag "$IMAGE_URI" --push .
+How does this publish the image?
+The first command reads the exact image_uri value from Terraform state.
+The second command prints that value, so you can confirm it ends in release-dashboard:v1 before the build starts.
+The --platform option builds the Linux AMD64 format required by Cloud Run.
+The tag points at the private repository with the immutable v1 release tag.
+The push option sends the completed image directly to Artifact Registry.
+You should see the image layers complete followed by a successful registry push.
+Image build or push failed?
+Confirm that Docker Desktop reports a running engine.
+Confirm that the Terraform apply completed before this build.
+Confirm that your active account can upload artifacts to the repository.
+Need help with the output? Help me diagnose my Linux AMD64 image build or Artifact Registry push failure.
+Before you print the Terraform output, do you expect it to match the image destination shown by Docker?
+Print the published image URI by running this command:
+terraform -chdir=infra/registry output -raw image_uri
+What does this output prove?
+Terraform reads the image location derived from the repository it created. Matching that location with Docker's pushed tag proves the infrastructure output plus the published artifact use the same address.
+You should see a URI beginning with us-central1-docker.pkg.dev and ending with /release-dashboard/release-dashboard:v1. It should match the image name shown during the push.
+Docker pushing the v1 image to Artifact Registry and Terraform printing the matching image URI.
+Your first cloud release artifact is published. The same dashboard image that ran on your computer is now ready for Cloud Run.
+Take a screenshot showing the successful image push and the Terraform image URI.
+How did you confirm Docker pushed to the Terraform-managed repository?
+Your registry layer now has a published v1 image. Next, you will deploy that image to Cloud Run and replace the local fallback metadata with real revision details.
+
+## Step 6: Deploy the Dashboard to Cloud Run
+Deploy the Dashboard to Cloud Run
+Your Linux AMD64 v1 image is now stored in Artifact Registry. People often stop after a successful push and assume the release is live.
+Cloud Run is Google Cloud's managed container service. Terraform will deploy the stored image from infra/service, and you will verify the public dashboard, /health response, runtime metadata, request logs, and README.md.
+In this step, get ready to:
+Create a separate Terraform root for the Cloud Run service.
+Review the infrastructure plan before deploying the public service.
+Test the dashboard metadata, health response, and service logs.
+What are we doing in this step?
+Create the service root and README
+The registry and service have different lifecycle boundaries. A separate service root lets you remove the live deployment while keeping the published image available.
+Why use separate Terraform roots?
+The registry must exist before Docker can publish the image that Cloud Run consumes. Separate roots make that dependency visible without relying on routine resource targeting.
+You can destroy the service independently when you want to pause the public demo. The registry remains available for a later deployment.
+Return to the Explorer sidebar in VS Code.
+Expand the existing infra folder.
+Create a folder named service inside infra.
+You should now see infra/service beside the existing infra/registry folder.
+Create versions.tf inside infra/service with VS Code's new file control.
+Paste this version configuration into versions.tf:
+terraform {
+  required_version = ">= 1.16.5, < 2.0.0"
+
+  required_providers {
+    google = {
+      source  = "hashicorp/google"
+      version = "= 8.5.0"
+    }
+  }
+}
+What does this version configuration do?
+The Terraform constraint accepts Terraform 1.16.5 or a newer 1.x release.
+The provider block pins hashicorp/google to version 8.5.0.
+Save infra/service/versions.tf.
+Confirm the Explorer sidebar lists versions.tf under infra/service.
+Create providers.tf inside infra/service.
+Paste this provider configuration into providers.tf:
+provider "google" {
+  project = var.project_id
+  region  = var.region
+}
+What does this provider configuration do?
+The Google provider uses your project and region variables. It also uses the Application Default Credentials you created earlier.
+Save infra/service/providers.tf.
+Confirm providers.tf appears beneath versions.tf in the Explorer sidebar.
+Create variables.tf inside infra/service.
+Paste these input variable definitions into variables.tf:
+variable "project_id" {
+  description = "The Google Cloud project ID used for the portfolio deployment."
+  type        = string
+}
+
+variable "region" {
+  description = "The region shared by Artifact Registry and Cloud Run."
+  type        = string
+  default     = "us-central1"
+}
+
+variable "image_tag" {
+  description = "The immutable image tag deployed to Cloud Run."
+  type        = string
+  default     = "v1"
+}
+What do these variables control?
+The project_id variable selects the billing-enabled Google Cloud project.
+The region variable keeps Cloud Run in us-central1 with the image repository.
+The image_tag variable selects the immutable release tag that Cloud Run deploys.
+Save infra/service/variables.tf.
+Confirm the file contains definitions for project_id, region, and image_tag.
+Create terraform.tfvars inside infra/service.
+Paste these service values into terraform.tfvars:
+project_id = "[[YOUR_GCP_PROJECT_ID="your GCP project ID"]]"
+region     = "us-central1"
+image_tag  = "v1"
+What do these values select?
+This root deploys the v1 image to us-central1. The project value must match the project that contains your Artifact Registry repository.
+Confirm that project_id contains your GCP project ID.
+Save infra/service/terraform.tfvars.
+Confirm that region remains set to us-central1.
+Create main.tf inside infra/service.
+Paste this Cloud Run service definition into main.tf:
+locals {
+  image_uri = "${var.region}-docker.pkg.dev/${var.project_id}/release-dashboard/release-dashboard:${var.image_tag}"
+}
+
+resource "google_cloud_run_v2_service" "app" {
+  project              = var.project_id
+  name                 = "release-dashboard"
+  location             = var.region
+  deletion_protection  = false
+  ingress              = "INGRESS_TRAFFIC_ALL"
+  invoker_iam_disabled = true
+
+  template {
+    scaling {
+      min_instance_count = 0
+      max_instance_count = 1
+    }
+
+    containers {
+      image = local.image_uri
+
+      ports {
+        container_port = 8080
+      }
+
+      liveness_probe {
+        http_get {
+          path = "/health"
+        }
+      }
+    }
+  }
+}
+What does the service configuration do?
+The local value builds the versioned Artifact Registry image address from your project settings.
+The service accepts public traffic because the Invoker IAM check is disabled.
+The scaling block allows the service to reach zero instances during idle periods. It limits automatic scaling to one instance.
+The container listens on port 8080. Cloud Run checks /health to confirm the container remains responsive.
+Save infra/service/main.tf.
+Confirm main.tf contains one google_cloud_run_v2_service resource named app.
+Seeing mismatched brackets in main.tf?
+Check that the liveness_probe block sits inside containers after the ports block. Each nested block needs its own closing brace.
+Still stuck? Help me compare my Cloud Run Terraform resource with the expected main.tf structure.
+Create outputs.tf inside infra/service.
+Paste these output definitions into outputs.tf:
+output "service_url" {
+  description = "Public HTTPS URL for the release dashboard."
+  value       = google_cloud_run_v2_service.app.uri
+}
+
+output "latest_revision" {
+  description = "Latest Cloud Run revision serving traffic."
+  value       = basename(google_cloud_run_v2_service.app.latest_ready_revision)
+}
+
+output "image_uri" {
+  description = "Container image deployed to Cloud Run."
+  value       = local.image_uri
+}
+What do these outputs expose?
+The service_url output provides the stable public HTTPS address.
+The latest_revision output identifies the revision currently ready to serve traffic. basename() keeps only the revision name, which matches what the dashboard shows.
+The image_uri output records the exact container image selected by the service.
+Save infra/service/outputs.tf.
+Confirm the Explorer sidebar lists all six Terraform files under infra/service.
+The infrastructure now has a reproducible definition. The README records the same workflow so another person can understand the architecture and repeat the deployment.
+Create README.md in the project root with VS Code's new file control.
+Paste this project overview and local demo section into README.md:
+# Cloud Release Dashboard
+
+A cross-platform project that packages one release dashboard with Docker, stores the image in Google Cloud Artifact Registry, and deploys it to Cloud Run with Terraform.
+
+## Supported systems
+
+Follow this project from macOS, Windows PowerShell, or Ubuntu Linux. Docker Desktop must be running before you build or run an image.
+
+## Architecture
+
+Browser -> Cloud Run service -> Artifact Registry image
+
+Terraform registry root -> Google Cloud APIs + Artifact Registry
+
+Terraform service root -> Cloud Run service + scaling + health configuration
+
+## Local demo
+
+Run these commands in Bash, PowerShell, or a Linux shell:
+
+```console
+docker build --tag release-dashboard:local .
+docker run --rm --publish 127.0.0.1:8080:8080 release-dashboard:local
+```
+
+Open `http://localhost:8080` and `http://localhost:8080/health`.
+What does this README section explain?
+The opening describes the finished project in one sentence. The architecture section shows how the browser, Cloud Run service, registry image, and Terraform roots relate.
+The local demo records how to build and run the same container before deploying it.
+Save README.md.
+Confirm the editor shows the Architecture and Local demo headings.
+Append this deployment section below the local demo in README.md:
+## Deploy
+
+Confirm `[[YOUR_GCP_PROJECT_ID="your GCP project ID"]]` is set as `project_id` in both `terraform.tfvars` files.
+
+### macOS and Linux
+
+```bash
+terraform -chdir=infra/registry init
+terraform -chdir=infra/registry plan -out=tfplan
+terraform -chdir=infra/registry apply tfplan
+
+gcloud auth configure-docker us-central1-docker.pkg.dev
+IMAGE_URI="$(terraform -chdir=infra/registry output -raw image_uri)"
+docker buildx build --platform linux/amd64 --tag "$IMAGE_URI" --push .
+
+terraform -chdir=infra/service init
+terraform -chdir=infra/service plan -out=tfplan
+terraform -chdir=infra/service apply tfplan
+terraform -chdir=infra/service output -raw service_url
+```
+
+### Windows PowerShell
+
+```powershell
+terraform -chdir=infra/registry init
+terraform -chdir=infra/registry plan -out=tfplan
+terraform -chdir=infra/registry apply tfplan
+
+gcloud auth configure-docker us-central1-docker.pkg.dev
+$IMAGE_URI = terraform -chdir=infra/registry output -raw image_uri
+docker buildx build --platform linux/amd64 --tag $IMAGE_URI --push .
+
+terraform -chdir=infra/service init
+terraform -chdir=infra/service plan -out=tfplan
+terraform -chdir=infra/service apply tfplan
+terraform -chdir=infra/service output -raw service_url
+```
+What does the deployment section capture?
+This section records the registry-before-service order. It also preserves the Linux AMD64 build command and the commands used to deploy the service.
+Save README.md.
+Confirm the deployment section lists the registry workflow before the service workflow.
+Append these verification and cleanup sections at the bottom of README.md:
+## Verify
+
+Open the service URL and its `/health` path. Then read recent logs:
+
+```console
+gcloud run services logs read release-dashboard --region=us-central1 --limit=20
+```
+
+## Clean up
+
+Destroy the consumer before the image repository:
+
+```console
+terraform -chdir=infra/service destroy
+terraform -chdir=infra/registry destroy
+```
+Why document verification and cleanup?
+The verification section gives a reviewer a concrete way to test the deployment. The cleanup section preserves the dependency order by removing the service before the image repository.
+Save README.md.
+Confirm the final headings are Verify and Clean up.
+✔️ Awesome, I've got everything!
+Your service root and README are ready. Double check that every new file is saved before running Terraform.
+ⓧ I'd like to double check the full code
+Compare each new file with the reference below. Confirm that infra/service/terraform.tfvars contains your GCP project ID.
+terraform {
+  required_version = ">= 1.16.5, < 2.0.0"
+
+  required_providers {
+    google = {
+      source  = "hashicorp/google"
+      version = "= 8.5.0"
+    }
+  }
+}
+Versions File Check
+This file requires Terraform 1.16.5 or newer and pins the Google provider to 8.5.0.
+provider "google" {
+  project = var.project_id
+  region  = var.region
+}
+Provider File Check
+This file passes the selected project and region into the Google provider.
+variable "project_id" {
+  description = "The Google Cloud project ID used for the portfolio deployment."
+  type        = string
+}
+
+variable "region" {
+  description = "The region shared by Artifact Registry and Cloud Run."
+  type        = string
+  default     = "us-central1"
+}
+
+variable "image_tag" {
+  description = "The immutable image tag deployed to Cloud Run."
+  type        = string
+  default     = "v1"
+}
+Variables File Check
+This file defines the project, region, and image tag inputs used by the service.
+project_id = "[[YOUR_GCP_PROJECT_ID="your GCP project ID"]]"
+region     = "us-central1"
+image_tag  = "v1"
+Values File Check
+This reference selects us-central1 and the v1 image tag. Your local copy must contain your real project ID.
+locals {
+  image_uri = "${var.region}-docker.pkg.dev/${var.project_id}/release-dashboard/release-dashboard:${var.image_tag}"
+}
+
+resource "google_cloud_run_v2_service" "app" {
+  project              = var.project_id
+  name                 = "release-dashboard"
+  location             = var.region
+  deletion_protection  = false
+  ingress              = "INGRESS_TRAFFIC_ALL"
+  invoker_iam_disabled = true
+
+  template {
+    scaling {
+      min_instance_count = 0
+      max_instance_count = 1
+    }
+
+    containers {
+      image = local.image_uri
+
+      ports {
+        container_port = 8080
+      }
+
+      liveness_probe {
+        http_get {
+          path = "/health"
+        }
+      }
+    }
+  }
+}
+Service File Check
+This file defines the public Cloud Run service, scaling limits, container port, and liveness probe.
+output "service_url" {
+  description = "Public HTTPS URL for the release dashboard."
+  value       = google_cloud_run_v2_service.app.uri
+}
+
+output "latest_revision" {
+  description = "Latest Cloud Run revision serving traffic."
+  value       = basename(google_cloud_run_v2_service.app.latest_ready_revision)
+}
+
+output "image_uri" {
+  description = "Container image deployed to Cloud Run."
+  value       = local.image_uri
+}
+Outputs File Check
+This file exposes the service URL, latest ready revision, and deployed image address.
+# Cloud Release Dashboard
+
+A cross-platform project that packages one release dashboard with Docker, stores the image in Google Cloud Artifact Registry, and deploys it to Cloud Run with Terraform.
+
+## Supported systems
+
+Follow this project from macOS, Windows PowerShell, or Ubuntu Linux. Docker Desktop must be running before you build or run an image.
+
+## Architecture
+
+Browser -> Cloud Run service -> Artifact Registry image
+
+Terraform registry root -> Google Cloud APIs + Artifact Registry
+
+Terraform service root -> Cloud Run service + scaling + health configuration
+
+## Local demo
+
+Run these commands in Bash, PowerShell, or a Linux shell:
+
+```console
+docker build --tag release-dashboard:local .
+docker run --rm --publish 127.0.0.1:8080:8080 release-dashboard:local
+```
+
+Open `http://localhost:8080` and `http://localhost:8080/health`.
+
+## Deploy
+
+Confirm `[[YOUR_GCP_PROJECT_ID="your GCP project ID"]]` is set as `project_id` in both `terraform.tfvars` files.
+
+### macOS and Linux
+
+```bash
+terraform -chdir=infra/registry init
+terraform -chdir=infra/registry plan -out=tfplan
+terraform -chdir=infra/registry apply tfplan
+
+gcloud auth configure-docker us-central1-docker.pkg.dev
+IMAGE_URI="$(terraform -chdir=infra/registry output -raw image_uri)"
+docker buildx build --platform linux/amd64 --tag "$IMAGE_URI" --push .
+
+terraform -chdir=infra/service init
+terraform -chdir=infra/service plan -out=tfplan
+terraform -chdir=infra/service apply tfplan
+terraform -chdir=infra/service output -raw service_url
+```
+
+### Windows PowerShell
+
+```powershell
+terraform -chdir=infra/registry init
+terraform -chdir=infra/registry plan -out=tfplan
+terraform -chdir=infra/registry apply tfplan
+
+gcloud auth configure-docker us-central1-docker.pkg.dev
+$IMAGE_URI = terraform -chdir=infra/registry output -raw image_uri
+docker buildx build --platform linux/amd64 --tag $IMAGE_URI --push .
+
+terraform -chdir=infra/service init
+terraform -chdir=infra/service plan -out=tfplan
+terraform -chdir=infra/service apply tfplan
+terraform -chdir=infra/service output -raw service_url
+```
+
+## Verify
+
+Open the service URL and its `/health` path. Then read recent logs:
+
+```console
+gcloud run services logs read release-dashboard --region=us-central1 --limit=20
+```
+
+## Clean up
+
+Destroy the consumer before the image repository:
+
+```console
+terraform -chdir=infra/service destroy
+terraform -chdir=infra/registry destroy
+```
+README File Check
+This file documents the architecture, local demo, deployment workflow, verification steps, and cleanup order.
+VS Code showing six Terraform files in infra/service and the README section headings.
+Why are the registry and service stored in separate Terraform roots?
+Review and apply the service plan
+A Terraform plan shows the exact infrastructure change before it reaches Google Cloud. This checkpoint gives you a chance to confirm that the deployment creates only the intended Cloud Run service.
+Initialize the service root, format its files, validate the configuration, and save the proposed plan by running:
+terraform -chdir=infra/service init
+terraform -chdir=infra/service fmt
+terraform -chdir=infra/service validate
+terraform -chdir=infra/service plan -out=tfplan
+What do these Terraform commands do?
+The initialization command installs the pinned Google provider for this separate root.
+The formatting command applies Terraform's canonical layout to the service files.
+The validation command checks syntax and internal references.
+The planning command writes the reviewed proposal to tfplan.
+Review the plan summary in the terminal.
+Scroll up to the top of the plan and confirm it creates one google_cloud_run_v2_service.app resource, or confirm the summary says Plan: 1 to add.
+Confirm the image address ends with release-dashboard:v1.
+Confirm the plan shows a minimum instance count of 0.
+Confirm the plan shows a maximum instance count of 1.
+Terraform plan for one Cloud Run service with the v1 image and zero-to-one scaling.
+Terraform Cannot Validate the Service?
+Check that all six files are inside infra/service. A file placed directly inside infra belongs to a different Terraform root.
+Check that project_id in infra/service/terraform.tfvars contains your GCP project ID.
+Still stuck? Help me diagnose my Terraform initialization or validation failure.
+📣 Public Service and Billing
+Applying this plan creates a public endpoint in your billing-enabled project. Tutorial-scale use should remain within the published monthly free allowances.
+Public traffic above those allowances can create charges. The service can scale to zero during idle periods.
+Before you apply the saved plan, make a quick mental prediction about the resource Terraform will create.
+Apply the reviewed plan by running:
+terraform -chdir=infra/service apply tfplan
+What does this apply command do?
+Terraform executes the exact saved plan you reviewed. It creates the Cloud Run service without generating a different plan at apply time.
+The deployment can take a few minutes while Cloud Run creates the service and starts the first revision.
+You should see Terraform report a successful apply with one resource created. The output section includes a public service URL and the latest ready revision.
+Terraform apply complete with the Cloud Run service URL and latest revision outputs.
+That's the deployment complete. Your version 1 container is now serving requests from Google Cloud.
+Cloud Run Service Creation Failed?
+Confirm the active project contains the release-dashboard repository and the published v1 image.
+Confirm your account can create Cloud Run resources in the selected project. Missing project permissions can stop the apply before the service is created.
+Still stuck? Help me diagnose why Terraform could not create my Cloud Run service.
+Demo the service and its logs
+The stable service URL lets you test the exact container that Cloud Run is serving. Its metadata should now identify the service, revision, and configuration.
+Print the public dashboard URL by running:
+terraform -chdir=infra/service output -raw service_url
+What does this output command do?
+The raw output command prints only the public HTTPS URL. This makes the value easy to copy into your browser.
+Copy the printed URL here: your Cloud Run service URL.
+Before you load the page, make a quick mental prediction about whether the metadata will still show local-not-set.
+Open a new browser tab.
+Paste your Cloud Run service URL into the address bar.
+Load the dashboard.
+You should see Cloud Release Dashboard with Version 1: infrastructure online. The service, revision, and configuration fields now contain Cloud Run-provided values.
+The move from local-not-set to real runtime values proves that the same container is now running inside Cloud Run.
+Public Cloud Run dashboard showing Version 1 with real service, revision, and configuration values.
+Before you test the health route, make a quick mental prediction about the response the liveness probe expects.
+Enter your Cloud Run service URL followed by /health in the browser address bar.
+Load the health endpoint.
+You should see {"status": "healthy"}. This is the same route used by the configured liveness probe.
+Before you read the logs, make a quick mental prediction about what the dashboard and health requests recorded.
+Read the ten most recent service log entries by running:
+gcloud run services logs read release-dashboard --region=us-central1 --limit=20
+What does this log command show?
+The command reads recent logs for the release-dashboard service in us-central1. The limit keeps the result to the 20 most recent entries.
+Most entries are GET /health requests from a 169.254.x.x address, one every 10 seconds. That's Cloud Run's liveness probe calling your health route. Look for your own GET / request between them. Each request shows twice, once from Cloud Run and once from the app.
+Dashboard or Logs Missing?
+If the browser cannot load the service, confirm you copied the complete HTTPS URL from the Terraform output. Check that the apply completed successfully.
+If the logs are empty, refresh the dashboard and health endpoint before running the log command again.
+Still stuck? Help me debug my deployed Cloud Run dashboard and recent service logs.
+Take a screenshot of the deployed dashboard showing its service, revision, and configuration values.
+What changed in the dashboard metadata after deployment?
+Your public release dashboard now proves the complete container delivery path. The optional Secret Mission gives you a chance to push that workflow further.
+
+## Secret mission
+Ship a Version 2 Revision
+Publish a Linux AMD64 version 2 image to Artifact Registry. Update the Terraform image tag. Prove Cloud Run created a new revision while the public service stayed healthy.
+A release history becomes hard to trust when a new build overwrites the tag used by the previous build. People create this gap when they reuse one image tag and lose the link between a source change and a deployed revision.
+An immutable image tag gives each release its own stored identity. In this mission, you will publish a Linux AMD64 v2 Docker image to Artifact Registry, update Terraform, and prove Cloud Run created a new revision while the public URL and /health response stayed available.
+In this secret mission, get ready to:
+Capture the revision serving version 1 as your rollout baseline.
+Publish the updated application as a Linux AMD64 image tagged v2.
+Update the service root to deploy the new image.
+Prove that the public dashboard uses a new revision with a healthy endpoint.
+Why Use a New Image Tag?
+An immutable image tag gives each release a distinct identity. Keeping v1 while publishing v2 preserves both builds in the repository.
+Changing image_tag creates a reviewable Terraform difference. Cloud Run records the updated container configuration as a new revision.
+Prepare and publish v2
+A revision comparison needs a starting point. The current latest_revision output identifies the version 1 deployment before you change the application.
+Read the current revision name by running this command:
+terraform -chdir=infra/service output -raw latest_revision
+What Does This Output Show?
+The output identifies the latest Cloud Run revision that is ready to serve traffic. This revision name becomes your version 1 baseline.
+Record the current output here: your v1 revision name.
+The dashboard reads its visible release text from RELEASE_MESSAGE. Updating this constant gives the new image a release identity that you can verify in the browser.
+Find this line in app.py:
+RELEASE_MESSAGE = "Version 1: infrastructure online"
+What Does This Line Control?
+This constant supplies the release message rendered on the dashboard. Its current value identifies the application as version 1.
+Replace the current line with this version 2 message:
+RELEASE_MESSAGE = "Version 2: revision rollout complete"
+What Does the New Value Do?
+The new message makes the updated release visible to anyone opening the dashboard. It gives you direct evidence that Cloud Run serves the new image.
+Save app.py.
+✔️ Awesome, I've got everything!
+Your saved application now identifies itself as version 2.
+ⓧ I'd like to double check the full code
+import http.server
+import json
+import os
+
+RELEASE_MESSAGE = "Version 2: revision rollout complete"
+
+
+def runtime_metadata():
+    return {
+        "service": os.getenv("K_SERVICE", "local-not-set"),
+        "revision": os.getenv("K_REVISION", "local-not-set"),
+        "configuration": os.getenv("K_CONFIGURATION", "local-not-set"),
+        "release_message": RELEASE_MESSAGE,
+    }
+
+
+def dashboard_html(metadata):
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cloud Release Dashboard</title>
+  <style>
+    :root {{ color-scheme: dark; font-family: Inter, system-ui, sans-serif; }}
+    body {{ margin: 0; min-height: 100vh; display: grid; place-items: center; background: #07111f; color: #e8f0ff; }}
+    main {{ width: min(760px, 88vw); padding: 2rem; border: 1px solid #254466; border-radius: 18px; background: #0d1b2d; box-shadow: 0 18px 60px #0008; }}
+    h1 {{ margin-top: 0; color: #7dd3fc; }}
+    .status {{ display: inline-block; margin-bottom: 1rem; padding: .35rem .7rem; border-radius: 999px; background: #123f32; color: #86efac; }}
+    dl {{ display: grid; grid-template-columns: 9rem 1fr; gap: .8rem; }}
+    dt {{ color: #94a3b8; }}
+    dd {{ margin: 0; overflow-wrap: anywhere; font-family: ui-monospace, monospace; }}
+    footer {{ margin-top: 1.5rem; color: #94a3b8; }}
+  </style>
+</head>
+<body>
+  <main>
+    <span class="status">healthy</span>
+    <h1>Cloud Release Dashboard</h1>
+    <p>{metadata['release_message']}</p>
+    <dl>
+      <dt>Service</dt><dd>{metadata['service']}</dd>
+      <dt>Revision</dt><dd>{metadata['revision']}</dd>
+      <dt>Configuration</dt><dd>{metadata['configuration']}</dd>
+    </dl>
+    <footer>Docker image delivered through Artifact Registry and Terraform.</footer>
+  </main>
+</body>
+</html>"""
+
+
+class DashboardHandler(http.server.BaseHTTPRequestHandler):
+    def send_body(self, status_code, content_type, body):
+        encoded_body = body.encode("utf-8")
+        self.send_response(status_code)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(encoded_body)))
+        self.end_headers()
+        self.wfile.write(encoded_body)
+
+    def do_GET(self):
+        if self.path == "/health":
+            self.send_body(
+                200,
+                "application/json",
+                json.dumps({"status": "healthy"}),
+            )
+            return
+
+        if self.path == "/":
+            self.send_body(
+                200,
+                "text/html; charset=utf-8",
+                dashboard_html(runtime_metadata()),
+            )
+            return
+
+        self.send_error(404, "Not Found")
+
+
+if __name__ == "__main__":
+    port = int(os.getenv("PORT", "8080"))
+    server = http.server.ThreadingHTTPServer(("0.0.0.0", port), DashboardHandler)
+    print(f"Listening on 0.0.0.0:{port}", flush=True)
+    server.serve_forever()
+The complete file preserves the existing dashboard behavior. Only RELEASE_MESSAGE changes for version 2.
+The source change becomes deployable when you package it under a new image tag. The Linux AMD64 target keeps the image compatible with Cloud Run.
+Build the version 2 image and push it to Artifact Registry by running these commands:
+macOS
+Build the version 2 image and push it from a Bash terminal by running:
+IMAGE_URI="$(terraform -chdir=infra/registry output -raw repository_uri)/release-dashboard:v2"
+docker buildx build --platform linux/amd64 --tag "$IMAGE_URI" --push .
+Windows
+Build the version 2 image and push it from PowerShell by running:
+$IMAGE_URI = "$(terraform -chdir=infra/registry output -raw repository_uri)/release-dashboard:v2"
+docker buildx build --platform linux/amd64 --tag $IMAGE_URI --push .
+Linux
+Build the version 2 image and push it from a Bash terminal by running:
+IMAGE_URI="$(terraform -chdir=infra/registry output -raw repository_uri)/release-dashboard:v2"
+docker buildx build --platform linux/amd64 --tag "$IMAGE_URI" --push .
+What Do These Commands Do?
+The first command combines the Terraform repository output with the release-dashboard:v2 image path.
+The --platform linux/amd64 option creates a Linux AMD64 build for Cloud Run.
+The --push option sends the completed image directly to Artifact Registry.
+Review the final lines of the build output.
+You will see that the build completed and pushed the image with the v2 tag. The original v1 image remains stored beside it.
+Image Push Did Not Finish?
+Confirm Docker Desktop is still running.
+Confirm your existing Docker authentication covers us-central1-docker.pkg.dev.
+Use help me troubleshoot the version 2 image push if the build or upload still fails.
+Good progress. Your second immutable image is now stored beside the first release.
+Point Terraform at v2
+The service root builds its image URI from image_tag. Changing this input gives Terraform one focused service update to review.
+Find this line in infra/service/terraform.tfvars:
+image_tag  = "v1"
+What Does This Value Control?
+The image_tag value completes the image URI used by the Cloud Run service. Its current value keeps the deployment on version 1.
+Replace the current line with the new image tag:
+image_tag  = "v2"
+What Changes in the Service?
+The service configuration now resolves to the immutable version 2 image. Terraform can detect this URI change while preserving the existing service name.
+Save infra/service/terraform.tfvars.
+✔️ Awesome, I've got everything!
+Your service input now selects the version 2 image tag. Keep the project ID that you entered earlier.
+ⓧ I'd like to double check the full code
+project_id = "your-gcp-project-id"
+region     = "us-central1"
+image_tag  = "v2"
+The reference uses the project ID placeholder from the project code. Preserve the real project ID already stored in your file.
+Before you run the plan, do you expect Terraform to replace the service or update it in place?
+Create the saved Terraform plan by running this command:
+terraform -chdir=infra/service plan -out=tfplan
+What Does This Plan Check?
+Terraform compares the deployed service with the updated image URI. It stores the reviewed change in tfplan for the apply command.
+Review the planned change for google_cloud_run_v2_service.app.
+The plan shows an in-place Cloud Run service update caused by the changed container image URI.
+Plan Does Not Show the Image Update?
+Confirm infra/service/terraform.tfvars contains image_tag  = "v2".
+Confirm the version 2 image push completed before you created the plan.
+Use help me understand the missing Terraform image update if the service change is still absent.
+Applying the saved plan updates the existing public service. The stable service URL remains available during the revision rollout.
+Apply the reviewed plan by running this command:
+terraform -chdir=infra/service apply tfplan
+What Happens During Apply?
+Cloud Run creates a revision from the updated container configuration. Terraform waits until the service reports the updated state.
+That rollout is complete. Your service now has a second revision produced through the same reviewable Terraform workflow.
+Update Did Not Complete?
+Confirm the terminal still uses the Google Cloud account selected earlier.
+Confirm the active project matches the project ID in infra/service/terraform.tfvars.
+Use help me troubleshoot the version 2 Terraform apply if the rollout still fails.
+Prove the new revision
+A successful apply proves that Google Cloud accepted the configuration. The revision output plus the live dashboard proves that the new application release is serving traffic.
+Before you check the output, do you expect the stable service URL or the revision name to change?
+Refresh Terraform's record of the service by running this command:
+terraform -chdir=infra/service apply -refresh-only -auto-approve
+Why refresh first?
+Terraform saved the revision name before Cloud Run finished the rollout. A refresh-only apply reads the live service and updates the outputs. It doesn't change any cloud resource.
+Read the latest ready revision by running this command:
+terraform -chdir=infra/service output -raw latest_revision
+What Does the New Output Prove?
+The output identifies the latest Cloud Run revision ready to serve traffic. A different name from your version 1 baseline proves that the image update created a new revision.
+Record the new output here: your v2 revision name.
+Compare your v2 revision name with your v1 revision name.
+The revision names differ. That difference is the infrastructure record of your rollout.
+Read the stable public service URL by running this command:
+terraform -chdir=infra/service output -raw service_url
+Why Does the URL Stay Stable?
+The output belongs to the Cloud Run service. New revisions continue serving through this stable public address.
+Record the output here: your Cloud Run service URL.
+Paste your Cloud Run service URL into your browser address bar.
+The dashboard displays Version 2: revision rollout complete. The service metadata still contains Cloud Run-provided values.
+Public Cloud Run dashboard showing the Version 2 message and the new 00002 revision.
+Add /health to the service URL in your browser address bar.
+The health endpoint returns {"status": "healthy"}. The new revision remains ready to serve requests.
+Read the latest service logs by running this command:
+gcloud run services logs read release-dashboard --region=us-central1 --limit=20
+What Do the Logs Confirm?
+The command reads recent entries for the release-dashboard service in us-central1. The latest entries provide runtime evidence for the requests you just sent.
+You will see recent request activity from the deployed service. You have now traced one immutable image change from source code to a public Cloud Run revision.
+Still Seeing Version 1?
+Refresh the public dashboard to request the current service response.
+Confirm the applied service input still reads image_tag  = "v2".
+If latest_revision still shows your version 1 name, run the refresh command above, then read the output again.
+Use help me trace the active Cloud Run revision if the old release message remains visible.
+Take a screenshot of the v2 dashboard showing its release message and revision.
+How did the v2 image produce a new Cloud Run revision?
+
+## Mission accomplished
+Nice Work!
+You made it! Terraform now deploys your Docker-packaged release dashboard to a public Cloud Run service.
+You've learned how to:
+Built a styled release dashboard with visible runtime metadata. Exposed a JSON health response at /health. Ran the same image locally to reveal local-not-set metadata.
+Used separate Terraform roots to model the registry-before-runtime dependency. Provisioned Artifact Registry before publishing the Linux AMD64 image. Recorded the reproducible workflow in README.md.
+Configured scale to zero for the public service. Added a liveness probe for /health. Read service logs to confirm requests reached the deployment.
+Completed the Secret Mission by publishing an immutable v2 image. Applied the image change through Terraform. Proved the rollout created a new Cloud Run revision displaying Version 2: revision rollout complete.
+Ready to quiz yourself?
+
+## Before you go
+Clean Up Your Resources
+Choose whether to keep your Google Cloud resources running, pause the public demo, or delete the managed infrastructure. Billing remains enabled for the selected project after this project.
+Cost warning
+Cloud Run includes the first 2 million requests per month in its request-based free tier.
+Artifact Registry storage from 0 to 0.5 GiB-month is free per billing account.
+Unexpected public traffic or data transfer outside free conditions can create charges.
+Enabling the Container Scanning API adds billed vulnerability scanning where supported.
+Resources you used:
+Public Cloud Run service release-dashboard with its revisions in us-central1.
+Artifact Registry Docker repository release-dashboard with its stored v1 image and v2 image.
+Local Terraform state, provider cache, and saved plan data under infra/service and infra/registry.
+Keep everything running
+No action needed. Choose this option if you want the public dashboard to remain available for demonstrations.
+Leave the infra/service Terraform root applied.
+Leave the infra/registry Terraform root applied.
+Limit where you share the public service URL to reduce unexpected traffic.
+Cloud Run can scale to zero when idle. Your stored images remain in Artifact Registry.
+Pause - I'll come back to this later
+Shut down the public demo while keeping its container images for a later redeployment.
+Removing the service is a deliberate destructive action. The Artifact Registry repository stays intact for when you return.
+Terraform presents a destruction plan before asking for confirmation.
+Switch back to the terminal you used for Terraform in the folder that contains app.py.
+Remove the Cloud Run service by running this command:
+terraform -chdir=infra/service destroy
+What does this command remove?
+Terraform reads the local state in infra/service and deprovisions the managed Cloud Run service.
+The Artifact Registry repository remains available for a later deployment.
+Review the destruction plan.
+Enter the requested confirmation to approve the destroy.
+Wait for the terminal to confirm that the managed service was destroyed.
+Refresh the public service URL from earlier.
+The dashboard should no longer load from its former Cloud Run URL.
+Terraform cannot destroy the service?
+Confirm that infra/service/terraform.tfstate still exists.
+Confirm that the active Google Cloud project matches the project in infra/service/terraform.tfvars.
+Help me diagnose why the service destroy is blocked.
+Delete - I don't want to use this again
+Remove all managed cloud resources from the selected Google Cloud project. Terraform must destroy the service consumer before deleting the image repository it depends on.
+This cleanup is deliberately final. Your application code and Terraform configuration remain on your computer.
+Terraform presents a destruction plan before asking for confirmation.
+Switch back to the terminal you used for Terraform in the folder that contains app.py.
+Start with the Cloud Run service by running this command:
+terraform -chdir=infra/service destroy
+Why destroy the service first?
+The infra/service root manages the Cloud Run service that consumes the image.
+Removing that consumer first preserves the dependency order represented by the two Terraform roots.
+Review the service destruction plan.
+Enter the requested confirmation to approve the destroy.
+Wait for the terminal to confirm that the managed service was destroyed.
+Once the service is gone, the repository can be removed with its stored images.
+Terraform presents a second destruction plan before asking for confirmation.
+Remove the Artifact Registry repository by running this command:
+terraform -chdir=infra/registry destroy
+What does this command remove?
+Terraform reads the state in infra/registry and deletes the release-dashboard repository.
+Deleting the repository also removes its stored release dashboard images.
+Review the registry destruction plan. It lists three resources: the repository and the two API services. The APIs stay enabled, because Terraform only stops managing them.
+Enter the requested confirmation to approve the destroy.
+Wait for the terminal to confirm that the managed repository was destroyed.
+What stays enabled?
+The artifactregistry.googleapis.com and run.googleapis.com APIs stay enabled because both google_project_service resources set disable_on_destroy = false.
+Enabled APIs do not incur charges merely by being enabled.
+Generated Terraform data remains on your computer after the cloud resources are gone. You can remove it while preserving the project source files.
+Remove the generated Terraform state, provider cache, and saved plans by running this command:
+macOS
+Remove generated Terraform state, provider caches, and saved plans by running:
+rm -rf infra/service/.terraform infra/service/terraform.tfstate* infra/service/tfplan infra/registry/.terraform infra/registry/terraform.tfstate* infra/registry/tfplan
+Windows
+Remove generated Terraform state, provider caches, and saved plans from PowerShell by running:
+Remove-Item -Recurse -Force infra/service/.terraform, infra/registry/.terraform -ErrorAction SilentlyContinue
+Remove-Item -Force infra/service/terraform.tfstate*, infra/service/tfplan, infra/registry/terraform.tfstate*, infra/registry/tfplan -ErrorAction SilentlyContinue
+Linux
+Remove generated Terraform state, provider caches, and saved plans by running:
+rm -rf infra/service/.terraform infra/service/terraform.tfstate* infra/service/tfplan infra/registry/.terraform infra/registry/terraform.tfstate* infra/registry/tfplan
+What does this command remove?
+This removes generated provider caches, state files, state backups, and saved plans from both Terraform roots.
+Your .tf files and .tfvars files remain available as project source.
+Return to the Explorer sidebar in VS Code.
+Confirm that .terraform, terraform.tfstate, and tfplan are absent from both infrastructure roots.
+Destroy command blocked?
+Confirm that Terraform can read your earlier Application Default Credentials sign-in.
+Confirm that the selected project matches the value in both terraform.tfvars files.
+Help me troubleshoot a blocked Terraform destroy.
+That is the cloud cleanup complete. Your Google Cloud runtime and stored images are gone.
+What were the key tools and concepts you learnt in this project?
+How long did it take you to complete this project?
+Thanks for doing this project!
